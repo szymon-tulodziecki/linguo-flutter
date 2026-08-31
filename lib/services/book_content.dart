@@ -15,8 +15,10 @@ class BookChapter {
 class BookContent {
   static Future<List<BookChapter>> read(String epubPath) async {
     final bytes = await File(epubPath).readAsBytes();
-    final epub = await EpubReader.readBook(bytes);
+    return chaptersOf(await EpubReader.readBook(bytes));
+  }
 
+  static List<BookChapter> chaptersOf(EpubBook epub) {
     final flat = <EpubChapter>[];
     void walk(List<EpubChapter>? chapters) {
       if (chapters == null) return;

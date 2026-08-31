@@ -51,6 +51,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
         _chapters = chapters;
         _index = _index.clamp(0, chapters.isEmpty ? 0 : chapters.length - 1);
       });
+      if (chapters.isNotEmpty && chapters.length != widget.book.chapterCount) {
+        await LibraryService.updateProgress(
+          widget.book,
+          _index,
+          chapterCount: chapters.length,
+        );
+      }
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }

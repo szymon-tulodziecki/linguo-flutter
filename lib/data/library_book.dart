@@ -23,17 +23,19 @@ class LibraryBook {
 
   String? get coverPath => coverName == null ? null : '$directory/$coverName';
 
-  int get percentRead =>
-      chapterCount <= 1 ? 0 : ((lastChapter / (chapterCount - 1)) * 100).round();
+  int get percentRead {
+    if (chapterCount <= 0) return 0;
+    return (((lastChapter + 1) / chapterCount) * 100).clamp(0, 100).round();
+  }
 
-  LibraryBook copyWith({int? lastChapter}) => LibraryBook(
+  LibraryBook copyWith({int? lastChapter, int? chapterCount}) => LibraryBook(
     id: id,
     title: title,
     author: author,
     fileName: fileName,
     coverName: coverName,
     directory: directory,
-    chapterCount: chapterCount,
+    chapterCount: chapterCount ?? this.chapterCount,
     lastChapter: lastChapter ?? this.lastChapter,
   );
 

@@ -7,6 +7,7 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 
 import '../data/library_book.dart';
+import 'book_content.dart';
 
 class ImportResult {
   const ImportResult({this.book, this.cancelled = false, this.error});
@@ -86,7 +87,7 @@ class LibraryService {
         fileName: fileName,
         coverName: coverName,
         directory: dir.path,
-        chapterCount: _countChapters(epub.Chapters),
+        chapterCount: BookContent.chaptersOf(epub).length,
       );
 
       final books = await load()
@@ -110,20 +111,18 @@ class LibraryService {
     }
   }
 
-  static Future<void> updateProgress(LibraryBook book, int chapter) async {
+  static Future<void> updateProgress(
+    LibraryBook book,
+    int chapter, {
+    int? chapterCount,
+  }) async {
     final books = await load();
     final i = books.indexWhere((b) => b.id == book.id);
     if (i == -1) return;
-    books[i] = books[i].copyWith(lastChapter: chapter);
+    books[i] = books[i].copyWith(
+      lastChapter: chapter,
+      chapterCount: chapterCount,
+    );
     await _save(books);
-  }
-
-  static int _countChapters(List<EpubChapter>? chapters) {
-    if (chapters == null) return 0;
-    var n = 0;
-    for (final c in chapters) {
-      n += 1 + _countChapters(c.SubChapters);
-    }
-    return n;
   }
 }
