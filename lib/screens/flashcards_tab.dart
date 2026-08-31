@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/placeholder_content.dart';
+import '../utils/plural.dart';
 import 'review_session_screen.dart';
 
 class FlashcardsTab extends StatelessWidget {
@@ -34,9 +35,8 @@ class FlashcardsTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    due.length == 1
-                        ? 'słowo czeka na powtórkę'
-                        : 'słowa czekają na powtórkę',
+                    '${plural(due.length, 'słowo czeka', 'słowa czekają', 'słów czeka')}'
+                    ' na powtórkę',
                     style: TextStyle(
                       fontSize: 16,
                       color: scheme.onPrimaryContainer,

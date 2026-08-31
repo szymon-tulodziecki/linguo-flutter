@@ -4,6 +4,7 @@ import '../data/library_book.dart';
 import '../data/placeholder_content.dart';
 import '../services/library_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/plural.dart';
 import 'library_screen.dart';
 import 'login_screen.dart';
 import 'reader_screen.dart';
@@ -144,7 +145,9 @@ class _DashboardTabState extends State<DashboardTab> {
                 Expanded(
                   child: _Tile(
                     value: '${capturedWords.length}',
-                    label: 'słów w słowniku',
+                    label:
+                        '${plural(capturedWords.length, 'słowo', 'słowa', 'słów')}'
+                        ' w słowniku',
                     icon: Icons.translate_outlined,
                     onTap: () => widget.onGoToTab?.call(3),
                   ),
@@ -154,7 +157,9 @@ class _DashboardTabState extends State<DashboardTab> {
             const SizedBox(height: 12),
             _Tile(
               value: '${books?.length ?? 0}',
-              label: books?.length == 1 ? 'książka na półce' : 'książek na półce',
+              label:
+                  '${plural(books?.length ?? 0, 'książka', 'książki', 'książek')}'
+                  ' na półce',
               icon: Icons.library_books_outlined,
               wide: true,
               onTap: () => widget.onGoToTab?.call(1),
