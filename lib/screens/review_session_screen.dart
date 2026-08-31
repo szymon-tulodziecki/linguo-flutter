@@ -33,6 +33,9 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+
+    if (_queue.isEmpty) return const _NothingDue();
+
     final card = _queue[_index];
 
     return Scaffold(
@@ -136,6 +139,45 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
                 ],
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NothingDue extends StatelessWidget {
+  const _NothingDue();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Powtórka')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.check_circle_outline,
+                size: 56,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Nic na dziś',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Wszystkie słowa są powtórzone. Wróć po nowe podczas czytania.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: scheme.onSurfaceVariant, height: 1.5),
+              ),
+            ],
+          ),
         ),
       ),
     );
