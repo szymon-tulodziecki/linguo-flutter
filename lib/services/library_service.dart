@@ -27,15 +27,17 @@ class LibraryService {
     return _root = dir;
   }
 
-  static Future<File> _index() async => File('${(await _dir()).path}/index.json');
+  static Future<File> _index() async =>
+      File('${(await _dir()).path}/index.json');
 
   static Future<List<LibraryBook>> load() async {
     try {
-      final file = await _index();
+      final dir = await _dir();
+      final file = File('${dir.path}/index.json');
       if (!file.existsSync()) return [];
       final raw = jsonDecode(await file.readAsString()) as List<dynamic>;
       return raw
-          .map((e) => LibraryBook.fromJson(e as Map<String, dynamic>))
+          .map((e) => LibraryBook.fromJson(e as Map<String, dynamic>, dir.path))
           .where((b) => File(b.filePath).existsSync())
           .toList();
     } catch (_) {
@@ -45,9 +47,7 @@ class LibraryService {
 
   static Future<void> _save(List<LibraryBook> books) async {
     final file = await _index();
-    await file.writeAsString(
-      jsonEncode(books.map((b) => b.toJson()).toList()),
-    );
+    await file.writeAsString(jsonEncode(books.map((b) => b.toJson()).toList()));
   }
 
   static Future<ImportResult> importEpub() async {
@@ -65,16 +65,14 @@ class LibraryService {
       final dir = await _dir();
       final id = DateTime.now().microsecondsSinceEpoch.toString();
 
-      final stored = File('${dir.path}/$id.epub');
-      await stored.writeAsBytes(bytes);
+      final fileName = '$id.epub';
+      await File('${dir.path}/$fileName').writeAsBytes(bytes);
 
-      String? coverPath;
+      String? coverName;
       final cover = epub.CoverImage;
       if (cover != null) {
-        final png = img.encodePng(cover);
-        final coverFile = File('${dir.path}/$id.png');
-        await coverFile.writeAsBytes(png);
-        coverPath = coverFile.path;
+        coverName = '$id.png';
+        await File('${dir.path}/$coverName').writeAsBytes(img.encodePng(cover));
       }
 
       final book = LibraryBook(
@@ -85,8 +83,9 @@ class LibraryService {
         author: epub.Author?.trim().isNotEmpty == true
             ? epub.Author!.trim()
             : 'Autor nieznany',
-        filePath: stored.path,
-        coverPath: coverPath,
+        fileName: fileName,
+        coverName: coverName,
+        directory: dir.path,
         chapterCount: _countChapters(epub.Chapters),
       );
 

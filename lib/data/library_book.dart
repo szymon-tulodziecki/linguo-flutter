@@ -3,19 +3,25 @@ class LibraryBook {
     required this.id,
     required this.title,
     required this.author,
-    required this.filePath,
+    required this.fileName,
+    required this.directory,
     required this.chapterCount,
-    this.coverPath,
+    this.coverName,
     this.lastChapter = 0,
   });
 
   final String id;
   final String title;
   final String author;
-  final String filePath;
-  final String? coverPath;
+  final String fileName;
+  final String? coverName;
+  final String directory;
   final int chapterCount;
   final int lastChapter;
+
+  String get filePath => '$directory/$fileName';
+
+  String? get coverPath => coverName == null ? null : '$directory/$coverName';
 
   int get percentRead =>
       chapterCount <= 1 ? 0 : ((lastChapter / (chapterCount - 1)) * 100).round();
@@ -24,8 +30,9 @@ class LibraryBook {
     id: id,
     title: title,
     author: author,
-    filePath: filePath,
-    coverPath: coverPath,
+    fileName: fileName,
+    coverName: coverName,
+    directory: directory,
     chapterCount: chapterCount,
     lastChapter: lastChapter ?? this.lastChapter,
   );
@@ -34,19 +41,21 @@ class LibraryBook {
     'id': id,
     'title': title,
     'author': author,
-    'filePath': filePath,
-    'coverPath': coverPath,
+    'fileName': fileName,
+    'coverName': coverName,
     'chapterCount': chapterCount,
     'lastChapter': lastChapter,
   };
 
-  factory LibraryBook.fromJson(Map<String, dynamic> json) => LibraryBook(
-    id: json['id'] as String,
-    title: json['title'] as String,
-    author: json['author'] as String,
-    filePath: json['filePath'] as String,
-    coverPath: json['coverPath'] as String?,
-    chapterCount: json['chapterCount'] as int,
-    lastChapter: json['lastChapter'] as int? ?? 0,
-  );
+  factory LibraryBook.fromJson(Map<String, dynamic> json, String directory) =>
+      LibraryBook(
+        id: json['id'] as String,
+        title: json['title'] as String,
+        author: json['author'] as String,
+        fileName: json['fileName'] as String,
+        coverName: json['coverName'] as String?,
+        directory: directory,
+        chapterCount: json['chapterCount'] as int,
+        lastChapter: json['lastChapter'] as int? ?? 0,
+      );
 }
