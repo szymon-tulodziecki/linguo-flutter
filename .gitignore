@@ -49,3 +49,7 @@ app.*.map.json
 
 # Environment / secrets
 .env
+
+# Gradle build outputs
+android/build/
+android/.gradle/

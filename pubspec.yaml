@@ -36,6 +36,12 @@ dependencies:
   cupertino_icons: ^1.0.8
   supabase_flutter: ^2.17.2
   flutter_dotenv: ^6.0.1
+  fsrs: ^2.0.1
+  file_picker: ^12.1.2
+  epubx: ^4.0.0
+  path_provider: ^2.1.6
+  html: ^0.15.7
+  image: ^3.3.0
 
 dev_dependencies:
   flutter_test:

@@ -1,0 +1,285 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+
+import '../data/library_book.dart';
+import '../services/library_service.dart';
+import '../theme/app_theme.dart';
+import 'reader_screen.dart';
+
+class LibraryScreen extends StatefulWidget {
+  const LibraryScreen({super.key, this.loadBooks});
+
+  final Future<List<LibraryBook>> Function()? loadBooks;
+
+  @override
+  State<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends State<LibraryScreen> {
+  List<LibraryBook>? _books;
+  bool _importing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  Future<void> _reload() async {
+    final books = await (widget.loadBooks ?? LibraryService.load)();
+    if (mounted) setState(() => _books = books);
+  }
+
+  Future<void> _import() async {
+    setState(() => _importing = true);
+    final result = await LibraryService.importEpub();
+    if (!mounted) return;
+    setState(() => _importing = false);
+
+    if (result.cancelled) return;
+
+    if (result.error != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(result.error!)));
+      return;
+    }
+
+    await _reload();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Dodano „${result.book!.title}".')),
+    );
+  }
+
+  Future<void> _confirmRemove(LibraryBook book) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Usunąć książkę?'),
+        content: Text(
+          '„${book.title}" zniknie z półki razem z postępem czytania. '
+          'Zapisane słowa zostaną.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Anuluj'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Usuń'),
+          ),
+        ],
+      ),
+    );
+
+    if (yes != true) return;
+    await LibraryService.remove(book);
+    await _reload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final books = _books;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Moje książki')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _importing ? null : _import,
+        icon: _importing
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.add),
+        label: Text(_importing ? 'Wczytuję…' : 'Dodaj EPUB'),
+      ),
+      body: switch (books) {
+        null => const Center(child: CircularProgressIndicator()),
+        [] => const _EmptyShelf(),
+        _ => RefreshIndicator(
+          onRefresh: _reload,
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
+            itemCount: books.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, i) => _BookCard(
+              book: books[i],
+              onOpen: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ReaderScreen(book: books[i]),
+                  ),
+                );
+                await _reload();
+              },
+              onRemove: () => _confirmRemove(books[i]),
+            ),
+          ),
+        ),
+      },
+    );
+  }
+}
+
+class _BookCard extends StatelessWidget {
+  const _BookCard({
+    required this.book,
+    required this.onOpen,
+    required this.onRemove,
+  });
+
+  final LibraryBook book;
+  final VoidCallback onOpen;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Card(
+      child: InkWell(
+        onTap: onOpen,
+        onLongPress: onRemove,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BookCover(book: book, width: 56, height: 80),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      book.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      book.author,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: scheme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      book.lastChapter == 0
+                          ? '${book.chapterCount} rozdziałów'
+                          : '${book.percentRead}% · rozdział '
+                                '${book.lastChapter + 1} z ${book.chapterCount}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class BookCover extends StatelessWidget {
+  const BookCover({
+    super.key,
+    required this.book,
+    required this.width,
+    required this.height,
+  });
+
+  final LibraryBook book;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final path = book.coverPath;
+    final radius = BorderRadius.circular(6);
+
+    if (path != null && File(path).existsSync()) {
+      return ClipRRect(
+        borderRadius: radius,
+        child: Image.file(
+          File(path),
+          width: width,
+          height: height,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+
+    const palette = [rubric, amber, moss, Color(0xFF3E5A78), Color(0xFF6B4A78)];
+    final color = palette[book.title.hashCode.abs() % palette.length];
+    final letter = book.title.trim().isEmpty
+        ? '?'
+        : book.title.trim().characters.first.toUpperCase();
+
+    return Container(
+      width: width,
+      height: height,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: color, borderRadius: radius),
+      child: Text(
+        letter,
+        style: TextStyle(
+          fontFamily: bookFont,
+          fontSize: width * 0.5,
+          fontWeight: FontWeight.w700,
+          color: page,
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyShelf extends StatelessWidget {
+  const _EmptyShelf();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.library_books_outlined,
+              size: 56,
+              color: scheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Półka jest pusta',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Dodaj pierwszy EPUB.',
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

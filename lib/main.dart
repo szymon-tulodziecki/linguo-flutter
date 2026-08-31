@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'screens/home_screen.dart';
-import 'screens/reader_screen.dart';
-import 'theme/linguo_theme.dart';
+import 'screens/login_screen.dart';
+import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,12 +25,8 @@ class LinguoApp extends StatelessWidget {
     return MaterialApp(
       title: 'Linguo',
       debugShowCheckedModeBanner: false,
-      theme: buildLinguoTheme(),
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const HomeScreen(),
-        '/reader': (context) => const ReaderScreen(),
-      },
+      theme: buildAppTheme(),
+      home: const LoginScreen(),
     );
   }
 }

@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../theme/linguo_theme.dart';
-
 class WordMark extends StatelessWidget {
   const WordMark({
     super.key,
     required this.word,
     required this.style,
-    this.color = LinguoColors.rubric,
+    required this.color,
   });
 
   final String word;
@@ -26,7 +24,7 @@ class WordMark extends StatelessWidget {
 InlineSpan wordMarkSpan(
   String word, {
   required TextStyle style,
-  Color color = LinguoColors.rubric,
+  required Color color,
 }) {
   return WidgetSpan(
     alignment: PlaceholderAlignment.baseline,
@@ -44,33 +42,18 @@ class _MarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
+    const over = 3.0;
+    final top = h * 0.10;
+    final bottom = h * 1.0;
 
-    const over = 3.5;
-    final top = h * 0.08;
-    final bottom = h * 1.02;
-
-    final path = Path()
-      ..moveTo(-over, top + 1.6)
-      ..quadraticBezierTo(w * 0.48, top - 1.4, w + over, top + 0.7)
-      ..lineTo(w + over, bottom - 1.1)
-      ..quadraticBezierTo(w * 0.52, bottom + 1.5, -over, bottom - 0.5)
-      ..close();
-
-    canvas.drawPath(path, Paint()..color = color.withValues(alpha: 0.34));
-
-    final sediment = Path()
-      ..moveTo(-over, bottom - h * 0.16)
-      ..quadraticBezierTo(
-        w * 0.52,
-        bottom + 1.5 - h * 0.13,
-        w + over,
-        bottom - h * 0.17,
-      )
-      ..lineTo(w + over, bottom - 1.1)
-      ..quadraticBezierTo(w * 0.52, bottom + 1.5, -over, bottom - 0.5)
-      ..close();
-
-    canvas.drawPath(sediment, Paint()..color = color.withValues(alpha: 0.16));
+    final rect = RRect.fromLTRBR(
+      -over,
+      top,
+      w + over,
+      bottom,
+      const Radius.circular(4),
+    );
+    canvas.drawRRect(rect, Paint()..color = color);
   }
 
   @override
