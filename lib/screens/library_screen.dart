@@ -24,6 +24,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void initState() {
     super.initState();
     _reload();
+    LibraryService.revision.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    LibraryService.revision.removeListener(_reload);
+    super.dispose();
   }
 
   Future<void> _reload() async {

@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:epubx/epubx.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image/image.dart' as img;
@@ -18,6 +20,8 @@ class ImportResult {
 }
 
 class LibraryService {
+  static final revision = ValueNotifier<int>(0);
+
   static Directory? _root;
 
   static Future<Directory> _dir() async {
@@ -49,6 +53,7 @@ class LibraryService {
   static Future<void> _save(List<LibraryBook> books) async {
     final file = await _index();
     await file.writeAsString(jsonEncode(books.map((b) => b.toJson()).toList()));
+    revision.value++;
   }
 
   static Future<ImportResult> importEpub() async {
