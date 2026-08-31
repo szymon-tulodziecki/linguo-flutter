@@ -45,8 +45,12 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(Icons.auto_stories, size: 48, color: scheme.primary),
-                  const SizedBox(height: 20),
+                  Image.asset(
+                    'assets/logo/logo.png',
+                    height: 150,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: 12),
                   Text(
                     'Linguo',
                     textAlign: TextAlign.center,
