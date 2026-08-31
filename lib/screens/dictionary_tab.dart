@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../data/placeholder_content.dart';
+import '../data/captured_word.dart';
+import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/marked_word.dart';
 
 class DictionaryTab extends StatefulWidget {
-  const DictionaryTab({super.key});
+  const DictionaryTab({super.key, this.loadWords});
+
+  final Future<List<CapturedWord>> Function()? loadWords;
 
   @override
   State<DictionaryTab> createState() => _DictionaryTabState();
@@ -13,16 +16,39 @@ class DictionaryTab extends StatefulWidget {
 
 class _DictionaryTabState extends State<DictionaryTab> {
   String _query = '';
+  List<CapturedWord>? _words;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+    WordService.revision.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    WordService.revision.removeListener(_reload);
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    final words = await (widget.loadWords ?? WordService.load)();
+    if (mounted) setState(() => _words = words);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final words = capturedWords
-        .where(
-          (w) =>
-              w.word.toLowerCase().contains(_query.toLowerCase()) ||
-              w.translation.toLowerCase().contains(_query.toLowerCase()),
-        )
-        .toList();
+    final all = _words;
+    final q = _query.toLowerCase();
+    final words = all == null
+        ? <CapturedWord>[]
+        : all
+              .where(
+                (w) =>
+                    w.word.toLowerCase().contains(q) ||
+                    (w.translation ?? '').toLowerCase().contains(q),
+              )
+              .toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Słownik')),
@@ -38,17 +64,55 @@ class _DictionaryTabState extends State<DictionaryTab> {
             ),
           ),
           Expanded(
-            child: words.isEmpty
+            child: all == null
+                ? const Center(child: CircularProgressIndicator())
+                : all.isEmpty
+                ? const _NoWords()
+                : words.isEmpty
                 ? const Center(child: Text('Nic nie pasuje.'))
                 : ListView.separated(
                     padding: const EdgeInsets.only(bottom: 24),
                     itemCount: words.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, i) =>
-                        _WordTile(word: words[i]),
+                    itemBuilder: (context, i) => _WordTile(word: words[i]),
                   ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _NoWords extends StatelessWidget {
+  const _NoWords();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.translate_outlined,
+              size: 56,
+              color: scheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Słownik jest pusty',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Dotknij słowa podczas czytania, żeby je tu zapisać.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -69,11 +133,11 @@ class _WordTile extends StatelessWidget {
       WordState.known => moss,
     };
 
-    final due = switch (word.dueInDays) {
-      null => '',
+    final days = word.daysUntilDue;
+    final due = switch (days) {
       0 => 'dziś',
       1 => 'jutro',
-      final d => 'za $d dni',
+      _ => 'za $days dni',
     };
 
     return ListTile(
@@ -93,7 +157,7 @@ class _WordTile extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
-      subtitle: Text(word.translation),
+      subtitle: Text(word.translation ?? 'bez tłumaczenia'),
       trailing: Text(
         due,
         style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
@@ -126,21 +190,23 @@ class _WordTile extends StatelessWidget {
                     color: scheme.onSurface,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Text(
-                  word.partOfSpeech,
-                  style: TextStyle(color: scheme.onSurfaceVariant),
-                ),
+                if (word.partOfSpeech != null) ...[
+                  const SizedBox(width: 10),
+                  Text(
+                    word.partOfSpeech!,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 6),
             Text(
-              word.translation,
+              word.translation ?? 'bez tłumaczenia',
               style: TextStyle(fontSize: 17, color: scheme.primary),
             ),
             const SizedBox(height: 20),
             Text(
-              'W książce',
+              word.bookTitle == null ? 'W ZDANIU' : 'W KSIĄŻCE',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -150,22 +216,52 @@ class _WordTile extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: word.sentenceBefore),
-                  wordMarkSpan(
-                    word.word,
-                    style: bookTextStyle(context).copyWith(fontSize: 16),
-                    color: wordMarkColor(context),
-                  ),
-                  TextSpan(text: word.sentenceAfter),
-                ],
-              ),
+              _sentenceSpan(context, word),
               style: bookTextStyle(context).copyWith(fontSize: 16),
+            ),
+            if (word.bookTitle != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                word.bookTitle!,
+                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              ),
+            ],
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  Navigator.pop(context);
+                  await WordService.remove(word);
+                },
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Usuń ze słownika'),
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  TextSpan _sentenceSpan(BuildContext context, CapturedWord word) {
+    final style = bookTextStyle(context).copyWith(fontSize: 16);
+    final sentence = word.sentence;
+    final index = sentence.toLowerCase().indexOf(word.key);
+
+    if (index < 0) return TextSpan(text: sentence, style: style);
+
+    return TextSpan(
+      children: [
+        TextSpan(text: sentence.substring(0, index)),
+        wordMarkSpan(
+          sentence.substring(index, index + word.word.length),
+          style: style,
+          color: wordMarkColor(context),
+        ),
+        TextSpan(text: sentence.substring(index + word.word.length)),
+      ],
+      style: style,
     );
   }
 }

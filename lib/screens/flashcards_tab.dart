@@ -1,16 +1,47 @@
 import 'package:flutter/material.dart';
 
-import '../data/placeholder_content.dart';
+import '../data/captured_word.dart';
+import '../services/word_service.dart';
 import '../utils/plural.dart';
 import 'review_session_screen.dart';
 
-class FlashcardsTab extends StatelessWidget {
-  const FlashcardsTab({super.key});
+class FlashcardsTab extends StatefulWidget {
+  const FlashcardsTab({super.key, this.loadWords});
+
+  final Future<List<CapturedWord>> Function()? loadWords;
+
+  @override
+  State<FlashcardsTab> createState() => _FlashcardsTabState();
+}
+
+class _FlashcardsTabState extends State<FlashcardsTab> {
+  List<CapturedWord> _words = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+    WordService.revision.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    WordService.revision.removeListener(_reload);
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    final words = await (widget.loadWords ?? WordService.load)();
+    if (mounted) setState(() => _words = words);
+  }
+
+  int _count(WordState state) =>
+      _words.where((w) => w.state == state).length;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final due = wordsDueToday;
+    final due = _words.where((w) => w.isDue).toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Fiszki')),
@@ -63,18 +94,17 @@ class FlashcardsTab extends StatelessWidget {
           _StatRow(
             icon: Icons.fiber_new_outlined,
             label: 'Nowe',
-            value: capturedWords.where((w) => w.state == WordState.fresh).length,
+            value: _count(WordState.fresh),
           ),
           _StatRow(
             icon: Icons.trending_up,
             label: 'W nauce',
-            value:
-                capturedWords.where((w) => w.state == WordState.learning).length,
+            value: _count(WordState.learning),
           ),
           _StatRow(
             icon: Icons.check_circle_outline,
             label: 'Opanowane',
-            value: capturedWords.where((w) => w.state == WordState.known).length,
+            value: _count(WordState.known),
           ),
         ],
       ),

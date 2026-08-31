@@ -1,10 +1,11 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../data/captured_word.dart';
 import '../data/library_book.dart';
-import '../data/placeholder_content.dart';
 import '../services/book_content.dart';
 import '../services/library_service.dart';
+import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 
 final _edges = RegExp(r"^[^\wÀ-ɏ]+|[^\wÀ-ɏ]+$");
@@ -20,9 +21,10 @@ class ReaderScreen extends StatefulWidget {
 
 class _ReaderScreenState extends State<ReaderScreen> {
   final _recognizers = <String, TapGestureRecognizer>{};
-  final _saved = <String>{};
   final _scroll = ScrollController();
 
+  List<CapturedWord> _words = [];
+  Set<String> _saved = {};
   List<BookChapter>? _chapters;
   String? _error;
   late int _index = widget.book.lastChapter;
@@ -30,17 +32,31 @@ class _ReaderScreenState extends State<ReaderScreen> {
   @override
   void initState() {
     super.initState();
-    _saved.addAll(capturedWords.map((w) => w.word.toLowerCase()));
+    _loadWords();
     _open();
   }
 
   @override
   void dispose() {
+    _disposeRecognizers();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _disposeRecognizers() {
     for (final r in _recognizers.values) {
       r.dispose();
     }
-    _scroll.dispose();
-    super.dispose();
+    _recognizers.clear();
+  }
+
+  Future<void> _loadWords() async {
+    final words = await WordService.load();
+    if (!mounted) return;
+    setState(() {
+      _words = words;
+      _saved = words.map((w) => w.key).toSet();
+    });
   }
 
   Future<void> _open() async {
@@ -63,34 +79,50 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
-  void _goTo(int index) {
+  Future<void> _goTo(int index) async {
     final chapters = _chapters;
     if (chapters == null || index < 0 || index >= chapters.length) return;
+    _disposeRecognizers();
     setState(() => _index = index);
     _scroll.jumpTo(0);
-    LibraryService.updateProgress(widget.book, index);
+    await LibraryService.updateProgress(widget.book, index);
   }
 
   String _strip(String token) => token.replaceAll(_edges, '');
 
+  CapturedWord? _known(String word) {
+    for (final w in _words) {
+      if (w.key == word.toLowerCase()) return w;
+    }
+    return null;
+  }
+
+  Future<void> _save(String word, String sentence) async {
+    final now = DateTime.now();
+    await WordService.add(
+      CapturedWord(
+        word: word,
+        sentence: sentence.trim(),
+        addedAt: now,
+        due: now,
+        bookId: widget.book.id,
+        bookTitle: widget.book.title,
+      ),
+    );
+    await _loadWords();
+  }
+
   void _openWord(String raw, String sentence) {
     final word = _strip(raw);
     if (word.isEmpty) return;
-
-    CapturedWord? known;
-    for (final w in capturedWords) {
-      if (w.word.toLowerCase() == word.toLowerCase()) {
-        known = w;
-        break;
-      }
-    }
 
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) {
         final scheme = Theme.of(sheetContext).colorScheme;
-        final alreadySaved = _saved.contains(word.toLowerCase());
+        final known = _known(word);
+        final alreadySaved = known != null;
 
         return Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
@@ -113,10 +145,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     'Tłumaczenie pojawi się tu automatycznie.',
                 style: TextStyle(
                   fontSize: 17,
-                  color: known != null
+                  color: known?.translation != null
                       ? scheme.primary
                       : scheme.onSurfaceVariant,
-                  fontStyle: known != null ? null : FontStyle.italic,
+                  fontStyle: known?.translation != null
+                      ? null
+                      : FontStyle.italic,
                 ),
               ),
               const SizedBox(height: 20),
@@ -142,9 +176,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 child: FilledButton.icon(
                   onPressed: alreadySaved
                       ? null
-                      : () {
-                          setState(() => _saved.add(word.toLowerCase()));
+                      : () async {
                           Navigator.pop(sheetContext);
+                          await _save(word, sentence);
+                          if (!mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('Zapisano „$word".')),
                           );
@@ -171,7 +206,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       final isSaved = _saved.contains(_strip(token).toLowerCase());
 
       final recognizer = _recognizers.putIfAbsent(
-        '$_index:$p:$i',
+        '$p:$i',
         TapGestureRecognizer.new,
       )..onTap = () => _openWord(token, paragraph);
 
@@ -234,18 +269,25 @@ class _ReaderScreenState extends State<ReaderScreen> {
     List<BookChapter> list,
     ColorScheme scheme,
   ) {
+    final chapter = list[_index];
+    final style = bookTextStyle(context);
+
     return GestureDetector(
-          onHorizontalDragEnd: (d) {
-            final v = d.primaryVelocity ?? 0;
-            if (v < -80) _goTo(_index + 1);
-            if (v > 80) _goTo(_index - 1);
-          },
-          child: ListView(
-            controller: _scroll,
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
-            children: [
-              Text(
-                list[_index].title,
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v < -80) _goTo(_index + 1);
+        if (v > 80) _goTo(_index - 1);
+      },
+      child: ListView.builder(
+        controller: _scroll,
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
+        itemCount: chapter.paragraphs.length + 2,
+        itemBuilder: (context, i) {
+          if (i == 0) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Text(
+                chapter.title,
                 style: TextStyle(
                   fontFamily: bookFont,
                   fontSize: 22,
@@ -253,21 +295,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   color: scheme.onSurface,
                 ),
               ),
-              const SizedBox(height: 20),
-              for (var p = 0; p < list[_index].paragraphs.length; p++) ...[
-                Text.rich(
-                  TextSpan(
-                    children: _spansFor(
-                      p,
-                      list[_index].paragraphs[p],
-                      bookTextStyle(context),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-              ],
-              const SizedBox(height: 16),
-              Row(
+            );
+          }
+
+          if (i == chapter.paragraphs.length + 1) {
+            return Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Row(
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
@@ -288,9 +322,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   ),
                 ],
               ),
-            ],
-          ),
-        );
+            );
+          }
+
+          final p = i - 1;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 18),
+            child: Text.rich(
+              TextSpan(children: _spansFor(p, chapter.paragraphs[p], style)),
+            ),
+          );
+        },
+      ),
+    );
   }
 }
 

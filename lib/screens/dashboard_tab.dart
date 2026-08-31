@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/library_book.dart';
-import '../data/placeholder_content.dart';
+import '../data/captured_word.dart';
+import '../services/word_service.dart';
 import '../services/library_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/plural.dart';
@@ -11,11 +12,18 @@ import 'reader_screen.dart';
 import 'review_session_screen.dart';
 
 class DashboardTab extends StatefulWidget {
-  const DashboardTab({super.key, this.onGoToTab, this.loadBooks});
+  const DashboardTab({
+    super.key,
+    this.onGoToTab,
+    this.loadBooks,
+    this.loadWords,
+  });
 
   final void Function(int index)? onGoToTab;
 
   final Future<List<LibraryBook>> Function()? loadBooks;
+
+  final Future<List<CapturedWord>> Function()? loadWords;
 
   @override
   State<DashboardTab> createState() => _DashboardTabState();
@@ -23,23 +31,32 @@ class DashboardTab extends StatefulWidget {
 
 class _DashboardTabState extends State<DashboardTab> {
   List<LibraryBook>? _books;
+  List<CapturedWord> _words = [];
 
   @override
   void initState() {
     super.initState();
     _reload();
     LibraryService.revision.addListener(_reload);
+    WordService.revision.addListener(_reload);
   }
 
   @override
   void dispose() {
     LibraryService.revision.removeListener(_reload);
+    WordService.revision.removeListener(_reload);
     super.dispose();
   }
 
   Future<void> _reload() async {
     final books = await (widget.loadBooks ?? LibraryService.load)();
-    if (mounted) setState(() => _books = books);
+    final words = await (widget.loadWords ?? WordService.load)();
+    if (mounted) {
+      setState(() {
+        _books = books;
+        _words = words;
+      });
+    }
   }
 
   Future<void> _logout() async {
@@ -73,7 +90,7 @@ class _DashboardTabState extends State<DashboardTab> {
     final scheme = Theme.of(context).colorScheme;
     final books = _books;
     final reading = (books == null || books.isEmpty) ? null : books.last;
-    final due = wordsDueToday.length;
+    final due = _words.where((w) => w.isDue).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -144,9 +161,9 @@ class _DashboardTabState extends State<DashboardTab> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _Tile(
-                    value: '${capturedWords.length}',
+                    value: '${_words.length}',
                     label:
-                        '${plural(capturedWords.length, 'słowo', 'słowa', 'słów')}'
+                        '${plural(_words.length, 'słowo', 'słowa', 'słów')}'
                         ' w słowniku',
                     icon: Icons.translate_outlined,
                     onTap: () => widget.onGoToTab?.call(3),

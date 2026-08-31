@@ -1,0 +1,120 @@
+enum WordState { fresh, learning, known }
+
+const knownAfterDays = 21.0;
+
+class CapturedWord {
+  const CapturedWord({
+    required this.word,
+    required this.sentence,
+    required this.addedAt,
+    required this.due,
+    this.translation,
+    this.partOfSpeech,
+    this.bookId,
+    this.bookTitle,
+    this.fsrsState = 1,
+    this.step = 0,
+    this.stability,
+    this.difficulty,
+    this.lastReview,
+    this.reps = 0,
+    this.lapses = 0,
+  });
+
+  final String word;
+  final String sentence;
+  final String? translation;
+  final String? partOfSpeech;
+  final String? bookId;
+  final String? bookTitle;
+  final DateTime addedAt;
+  final DateTime due;
+  final int fsrsState;
+  final int step;
+  final double? stability;
+  final double? difficulty;
+  final DateTime? lastReview;
+  final int reps;
+  final int lapses;
+
+  String get key => word.toLowerCase();
+
+  bool get isDue => !due.isAfter(DateTime.now());
+
+  WordState get state {
+    final s = stability;
+    if (s == null || reps == 0) return WordState.fresh;
+    return s >= knownAfterDays ? WordState.known : WordState.learning;
+  }
+
+  int get daysUntilDue {
+    final hours = due.difference(DateTime.now()).inHours;
+    return hours <= 0 ? 0 : (hours / 24).ceil();
+  }
+
+  CapturedWord copyWith({
+    String? translation,
+    String? partOfSpeech,
+    DateTime? due,
+    int? fsrsState,
+    int? step,
+    double? stability,
+    double? difficulty,
+    DateTime? lastReview,
+    int? reps,
+    int? lapses,
+  }) => CapturedWord(
+    word: word,
+    sentence: sentence,
+    translation: translation ?? this.translation,
+    partOfSpeech: partOfSpeech ?? this.partOfSpeech,
+    bookId: bookId,
+    bookTitle: bookTitle,
+    addedAt: addedAt,
+    due: due ?? this.due,
+    fsrsState: fsrsState ?? this.fsrsState,
+    step: step ?? this.step,
+    stability: stability ?? this.stability,
+    difficulty: difficulty ?? this.difficulty,
+    lastReview: lastReview ?? this.lastReview,
+    reps: reps ?? this.reps,
+    lapses: lapses ?? this.lapses,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'word': word,
+    'sentence': sentence,
+    'translation': translation,
+    'partOfSpeech': partOfSpeech,
+    'bookId': bookId,
+    'bookTitle': bookTitle,
+    'addedAt': addedAt.toIso8601String(),
+    'due': due.toIso8601String(),
+    'fsrsState': fsrsState,
+    'step': step,
+    'stability': stability,
+    'difficulty': difficulty,
+    'lastReview': lastReview?.toIso8601String(),
+    'reps': reps,
+    'lapses': lapses,
+  };
+
+  factory CapturedWord.fromJson(Map<String, dynamic> json) => CapturedWord(
+    word: json['word'] as String,
+    sentence: json['sentence'] as String? ?? '',
+    translation: json['translation'] as String?,
+    partOfSpeech: json['partOfSpeech'] as String?,
+    bookId: json['bookId'] as String?,
+    bookTitle: json['bookTitle'] as String?,
+    addedAt:
+        DateTime.tryParse(json['addedAt'] as String? ?? '') ?? DateTime.now(),
+    due: DateTime.tryParse(json['due'] as String? ?? '') ?? DateTime.now(),
+    fsrsState: json['fsrsState'] as int? ?? 1,
+    step: json['step'] as int? ?? 0,
+    stability: (json['stability'] as num?)?.toDouble(),
+    difficulty: (json['difficulty'] as num?)?.toDouble(),
+    lastReview: DateTime.tryParse(json['lastReview'] as String? ?? ''),
+    reps: json['reps'] as int? ?? 0,
+    lapses: json['lapses'] as int? ?? 0,
+  );
+}
