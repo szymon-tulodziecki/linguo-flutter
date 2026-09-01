@@ -204,6 +204,11 @@ class _BookCard extends StatelessWidget {
   }
 }
 
+const _coverPalette = [coral, teal, sun, sky];
+
+Color coverColour(String title) =>
+    _coverPalette[title.hashCode.abs() % _coverPalette.length];
+
 class BookCover extends StatelessWidget {
   const BookCover({
     super.key,
@@ -246,8 +251,7 @@ class BookCover extends StatelessWidget {
       );
     }
 
-    const palette = [rubric, amber, moss, Color(0xFF3E5A78), Color(0xFF6B4A78)];
-    final color = palette[book.title.hashCode.abs() % palette.length];
+    final color = coverColour(book.title);
     final letter = book.title.trim().isEmpty
         ? '?'
         : book.title.trim().characters.first.toUpperCase();
