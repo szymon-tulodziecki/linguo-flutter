@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/empty_art.dart';
 import 'reader_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -269,7 +270,11 @@ class _EmptyShelf extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset('assets/icons/book.png', width: 96, height: 96),
+            const EmptyArt(
+              asset: 'assets/icons/book.png',
+              fallback: Icons.library_books_outlined,
+              size: 96,
+            ),
             const SizedBox(height: 20),
             const Text(
               'Półka jest pusta',

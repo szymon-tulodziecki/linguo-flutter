@@ -83,11 +83,7 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
                               builder: (_) => const ReviewSessionScreen(),
                             ),
                           ),
-                    icon: Image.asset(
-                      'assets/icons/icons8-restart-96.png',
-                      width: 20,
-                      height: 20,
-                    ),
+                    icon: const Icon(Icons.play_arrow),
                     label: const Text('Zacznij sesję'),
                   ),
                 ],
@@ -96,17 +92,17 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
           ),
           const SizedBox(height: 24),
           _StatRow(
-            asset: 'assets/icons/icons8-goal-96.png',
+            icon: Icons.fiber_new_outlined,
             label: 'Nowe',
             value: _count(WordState.fresh),
           ),
           _StatRow(
-            asset: 'assets/icons/icons8-graduation-cap-96.png',
+            icon: Icons.trending_up,
             label: 'W nauce',
             value: _count(WordState.learning),
           ),
           _StatRow(
-            asset: 'assets/icons/icons8-done-96.png',
+            icon: Icons.check_circle_outline,
             label: 'Opanowane',
             value: _count(WordState.known),
           ),
@@ -118,12 +114,12 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
 
 class _StatRow extends StatelessWidget {
   const _StatRow({
-    required this.asset,
+    required this.icon,
     required this.label,
     required this.value,
   });
 
-  final String asset;
+  final IconData icon;
   final String label;
   final int value;
 
@@ -133,7 +129,7 @@ class _StatRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Image.asset(asset, width: 30, height: 30),
+          Icon(icon, size: 24, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(width: 16),
           Expanded(child: Text(label, style: const TextStyle(fontSize: 16))),
           Text(

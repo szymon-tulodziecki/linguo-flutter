@@ -318,7 +318,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         appBar: AppBar(),
         body: _Message(
           icon: Icons.error_outline,
-          asset: 'error.png',
+          asset: 'assets/icons/error.png',
           title: 'Nie udało się otworzyć książki',
           detail: _error!,
         ),
@@ -337,7 +337,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         appBar: AppBar(),
         body: const _Message(
           icon: Icons.menu_book_outlined,
-          asset: 'empty-chapter.png',
+          asset: 'assets/icons/empty-chapter.png',
           title: 'Pusto w środku',
           detail: 'Nie znaleźliśmy tekstu w tym pliku EPUB.',
         ),

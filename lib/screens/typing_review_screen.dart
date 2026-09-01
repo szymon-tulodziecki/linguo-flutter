@@ -5,6 +5,7 @@ import '../data/captured_word.dart';
 import '../services/review_scheduler.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/empty_art.dart';
 
 class TypingReviewScreen extends StatefulWidget {
   const TypingReviewScreen({super.key, this.loadDue, this.title});
@@ -101,10 +102,10 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  'assets/icons/icons8-certificate-96.png',
-                  width: 72,
-                  height: 72,
+                const EmptyArt(
+                  asset: 'assets/icons/done.png',
+                  fallback: Icons.check_circle_outline,
+                  size: 76,
                 ),
                 const SizedBox(height: 20),
                 const Text(

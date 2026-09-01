@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/captured_word.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/empty_art.dart';
 import 'typing_review_screen.dart';
 
 class WordSet {
@@ -72,7 +73,10 @@ class _SetsScreenState extends State<SetsScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset('assets/icons/icons8-book-stack-96.png', width: 88, height: 88),
+                    const EmptyArt(
+                      asset: 'assets/icons/sets.png',
+                      fallback: Icons.folder_copy_outlined,
+                    ),
                     const SizedBox(height: 20),
                     const Text(
                       'Brak zestawów',

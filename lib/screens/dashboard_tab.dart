@@ -5,6 +5,7 @@ import '../services/library_service.dart';
 import '../theme/app_theme.dart';
 import 'library_screen.dart';
 import 'login_screen.dart';
+import '../widgets/empty_art.dart';
 import 'reader_screen.dart';
 import 'sets_screen.dart';
 import 'typing_review_screen.dart';
@@ -135,6 +136,7 @@ class _DashboardTabState extends State<DashboardTab> {
                     child: _FeatureCard(
                       illustration:
                           'assets/dashboard/wpisywanie.png',
+                      fallback: Icons.keyboard_alt_outlined,
                       title: 'Wpisz z pamięci',
                       subtitle: 'Powtórka z klawiatury',
                       tint: const Color(0xFF3E5A78),
@@ -151,6 +153,7 @@ class _DashboardTabState extends State<DashboardTab> {
                     child: _FeatureCard(
                       illustration:
                           'assets/dashboard/zestawy.png',
+                      fallback: Icons.folder_copy_outlined,
                       title: 'Zestawy',
                       subtitle: 'Słowa z każdej książki',
                       tint: moss,
@@ -365,6 +368,7 @@ class _FeatureCard extends StatelessWidget {
     required this.illustration,
     required this.title,
     required this.subtitle,
+    required this.fallback,
     required this.tint,
     required this.onTap,
   });
@@ -372,6 +376,7 @@ class _FeatureCard extends StatelessWidget {
   final String illustration;
   final String title;
   final String subtitle;
+  final IconData fallback;
   final Color tint;
   final VoidCallback onTap;
 
@@ -439,11 +444,10 @@ class _FeatureCard extends StatelessWidget {
                       ),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: Image.asset(
-                          illustration,
-                          height: 100,
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.medium,
+                        child: EmptyArt(
+                          asset: illustration,
+                          fallback: fallback,
+                          size: 96,
                         ),
                       ),
                     ],

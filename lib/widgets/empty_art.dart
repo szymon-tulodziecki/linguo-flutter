@@ -15,7 +15,7 @@ class EmptyArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      'assets/icons/$asset',
+      asset,
       width: size,
       height: size,
       errorBuilder: (context, _, _) => Icon(

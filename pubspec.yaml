@@ -69,8 +69,6 @@ flutter:
   assets:
     - .env
     - assets/logo/
-    - assets/dashboard/
-    - assets/icons/
 
   fonts:
     # Literata — designed for long-form reading on screen. Carries every piece
