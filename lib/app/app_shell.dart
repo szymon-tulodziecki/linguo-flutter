@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../data/captured_word.dart';
-import '../widgets/playful.dart';
 import '../data/library_book.dart';
 import '../screens/dashboard_tab.dart';
 import '../screens/dictionary_tab.dart';
 import '../screens/flashcards_tab.dart';
 import '../screens/library_screen.dart';
+import '../widgets/playful.dart';
+
+const _destinations = [
+  ('dashboard', 'Pulpit'),
+  ('read', 'Czytaj'),
+  ('tarot-cards', 'Fiszki'),
+  ('translator', 'Słownik'),
+];
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -48,25 +56,30 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _goTo,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            label: 'Pulpit',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            label: 'Czytaj',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.style_outlined),
-            label: 'Fiszki',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.translate_outlined),
-            label: 'Słownik',
-          ),
+        destinations: [
+          for (final (name, label) in _destinations)
+            NavigationDestination(
+              icon: Opacity(opacity: 0.4, child: _NavIcon(name)),
+              selectedIcon: _NavIcon(name),
+              label: label,
+            ),
         ],
       ),
+    );
+  }
+}
+
+class _NavIcon extends StatelessWidget {
+  const _NavIcon(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return SvgPicture.asset(
+      'assets/icons/icons8-$name-pulsar-gradient/icons8-$name-96.svg',
+      width: 28,
+      height: 28,
     );
   }
 }

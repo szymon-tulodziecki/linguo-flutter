@@ -50,15 +50,15 @@ void main() {
     await tester.pumpWidget(shell());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.menu_book_outlined));
+    await tester.tap(find.text('Czytaj').last);
     await tester.pumpAndSettle();
     expect(find.text('Moje książki'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.style_outlined).last);
+    await tester.tap(find.text('Fiszki').last);
     await tester.pumpAndSettle();
     expect(find.text('Zacznij sesję'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.translate_outlined).last);
+    await tester.tap(find.text('Słownik').last);
     await tester.pumpAndSettle();
     expect(find.text('Szukaj słowa'), findsOneWidget);
   });

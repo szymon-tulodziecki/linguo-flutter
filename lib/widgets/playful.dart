@@ -97,7 +97,12 @@ class Glass extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: corner,
-            border: Border.all(color: glassEdge, width: 1.5),
+            border: Border.all(
+              color: tint == null
+                  ? glassEdge
+                  : tint!.withValues(alpha: 0.28),
+              width: 1.5,
+            ),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -107,8 +112,8 @@ class Glass extends StatelessWidget {
                       Colors.white.withValues(alpha: 0.52),
                     ]
                   : [
-                      tint!.withValues(alpha: 0.30),
-                      Colors.white.withValues(alpha: 0.46),
+                      tint!.withValues(alpha: 0.34),
+                      tint!.withValues(alpha: 0.14),
                     ],
             ),
           ),

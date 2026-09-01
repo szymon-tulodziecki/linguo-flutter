@@ -401,31 +401,10 @@ class _FeatureCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Positioned(
-                  bottom: 4,
-                  child: Container(
-                    width: 84,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.all(
-                        Radius.elliptical(42, 7),
-                      ),
-                      gradient: RadialGradient(
-                        colors: [
-                          ink.withValues(alpha: 0.20),
-                          ink.withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: EmptyArt(
-                    asset: illustration,
-                    fallback: fallback,
-                    size: 88,
-                  ),
+                EmptyArt(
+                  asset: illustration,
+                  fallback: fallback,
+                  size: 88,
                 ),
               ],
             ),
