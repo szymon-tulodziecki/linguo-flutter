@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import '../app/app_shell.dart';
 import '../widgets/playful.dart';
 
@@ -60,12 +61,23 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: scheme.onSurface,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Czytaj po angielsku. Dotknij słowa,\nktórego nie znasz — wróci jako fiszka.',
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Catch your words',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                      color: coral,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Tap a word you don\'t know while you read.\nIt comes back until it sticks.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14.5,
                       height: 1.5,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -102,8 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Logowanie jest na razie pozorne — konta ruszą razem '
-                    'z synchronizacją w Supabase.',
+                    'Sign-in is a placeholder for now — accounts arrive with sync.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
