@@ -127,7 +127,29 @@ class LibraryService {
     books[i] = books[i].copyWith(
       lastChapter: chapter,
       chapterCount: chapterCount,
+      lastOpenedAt: DateTime.now(),
     );
     await _save(books);
+  }
+
+  static Future<void> markOpened(LibraryBook book) async {
+    final books = await load();
+    final i = books.indexWhere((b) => b.id == book.id);
+    if (i == -1) return;
+    books[i] = books[i].copyWith(lastOpenedAt: DateTime.now());
+    await _save(books);
+  }
+
+  static List<LibraryBook> byRecentlyRead(List<LibraryBook> books) {
+    final sorted = [...books];
+    sorted.sort((a, b) {
+      final at = a.lastOpenedAt;
+      final bt = b.lastOpenedAt;
+      if (at == null && bt == null) return b.id.compareTo(a.id);
+      if (at == null) return 1;
+      if (bt == null) return -1;
+      return bt.compareTo(at);
+    });
+    return sorted;
   }
 }

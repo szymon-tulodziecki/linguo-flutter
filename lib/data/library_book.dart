@@ -8,6 +8,7 @@ class LibraryBook {
     required this.chapterCount,
     this.coverName,
     this.lastChapter = 0,
+    this.lastOpenedAt,
   });
 
   final String id;
@@ -18,6 +19,7 @@ class LibraryBook {
   final String directory;
   final int chapterCount;
   final int lastChapter;
+  final DateTime? lastOpenedAt;
 
   String get filePath => '$directory/$fileName';
 
@@ -28,7 +30,11 @@ class LibraryBook {
     return (((lastChapter + 1) / chapterCount) * 100).clamp(0, 100).round();
   }
 
-  LibraryBook copyWith({int? lastChapter, int? chapterCount}) => LibraryBook(
+  LibraryBook copyWith({
+    int? lastChapter,
+    int? chapterCount,
+    DateTime? lastOpenedAt,
+  }) => LibraryBook(
     id: id,
     title: title,
     author: author,
@@ -37,6 +43,7 @@ class LibraryBook {
     directory: directory,
     chapterCount: chapterCount ?? this.chapterCount,
     lastChapter: lastChapter ?? this.lastChapter,
+    lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
   );
 
   Map<String, dynamic> toJson() => {
@@ -47,6 +54,7 @@ class LibraryBook {
     'coverName': coverName,
     'chapterCount': chapterCount,
     'lastChapter': lastChapter,
+    'lastOpenedAt': lastOpenedAt?.toIso8601String(),
   };
 
   factory LibraryBook.fromJson(Map<String, dynamic> json, String directory) =>
@@ -59,5 +67,6 @@ class LibraryBook {
         directory: directory,
         chapterCount: json['chapterCount'] as int,
         lastChapter: json['lastChapter'] as int? ?? 0,
+        lastOpenedAt: DateTime.tryParse(json['lastOpenedAt'] as String? ?? ''),
       );
 }
