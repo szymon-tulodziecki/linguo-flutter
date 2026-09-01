@@ -140,7 +140,7 @@ class _DashboardTabState extends State<DashboardTab> {
                       fallback: Icons.keyboard_alt_outlined,
                       title: 'Wpisz z pamięci',
                       subtitle: 'Powtórka z klawiatury',
-                      tint: const Color(0xFF3E5A78),
+                      tint: coral,
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -156,7 +156,7 @@ class _DashboardTabState extends State<DashboardTab> {
                       fallback: Icons.folder_copy_outlined,
                       title: 'Zestawy',
                       subtitle: 'Słowa z każdej książki',
-                      tint: moss,
+                      tint: teal,
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => const SetsScreen()),

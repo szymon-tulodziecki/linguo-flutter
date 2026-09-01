@@ -7,13 +7,14 @@ import '../screens/dashboard_tab.dart';
 import '../screens/dictionary_tab.dart';
 import '../screens/flashcards_tab.dart';
 import '../screens/library_screen.dart';
+import '../theme/app_theme.dart';
 import '../widgets/playful.dart';
 
 const _destinations = [
-  ('dashboard', 'Pulpit'),
-  ('read', 'Czytaj'),
-  ('tarot-cards', 'Fiszki'),
-  ('translator', 'Słownik'),
+  ('dashboard', 'Pulpit', coral),
+  ('read', 'Czytaj', teal),
+  ('tarot-cards', 'Fiszki', sun),
+  ('translator', 'Słownik', grape),
 ];
 
 class AppShell extends StatefulWidget {
@@ -53,17 +54,22 @@ class _AppShellState extends State<AppShell> {
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _goTo,
-        destinations: [
-          for (final (name, label) in _destinations)
-            NavigationDestination(
-              icon: Opacity(opacity: 0.4, child: _NavIcon(name)),
-              selectedIcon: _NavIcon(name),
-              label: label,
-            ),
-        ],
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          indicatorColor: _destinations[_index].$3.withValues(alpha: 0.22),
+        ),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: _goTo,
+          destinations: [
+            for (final (name, label, _) in _destinations)
+              NavigationDestination(
+                icon: Opacity(opacity: 0.4, child: _NavIcon(name)),
+                selectedIcon: _NavIcon(name),
+                label: label,
+              ),
+          ],
+        ),
       ),
     );
   }
