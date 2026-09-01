@@ -36,33 +36,33 @@ void main() {
   ) async {
     await tester.pumpWidget(app(const LoginScreen()));
 
-    expect(find.text('Zaloguj się'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Zaloguj się'));
+    await tester.ensureVisible(find.text('Sign in'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Zaloguj się'));
+    await tester.tap(find.text('Sign in'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump();
 
-    expect(find.text('Pulpit'), findsWidgets);
-    expect(find.text('Zaloguj się'), findsNothing);
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Sign in'), findsNothing);
   });
 
   testWidgets('bottom navigation reaches every section', (tester) async {
     await tester.pumpWidget(shell());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Czytaj').last);
+    await tester.tap(find.text('Library').last);
     await tester.pumpAndSettle();
-    expect(find.text('Moje książki'), findsOneWidget);
+    expect(find.text('Add EPUB'), findsWidgets);
 
-    await tester.tap(find.text('Fiszki').last);
+    await tester.tap(find.text('Flashcards').last);
     await tester.pumpAndSettle();
-    expect(find.text('Zacznij sesję'), findsOneWidget);
+    expect(find.text('Start session'), findsOneWidget);
 
-    await tester.tap(find.text('Słownik').last);
+    await tester.tap(find.text('Sets').last);
     await tester.pumpAndSettle();
-    expect(find.text('Szukaj słowa'), findsOneWidget);
+    expect(find.text('No sets yet'), findsOneWidget);
   });
 
   testWidgets('an empty shelf asks for a book instead of showing nothing', (
@@ -71,14 +71,14 @@ void main() {
     await tester.pumpWidget(shell(tab: 1));
     await tester.pumpAndSettle();
 
-    expect(find.text('Dodaj EPUB'), findsWidgets);
+    expect(find.text('Add EPUB'), findsWidgets);
   });
 
-  testWidgets('an empty dictionary says how words get there', (tester) async {
+  testWidgets('an empty sets tab says where sets come from', (tester) async {
     await tester.pumpWidget(shell(tab: 3));
     await tester.pumpAndSettle();
 
-    expect(find.text('Słownik jest pusty'), findsOneWidget);
+    expect(find.text('No sets yet'), findsOneWidget);
   });
 
   testWidgets('review session reveals the translation before grading', (
@@ -89,19 +89,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Wiem'), findsNothing);
+    expect(find.text('Knew it'), findsNothing);
 
-    await tester.tap(find.text('Pokaż tłumaczenie'));
+    await tester.tap(find.text('Show translation'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Wiem'), findsOneWidget);
-    expect(find.text('Nie wiem'), findsOneWidget);
+    expect(find.text('Knew it'), findsOneWidget);
+    expect(find.text("Didn't know"), findsOneWidget);
   });
 
   testWidgets('a session with nothing due does not crash', (tester) async {
     await tester.pumpWidget(app(ReviewSessionScreen(loadDue: noWords)));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nic na dziś'), findsOneWidget);
+    expect(find.text('Nothing due'), findsOneWidget);
   });
 }

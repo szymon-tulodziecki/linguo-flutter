@@ -97,20 +97,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _password,
                     obscureText: true,
                     decoration: const InputDecoration(
-                      labelText: 'Hasło',
+                      labelText: 'Password',
                       prefixIcon: Icon(Icons.lock_outline),
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 24),
                   ChunkyButton(
-                    label: _busy ? 'Chwileczkę…' : 'Zaloguj się',
+                    label: _busy ? 'One moment…' : 'Sign in',
                     onPressed: _busy ? null : _enter,
                   ),
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: _busy ? null : _enter,
-                    child: const Text('Wejdź bez konta'),
+                    child: const Text('Continue without an account'),
                   ),
                   const SizedBox(height: 12),
                   Text(

@@ -32,9 +32,7 @@ class Glass extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: corner,
             border: Border.all(
-              color: tint == null
-                  ? glassEdge
-                  : tint!.withValues(alpha: 0.28),
+              color: tint == null ? glassEdge : tint!.withValues(alpha: 0.28),
               width: 1.5,
             ),
             gradient: LinearGradient(

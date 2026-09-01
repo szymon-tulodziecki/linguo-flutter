@@ -8,7 +8,6 @@ import 'login_screen.dart';
 import '../widgets/empty_art.dart';
 import '../widgets/playful.dart';
 import 'reader_screen.dart';
-import 'sets_screen.dart';
 import 'typing_review_screen.dart';
 
 const _recentLimit = 6;
@@ -59,16 +58,16 @@ class _DashboardTabState extends State<DashboardTab> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Wylogować się?'),
-        content: const Text('Książki i słowa zostaną na urządzeniu.'),
+        title: const Text('Sign out?'),
+        content: const Text('Books and words stay on this device.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Anuluj'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Wyloguj'),
+            child: const Text('Sign out'),
           ),
         ],
       ),
@@ -92,7 +91,7 @@ class _DashboardTabState extends State<DashboardTab> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Pulpit'),
+        title: const Text('Home'),
         actions: [_AccountMenu(onLogout: _logout)],
       ),
       body: RefreshIndicator(
@@ -103,7 +102,7 @@ class _DashboardTabState extends State<DashboardTab> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
-                'Cześć',
+                'Hi',
                 style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant),
               ),
             ),
@@ -124,7 +123,7 @@ class _DashboardTabState extends State<DashboardTab> {
             else ...[
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
-                child: _SectionLabel('Wróć do czytania'),
+                child: _SectionLabel('Continue reading'),
               ),
               const SizedBox(height: 12),
               _RecentShelf(books: recent, onOpen: _open),
@@ -136,10 +135,23 @@ class _DashboardTabState extends State<DashboardTab> {
                 children: [
                   Expanded(
                     child: _FeatureCard(
+                      illustration: 'assets/icons/icons8-read-pulsar-gradient/icons8-read-144.svg',
+                      fallback: Icons.menu_book_outlined,
+                      title: 'Read',
+                      subtitle: 'Pick up where you left off',
+                      tint: teal,
+                      onTap: recent.isEmpty
+                          ? () => widget.onGoToTab?.call(1)
+                          : () => _open(recent.first),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _FeatureCard(
                       illustration: 'assets/icons/icons8-keyboard-pulsar-gradient/icons8-keyboard-144.svg',
                       fallback: Icons.keyboard_alt_outlined,
-                      title: 'Wpisz z pamięci',
-                      subtitle: 'Powtórka z klawiatury',
+                      title: 'Type it out',
+                      subtitle: 'Write each word from memory',
                       tint: coral,
                       onTap: () => Navigator.push(
                         context,
@@ -149,18 +161,33 @@ class _DashboardTabState extends State<DashboardTab> {
                       ),
                     ),
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _FeatureCard(
+                      illustration: 'assets/icons/icons8-tarot-cards-pulsar-gradient/icons8-tarot-cards-144.svg',
+                      fallback: Icons.style_outlined,
+                      title: 'Flashcards',
+                      subtitle: 'Recognise, then recall',
+                      tint: sun,
+                      onTap: () => widget.onGoToTab?.call(2),
+                    ),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _FeatureCard(
                       illustration: 'assets/icons/icons8-folder-pulsar-gradient/icons8-folder-144.svg',
                       fallback: Icons.folder_copy_outlined,
-                      title: 'Zestawy',
-                      subtitle: 'Słowa z każdej książki',
-                      tint: teal,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const SetsScreen()),
-                      ),
+                      title: 'Sets',
+                      subtitle: 'One per book',
+                      tint: grape,
+                      onTap: () => widget.onGoToTab?.call(3),
                     ),
                   ),
                 ],
@@ -183,13 +210,13 @@ class _AccountMenu extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 12),
       child: PopupMenuButton<String>(
-        tooltip: 'Konto',
+        tooltip: 'Account',
         offset: const Offset(0, 48),
         onSelected: (value) {
           if (value == 'logout') onLogout();
           if (value == 'settings') {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Ustawienia dodamy później.')),
+              const SnackBar(content: Text('Settings come later.')),
             );
           }
         },
@@ -198,7 +225,7 @@ class _AccountMenu extends StatelessWidget {
             value: 'settings',
             child: ListTile(
               leading: Icon(Icons.settings_outlined),
-              title: Text('Ustawienia'),
+              title: Text('Settings'),
               contentPadding: EdgeInsets.zero,
             ),
           ),
@@ -206,16 +233,17 @@ class _AccountMenu extends StatelessWidget {
             value: 'logout',
             child: ListTile(
               leading: Icon(Icons.logout),
-              title: Text('Wyloguj'),
+              title: Text('Sign out'),
               contentPadding: EdgeInsets.zero,
             ),
           ),
         ],
         child: const EmptyArt(
-          asset: 'assets/icons/icons8-test-account-pulsar-gradient/'
+          asset:
+              'assets/icons/icons8-test-account-pulsar-gradient/'
               'icons8-test-account-96.svg',
           fallback: Icons.account_circle_outlined,
-          size: 34,
+          size: 42,
         ),
       ),
     );
@@ -336,16 +364,16 @@ class _StartCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Zacznij od książki',
+            'Start with a book',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 6),
           Text(
-            'Bez niej nie ma czego łapać.',
+            'Nothing to catch without one.',
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
-          ChunkyButton(label: 'Dodaj EPUB', icon: Icons.add, onPressed: onAdd),
+          ChunkyButton(label: 'Add EPUB', icon: Icons.add, onPressed: onAdd),
         ],
       ),
     );
@@ -395,11 +423,7 @@ class _FeatureCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                EmptyArt(
-                  asset: illustration,
-                  fallback: fallback,
-                  size: 88,
-                ),
+                EmptyArt(asset: illustration, fallback: fallback, size: 88),
               ],
             ),
           ),

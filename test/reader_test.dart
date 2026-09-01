@@ -102,9 +102,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining(RegExp(r'^\d+ / \d+$')), findsOneWidget);
-    expect(find.text('Rozdział 1 z 1'), findsOneWidget);
-    expect(find.text('Dalej'), findsNothing);
-    expect(find.text('Wstecz'), findsNothing);
+    expect(find.text('Chapter 1 of 1'), findsOneWidget);
+    expect(find.text('Next'), findsNothing);
+    expect(find.text('Back'), findsNothing);
   });
 
   testWidgets('the chapter is paged, not scrolled', (tester) async {

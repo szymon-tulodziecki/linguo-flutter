@@ -37,11 +37,11 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'boat');
-    await tester.tap(find.text('Sprawdź'));
+    await tester.tap(find.text('Check'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Poprawnie: skiff'), findsOneWidget);
-    expect(find.text('Dalej'), findsOneWidget);
+    expect(find.text('It was: skiff'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
   });
 
   testWidgets('a correct answer does not reveal a correction', (tester) async {
@@ -49,17 +49,17 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), '  SKIFF ');
-    await tester.tap(find.text('Sprawdź'));
+    await tester.tap(find.text('Check'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Poprawnie:'), findsNothing);
-    expect(find.text('Dalej'), findsOneWidget);
+    expect(find.textContaining('It was:'), findsNothing);
+    expect(find.text('Next'), findsOneWidget);
   });
 
   testWidgets('an empty queue does not crash', (tester) async {
     await tester.pumpWidget(screen([]));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nic na dziś'), findsOneWidget);
+    expect(find.text('Nothing due'), findsOneWidget);
   });
 }

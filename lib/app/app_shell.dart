@@ -4,16 +4,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../screens/dashboard_tab.dart';
-import '../screens/dictionary_tab.dart';
 import '../screens/flashcards_tab.dart';
+import '../screens/sets_screen.dart';
 import '../screens/library_screen.dart';
 import '../theme/app_theme.dart';
 
 const _destinations = [
-  ('dashboard', 'Pulpit', coral),
-  ('read', 'Czytaj', teal),
-  ('tarot-cards', 'Fiszki', sun),
-  ('translator', 'Słownik', grape),
+  ('dashboard', 'Home', coral),
+  ('read', 'Library', teal),
+  ('tarot-cards', 'Flashcards', sun),
+  ('folder', 'Sets', grape),
 ];
 
 class AppShell extends StatefulWidget {
@@ -48,7 +48,7 @@ class _AppShellState extends State<AppShell> {
           DashboardTab(onGoToTab: _goTo, loadBooks: widget.loadBooks),
           LibraryScreen(loadBooks: widget.loadBooks),
           FlashcardsTab(loadWords: widget.loadWords),
-          DictionaryTab(loadWords: widget.loadWords),
+          SetsScreen(loadWords: widget.loadWords),
         ],
       ),
       bottomNavigationBar: NavigationBarTheme(
@@ -81,8 +81,8 @@ class _NavIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return SvgPicture.asset(
       'assets/icons/icons8-$name-pulsar-gradient/icons8-$name-96.svg',
-      width: 28,
-      height: 28,
+      width: 32,
+      height: 32,
     );
   }
 }

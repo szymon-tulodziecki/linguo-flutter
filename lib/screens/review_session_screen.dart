@@ -42,7 +42,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     if (_index + 1 >= queue.length) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Powtórzone: ${_done + 1}.')));
+          .showSnackBar(SnackBar(content: Text('Reviewed ${_done + 1}.')));
       return;
     }
 
@@ -60,7 +60,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
     if (queue == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Powtórka')),
+        appBar: AppBar(title: const Text('Flashcards')),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -71,10 +71,10 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${_index + 1} z ${queue.length}'),
+        title: Text('${_index + 1} of ${queue.length}'),
         leading: IconButton(
           icon: const Icon(Icons.close),
-          tooltip: 'Zakończ sesję',
+          tooltip: 'End session',
           onPressed: () => Navigator.pop(context),
         ),
         bottom: PreferredSize(
@@ -118,7 +118,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
                       const SizedBox(height: 32),
                       if (_revealed)
                         Text(
-                          card.translation ?? 'bez tłumaczenia',
+                          card.translation ?? 'no translation yet',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 20,
@@ -134,7 +134,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
             if (!_revealed)
               FilledButton(
                 onPressed: () => setState(() => _revealed = true),
-                child: const Text('Pokaż tłumaczenie'),
+                child: const Text('Show translation'),
               )
             else
               Row(
@@ -145,14 +145,14 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
                         minimumSize: const Size(0, 52),
                       ),
                       onPressed: () => _answer(false),
-                      child: const Text('Nie wiem'),
+                      child: const Text("Didn't know"),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
                       onPressed: () => _answer(true),
-                      child: const Text('Wiem'),
+                      child: const Text('Knew it'),
                     ),
                   ),
                 ],
@@ -192,7 +192,7 @@ class _NothingDue extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Powtórka')),
+      appBar: AppBar(title: const Text('Flashcards')),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
@@ -206,12 +206,12 @@ class _NothingDue extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               const Text(
-                'Nic na dziś',
+                'Nothing due',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               Text(
-                'Wszystkie słowa są powtórzone. Wróć po nowe podczas czytania.',
+                'Everything is reviewed. Catch more while you read.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: scheme.onSurfaceVariant, height: 1.5),
               ),

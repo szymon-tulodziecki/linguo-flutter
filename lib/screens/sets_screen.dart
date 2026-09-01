@@ -47,7 +47,7 @@ class _SetsScreenState extends State<SetsScreen> {
     final words = await (widget.loadWords ?? WordService.load)();
     final grouped = <String, List<CapturedWord>>{};
     for (final w in words) {
-      grouped.putIfAbsent(w.bookTitle ?? 'Bez książki', () => []).add(w);
+      grouped.putIfAbsent(w.bookTitle ?? 'No book', () => []).add(w);
     }
 
     final sets =
@@ -65,7 +65,8 @@ class _SetsScreenState extends State<SetsScreen> {
     final sets = _sets;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Zestawy')),
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(title: const Text('Sets')),
       body: sets == null
           ? const Center(child: CircularProgressIndicator())
           : sets.isEmpty
@@ -81,7 +82,7 @@ class _SetsScreenState extends State<SetsScreen> {
                     ),
                     const SizedBox(height: 20),
                     const Text(
-                      'Brak zestawów',
+                      'No sets yet',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
@@ -89,8 +90,7 @@ class _SetsScreenState extends State<SetsScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Każda książka, z której złapiesz słowa, staje się '
-                      'osobnym zestawem.',
+                      'Every book you catch words from becomes its own set.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: scheme.onSurfaceVariant,
@@ -148,13 +148,13 @@ class _SetCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '${set.words.length} słów · ${set.known} opanowanych'
-            '${set.due > 0 ? ' · ${set.due} na dziś' : ''}',
+            '${set.words.length} words · ${set.known} learned'
+            '${set.due > 0 ? ' · ${set.due} due' : ''}',
             style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 14),
           ChunkyButton(
-            label: set.due == 0 ? 'Nic na dziś' : 'Powtórz ${set.due}',
+            label: set.due == 0 ? 'Nothing due' : 'Review ${set.due}',
             icon: Icons.keyboard,
             color: teal,
             onPressed: set.due == 0

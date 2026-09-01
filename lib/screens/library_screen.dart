@@ -57,26 +57,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text('Dodano „${result.book!.title}".')));
+    ).showSnackBar(SnackBar(content: Text('Added "${result.book!.title}".')));
   }
 
   Future<void> _confirmRemove(LibraryBook book) async {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Usunąć książkę?'),
+        title: const Text('Remove this book?'),
         content: Text(
-          '„${book.title}" zniknie z półki razem z postępem czytania. '
-          'Zapisane słowa zostaną.',
+          '"${book.title}" leaves the shelf with its reading progress. '
+          'Saved words stay.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Anuluj'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Usuń'),
+            child: const Text('Remove'),
           ),
         ],
       ),
@@ -93,7 +93,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Moje książki')),
+      appBar: AppBar(title: const Text('Library')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _importing ? null : _import,
         icon: _importing
@@ -103,7 +103,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.add),
-        label: Text(_importing ? 'Wczytuję…' : 'Dodaj EPUB'),
+        label: Text(_importing ? 'Loading…' : 'Add EPUB'),
       ),
       body: switch (books) {
         null => const Center(child: CircularProgressIndicator()),
@@ -185,9 +185,9 @@ class _BookCard extends StatelessWidget {
                     const SizedBox(height: 10),
                     Text(
                       book.lastChapter == 0
-                          ? '${book.chapterCount} rozdziałów'
-                          : '${book.percentRead}% · rozdział '
-                                '${book.lastChapter + 1} z ${book.chapterCount}',
+                          ? '${book.chapterCount} chapters'
+                          : '${book.percentRead}% · chapter '
+                                '${book.lastChapter + 1} of ${book.chapterCount}',
                       style: TextStyle(
                         fontSize: 12,
                         color: scheme.onSurfaceVariant,
@@ -277,12 +277,12 @@ class _EmptyShelf extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             const Text(
-              'Półka jest pusta',
+              'Your shelf is empty',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Dodaj pierwszy EPUB.',
+              'Add your first EPUB.',
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
           ],

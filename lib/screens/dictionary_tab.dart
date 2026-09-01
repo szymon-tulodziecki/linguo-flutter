@@ -53,13 +53,13 @@ class _DictionaryTabState extends State<DictionaryTab> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Słownik')),
+      appBar: AppBar(title: const Text('Words')),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
             child: SearchBar(
-              hintText: 'Szukaj słowa',
+              hintText: 'Search words',
               leading: const Icon(Icons.search),
               elevation: const WidgetStatePropertyAll(0),
               onChanged: (v) => setState(() => _query = v),
@@ -71,7 +71,7 @@ class _DictionaryTabState extends State<DictionaryTab> {
                 : all.isEmpty
                 ? const _NoWords()
                 : words.isEmpty
-                ? const Center(child: Text('Nic nie pasuje.'))
+                ? const Center(child: Text('Nothing matches.'))
                 : ListView.separated(
                     padding: const EdgeInsets.only(bottom: 24),
                     itemCount: words.length,
@@ -103,12 +103,12 @@ class _NoWords extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             const Text(
-              'Słownik jest pusty',
+              'No words yet',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Dotknij słowa podczas czytania, żeby je tu zapisać.',
+              'Tap a word while reading to keep it here.',
               textAlign: TextAlign.center,
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
@@ -136,8 +136,8 @@ class _WordTile extends StatelessWidget {
 
     final days = word.daysUntilDue;
     final due = switch (days) {
-      0 => 'dziś',
-      1 => 'jutro',
+      0 => 'today',
+      1 => 'tomorrow',
       _ => 'za $days dni',
     };
 
@@ -158,7 +158,7 @@ class _WordTile extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
-      subtitle: Text(word.translation ?? 'bez tłumaczenia'),
+      subtitle: Text(word.translation ?? 'no translation yet'),
       trailing: Text(
         due,
         style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
@@ -202,12 +202,12 @@ class _WordTile extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              word.translation ?? 'bez tłumaczenia',
+              word.translation ?? 'no translation yet',
               style: TextStyle(fontSize: 17, color: scheme.primary),
             ),
             const SizedBox(height: 20),
             Text(
-              word.bookTitle == null ? 'W ZDANIU' : 'W KSIĄŻCE',
+              word.bookTitle == null ? 'IN CONTEXT' : 'FROM',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -236,7 +236,7 @@ class _WordTile extends StatelessWidget {
                   await WordService.remove(word);
                 },
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Usuń ze słownika'),
+                label: const Text('Remove word'),
               ),
             ),
           ],

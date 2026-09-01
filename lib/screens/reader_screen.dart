@@ -320,7 +320,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         body: _Message(
           icon: Icons.error_outline,
           asset: 'assets/icons/error.png',
-          title: 'Nie udało się otworzyć książki',
+          title: 'Could not open this book',
           detail: _error!,
         ),
       );
@@ -339,8 +339,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
         body: const _Message(
           icon: Icons.menu_book_outlined,
           asset: 'assets/icons/empty-chapter.png',
-          title: 'Pusto w środku',
-          detail: 'Nie znaleźliśmy tekstu w tym pliku EPUB.',
+          title: 'Nothing inside',
+          detail: 'No text found in this EPUB.',
         ),
       );
     }
@@ -356,7 +356,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               top: MediaQuery.of(context).padding.top + 12,
               child: IconButton.filledTonal(
                 onPressed: _toggleFullscreen,
-                tooltip: 'Wyjdź z pełnego ekranu',
+                tooltip: 'Leave full screen',
                 icon: const Icon(Icons.fullscreen_exit),
               ),
             ),
@@ -384,7 +384,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     actions: [
       IconButton(
         onPressed: _toggleSelecting,
-        tooltip: _selecting ? 'Wyłącz zaznaczanie' : 'Włącz zaznaczanie słów',
+        tooltip: _selecting ? 'Stop catching words' : 'Catch words',
         icon: const Icon(Icons.text_fields),
         style: IconButton.styleFrom(
           backgroundColor: _selecting ? rubric.withValues(alpha: 0.16) : null,
@@ -393,7 +393,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       ),
       IconButton(
         onPressed: _toggleFullscreen,
-        tooltip: 'Pełny ekran',
+        tooltip: 'Full screen',
         icon: const Icon(Icons.fullscreen),
       ),
     ],
@@ -412,7 +412,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         _repaginate(chapter, size, style);
 
         if (_pages.isEmpty) {
-          return const Center(child: Text('Ten rozdział jest pusty.'));
+          return const Center(child: Text('This chapter is empty.'));
         }
 
         return NotificationListener<OverscrollNotification>(
@@ -481,8 +481,8 @@ class _ReaderBar extends StatelessWidget {
                 const Spacer(),
                 Text(
                   selecting
-                      ? 'Trzy dotknięcia zapisują i zdejmują słowo'
-                      : 'Rozdział ${chapter + 1} z $chapters',
+                      ? 'Three taps save or remove a word'
+                      : 'Chapter ${chapter + 1} of $chapters',
                   style: TextStyle(
                     fontSize: 12,
                     color: selecting ? rubric : scheme.onSurfaceVariant,

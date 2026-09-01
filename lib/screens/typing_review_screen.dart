@@ -24,7 +24,9 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
   List<CapturedWord>? _queue;
   int _index = 0;
   bool? _correct;
-  int _right = 0;
+  int _done = 0;
+  int _total = 0;
+  int _mistakes = 0;
 
   @override
   void initState() {
@@ -41,7 +43,12 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
 
   Future<void> _load() async {
     final due = await (widget.loadDue ?? WordService.due)();
-    if (mounted) setState(() => _queue = due);
+    if (mounted) {
+      setState(() {
+        _queue = [...due];
+        _total = due.length;
+      });
+    }
   }
 
   void _check() {
@@ -53,31 +60,46 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     final ok = typed == card.key;
     setState(() {
       _correct = ok;
-      if (ok) _right++;
+      if (!ok) _mistakes++;
     });
     HapticFeedback.lightImpact();
   }
 
   Future<void> _next() async {
     final queue = _queue!;
-    await WordService.update(
-      ReviewScheduler.grade(queue[_index], _correct ?? false),
-    );
+    final card = queue[_index];
+    final wasCorrect = _correct ?? false;
+
+    await WordService.update(ReviewScheduler.grade(card, wasCorrect));
     if (!mounted) return;
 
-    if (_index + 1 >= queue.length) {
+    setState(() {
+      if (wasCorrect) {
+        queue.removeAt(_index);
+        _done++;
+      } else {
+        queue.removeAt(_index);
+        queue.add(card);
+      }
+      if (_index >= queue.length) _index = 0;
+      _correct = null;
+      _input.clear();
+    });
+
+    if (queue.isEmpty) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Trafione $_right z ${queue.length}.')),
+        SnackBar(
+          content: Text(
+            _mistakes == 0
+                ? 'Whole set, first try.'
+                : 'Set complete — $_mistakes to fix along the way.',
+          ),
+        ),
       );
       return;
     }
 
-    setState(() {
-      _index++;
-      _correct = null;
-      _input.clear();
-    });
     _focus.requestFocus();
   }
 
@@ -88,14 +110,14 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
 
     if (queue == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.title ?? 'Wpisywanie')),
+        appBar: AppBar(title: Text(widget.title ?? 'Type it out')),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (queue.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.title ?? 'Wpisywanie')),
+        appBar: AppBar(title: Text(widget.title ?? 'Type it out')),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -109,12 +131,12 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'Nic na dziś',
+                  'Nothing due',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Złap nowe słowa podczas czytania.',
+                  'Catch new words while you read.',
                   style: TextStyle(color: scheme.onSurfaceVariant),
                 ),
               ],
@@ -128,16 +150,16 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${_index + 1} z ${queue.length}'),
+        title: Text('$_done / $_total'),
         leading: IconButton(
           icon: const Icon(Icons.close),
-          tooltip: 'Zakończ',
+          tooltip: 'End session',
           onPressed: () => Navigator.pop(context),
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(4),
           child: LinearProgressIndicator(
-            value: (_index + 1) / queue.length,
+            value: _total == 0 ? 0 : _done / _total,
             minHeight: 4,
           ),
         ),
@@ -153,7 +175,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'JAK TO BĘDZIE PO ANGIELSKU?',
+                      'WRITE THIS WORD',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -163,7 +185,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      card.translation ?? 'bez tłumaczenia',
+                      card.translation ?? 'no translation yet',
                       style: const TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w600,
@@ -201,7 +223,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                             : (_correct! ? moss : rubric),
                       ),
                       decoration: InputDecoration(
-                        hintText: 'wpisz słowo',
+                        hintText: 'type it',
                         border: const OutlineInputBorder(),
                         suffixIcon: _correct == null
                             ? null
@@ -214,7 +236,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                     if (_correct == false) ...[
                       const SizedBox(height: 14),
                       Text(
-                        'Poprawnie: ${card.word}',
+                        'It was: ${card.word}',
                         style: TextStyle(
                           fontFamily: bookFont,
                           fontSize: 18,
@@ -229,7 +251,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
             ),
             FilledButton(
               onPressed: _correct == null ? _check : _next,
-              child: Text(_correct == null ? 'Sprawdź' : 'Dalej'),
+              child: Text(_correct == null ? 'Check' : 'Next'),
             ),
           ],
         ),

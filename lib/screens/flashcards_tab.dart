@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../data/captured_word.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
-import '../utils/plural.dart';
 import '../widgets/playful.dart';
 import 'review_session_screen.dart';
 
@@ -45,7 +44,7 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Fiszki')),
+      appBar: AppBar(title: const Text('Flashcards')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
@@ -66,8 +65,7 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${plural(due.length, 'słowo czeka', 'słowa czekają', 'słów czeka')}'
-                  ' na powtórkę',
+                  due.length == 1 ? 'word due today' : 'words due today',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -76,7 +74,7 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
                 ),
                 const SizedBox(height: 20),
                 ChunkyButton(
-                  label: 'Zacznij sesję',
+                  label: 'Start session',
                   icon: Icons.play_arrow,
                   onPressed: due.isEmpty
                       ? null
@@ -93,17 +91,17 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
           const SizedBox(height: 24),
           _StatRow(
             icon: Icons.fiber_new_outlined,
-            label: 'Nowe',
+            label: 'New',
             value: _count(WordState.fresh),
           ),
           _StatRow(
             icon: Icons.trending_up,
-            label: 'W nauce',
+            label: 'Learning',
             value: _count(WordState.learning),
           ),
           _StatRow(
             icon: Icons.check_circle_outline,
-            label: 'Opanowane',
+            label: 'Known',
             value: _count(WordState.known),
           ),
         ],
