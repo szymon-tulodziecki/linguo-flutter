@@ -6,6 +6,8 @@ import '../theme/app_theme.dart';
 import 'library_screen.dart';
 import 'login_screen.dart';
 import 'reader_screen.dart';
+import 'sets_screen.dart';
+import 'typing_review_screen.dart';
 
 const _recentLimit = 6;
 
@@ -130,20 +132,32 @@ class _DashboardTabState extends State<DashboardTab> {
               child: Row(
                 children: [
                   Expanded(
-                    child: _Shortcut(
+                    child: _FeatureCard(
                       animation:
                           'assets/dashboard/experimental-memo-pad-and-pencil.gif',
-                      label: 'Fiszki',
-                      onTap: () => widget.onGoToTab?.call(2),
+                      title: 'Wpisz z pamięci',
+                      subtitle: 'Powtórka z klawiatury',
+                      tint: const Color(0xFF3E5A78),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const TypingReviewScreen(),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _Shortcut(
+                    child: _FeatureCard(
                       animation:
                           'assets/dashboard/3d-stickle-journal-with-stickers-and-attachments.gif',
-                      label: 'Słownik',
-                      onTap: () => widget.onGoToTab?.call(3),
+                      title: 'Zestawy',
+                      subtitle: 'Słowa z każdej książki',
+                      tint: moss,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SetsScreen()),
+                      ),
                     ),
                   ),
                 ],
@@ -346,42 +360,115 @@ class _StartCard extends StatelessWidget {
   }
 }
 
-class _Shortcut extends StatelessWidget {
-  const _Shortcut({
+class _FeatureCard extends StatelessWidget {
+  const _FeatureCard({
     required this.animation,
-    required this.label,
+    required this.title,
+    required this.subtitle,
+    required this.tint,
     required this.onTap,
   });
 
   final String animation;
-  final String label;
+  final String title;
+  final String subtitle;
+  final Color tint;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    final scheme = Theme.of(context).colorScheme;
+
+    return Material(
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          child: Column(
-            children: [
-              Image.asset(
-                animation,
-                height: 104,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.medium,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+        borderRadius: BorderRadius.circular(20),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: tint.withValues(alpha: 0.20)),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                tint.withValues(alpha: 0.20),
+                tint.withValues(alpha: 0.05),
+              ],
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 116,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 118,
+                        height: 118,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              tint.withValues(alpha: 0.28),
+                              tint.withValues(alpha: 0),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 2,
+                        child: Container(
+                          width: 92,
+                          height: 16,
+                          decoration: BoxDecoration(
+                            borderRadius: const BorderRadius.all(
+                              Radius.elliptical(46, 8),
+                            ),
+                            gradient: RadialGradient(
+                              colors: [
+                                ink.withValues(alpha: 0.22),
+                                ink.withValues(alpha: 0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Image.asset(
+                          animation,
+                          height: 100,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 10),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
