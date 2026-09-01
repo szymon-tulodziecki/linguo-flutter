@@ -111,7 +111,7 @@ class _DashboardTabState extends State<DashboardTab> {
               child: Text(
                 'Hi Szymon!',
                 style: TextStyle(
-                  fontSize: 26,
+                  fontSize: 21,
                   fontWeight: FontWeight.w800,
                   color: scheme.onSurface,
                 ),
@@ -290,13 +290,6 @@ class _ContinueBanner extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
                   color: fallback,
-                  boxShadow: [
-                    BoxShadow(
-                      color: fallback.withValues(alpha: 0.34),
-                      blurRadius: 24,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(24),
