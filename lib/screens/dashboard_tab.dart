@@ -275,8 +275,8 @@ class _ContinueBanner extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth > 620;
-        final panelHeight = wide ? 200.0 : 176.0;
-        final coverHeight = panelHeight + (wide ? 68.0 : 48.0);
+        final panelHeight = wide ? 218.0 : 196.0;
+        final coverHeight = panelHeight + (wide ? 72.0 : 52.0);
 
         return SizedBox(
           height: coverHeight,
