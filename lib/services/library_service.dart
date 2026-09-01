@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../data/library_book.dart';
 import 'book_content.dart';
+import 'cover_reader.dart';
 
 class ImportResult {
   const ImportResult({this.book, this.cancelled = false, this.error});
@@ -75,7 +76,7 @@ class LibraryService {
       await File('${dir.path}/$fileName').writeAsBytes(bytes);
 
       String? coverName;
-      final cover = epub.CoverImage;
+      final cover = CoverReader.find(epub);
       if (cover != null) {
         coverName = '$id.png';
         await File('${dir.path}/$coverName').writeAsBytes(img.encodePng(cover));

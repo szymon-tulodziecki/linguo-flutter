@@ -286,7 +286,7 @@ class _RecentShelf extends StatelessWidget {
     const gap = 14.0;
     const sidePadding = 20.0;
     final width = MediaQuery.of(context).size.width;
-    final itemWidth = (width - sidePadding * 2 - gap * 2) / 3;
+    final itemWidth = ((width - sidePadding * 2 - gap * 2) / 3).clamp(96.0, 132.0);
 
     return SizedBox(
       height: itemWidth * 1.45 + 76,
