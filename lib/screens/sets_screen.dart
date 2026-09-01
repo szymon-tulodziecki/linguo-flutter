@@ -76,7 +76,7 @@ class _SetsScreenState extends State<SetsScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const EmptyArt(
-                      asset: 'assets/icons/sets.png',
+                      asset: 'assets/icons/icons8-folder-pulsar-gradient/icons8-folder-144.svg',
                       fallback: Icons.folder_copy_outlined,
                     ),
                     const SizedBox(height: 20),

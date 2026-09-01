@@ -98,7 +98,7 @@ class _NoWords extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const EmptyArt(
-              asset: 'assets/icons/dictionary.png',
+              asset: 'assets/icons/icons8-translator-pulsar-gradient/icons8-translator-144.svg',
               fallback: Icons.translate_outlined,
             ),
             const SizedBox(height: 20),

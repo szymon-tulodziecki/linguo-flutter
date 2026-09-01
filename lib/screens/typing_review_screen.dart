@@ -103,7 +103,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const EmptyArt(
-                  asset: 'assets/icons/done.png',
+                  asset: 'assets/icons/icons8-keyboard-pulsar-gradient/icons8-keyboard-144.svg',
                   fallback: Icons.check_circle_outline,
                   size: 76,
                 ),

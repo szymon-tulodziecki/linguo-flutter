@@ -136,7 +136,7 @@ class _DashboardTabState extends State<DashboardTab> {
                 children: [
                   Expanded(
                     child: _FeatureCard(
-                      illustration: 'assets/dashboard/wpisywanie.png',
+                      illustration: 'assets/icons/icons8-keyboard-pulsar-gradient/icons8-keyboard-144.svg',
                       fallback: Icons.keyboard_alt_outlined,
                       title: 'Wpisz z pamięci',
                       subtitle: 'Powtórka z klawiatury',
@@ -152,7 +152,7 @@ class _DashboardTabState extends State<DashboardTab> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _FeatureCard(
-                      illustration: 'assets/dashboard/zestawy.png',
+                      illustration: 'assets/icons/icons8-folder-pulsar-gradient/icons8-folder-144.svg',
                       fallback: Icons.folder_copy_outlined,
                       title: 'Zestawy',
                       subtitle: 'Słowa z każdej książki',

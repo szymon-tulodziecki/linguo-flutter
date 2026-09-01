@@ -271,7 +271,7 @@ class _EmptyShelf extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const EmptyArt(
-              asset: 'assets/icons/book.png',
+              asset: 'assets/icons/icons8-read-pulsar-gradient/icons8-read-144.svg',
               fallback: Icons.library_books_outlined,
               size: 96,
             ),

@@ -200,7 +200,7 @@ class _NothingDue extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const EmptyArt(
-                asset: 'assets/icons/done.png',
+                asset: 'assets/icons/icons8-tarot-cards-pulsar-gradient/icons8-tarot-cards-144.svg',
                 fallback: Icons.check_circle_outline,
                 size: 76,
               ),

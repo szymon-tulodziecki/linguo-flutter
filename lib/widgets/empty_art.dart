@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class EmptyArt extends StatelessWidget {
   const EmptyArt({
@@ -14,6 +15,15 @@ class EmptyArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (asset.endsWith('.svg')) {
+      return SvgPicture.asset(
+        asset,
+        width: size,
+        height: size,
+        placeholderBuilder: (_) => SizedBox(width: size, height: size),
+      );
+    }
+
     return Image.asset(
       asset,
       width: size,
