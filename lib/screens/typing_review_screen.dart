@@ -69,24 +69,13 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     final queue = _queue!;
     final card = queue[_index];
     final wasCorrect = _correct ?? false;
+    final graded = ReviewScheduler.grade(card, wasCorrect);
 
-    await WordService.update(ReviewScheduler.grade(card, wasCorrect));
+    await WordService.update(graded);
     if (!mounted) return;
 
-    setState(() {
-      if (wasCorrect) {
-        queue.removeAt(_index);
-        _done++;
-      } else {
-        queue.removeAt(_index);
-        queue.add(card);
-      }
-      if (_index >= queue.length) _index = 0;
-      _correct = null;
-      _input.clear();
-    });
-
-    if (queue.isEmpty) {
+    final last = wasCorrect && queue.length == 1;
+    if (last) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -99,6 +88,18 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
       );
       return;
     }
+
+    setState(() {
+      queue.removeAt(_index);
+      if (wasCorrect) {
+        _done++;
+      } else {
+        queue.add(graded);
+      }
+      if (_index >= queue.length) _index = 0;
+      _correct = null;
+      _input.clear();
+    });
 
     _focus.requestFocus();
   }
