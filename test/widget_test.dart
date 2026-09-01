@@ -38,6 +38,8 @@ void main() {
 
     expect(find.text('Zaloguj się'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Zaloguj się'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Zaloguj się'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump();

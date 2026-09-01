@@ -46,10 +46,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   Image.asset(
                     'assets/logo/logo.png',
-                    height: 150,
+                    height: 230,
                     fit: BoxFit.contain,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 4),
                   Text(
                     'Linguo',
                     textAlign: TextAlign.center,
