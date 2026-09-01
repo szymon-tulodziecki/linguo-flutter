@@ -85,7 +85,6 @@ class _DashboardTabState extends State<DashboardTab> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final books = _books;
     final recent = books == null
         ? <LibraryBook>[]
@@ -93,118 +92,111 @@ class _DashboardTabState extends State<DashboardTab> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        titleSpacing: 0,
-        toolbarHeight: 64,
-        title: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: _reload,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
             children: [
-              _AccountMenu(onLogout: _logout),
-              const SizedBox(width: 12),
-              Text(
-                'Hi Szymon!',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  color: scheme.onSurface,
+              if (recent.isEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
+                  child: _Greeting(onLogout: _logout),
+                ),
+              ],
+              if (recent.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _StartCard(
+                    onAdd: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LibraryScreen(),
+                        ),
+                      );
+                      await _reload();
+                    },
+                  ),
+                )
+              else ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _ContinueBanner(
+                    book: recent.first,
+                    onOpen: _open,
+                    header: _Greeting(onLogout: _logout),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 28),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _FeatureCard(
+                        illustration: 'assets/icons/icons8-read-pulsar-gradient/icons8-read-144.svg',
+                        fallback: Icons.menu_book_outlined,
+                        title: 'Read',
+                        subtitle: 'Pick up where you left off',
+                        tint: teal,
+                        onTap: recent.isEmpty
+                            ? () => widget.onGoToTab?.call(1)
+                            : () => _open(recent.first),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _FeatureCard(
+                        illustration: 'assets/icons/icons8-keyboard-pulsar-gradient/icons8-keyboard-144.svg',
+                        fallback: Icons.keyboard_alt_outlined,
+                        title: 'Type it out',
+                        subtitle: 'Write each word from memory',
+                        tint: coral,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const TypingReviewScreen(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _FeatureCard(
+                        illustration: 'assets/icons/icons8-tarot-cards-pulsar-gradient/icons8-tarot-cards-144.svg',
+                        fallback: Icons.style_outlined,
+                        title: 'Flashcards',
+                        subtitle: 'Recognise, then recall',
+                        tint: sun,
+                        onTap: () => widget.onGoToTab?.call(2),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _FeatureCard(
+                        illustration: 'assets/icons/icons8-folder-pulsar-gradient/icons8-folder-144.svg',
+                        fallback: Icons.folder_copy_outlined,
+                        title: 'Sets',
+                        subtitle: 'One per book',
+                        tint: sky,
+                        onTap: () => widget.onGoToTab?.call(3),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
-      ),
-      body: RefreshIndicator(
-        onRefresh: _reload,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
-          children: [
-            if (recent.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _StartCard(
-                  onAdd: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const LibraryScreen()),
-                    );
-                    await _reload();
-                  },
-                ),
-              )
-            else ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _ContinueBanner(book: recent.first, onOpen: _open),
-              ),
-            ],
-            const SizedBox(height: 28),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _FeatureCard(
-                      illustration: 'assets/icons/icons8-read-pulsar-gradient/icons8-read-144.svg',
-                      fallback: Icons.menu_book_outlined,
-                      title: 'Read',
-                      subtitle: 'Pick up where you left off',
-                      tint: teal,
-                      onTap: recent.isEmpty
-                          ? () => widget.onGoToTab?.call(1)
-                          : () => _open(recent.first),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _FeatureCard(
-                      illustration: 'assets/icons/icons8-keyboard-pulsar-gradient/icons8-keyboard-144.svg',
-                      fallback: Icons.keyboard_alt_outlined,
-                      title: 'Type it out',
-                      subtitle: 'Write each word from memory',
-                      tint: coral,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const TypingReviewScreen(),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _FeatureCard(
-                      illustration: 'assets/icons/icons8-tarot-cards-pulsar-gradient/icons8-tarot-cards-144.svg',
-                      fallback: Icons.style_outlined,
-                      title: 'Flashcards',
-                      subtitle: 'Recognise, then recall',
-                      tint: sun,
-                      onTap: () => widget.onGoToTab?.call(2),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _FeatureCard(
-                      illustration: 'assets/icons/icons8-folder-pulsar-gradient/icons8-folder-144.svg',
-                      fallback: Icons.folder_copy_outlined,
-                      title: 'Sets',
-                      subtitle: 'One per book',
-                      tint: sky,
-                      onTap: () => widget.onGoToTab?.call(3),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -262,10 +254,15 @@ class _AccountMenu extends StatelessWidget {
 }
 
 class _ContinueBanner extends StatelessWidget {
-  const _ContinueBanner({required this.book, required this.onOpen});
+  const _ContinueBanner({
+    required this.book,
+    required this.onOpen,
+    required this.header,
+  });
 
   final LibraryBook book;
   final Future<void> Function(LibraryBook book) onOpen;
+  final Widget header;
 
   @override
   Widget build(BuildContext context) {
@@ -279,16 +276,18 @@ class _ContinueBanner extends StatelessWidget {
       builder: (context, constraints) {
         final wide = constraints.maxWidth > 620;
         final panelHeight = wide ? 218.0 : 196.0;
-        const lift = 30.0;
-        const inset = 26.0;
-        final coverHeight = panelHeight + lift - inset;
+        const headerHeight = 46.0;
+        const headerGap = 18.0;
+        const inset = 18.0;
+        final coverHeight = headerHeight + headerGap + panelHeight - inset;
 
         return SizedBox(
-          height: panelHeight + lift,
+          height: headerHeight + headerGap + panelHeight,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.bottomLeft,
             children: [
+              Positioned(top: 0, left: 0, height: headerHeight, child: header),
               Container(
                 height: panelHeight,
                 width: double.infinity,
@@ -337,7 +336,7 @@ class _ContinueBanner extends StatelessWidget {
               ),
               Positioned(
                 right: 26,
-                bottom: inset,
+                top: 0,
                 child: GestureDetector(
                   onTap: () => onOpen(book),
                   child: Container(
@@ -467,7 +466,7 @@ class _StartCard extends StatelessWidget {
   }
 }
 
-class _FeatureCard extends StatelessWidget {
+class _FeatureCard extends StatefulWidget {
   const _FeatureCard({
     required this.illustration,
     required this.title,
@@ -485,48 +484,69 @@ class _FeatureCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_FeatureCard> createState() => _FeatureCardState();
+}
+
+class _FeatureCardState extends State<_FeatureCard> {
+  bool _down = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Glass(
-      tint: tint,
-      onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
-      child: Column(
-        children: [
-          SizedBox(
-            height: 104,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  width: 104,
-                  height: 104,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        tint.withValues(alpha: 0.42),
-                        tint.withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
-                ),
-                EmptyArt(asset: illustration, fallback: fallback, size: 88),
-              ],
+    final hsl = HSLColor.fromColor(widget.tint);
+    final face = hsl
+        .withSaturation((hsl.saturation * 0.62).clamp(0.0, 1.0))
+        .withLightness((hsl.lightness + 0.30).clamp(0.0, 1.0))
+        .toColor();
+    final lip = hsl
+        .withLightness((hsl.lightness + 0.06).clamp(0.0, 1.0))
+        .toColor();
+
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _down = true),
+      onTapUp: (_) => setState(() => _down = false),
+      onTapCancel: () => setState(() => _down = false),
+      onTap: widget.onTap,
+      child: AnimatedPadding(
+        duration: const Duration(milliseconds: 70),
+        padding: EdgeInsets.only(top: _down ? 6 : 0, bottom: _down ? 0 : 6),
+        child: Container(
+          decoration: BoxDecoration(
+            color: face,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: widget.tint.withValues(alpha: 0.35),
+              width: 2,
             ),
+            boxShadow: _down
+                ? null
+                : [BoxShadow(color: lip, offset: const Offset(0, 6))],
           ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          padding: const EdgeInsets.fromLTRB(16, 22, 16, 20),
+          child: Column(
+            children: [
+              EmptyArt(
+                asset: widget.illustration,
+                fallback: widget.fallback,
+                size: 88,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                widget.title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                widget.subtitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, color: slate),
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12.5, color: slate),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -587,6 +607,31 @@ class _ResumeButtonState extends State<_ResumeButton> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.onLogout});
+
+  final VoidCallback onLogout;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _AccountMenu(onLogout: onLogout),
+        const SizedBox(width: 12),
+        Text(
+          'Hi Szymon!',
+          style: TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.w800,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ],
     );
   }
 }
