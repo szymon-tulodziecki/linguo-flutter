@@ -36,11 +36,7 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _index,
         children: [
-          DashboardTab(
-            onGoToTab: _goTo,
-            loadBooks: widget.loadBooks,
-            loadWords: widget.loadWords,
-          ),
+          DashboardTab(onGoToTab: _goTo, loadBooks: widget.loadBooks),
           LibraryScreen(loadBooks: widget.loadBooks),
           FlashcardsTab(loadWords: widget.loadWords),
           DictionaryTab(loadWords: widget.loadWords),

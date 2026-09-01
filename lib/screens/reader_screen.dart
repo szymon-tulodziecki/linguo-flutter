@@ -8,12 +8,15 @@ import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../services/book_content.dart';
 import '../services/library_service.dart';
+import '../services/paginator.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 
 final _edges = RegExp(r"^[^\wÀ-ɏ]+|[^\wÀ-ɏ]+$");
+final _tokens = RegExp(r'\S+');
 
 const _tapWindow = Duration(milliseconds: 700);
+const _sentenceEnd = '.!?\n';
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({
@@ -35,7 +38,7 @@ class ReaderScreen extends StatefulWidget {
 
 class _ReaderScreenState extends State<ReaderScreen> {
   final _recognizers = <String, TapGestureRecognizer>{};
-  final _scroll = ScrollController();
+  final _pager = PageController();
 
   Set<String> _saved = {};
   List<BookChapter>? _chapters;
@@ -45,6 +48,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _selecting = false;
   bool _fullscreen = false;
   String? _previewId;
+  int _page = 0;
+  bool _turning = false;
+
+  String _chapterText = '';
+  List<String> _pages = const [];
+  List<int> _starts = const [];
+  String _pagesKey = '';
 
   String? _tapId;
   int _taps = 0;
@@ -61,7 +71,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void dispose() {
     _tapTimer?.cancel();
     _disposeRecognizers();
-    _scroll.dispose();
+    _pager.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
@@ -100,21 +110,30 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
-  Future<void> _goTo(int index) async {
+  Future<void> _goToChapter(int index) async {
     final chapters = _chapters;
-    if (chapters == null || index < 0 || index >= chapters.length) return;
+    if (chapters == null || index < 0 || index >= chapters.length) {
+      _turning = false;
+      return;
+    }
     _disposeRecognizers();
     _resetTaps();
     setState(() {
       _index = index;
+      _page = 0;
       _previewId = null;
+      _pagesKey = '';
     });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_pager.hasClients) _pager.jumpToPage(0);
+    _turning = false;
     await LibraryService.updateProgress(widget.book, index);
   }
 
   void _toggleFullscreen() {
-    setState(() => _fullscreen = !_fullscreen);
+    setState(() {
+      _fullscreen = !_fullscreen;
+      _pagesKey = '';
+    });
     SystemChrome.setEnabledSystemUIMode(
       _fullscreen ? SystemUiMode.immersive : SystemUiMode.edgeToEdge,
     );
@@ -137,9 +156,27 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   String _strip(String token) => token.replaceAll(_edges, '');
 
-  void _onWordTap(String id, String token, String sentence) {
+  String _sentenceAt(int start, int end) {
+    var from = 0;
+    for (var i = start - 1; i >= 0; i--) {
+      if (_sentenceEnd.contains(_chapterText[i])) {
+        from = i + 1;
+        break;
+      }
+    }
+    var to = _chapterText.length;
+    for (var i = end; i < _chapterText.length; i++) {
+      if (_sentenceEnd.contains(_chapterText[i])) {
+        to = i + 1;
+        break;
+      }
+    }
+    return _chapterText.substring(from, to).trim();
+  }
+
+  void _onWordTap(String id, String token, int globalStart) {
     final word = _strip(token);
-    if (word.isEmpty || _saved.contains(word.toLowerCase())) return;
+    if (word.isEmpty) return;
 
     if (id != _tapId) {
       _tapId = id;
@@ -156,7 +193,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (_taps >= 3) {
       _resetTaps();
       setState(() => _previewId = null);
-      _save(word, sentence);
+      if (_saved.contains(word.toLowerCase())) {
+        _forget(word);
+      } else {
+        _save(word, _sentenceAt(globalStart, globalStart + token.length));
+      }
     }
   }
 
@@ -164,7 +205,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final now = DateTime.now();
     final captured = CapturedWord(
       word: word,
-      sentence: sentence.trim(),
+      sentence: sentence,
       addedAt: now,
       due: now,
       bookId: widget.book.id,
@@ -181,15 +222,60 @@ class _ReaderScreenState extends State<ReaderScreen> {
     await _loadWords();
   }
 
-  List<InlineSpan> _spansFor(int p, String paragraph, TextStyle style) {
-    final spans = <InlineSpan>[];
-    final tokens = paragraph.split(' ');
+  Future<void> _forget(String word) async {
+    final key = word.toLowerCase();
 
-    for (var i = 0; i < tokens.length; i++) {
-      final token = tokens[i];
-      final id = '$p:$i';
+    if (widget.saveWord != null) {
+      setState(() => _saved = {..._saved}..remove(key));
+      return;
+    }
+
+    final words = await WordService.load();
+    for (final w in words) {
+      if (w.key == key) {
+        await WordService.remove(w);
+        break;
+      }
+    }
+    await _loadWords();
+  }
+
+  void _repaginate(BookChapter chapter, Size size, TextStyle style) {
+    final key = '$_index:${size.width}x${size.height}';
+    if (key == _pagesKey) return;
+
+    _chapterText = '${chapter.title}\n\n${chapter.paragraphs.join('\n\n')}';
+    _pages = Paginator.paginate(text: _chapterText, style: style, size: size);
+
+    final starts = <int>[];
+    var offset = 0;
+    for (final page in _pages) {
+      starts.add(offset);
+      offset += page.length;
+    }
+    _starts = starts;
+    _pagesKey = key;
+    _disposeRecognizers();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  List<InlineSpan> _spansFor(int page, TextStyle style) {
+    final text = _pages[page];
+    final base = _starts[page];
+    final spans = <InlineSpan>[];
+    var last = 0;
+
+    for (final match in _tokens.allMatches(text)) {
+      if (match.start > last) {
+        spans.add(TextSpan(text: text.substring(last, match.start)));
+      }
+
+      final token = match.group(0)!;
+      final id = '$page:${match.start}';
       final isSaved = _saved.contains(_strip(token).toLowerCase());
-      final text = i == tokens.length - 1 ? token : '$token ';
 
       var spanStyle = style;
       if (isSaved) {
@@ -203,26 +289,27 @@ class _ReaderScreenState extends State<ReaderScreen> {
         );
       }
 
-      if (!_selecting || isSaved) {
-        spans.add(TextSpan(text: text, style: spanStyle));
-        continue;
+      if (_selecting) {
+        final recognizer = _recognizers.putIfAbsent(
+          id,
+          TapGestureRecognizer.new,
+        )..onTap = () => _onWordTap(id, token, base + match.start);
+        spans.add(
+          TextSpan(text: token, style: spanStyle, recognizer: recognizer),
+        );
+      } else {
+        spans.add(TextSpan(text: token, style: spanStyle));
       }
 
-      final recognizer = _recognizers.putIfAbsent(
-        id,
-        TapGestureRecognizer.new,
-      )..onTap = () => _onWordTap(id, token, paragraph);
-
-      spans.add(
-        TextSpan(text: text, style: spanStyle, recognizer: recognizer),
-      );
+      last = match.end;
     }
+
+    if (last < text.length) spans.add(TextSpan(text: text.substring(last)));
     return spans;
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final chapters = _chapters;
 
     if (_error != null) {
@@ -255,44 +342,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
 
     return Scaffold(
-      appBar: _fullscreen
-          ? null
-          : AppBar(
-              title: Text(
-                widget.book.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              actions: [
-                IconButton(
-                  onPressed: _toggleSelecting,
-                  tooltip: _selecting
-                      ? 'Wyłącz zaznaczanie'
-                      : 'Włącz zaznaczanie słów',
-                  isSelected: _selecting,
-                  icon: const Icon(Icons.text_fields),
-                  selectedIcon: const Icon(Icons.text_fields),
-                  style: IconButton.styleFrom(
-                    backgroundColor: _selecting
-                        ? rubric.withValues(alpha: 0.16)
-                        : null,
-                    foregroundColor: _selecting ? rubric : null,
-                  ),
-                ),
-                IconButton(
-                  onPressed: _toggleFullscreen,
-                  tooltip: 'Pełny ekran',
-                  icon: const Icon(Icons.fullscreen),
-                ),
-              ],
-            ),
+      appBar: _fullscreen ? null : _bar(),
       body: Stack(
         children: [
-          _pages(context, chapters, scheme),
+          _reader(context, chapters[_index]),
           if (_fullscreen)
             Positioned(
               right: 12,
@@ -307,90 +360,115 @@ class _ReaderScreenState extends State<ReaderScreen> {
       ),
       bottomNavigationBar: _fullscreen
           ? null
-          : _ChapterBar(
-              index: _index,
-              total: chapters.length,
+          : _ReaderBar(
+              page: _page,
+              pages: _pages.length,
+              chapter: _index,
+              chapters: chapters.length,
               selecting: _selecting,
             ),
     );
   }
 
-  Widget _pages(
-    BuildContext context,
-    List<BookChapter> list,
-    ColorScheme scheme,
-  ) {
-    final chapter = list[_index];
-    final style = bookTextStyle(context);
-    final topPad = _fullscreen ? MediaQuery.of(context).padding.top + 32 : 16.0;
-
-    return GestureDetector(
-      onTap: _selecting ? null : _toggleFullscreen,
-      onHorizontalDragEnd: (d) {
-        final v = d.primaryVelocity ?? 0;
-        if (v < -80) _goTo(_index + 1);
-        if (v > 80) _goTo(_index - 1);
-      },
-      child: ListView.builder(
-        controller: _scroll,
-        padding: EdgeInsets.fromLTRB(24, topPad, 24, 48),
-        itemCount: chapter.paragraphs.length + 1,
-        itemBuilder: (context, i) {
-          if (i == 0) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 20),
-              child: Text(
-                chapter.title,
-                style: TextStyle(
-                  fontFamily: bookFont,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurface,
-                ),
-              ),
-            );
-          }
-
-          final p = i - 1;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 18),
-            child: Text.rich(
-              TextSpan(children: _spansFor(p, chapter.paragraphs[p], style)),
-            ),
-          );
-        },
+  AppBar _bar() => AppBar(
+    title: Text(
+      widget.book.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+    ),
+    actions: [
+      IconButton(
+        onPressed: _toggleSelecting,
+        tooltip: _selecting ? 'Wyłącz zaznaczanie' : 'Włącz zaznaczanie słów',
+        icon: const Icon(Icons.text_fields),
+        style: IconButton.styleFrom(
+          backgroundColor: _selecting ? rubric.withValues(alpha: 0.16) : null,
+          foregroundColor: _selecting ? rubric : null,
+        ),
       ),
+      IconButton(
+        onPressed: _toggleFullscreen,
+        tooltip: 'Pełny ekran',
+        icon: const Icon(Icons.fullscreen),
+      ),
+    ],
+  );
+
+  Widget _reader(BuildContext context, BookChapter chapter) {
+    final style = bookTextStyle(context);
+    final top = _fullscreen ? MediaQuery.of(context).padding.top + 28 : 20.0;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = Size(
+          constraints.maxWidth - 48,
+          constraints.maxHeight - top - 24,
+        );
+        _repaginate(chapter, size, style);
+
+        if (_pages.isEmpty) {
+          return const Center(child: Text('Ten rozdział jest pusty.'));
+        }
+
+        return NotificationListener<OverscrollNotification>(
+          onNotification: (n) {
+            if (_turning || n.overscroll.abs() < 6) return false;
+            _turning = true;
+            _goToChapter(_index + (n.overscroll > 0 ? 1 : -1));
+            return true;
+          },
+          child: GestureDetector(
+            onTap: _selecting ? null : _toggleFullscreen,
+            child: PageView.builder(
+              controller: _pager,
+              itemCount: _pages.length,
+              onPageChanged: (p) => setState(() {
+                _page = p;
+                _previewId = null;
+              }),
+              itemBuilder: (context, page) => Padding(
+                padding: EdgeInsets.fromLTRB(24, top, 24, 24),
+                child: Text.rich(TextSpan(children: _spansFor(page, style))),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
-class _ChapterBar extends StatelessWidget {
-  const _ChapterBar({
-    required this.index,
-    required this.total,
+class _ReaderBar extends StatelessWidget {
+  const _ReaderBar({
+    required this.page,
+    required this.pages,
+    required this.chapter,
+    required this.chapters,
     required this.selecting,
   });
 
-  final int index;
-  final int total;
+  final int page;
+  final int pages;
+  final int chapter;
+  final int chapters;
   final bool selecting;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final percent = (((index + 1) / total) * 100).round();
+    final progress = chapters == 0 ? 0.0 : (chapter + 1) / chapters;
 
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 10, 24, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Text(
-                  '${index + 1} / $total',
+                  pages == 0 ? '—' : '${page + 1} / $pages',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -399,8 +477,8 @@ class _ChapterBar extends StatelessWidget {
                 const Spacer(),
                 Text(
                   selecting
-                      ? 'Trzy dotknięcia zapisują słowo'
-                      : '$percent% przeczytane',
+                      ? 'Trzy dotknięcia zapisują i zdejmują słowo'
+                      : 'Rozdział ${chapter + 1} z $chapters',
                   style: TextStyle(
                     fontSize: 12,
                     color: selecting ? rubric : scheme.onSurfaceVariant,
@@ -411,10 +489,7 @@ class _ChapterBar extends StatelessWidget {
             const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: (index + 1) / total,
-                minHeight: 4,
-              ),
+              child: LinearProgressIndicator(value: progress, minHeight: 4),
             ),
           ],
         ),

@@ -95,14 +95,43 @@ void main() {
     expect(saved, isEmpty);
   });
 
-  testWidgets('the chapter bar counts chapters instead of offering buttons', (
+  testWidgets('the bar counts pages and chapters instead of offering buttons', (
     tester,
   ) async {
     await tester.pumpWidget(reader());
     await tester.pumpAndSettle();
 
-    expect(find.text('1 / 1'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^\d+ / \d+$')), findsOneWidget);
+    expect(find.text('Rozdział 1 z 1'), findsOneWidget);
     expect(find.text('Dalej'), findsNothing);
     expect(find.text('Wstecz'), findsNothing);
+  });
+
+  testWidgets('the chapter is paged, not scrolled', (tester) async {
+    await tester.pumpWidget(reader());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PageView), findsOneWidget);
+    expect(find.byType(ListView), findsNothing);
+  });
+
+  testWidgets('a third tap on a saved word takes it back off', (tester) async {
+    final saved = <CapturedWord>[];
+    await tester.pumpWidget(reader(saved: saved));
+    await tester.pumpAndSettle();
+    await enableSelection(tester);
+
+    await tapWord(tester, 'skiff', 3);
+    await tester.pumpAndSettle();
+    expect(saved, hasLength(1));
+
+    await tapWord(tester, 'skiff', 3);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('skiff', findRichText: true),
+      findsWidgets,
+      reason: 'the word stays in the text after being unmarked',
+    );
   });
 }

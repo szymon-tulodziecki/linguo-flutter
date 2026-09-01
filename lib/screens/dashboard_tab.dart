@@ -1,31 +1,20 @@
 import 'package:flutter/material.dart';
 
-import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
-import '../services/word_service.dart';
 import '../theme/app_theme.dart';
-import '../utils/plural.dart';
 import 'library_screen.dart';
 import 'login_screen.dart';
 import 'reader_screen.dart';
-import 'review_session_screen.dart';
 
 const _recentLimit = 6;
 
 class DashboardTab extends StatefulWidget {
-  const DashboardTab({
-    super.key,
-    this.onGoToTab,
-    this.loadBooks,
-    this.loadWords,
-  });
+  const DashboardTab({super.key, this.onGoToTab, this.loadBooks});
 
   final void Function(int index)? onGoToTab;
 
   final Future<List<LibraryBook>> Function()? loadBooks;
-
-  final Future<List<CapturedWord>> Function()? loadWords;
 
   @override
   State<DashboardTab> createState() => _DashboardTabState();
@@ -33,32 +22,23 @@ class DashboardTab extends StatefulWidget {
 
 class _DashboardTabState extends State<DashboardTab> {
   List<LibraryBook>? _books;
-  List<CapturedWord> _words = [];
 
   @override
   void initState() {
     super.initState();
     _reload();
     LibraryService.revision.addListener(_reload);
-    WordService.revision.addListener(_reload);
   }
 
   @override
   void dispose() {
     LibraryService.revision.removeListener(_reload);
-    WordService.revision.removeListener(_reload);
     super.dispose();
   }
 
   Future<void> _reload() async {
     final books = await (widget.loadBooks ?? LibraryService.load)();
-    final words = await (widget.loadWords ?? WordService.load)();
-    if (mounted) {
-      setState(() {
-        _books = books;
-        _words = words;
-      });
-    }
+    if (mounted) setState(() => _books = books);
   }
 
   Future<void> _open(LibraryBook book) async {
@@ -104,7 +84,6 @@ class _DashboardTabState extends State<DashboardTab> {
     final recent = books == null
         ? <LibraryBook>[]
         : LibraryService.byRecentlyRead(books).take(_recentLimit).toList();
-    final due = _words.where((w) => w.isDue).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -145,55 +124,6 @@ class _DashboardTabState extends State<DashboardTab> {
               const SizedBox(height: 12),
               _RecentShelf(books: recent, onOpen: _open),
             ],
-            const SizedBox(height: 28),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _Tile(
-                          value: '$due',
-                          label: 'do powtórki',
-                          icon: Icons.style_outlined,
-                          accent: due > 0,
-                          onTap: due == 0
-                              ? null
-                              : () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const ReviewSessionScreen(),
-                                  ),
-                                ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _Tile(
-                          value: '${_words.length}',
-                          label:
-                              '${plural(_words.length, 'słowo', 'słowa', 'słów')}'
-                              ' w słowniku',
-                          icon: Icons.translate_outlined,
-                          onTap: () => widget.onGoToTab?.call(3),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  _Tile(
-                    value: '${books?.length ?? 0}',
-                    label:
-                        '${plural(books?.length ?? 0, 'książka', 'książki', 'książek')}'
-                        ' na półce',
-                    icon: Icons.library_books_outlined,
-                    wide: true,
-                    onTap: () => widget.onGoToTab?.call(1),
-                  ),
-                ],
-              ),
-            ),
           ],
         ),
       ),
@@ -385,86 +315,6 @@ class _StartCard extends StatelessWidget {
               label: const Text('Dodaj EPUB'),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({
-    required this.value,
-    required this.label,
-    required this.icon,
-    this.onTap,
-    this.accent = false,
-    this.wide = false,
-  });
-
-  final String value;
-  final String label;
-  final IconData icon;
-  final VoidCallback? onTap;
-  final bool accent;
-  final bool wide;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: wide
-              ? Row(
-                  children: [
-                    Icon(icon, color: scheme.onSurfaceVariant),
-                    const SizedBox(width: 14),
-                    Text(
-                      value,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        label,
-                        style: TextStyle(color: scheme.onSurfaceVariant),
-                      ),
-                    ),
-                    if (onTap != null)
-                      Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(icon, color: scheme.onSurfaceVariant, size: 20),
-                    const SizedBox(height: 12),
-                    Text(
-                      value,
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w700,
-                        height: 1,
-                        color: accent ? rubric : scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
         ),
       ),
     );
