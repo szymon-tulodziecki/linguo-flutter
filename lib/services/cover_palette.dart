@@ -4,35 +4,45 @@ import 'package:image/image.dart' as img;
 
 class CoverPalette {
   static int? dominant(img.Image cover) {
-    final small = img.copyResize(cover, width: 40);
-
-    var r = 0;
-    var g = 0;
-    var b = 0;
-    var n = 0;
+    final small = img.copyResize(cover, width: 48);
+    final counts = <int, int>{};
+    final sums = <int, List<int>>{};
 
     for (var y = 0; y < small.height; y++) {
       for (var x = 0; x < small.width; x++) {
         final pixel = small.getPixel(x, y);
-        final pr = img.getRed(pixel);
-        final pg = img.getGreen(pixel);
-        final pb = img.getBlue(pixel);
+        final r = img.getRed(pixel);
+        final g = img.getGreen(pixel);
+        final b = img.getBlue(pixel);
 
-        final high = math.max(pr, math.max(pg, pb));
-        final low = math.min(pr, math.min(pg, pb));
+        final high = math.max(r, math.max(g, b));
+        final low = math.min(r, math.min(g, b));
         final saturation = high == 0 ? 0.0 : (high - low) / high;
-        final luminance = (pr + pg + pb) / 3;
+        final luminance = (r + g + b) / 3;
 
-        if (luminance < 32 || luminance > 224 || saturation < 0.25) continue;
+        if (luminance < 40 || luminance > 220 || saturation < 0.35) continue;
 
-        r += pr;
-        g += pg;
-        b += pb;
-        n++;
+        final bucket = (r >> 5) << 10 | (g >> 5) << 5 | (b >> 5);
+        counts[bucket] = (counts[bucket] ?? 0) + 1;
+        final sum = sums.putIfAbsent(bucket, () => [0, 0, 0]);
+        sum[0] += r;
+        sum[1] += g;
+        sum[2] += b;
       }
     }
 
-    if (n == 0) return null;
-    return 0xFF000000 | ((r ~/ n) << 16) | ((g ~/ n) << 8) | (b ~/ n);
+    if (counts.isEmpty) return null;
+
+    var best = counts.keys.first;
+    for (final entry in counts.entries) {
+      if (entry.value > counts[best]!) best = entry.key;
+    }
+
+    final n = counts[best]!;
+    final sum = sums[best]!;
+    return 0xFF000000 |
+        ((sum[0] ~/ n) << 16) |
+        ((sum[1] ~/ n) << 8) |
+        (sum[2] ~/ n);
   }
 }

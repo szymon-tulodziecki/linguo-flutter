@@ -91,14 +91,15 @@ class _DashboardTabState extends State<DashboardTab> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        leadingWidth: 76,
-        leading: Center(child: _AccountMenu(onLogout: _logout)),
-        title: const SizedBox.shrink(),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 20),
-            child: Center(
-              child: Text(
+        automaticallyImplyLeading: false,
+        titleSpacing: 0,
+        title: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            children: [
+              _AccountMenu(onLogout: _logout),
+              const Spacer(),
+              Text(
                 'Hi Szymon!',
                 style: TextStyle(
                   fontSize: 22,
@@ -106,9 +107,9 @@ class _DashboardTabState extends State<DashboardTab> {
                   color: scheme.onSurface,
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: _reload,
@@ -367,13 +368,7 @@ class _ResumeText extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        ChunkyButton(
-          label: 'Resume',
-          icon: Icons.play_arrow,
-          color: Colors.white.withValues(alpha: 0.24),
-          expand: false,
-          onPressed: () => onOpen(book),
-        ),
+        _ResumeButton(onPressed: () => onOpen(book)),
       ],
     );
   }
@@ -470,6 +465,61 @@ class _FeatureCard extends StatelessWidget {
             style: const TextStyle(fontSize: 12.5, color: slate),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ResumeButton extends StatefulWidget {
+  const _ResumeButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  State<_ResumeButton> createState() => _ResumeButtonState();
+}
+
+class _ResumeButtonState extends State<_ResumeButton> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _down = true),
+      onTapUp: (_) => setState(() => _down = false),
+      onTapCancel: () => setState(() => _down = false),
+      onTap: widget.onPressed,
+      child: AnimatedPadding(
+        duration: const Duration(milliseconds: 70),
+        padding: EdgeInsets.only(top: _down ? 4 : 0, bottom: _down ? 0 : 4),
+        child: Container(
+          height: 54,
+          padding: const EdgeInsets.symmetric(horizontal: 26),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: _down
+                ? null
+                : const [
+                    BoxShadow(color: Color(0x33000000), offset: Offset(0, 4)),
+                  ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.play_arrow_rounded, color: ink, size: 24),
+              const SizedBox(width: 8),
+              Text(
+                'Resume',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: ink,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

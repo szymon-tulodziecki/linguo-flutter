@@ -56,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Add EPUB'), findsWidgets);
 
-    await tester.tap(find.text('Flashcards').last);
+    await tester.tap(find.text('Learning').last);
     await tester.pumpAndSettle();
     expect(find.text('Start session'), findsOneWidget);
 

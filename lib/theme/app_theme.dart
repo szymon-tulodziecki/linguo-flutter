@@ -119,7 +119,7 @@ ThemeData buildAppTheme() {
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
-          size: 30,
+          size: 32,
           color: states.contains(WidgetState.selected) ? coral : slate,
         ),
       ),

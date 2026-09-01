@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
@@ -7,13 +6,12 @@ import '../screens/dashboard_tab.dart';
 import '../screens/flashcards_tab.dart';
 import '../screens/sets_screen.dart';
 import '../screens/library_screen.dart';
-import '../theme/app_theme.dart';
 
 const _destinations = [
-  ('dashboard', 'Home', coral),
-  ('read', 'Library', teal),
-  ('tarot-cards', 'Flashcards', sun),
-  ('folder', 'Sets', sky),
+  (Icons.grid_view_rounded, 'Home'),
+  (Icons.menu_book_rounded, 'Library'),
+  (Icons.school_rounded, 'Learning'),
+  (Icons.folder_rounded, 'Sets'),
 ];
 
 class AppShell extends StatefulWidget {
@@ -51,38 +49,14 @@ class _AppShellState extends State<AppShell> {
           SetsScreen(loadWords: widget.loadWords),
         ],
       ),
-      bottomNavigationBar: NavigationBarTheme(
-        data: Theme.of(context).navigationBarTheme.copyWith(
-          indicatorColor: _destinations[_index].$3.withValues(alpha: 0.22),
-        ),
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: _goTo,
-          destinations: [
-            for (final (name, label, _) in _destinations)
-              NavigationDestination(
-                icon: Opacity(opacity: 0.4, child: _NavIcon(name)),
-                selectedIcon: _NavIcon(name),
-                label: label,
-              ),
-          ],
-        ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: _goTo,
+        destinations: [
+          for (final (icon, label) in _destinations)
+            NavigationDestination(icon: Icon(icon), label: label),
+        ],
       ),
-    );
-  }
-}
-
-class _NavIcon extends StatelessWidget {
-  const _NavIcon(this.name);
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    return SvgPicture.asset(
-      'assets/icons/icons8-$name-pulsar-gradient/icons8-$name-96.svg',
-      width: 32,
-      height: 32,
     );
   }
 }
