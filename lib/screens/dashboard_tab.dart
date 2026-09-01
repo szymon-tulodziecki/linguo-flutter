@@ -103,7 +103,11 @@ class _DashboardTabState extends State<DashboardTab> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
                 'Hi',
-                style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant),
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ),
             const SizedBox(height: 20),
@@ -186,7 +190,7 @@ class _DashboardTabState extends State<DashboardTab> {
                       fallback: Icons.folder_copy_outlined,
                       title: 'Sets',
                       subtitle: 'One per book',
-                      tint: grape,
+                      tint: sky,
                       onTap: () => widget.onGoToTab?.call(3),
                     ),
                   ),
@@ -243,7 +247,7 @@ class _AccountMenu extends StatelessWidget {
               'assets/icons/icons8-test-account-pulsar-gradient/'
               'icons8-test-account-96.svg',
           fallback: Icons.account_circle_outlined,
-          size: 42,
+          size: 52,
         ),
       ),
     );
@@ -286,7 +290,7 @@ class _RecentShelf extends StatelessWidget {
     );
 
     return SizedBox(
-      height: itemWidth * 1.45 + 76,
+      height: itemWidth * 1.5 + 78,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: sidePadding),
@@ -325,7 +329,7 @@ class _RecentBook extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            BookCover(book: book, width: width, height: width * 1.45),
+            BookCover(book: book, width: width, height: width * 1.5),
             const SizedBox(height: 10),
             Text(
               book.title,

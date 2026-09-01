@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 const coral = Color(0xFFFF6B4A);
 const teal = Color(0xFF16BFA6);
 const sun = Color(0xFFFFC53D);
-const grape = Color(0xFF7C6BF5);
-const ink = Color(0xFF23202B);
-const slate = Color(0xFF6B6779);
+const sky = Color(0xFF3B8FF3);
+const ink = Color(0xFF3B3446);
+const slate = Color(0xFF7E7789);
 const cream = Color(0xFFFDF8F3);
-const rule = Color(0x1A23202B);
+const rule = Color(0x1A3B3446);
 
 const rubric = coral;
 const amber = sun;
@@ -30,7 +30,7 @@ ThemeData buildAppTheme() {
         primary: coral,
         onPrimary: Colors.white,
         secondary: teal,
-        tertiary: grape,
+        tertiary: sky,
         surface: cream,
         onSurface: ink,
         onSurfaceVariant: slate,
@@ -108,18 +108,18 @@ ThemeData buildAppTheme() {
       indicatorColor: coral.withValues(alpha: 0.18),
       elevation: 0,
       surfaceTintColor: Colors.transparent,
-      height: 68,
+      height: 76,
       labelTextStyle: const WidgetStatePropertyAll(
         TextStyle(
           fontFamily: uiFont,
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w800,
           color: ink,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
-          size: 26,
+          size: 30,
           color: states.contains(WidgetState.selected) ? coral : slate,
         ),
       ),

@@ -13,7 +13,7 @@ const _destinations = [
   ('dashboard', 'Home', coral),
   ('read', 'Library', teal),
   ('tarot-cards', 'Flashcards', sun),
-  ('folder', 'Sets', grape),
+  ('folder', 'Sets', sky),
 ];
 
 class AppShell extends StatefulWidget {

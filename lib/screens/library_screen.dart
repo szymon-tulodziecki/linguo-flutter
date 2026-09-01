@@ -219,16 +219,29 @@ class BookCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = book.coverPath;
-    final radius = BorderRadius.circular(6);
+    final radius = BorderRadius.circular(12);
+
+    final shadow = [
+      BoxShadow(
+        color: ink.withValues(alpha: 0.18),
+        blurRadius: 14,
+        offset: const Offset(0, 6),
+      ),
+    ];
 
     if (path != null && File(path).existsSync()) {
-      return ClipRRect(
-        borderRadius: radius,
-        child: Image.file(
-          File(path),
-          width: width,
-          height: height,
-          fit: BoxFit.cover,
+      return Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(borderRadius: radius, boxShadow: shadow),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Image.file(
+            File(path),
+            width: width,
+            height: height,
+            fit: BoxFit.cover,
+          ),
         ),
       );
     }
@@ -243,7 +256,11 @@ class BookCover extends StatelessWidget {
       width: width,
       height: height,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: color, borderRadius: radius),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: radius,
+        boxShadow: shadow,
+      ),
       child: Text(
         letter,
         style: TextStyle(
