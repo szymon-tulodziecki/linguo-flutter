@@ -96,19 +96,14 @@ class _DashboardTabState extends State<DashboardTab> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         titleSpacing: 0,
+        toolbarHeight: 64,
         title: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(children: [_AccountMenu(onLogout: _logout)]),
-        ),
-      ),
-      body: RefreshIndicator(
-        onRefresh: _reload,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
-              child: Text(
+          child: Row(
+            children: [
+              _AccountMenu(onLogout: _logout),
+              const SizedBox(width: 12),
+              Text(
                 'Hi Szymon!',
                 style: TextStyle(
                   fontSize: 21,
@@ -116,7 +111,15 @@ class _DashboardTabState extends State<DashboardTab> {
                   color: scheme.onSurface,
                 ),
               ),
-            ),
+            ],
+          ),
+        ),
+      ),
+      body: RefreshIndicator(
+        onRefresh: _reload,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
+          children: [
             if (recent.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -276,10 +279,12 @@ class _ContinueBanner extends StatelessWidget {
       builder: (context, constraints) {
         final wide = constraints.maxWidth > 620;
         final panelHeight = wide ? 218.0 : 196.0;
-        final coverHeight = panelHeight + (wide ? 72.0 : 52.0);
+        const lift = 30.0;
+        const inset = 26.0;
+        final coverHeight = panelHeight + lift - inset;
 
         return SizedBox(
-          height: coverHeight,
+          height: panelHeight + lift,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.bottomLeft,
@@ -331,14 +336,31 @@ class _ContinueBanner extends StatelessWidget {
                 ),
               ),
               Positioned(
-                right: 24,
-                bottom: 0,
+                right: 26,
+                bottom: inset,
                 child: GestureDetector(
                   onTap: () => onOpen(book),
-                  child: BookCover(
-                    book: book,
-                    width: coverHeight / 1.5,
-                    height: coverHeight,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: fallback.withValues(alpha: 0.55),
+                          blurRadius: 28,
+                          spreadRadius: 2,
+                        ),
+                        BoxShadow(
+                          color: ink.withValues(alpha: 0.28),
+                          blurRadius: 16,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: BookCover(
+                      book: book,
+                      width: coverHeight / 1.5,
+                      height: coverHeight,
+                    ),
                   ),
                 ),
               ),
@@ -384,13 +406,16 @@ class _ResumeText extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: book.percentRead / 100,
-            minHeight: 7,
-            color: Colors.white,
-            backgroundColor: Colors.white24,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 260),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: book.percentRead / 100,
+              minHeight: 7,
+              color: Colors.white,
+              backgroundColor: Colors.white24,
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -528,32 +553,36 @@ class _ResumeButtonState extends State<_ResumeButton> {
       child: AnimatedPadding(
         duration: const Duration(milliseconds: 70),
         padding: EdgeInsets.only(top: _down ? 4 : 0, bottom: _down ? 0 : 4),
-        child: Container(
-          height: 54,
-          padding: const EdgeInsets.symmetric(horizontal: 26),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: _down
-                ? null
-                : const [
-                    BoxShadow(color: Color(0x33000000), offset: Offset(0, 4)),
-                  ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.play_arrow_rounded, color: ink, size: 24),
-              const SizedBox(width: 8),
-              Text(
-                'Resume',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: ink,
+        child: IntrinsicWidth(
+          child: Container(
+            height: 58,
+            constraints: const BoxConstraints(minWidth: 190),
+            padding: const EdgeInsets.symmetric(horizontal: 30),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: _down
+                  ? null
+                  : const [
+                      BoxShadow(color: Color(0x33000000), offset: Offset(0, 4)),
+                    ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.play_arrow_rounded, color: ink, size: 26),
+                const SizedBox(width: 8),
+                Text(
+                  'Resume',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: ink,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
