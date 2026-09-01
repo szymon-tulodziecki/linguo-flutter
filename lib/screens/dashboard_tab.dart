@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../data/library_book.dart';
@@ -95,20 +98,7 @@ class _DashboardTabState extends State<DashboardTab> {
         titleSpacing: 0,
         title: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(
-            children: [
-              _AccountMenu(onLogout: _logout),
-              const Spacer(),
-              Text(
-                'Hi Szymon!',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: scheme.onSurface,
-                ),
-              ),
-            ],
-          ),
+          child: Row(children: [_AccountMenu(onLogout: _logout)]),
         ),
       ),
       body: RefreshIndicator(
@@ -116,6 +106,17 @@ class _DashboardTabState extends State<DashboardTab> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+              child: Text(
+                'Hi Szymon!',
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: scheme.onSurface,
+                ),
+              ),
+            ),
             if (recent.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -265,45 +266,87 @@ class _ContinueBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = book.coverColor == null
+    final fallback = book.coverColor == null
         ? coverColour(book.title)
         : Color(book.coverColor!);
+    final cover = book.coverPath;
+    final hasCover = cover != null && File(cover).existsSync();
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth > 620;
-        final coverHeight = wide ? 300.0 : 200.0;
+        final panelHeight = wide ? 200.0 : 176.0;
+        final coverHeight = panelHeight + (wide ? 68.0 : 48.0);
 
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [accent, Color.lerp(accent, ink, 0.66)!],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: accent.withValues(alpha: 0.34),
-                blurRadius: 24,
-                offset: const Offset(0, 12),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.all(24),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+        return SizedBox(
+          height: coverHeight,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.bottomLeft,
             children: [
-              Expanded(
-                child: _ResumeText(book: book, onOpen: onOpen),
+              Container(
+                height: panelHeight,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  color: fallback,
+                  boxShadow: [
+                    BoxShadow(
+                      color: fallback.withValues(alpha: 0.34),
+                      blurRadius: 24,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (hasCover)
+                        ImageFiltered(
+                          imageFilter: ImageFilter.blur(
+                            sigmaX: 28,
+                            sigmaY: 28,
+                            tileMode: TileMode.clamp,
+                          ),
+                          child: Image.file(File(cover), fit: BoxFit.cover),
+                        ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              ink.withValues(alpha: hasCover ? 0.62 : 0.28),
+                              ink.withValues(alpha: hasCover ? 0.24 : 0.10),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          24,
+                          20,
+                          coverHeight / 1.5 + 44,
+                          20,
+                        ),
+                        child: _ResumeText(book: book, onOpen: onOpen),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(width: 20),
-              GestureDetector(
-                onTap: () => onOpen(book),
-                child: BookCover(
-                  book: book,
-                  width: coverHeight / 1.5,
-                  height: coverHeight,
+              Positioned(
+                right: 24,
+                bottom: 0,
+                child: GestureDetector(
+                  onTap: () => onOpen(book),
+                  child: BookCover(
+                    book: book,
+                    width: coverHeight / 1.5,
+                    height: coverHeight,
+                  ),
                 ),
               ),
             ],
@@ -324,7 +367,7 @@ class _ResumeText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           'CONTINUE READING',
@@ -335,19 +378,19 @@ class _ResumeText extends StatelessWidget {
             color: Colors.white.withValues(alpha: 0.82),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
         Text(
           book.title,
-          maxLines: 3,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontSize: 28,
+            fontSize: 25,
             fontWeight: FontWeight.w800,
             height: 1.15,
             color: Colors.white,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
@@ -367,7 +410,7 @@ class _ResumeText extends StatelessWidget {
             color: Colors.white.withValues(alpha: 0.86),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         _ResumeButton(onPressed: () => onOpen(book)),
       ],
     );
