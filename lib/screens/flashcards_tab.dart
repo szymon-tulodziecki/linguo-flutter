@@ -92,17 +92,17 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
           ),
           const SizedBox(height: 24),
           _StatRow(
-            icon: Icons.fiber_new_outlined,
+            asset: 'assets/icons/icons8-goal-96.png',
             label: 'Nowe',
             value: _count(WordState.fresh),
           ),
           _StatRow(
-            icon: Icons.trending_up,
+            asset: 'assets/icons/icons8-graduation-cap-96.png',
             label: 'W nauce',
             value: _count(WordState.learning),
           ),
           _StatRow(
-            icon: Icons.check_circle_outline,
+            asset: 'assets/icons/icons8-done-96.png',
             label: 'Opanowane',
             value: _count(WordState.known),
           ),
@@ -114,23 +114,22 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
 
 class _StatRow extends StatelessWidget {
   const _StatRow({
-    required this.icon,
+    required this.asset,
     required this.label,
     required this.value,
   });
 
-  final IconData icon;
+  final String asset;
   final String label;
   final int value;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Icon(icon, size: 22, color: scheme.onSurfaceVariant),
+          Image.asset(asset, width: 30, height: 30),
           const SizedBox(width: 16),
           Expanded(child: Text(label, style: const TextStyle(fontSize: 16))),
           Text(

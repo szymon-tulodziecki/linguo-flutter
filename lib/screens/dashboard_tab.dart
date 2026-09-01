@@ -124,6 +124,31 @@ class _DashboardTabState extends State<DashboardTab> {
               const SizedBox(height: 12),
               _RecentShelf(books: recent, onOpen: _open),
             ],
+            const SizedBox(height: 28),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _Shortcut(
+                      animation:
+                          'assets/dashboard/experimental-memo-pad-and-pencil.gif',
+                      label: 'Fiszki',
+                      onTap: () => widget.onGoToTab?.call(2),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _Shortcut(
+                      animation:
+                          'assets/dashboard/3d-stickle-journal-with-stickers-and-attachments.gif',
+                      label: 'Słownik',
+                      onTap: () => widget.onGoToTab?.call(3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -315,6 +340,49 @@ class _StartCard extends StatelessWidget {
               label: const Text('Dodaj EPUB'),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Shortcut extends StatelessWidget {
+  const _Shortcut({
+    required this.animation,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String animation;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            children: [
+              Image.asset(
+                animation,
+                height: 104,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.medium,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

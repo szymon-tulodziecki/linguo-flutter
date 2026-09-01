@@ -269,11 +269,7 @@ class _EmptyShelf extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.library_books_outlined,
-              size: 56,
-              color: scheme.onSurfaceVariant,
-            ),
+            Image.asset('assets/icons/book.png', width: 96, height: 96),
             const SizedBox(height: 20),
             const Text(
               'Półka jest pusta',

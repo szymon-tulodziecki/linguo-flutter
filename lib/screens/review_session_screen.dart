@@ -199,10 +199,10 @@ class _NothingDue extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.check_circle_outline,
-                size: 56,
-                color: scheme.onSurfaceVariant,
+              Image.asset(
+                'assets/icons/icons8-certificate-96.png',
+                width: 72,
+                height: 72,
               ),
               const SizedBox(height: 20),
               const Text(
