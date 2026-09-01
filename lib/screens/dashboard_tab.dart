@@ -494,11 +494,12 @@ class _FeatureCardState extends State<_FeatureCard> {
   Widget build(BuildContext context) {
     final hsl = HSLColor.fromColor(widget.tint);
     final face = hsl
-        .withSaturation((hsl.saturation * 0.62).clamp(0.0, 1.0))
-        .withLightness((hsl.lightness + 0.30).clamp(0.0, 1.0))
+        .withSaturation((hsl.saturation * 0.55).clamp(0.0, 1.0))
+        .withLightness(0.88)
         .toColor();
     final lip = hsl
-        .withLightness((hsl.lightness + 0.06).clamp(0.0, 1.0))
+        .withSaturation((hsl.saturation * 0.75).clamp(0.0, 1.0))
+        .withLightness(0.72)
         .toColor();
 
     return GestureDetector(
