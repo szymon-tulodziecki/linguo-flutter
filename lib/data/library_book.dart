@@ -49,6 +49,19 @@ class LibraryBook {
     coverColor: coverColor,
   );
 
+  LibraryBook withCoverColor(int colour) => LibraryBook(
+    id: id,
+    title: title,
+    author: author,
+    fileName: fileName,
+    coverName: coverName,
+    directory: directory,
+    chapterCount: chapterCount,
+    lastChapter: lastChapter,
+    lastOpenedAt: lastOpenedAt,
+    coverColor: colour,
+  );
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,

@@ -43,13 +43,42 @@ class LibraryService {
       final file = File('${dir.path}/index.json');
       if (!file.existsSync()) return [];
       final raw = jsonDecode(await file.readAsString()) as List<dynamic>;
-      return raw
+      final books = raw
           .map((e) => LibraryBook.fromJson(e as Map<String, dynamic>, dir.path))
           .where((b) => File(b.filePath).existsSync())
           .toList();
+
+      return await _backfillColours(books);
     } catch (_) {
       return [];
     }
+  }
+
+  static Future<List<LibraryBook>> _backfillColours(
+    List<LibraryBook> books,
+  ) async {
+    var changed = false;
+
+    for (var i = 0; i < books.length; i++) {
+      final book = books[i];
+      final cover = book.coverPath;
+      if (book.coverColor != null || cover == null) continue;
+
+      final file = File(cover);
+      if (!file.existsSync()) continue;
+
+      final decoded = img.decodeImage(await file.readAsBytes());
+      if (decoded == null) continue;
+
+      final colour = CoverPalette.dominant(decoded);
+      if (colour == null) continue;
+
+      books[i] = book.withCoverColor(colour);
+      changed = true;
+    }
+
+    if (changed) await _save(books);
+    return books;
   }
 
   static Future<void> _save(List<LibraryBook> books) async {
