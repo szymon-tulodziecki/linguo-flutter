@@ -72,7 +72,7 @@ class _SetsScreenState extends State<SetsScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset('assets/icons/book.png', width: 96, height: 96),
+                    Image.asset('assets/icons/icons8-book-stack-96.png', width: 88, height: 88),
                     const SizedBox(height: 20),
                     const Text(
                       'Brak zestawów',

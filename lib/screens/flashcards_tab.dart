@@ -83,7 +83,11 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
                               builder: (_) => const ReviewSessionScreen(),
                             ),
                           ),
-                    icon: const Icon(Icons.play_arrow),
+                    icon: Image.asset(
+                      'assets/icons/icons8-restart-96.png',
+                      width: 20,
+                      height: 20,
+                    ),
                     label: const Text('Zacznij sesję'),
                   ),
                 ],

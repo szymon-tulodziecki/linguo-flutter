@@ -133,8 +133,8 @@ class _DashboardTabState extends State<DashboardTab> {
                 children: [
                   Expanded(
                     child: _FeatureCard(
-                      animation:
-                          'assets/dashboard/experimental-memo-pad-and-pencil.gif',
+                      illustration:
+                          'assets/dashboard/wpisywanie.png',
                       title: 'Wpisz z pamięci',
                       subtitle: 'Powtórka z klawiatury',
                       tint: const Color(0xFF3E5A78),
@@ -149,8 +149,8 @@ class _DashboardTabState extends State<DashboardTab> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _FeatureCard(
-                      animation:
-                          'assets/dashboard/3d-stickle-journal-with-stickers-and-attachments.gif',
+                      illustration:
+                          'assets/dashboard/zestawy.png',
                       title: 'Zestawy',
                       subtitle: 'Słowa z każdej książki',
                       tint: moss,
@@ -362,14 +362,14 @@ class _StartCard extends StatelessWidget {
 
 class _FeatureCard extends StatelessWidget {
   const _FeatureCard({
-    required this.animation,
+    required this.illustration,
     required this.title,
     required this.subtitle,
     required this.tint,
     required this.onTap,
   });
 
-  final String animation;
+  final String illustration;
   final String title;
   final String subtitle;
   final Color tint;
@@ -440,7 +440,7 @@ class _FeatureCard extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Image.asset(
-                          animation,
+                          illustration,
                           height: 100,
                           fit: BoxFit.contain,
                           filterQuality: FilterQuality.medium,
