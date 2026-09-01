@@ -341,17 +341,18 @@ class _ContinueBanner extends StatelessWidget {
                 child: GestureDetector(
                   onTap: () => onOpen(book),
                   child: Container(
+                    padding: const EdgeInsets.all(5),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(17),
+                      color: Colors.white.withValues(alpha: 0.26),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.45),
+                        width: 1.5,
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: fallback.withValues(alpha: 0.55),
-                          blurRadius: 28,
-                          spreadRadius: 2,
-                        ),
-                        BoxShadow(
-                          color: ink.withValues(alpha: 0.28),
-                          blurRadius: 16,
+                          color: ink.withValues(alpha: 0.26),
+                          blurRadius: 18,
                           offset: const Offset(0, 8),
                         ),
                       ],
@@ -571,7 +572,7 @@ class _ResumeButtonState extends State<_ResumeButton> {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.play_arrow_rounded, color: ink, size: 26),
+                Icon(Icons.play_arrow_rounded, color: ink, size: 22),
                 const SizedBox(width: 8),
                 Text(
                   'Resume',
