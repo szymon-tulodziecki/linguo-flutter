@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/captured_word.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/empty_art.dart';
 import '../widgets/marked_word.dart';
 
 class DictionaryTab extends StatefulWidget {
@@ -95,10 +96,9 @@ class _NoWords extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.translate_outlined,
-              size: 56,
-              color: scheme.onSurfaceVariant,
+            const EmptyArt(
+              asset: 'dictionary.png',
+              fallback: Icons.translate_outlined,
             ),
             const SizedBox(height: 20),
             const Text(

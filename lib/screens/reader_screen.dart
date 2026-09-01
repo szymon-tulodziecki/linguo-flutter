@@ -11,6 +11,7 @@ import '../services/library_service.dart';
 import '../services/paginator.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/empty_art.dart';
 
 final _edges = RegExp(r"^[^\wÀ-ɏ]+|[^\wÀ-ɏ]+$");
 final _tokens = RegExp(r'\S+');
@@ -317,6 +318,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         appBar: AppBar(),
         body: _Message(
           icon: Icons.error_outline,
+          asset: 'error.png',
           title: 'Nie udało się otworzyć książki',
           detail: _error!,
         ),
@@ -335,6 +337,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         appBar: AppBar(),
         body: const _Message(
           icon: Icons.menu_book_outlined,
+          asset: 'empty-chapter.png',
           title: 'Pusto w środku',
           detail: 'Nie znaleźliśmy tekstu w tym pliku EPUB.',
         ),
@@ -501,11 +504,13 @@ class _ReaderBar extends StatelessWidget {
 class _Message extends StatelessWidget {
   const _Message({
     required this.icon,
+    required this.asset,
     required this.title,
     required this.detail,
   });
 
   final IconData icon;
+  final String asset;
   final String title;
   final String detail;
 
@@ -518,7 +523,7 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: scheme.onSurfaceVariant),
+            EmptyArt(asset: asset, fallback: icon, size: 76),
             const SizedBox(height: 16),
             Text(
               title,
