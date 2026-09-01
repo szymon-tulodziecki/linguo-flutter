@@ -8,7 +8,6 @@ import '../screens/dictionary_tab.dart';
 import '../screens/flashcards_tab.dart';
 import '../screens/library_screen.dart';
 import '../theme/app_theme.dart';
-import '../widgets/playful.dart';
 
 const _destinations = [
   ('dashboard', 'Pulpit', coral),
@@ -43,19 +42,17 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Blobs(
-        child: IndexedStack(
-          index: _index,
-          children: [
-            DashboardTab(onGoToTab: _goTo, loadBooks: widget.loadBooks),
-            LibraryScreen(loadBooks: widget.loadBooks),
-            FlashcardsTab(loadWords: widget.loadWords),
-            DictionaryTab(loadWords: widget.loadWords),
-          ],
-        ),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          DashboardTab(onGoToTab: _goTo, loadBooks: widget.loadBooks),
+          LibraryScreen(loadBooks: widget.loadBooks),
+          FlashcardsTab(loadWords: widget.loadWords),
+          DictionaryTab(loadWords: widget.loadWords),
+        ],
       ),
       bottomNavigationBar: NavigationBarTheme(
-        data: NavigationBarThemeData(
+        data: Theme.of(context).navigationBarTheme.copyWith(
           indicatorColor: _destinations[_index].$3.withValues(alpha: 0.22),
         ),
         child: NavigationBar(

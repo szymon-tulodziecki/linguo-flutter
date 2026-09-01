@@ -211,17 +211,11 @@ class _AccountMenu extends StatelessWidget {
             ),
           ),
         ],
-        child: CircleAvatar(
-          radius: 17,
-          backgroundColor: rubric.withValues(alpha: 0.16),
-          child: Text(
-            'S',
-            style: TextStyle(
-              color: rubric,
-              fontWeight: FontWeight.w700,
-              fontSize: 15,
-            ),
-          ),
+        child: const EmptyArt(
+          asset: 'assets/icons/icons8-test-account-pulsar-gradient/'
+              'icons8-test-account-96.svg',
+          fallback: Icons.account_circle_outlined,
+          size: 34,
         ),
       ),
     );

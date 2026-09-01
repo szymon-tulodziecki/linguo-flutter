@@ -75,6 +75,7 @@ flutter:
     - assets/icons/icons8-keyboard-pulsar-gradient/
     - assets/icons/icons8-read-pulsar-gradient/
     - assets/icons/icons8-tarot-cards-pulsar-gradient/
+    - assets/icons/icons8-test-account-pulsar-gradient/
     - assets/icons/icons8-translator-pulsar-gradient/
 
   fonts:
