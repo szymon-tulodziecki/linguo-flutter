@@ -81,7 +81,7 @@ class BookContent {
         if (paragraphs.isEmpty) continue;
         result.add(
           BookChapter(
-            title: 'Rozdział ${result.length + 1}',
+            title: 'Chapter ${result.length + 1}',
             paragraphs: paragraphs,
           ),
         );
@@ -93,7 +93,7 @@ class BookContent {
 
   static String _titleOf(EpubChapter chapter, int position) {
     final title = chapter.Title?.trim();
-    return title == null || title.isEmpty ? 'Rozdział ${position + 1}' : title;
+    return title == null || title.isEmpty ? 'Chapter ${position + 1}' : title;
   }
 
   static List<List<String>> _splitByAnchors(

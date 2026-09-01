@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../data/library_book.dart';
 import 'book_content.dart';
+import 'cover_palette.dart';
 import 'cover_reader.dart';
 
 class ImportResult {
@@ -76,24 +77,27 @@ class LibraryService {
       await File('${dir.path}/$fileName').writeAsBytes(bytes);
 
       String? coverName;
+      int? coverColor;
       final cover = CoverReader.find(epub);
       if (cover != null) {
         coverName = '$id.png';
         await File('${dir.path}/$coverName').writeAsBytes(img.encodePng(cover));
+        coverColor = CoverPalette.dominant(cover);
       }
 
       final book = LibraryBook(
         id: id,
         title: epub.Title?.trim().isNotEmpty == true
             ? epub.Title!.trim()
-            : 'Bez tytułu',
+            : 'Untitled',
         author: epub.Author?.trim().isNotEmpty == true
             ? epub.Author!.trim()
-            : 'Autor nieznany',
+            : 'Unknown author',
         fileName: fileName,
         coverName: coverName,
         directory: dir.path,
         chapterCount: BookContent.chaptersOf(epub).length,
+        coverColor: coverColor,
       );
 
       final books = await load()
@@ -102,7 +106,7 @@ class LibraryService {
 
       return ImportResult(book: book);
     } catch (e) {
-      return ImportResult(error: 'Nie udało się otworzyć pliku: $e');
+      return ImportResult(error: 'Could not open the file: $e');
     }
   }
 

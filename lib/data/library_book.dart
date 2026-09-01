@@ -9,6 +9,7 @@ class LibraryBook {
     this.coverName,
     this.lastChapter = 0,
     this.lastOpenedAt,
+    this.coverColor,
   });
 
   final String id;
@@ -20,6 +21,7 @@ class LibraryBook {
   final int chapterCount;
   final int lastChapter;
   final DateTime? lastOpenedAt;
+  final int? coverColor;
 
   String get filePath => '$directory/$fileName';
 
@@ -44,6 +46,7 @@ class LibraryBook {
     chapterCount: chapterCount ?? this.chapterCount,
     lastChapter: lastChapter ?? this.lastChapter,
     lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
+    coverColor: coverColor,
   );
 
   Map<String, dynamic> toJson() => {
@@ -55,6 +58,7 @@ class LibraryBook {
     'chapterCount': chapterCount,
     'lastChapter': lastChapter,
     'lastOpenedAt': lastOpenedAt?.toIso8601String(),
+    'coverColor': coverColor,
   };
 
   factory LibraryBook.fromJson(Map<String, dynamic> json, String directory) =>
@@ -68,5 +72,6 @@ class LibraryBook {
         chapterCount: json['chapterCount'] as int,
         lastChapter: json['lastChapter'] as int? ?? 0,
         lastOpenedAt: DateTime.tryParse(json['lastOpenedAt'] as String? ?? ''),
+        coverColor: json['coverColor'] as int?,
       );
 }

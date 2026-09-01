@@ -91,26 +91,30 @@ class _DashboardTabState extends State<DashboardTab> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Home'),
-        actions: [_AccountMenu(onLogout: _logout)],
+        leadingWidth: 76,
+        leading: Center(child: _AccountMenu(onLogout: _logout)),
+        title: const SizedBox.shrink(),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 20),
+            child: Center(
+              child: Text(
+                'Hi Szymon!',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: scheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: _reload,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                'Hi',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
             if (recent.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -127,7 +131,7 @@ class _DashboardTabState extends State<DashboardTab> {
             else ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _ContinueBanner(books: recent, onOpen: _open),
+                child: _ContinueBanner(book: recent.first, onOpen: _open),
               ),
             ],
             const SizedBox(height: 28),
@@ -253,33 +257,54 @@ class _AccountMenu extends StatelessWidget {
 }
 
 class _ContinueBanner extends StatelessWidget {
-  const _ContinueBanner({required this.books, required this.onOpen});
+  const _ContinueBanner({required this.book, required this.onOpen});
 
-  final List<LibraryBook> books;
+  final LibraryBook book;
   final Future<void> Function(LibraryBook book) onOpen;
 
   @override
   Widget build(BuildContext context) {
+    final accent = book.coverColor == null
+        ? coverColour(book.title)
+        : Color(book.coverColor!);
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth > 620;
-        final panel = _ResumePanel(book: books.first, onOpen: onOpen);
-        final shelf = _CoverRow(books: books, onOpen: onOpen, tall: wide);
+        final coverHeight = wide ? 300.0 : 200.0;
 
-        if (!wide) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [panel, const SizedBox(height: 16), shelf],
-          );
-        }
-
-        return IntrinsicHeight(
+        return Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [accent, Color.lerp(accent, ink, 0.66)!],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: accent.withValues(alpha: 0.34),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(24),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Expanded(flex: 5, child: panel),
-              const SizedBox(width: 16),
-              Expanded(flex: 4, child: shelf),
+              Expanded(
+                child: _ResumeText(book: book, onOpen: onOpen),
+              ),
+              const SizedBox(width: 20),
+              GestureDetector(
+                onTap: () => onOpen(book),
+                child: BookCover(
+                  book: book,
+                  width: coverHeight / 1.5,
+                  height: coverHeight,
+                ),
+              ),
             ],
           ),
         );
@@ -288,126 +313,68 @@ class _ContinueBanner extends StatelessWidget {
   }
 }
 
-class _ResumePanel extends StatelessWidget {
-  const _ResumePanel({required this.book, required this.onOpen});
+class _ResumeText extends StatelessWidget {
+  const _ResumeText({required this.book, required this.onOpen});
 
   final LibraryBook book;
   final Future<void> Function(LibraryBook book) onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final accent = coverColour(book.title);
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [accent, Color.lerp(accent, ink, 0.62)!],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'CONTINUE READING',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+            color: Colors.white.withValues(alpha: 0.82),
+          ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: accent.withValues(alpha: 0.32),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
+        const SizedBox(height: 10),
+        Text(
+          book.title,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            height: 1.15,
+            color: Colors.white,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'CONTINUE READING',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1,
-              color: Colors.white.withValues(alpha: 0.82),
-            ),
+        ),
+        const SizedBox(height: 20),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: book.percentRead / 100,
+            minHeight: 7,
+            color: Colors.white,
+            backgroundColor: Colors.white24,
           ),
-          const SizedBox(height: 10),
-          Text(
-            book.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              height: 1.15,
-              color: Colors.white,
-            ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '${book.percentRead}% · chapter ${book.lastChapter + 1} '
+          'of ${book.chapterCount}',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: Colors.white.withValues(alpha: 0.86),
           ),
-          const SizedBox(height: 18),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: book.percentRead / 100,
-              minHeight: 7,
-              color: Colors.white,
-              backgroundColor: Colors.white24,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${book.percentRead}% · chapter ${book.lastChapter + 1} '
-            'of ${book.chapterCount}',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: Colors.white.withValues(alpha: 0.86),
-            ),
-          ),
-          const SizedBox(height: 18),
-          ChunkyButton(
-            label: 'Resume',
-            icon: Icons.play_arrow,
-            color: Colors.white.withValues(alpha: 0.22),
-            expand: false,
-            onPressed: () => onOpen(book),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CoverRow extends StatelessWidget {
-  const _CoverRow({
-    required this.books,
-    required this.onOpen,
-    required this.tall,
-  });
-
-  final List<LibraryBook> books;
-  final Future<void> Function(LibraryBook book) onOpen;
-  final bool tall;
-
-  @override
-  Widget build(BuildContext context) {
-    final height = tall ? 210.0 : 168.0;
-
-    return SizedBox(
-      height: height,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        itemCount: books.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 14),
-        itemBuilder: (context, i) {
-          final lead = i == 0;
-          final h = lead ? height : height * 0.86;
-          return Align(
-            alignment: Alignment.topLeft,
-            child: GestureDetector(
-              onTap: () => onOpen(books[i]),
-              child: BookCover(book: books[i], width: h / 1.5, height: h),
-            ),
-          );
-        },
-      ),
+        ),
+        const SizedBox(height: 20),
+        ChunkyButton(
+          label: 'Resume',
+          icon: Icons.play_arrow,
+          color: Colors.white.withValues(alpha: 0.24),
+          expand: false,
+          onPressed: () => onOpen(book),
+        ),
+      ],
     );
   }
 }
