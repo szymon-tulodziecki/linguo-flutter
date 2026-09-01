@@ -41,9 +41,8 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
     if (_index + 1 >= queue.length) {
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Powtórzone: ${_done + 1}.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Powtórzone: ${_done + 1}.')));
       return;
     }
 

@@ -1,109 +1,174 @@
 import 'package:flutter/material.dart';
 
-const paper = Color(0xFFE8EAE3);
-const page = Color(0xFFF4F5F0);
-const ink = Color(0xFF1B1D1C);
-const graphite = Color(0xFF5F6462);
-const rubric = Color(0xFFB23A26);
-const rule = Color(0xFFD3D6CD);
+const coral = Color(0xFFFF6B4A);
+const teal = Color(0xFF16BFA6);
+const sun = Color(0xFFFFC53D);
+const grape = Color(0xFF7C6BF5);
+const ink = Color(0xFF23202B);
+const slate = Color(0xFF6B6779);
+const cream = Color(0xFFFDF8F3);
+const rule = Color(0x1A23202B);
 
-const amber = Color(0xFF8A5E15);
-const moss = Color(0xFF4A7150);
+const rubric = coral;
+const amber = sun;
+const moss = teal;
+const page = Colors.white;
 
+const uiFont = 'Nunito';
 const bookFont = 'Literata';
 
-ThemeData buildAppTheme() {
-  final base = ColorScheme.fromSeed(
-    seedColor: rubric,
-    brightness: Brightness.light,
-    dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-  );
+const glassFill = Color(0xB3FFFFFF);
+const glassEdge = Color(0x66FFFFFF);
 
-  final scheme = base.copyWith(
-    primary: rubric,
-    onPrimary: page,
-    surface: paper,
-    onSurface: ink,
-    onSurfaceVariant: graphite,
-    surfaceContainerLowest: const Color(0xFFFBFCF8),
-    surfaceContainerLow: page,
-    surfaceContainer: const Color(0xFFEDEEE8),
-    surfaceContainerHigh: const Color(0xFFE4E6DF),
-    surfaceContainerHighest: const Color(0xFFDDDFD7),
-    outlineVariant: rule,
-  );
+ThemeData buildAppTheme() {
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: coral,
+        brightness: Brightness.light,
+        dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+      ).copyWith(
+        primary: coral,
+        onPrimary: Colors.white,
+        secondary: teal,
+        tertiary: grape,
+        surface: cream,
+        onSurface: ink,
+        onSurfaceVariant: slate,
+        outlineVariant: rule,
+      );
 
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: paper,
+    fontFamily: uiFont,
+    scaffoldBackgroundColor: cream,
     appBarTheme: const AppBarTheme(
-      backgroundColor: paper,
+      backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: false,
-      scrolledUnderElevation: 1,
       titleTextStyle: TextStyle(
-        fontSize: 22,
-        fontWeight: FontWeight.w600,
+        fontFamily: uiFont,
+        fontSize: 24,
+        fontWeight: FontWeight.w800,
         color: ink,
       ),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
-      color: page,
+      color: glassFill,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: rule),
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: glassEdge, width: 1.5),
       ),
       margin: EdgeInsets.zero,
     ),
+    textTheme: const TextTheme().apply(fontFamily: uiFont),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 52),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        minimumSize: const Size(0, 54),
+        textStyle: const TextStyle(
+          fontFamily: uiFont,
+          fontSize: 16,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.3,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: ink,
-        side: const BorderSide(color: rule),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        minimumSize: const Size(0, 54),
+        side: const BorderSide(color: rule, width: 2),
+        textStyle: const TextStyle(
+          fontFamily: uiFont,
+          fontSize: 16,
+          fontWeight: FontWeight.w800,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        textStyle: const TextStyle(
+          fontFamily: uiFont,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
     listTileTheme: const ListTileThemeData(
-      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
     ),
     dividerTheme: const DividerThemeData(color: rule, space: 1, thickness: 1),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: page,
-      indicatorColor: rubric.withValues(alpha: 0.16),
+      backgroundColor: Colors.white.withValues(alpha: 0.86),
+      indicatorColor: coral.withValues(alpha: 0.18),
       elevation: 0,
       surfaceTintColor: Colors.transparent,
+      height: 68,
       labelTextStyle: const WidgetStatePropertyAll(
-        TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ink),
+        TextStyle(
+          fontFamily: uiFont,
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          color: ink,
+        ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
-          color: states.contains(WidgetState.selected) ? rubric : graphite,
+          size: 26,
+          color: states.contains(WidgetState.selected) ? coral : slate,
         ),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: Colors.white.withValues(alpha: 0.8),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(color: rule, width: 2),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(color: rule, width: 2),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(color: coral, width: 2.5),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: ink,
-      contentTextStyle: const TextStyle(fontSize: 14.5, color: page),
+      contentTextStyle: const TextStyle(
+        fontFamily: uiFont,
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        color: Colors.white,
+      ),
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: rubric,
+      color: teal,
       linearTrackColor: rule,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: cream,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: cream,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
     ),
   );
 }
 
-Color wordMarkColor(BuildContext context) => rubric.withValues(alpha: 0.30);
+Color wordMarkColor(BuildContext context) => sun.withValues(alpha: 0.55);
 
 TextStyle bookTextStyle(BuildContext context) => const TextStyle(
   fontFamily: bookFont,

@@ -92,8 +92,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Future<void> _open() async {
     try {
-      final chapters =
-          await (widget.loadChapters ?? BookContent.read)(widget.book.filePath);
+      final chapters = await (widget.loadChapters ?? BookContent.read)(
+        widget.book.filePath,
+      );
       if (!mounted) return;
       setState(() {
         _chapters = chapters;

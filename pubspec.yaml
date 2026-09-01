@@ -74,6 +74,16 @@ flutter:
     # Literata — designed for long-form reading on screen. Carries every piece
     # of text in the app, UI included: the reader should be made of the same
     # material as the book it opens.
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Nunito-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Nunito-ExtraBold.ttf
+          weight: 800
     - family: Literata
       fonts:
         - asset: assets/fonts/Literata-Regular.ttf

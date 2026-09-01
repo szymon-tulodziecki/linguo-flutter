@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import 'library_screen.dart';
 import 'login_screen.dart';
 import '../widgets/empty_art.dart';
+import '../widgets/playful.dart';
 import 'reader_screen.dart';
 import 'sets_screen.dart';
 import 'typing_review_screen.dart';
@@ -89,6 +90,7 @@ class _DashboardTabState extends State<DashboardTab> {
         : LibraryService.byRecentlyRead(books).take(_recentLimit).toList();
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Pulpit'),
         actions: [_AccountMenu(onLogout: _logout)],
@@ -134,8 +136,7 @@ class _DashboardTabState extends State<DashboardTab> {
                 children: [
                   Expanded(
                     child: _FeatureCard(
-                      illustration:
-                          'assets/dashboard/wpisywanie.png',
+                      illustration: 'assets/dashboard/wpisywanie.png',
                       fallback: Icons.keyboard_alt_outlined,
                       title: 'Wpisz z pamięci',
                       subtitle: 'Powtórka z klawiatury',
@@ -151,8 +152,7 @@ class _DashboardTabState extends State<DashboardTab> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _FeatureCard(
-                      illustration:
-                          'assets/dashboard/zestawy.png',
+                      illustration: 'assets/dashboard/zestawy.png',
                       fallback: Icons.folder_copy_outlined,
                       title: 'Zestawy',
                       subtitle: 'Słowa z każdej książki',
@@ -258,7 +258,10 @@ class _RecentShelf extends StatelessWidget {
     const gap = 14.0;
     const sidePadding = 20.0;
     final width = MediaQuery.of(context).size.width;
-    final itemWidth = ((width - sidePadding * 2 - gap * 2) / 3).clamp(96.0, 132.0);
+    final itemWidth = ((width - sidePadding * 2 - gap * 2) / 3).clamp(
+      96.0,
+      132.0,
+    );
 
     return SizedBox(
       height: itemWidth * 1.45 + 76,
@@ -314,9 +317,7 @@ class _RecentBook extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              book.lastOpenedAt == null
-                  ? 'nieczytane'
-                  : '${book.percentRead}%',
+              book.lastOpenedAt == null ? 'nieczytane' : '${book.percentRead}%',
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
           ],
@@ -335,29 +336,23 @@ class _StartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Zacznij od książki',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Bez niej nie ma czego łapać.',
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add),
-              label: const Text('Dodaj EPUB'),
-            ),
-          ],
-        ),
+    return Glass(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Zacznij od książki',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Bez niej nie ma czego łapać.',
+            style: TextStyle(color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 20),
+          ChunkyButton(label: 'Dodaj EPUB', icon: Icons.add, onPressed: onAdd),
+        ],
       ),
     );
   }
@@ -382,99 +377,72 @@ class _FeatureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: tint.withValues(alpha: 0.20)),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                tint.withValues(alpha: 0.20),
-                tint.withValues(alpha: 0.05),
-              ],
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-            child: Column(
+    return Glass(
+      tint: tint,
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 104,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                SizedBox(
-                  height: 116,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 118,
-                        height: 118,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              tint.withValues(alpha: 0.28),
-                              tint.withValues(alpha: 0),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 2,
-                        child: Container(
-                          width: 92,
-                          height: 16,
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(
-                              Radius.elliptical(46, 8),
-                            ),
-                            gradient: RadialGradient(
-                              colors: [
-                                ink.withValues(alpha: 0.22),
-                                ink.withValues(alpha: 0),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: EmptyArt(
-                          asset: illustration,
-                          fallback: fallback,
-                          size: 96,
-                        ),
-                      ),
-                    ],
+                Container(
+                  width: 104,
+                  height: 104,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        tint.withValues(alpha: 0.42),
+                        tint.withValues(alpha: 0),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                Positioned(
+                  bottom: 4,
+                  child: Container(
+                    width: 84,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(
+                        Radius.elliptical(42, 7),
+                      ),
+                      gradient: RadialGradient(
+                        colors: [
+                          ink.withValues(alpha: 0.20),
+                          ink.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: scheme.onSurfaceVariant,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: EmptyArt(
+                    asset: illustration,
+                    fallback: fallback,
+                    size: 88,
                   ),
                 ),
               ],
             ),
           ),
-        ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12.5, color: slate),
+          ),
+        ],
       ),
     );
   }

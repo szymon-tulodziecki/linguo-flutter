@@ -4,6 +4,7 @@ import '../data/captured_word.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_art.dart';
+import '../widgets/playful.dart';
 import 'typing_review_screen.dart';
 
 class WordSet {
@@ -49,10 +50,11 @@ class _SetsScreenState extends State<SetsScreen> {
       grouped.putIfAbsent(w.bookTitle ?? 'Bez książki', () => []).add(w);
     }
 
-    final sets = grouped.entries
-        .map((e) => WordSet(name: e.key, words: e.value))
-        .toList()
-      ..sort((a, b) => b.words.length.compareTo(a.words.length));
+    final sets =
+        grouped.entries
+            .map((e) => WordSet(name: e.key, words: e.value))
+            .toList()
+          ..sort((a, b) => b.words.length.compareTo(a.words.length));
 
     if (mounted) setState(() => _sets = sets);
   }
@@ -119,65 +121,56 @@ class _SetCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final progress = set.words.isEmpty ? 0.0 : set.known / set.words.length;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              set.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                height: 1.25,
-              ),
+    return Glass(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            set.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              height: 1.25,
             ),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 5,
-                color: moss,
-                backgroundColor: rule,
-              ),
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 5,
+              color: moss,
+              backgroundColor: rule,
             ),
-            const SizedBox(height: 8),
-            Text(
-              '${set.words.length} słów · ${set.known} opanowanych'
-              '${set.due > 0 ? ' · ${set.due} na dziś' : ''}',
-              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: set.due == 0
-                        ? null
-                        : () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => TypingReviewScreen(
-                                title: set.name,
-                                loadDue: () async =>
-                                    set.words.where((w) => w.isDue).toList(),
-                              ),
-                            ),
-                          ),
-                    icon: const Icon(Icons.keyboard),
-                    label: Text(
-                      set.due == 0 ? 'Nic na dziś' : 'Powtórz ${set.due}',
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${set.words.length} słów · ${set.known} opanowanych'
+            '${set.due > 0 ? ' · ${set.due} na dziś' : ''}',
+            style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 14),
+          ChunkyButton(
+            label: set.due == 0 ? 'Nic na dziś' : 'Powtórz ${set.due}',
+            icon: Icons.keyboard,
+            color: teal,
+            onPressed: set.due == 0
+                ? null
+                : () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => TypingReviewScreen(
+                        title: set.name,
+                        loadDue: () async =>
+                            set.words.where((w) => w.isDue).toList(),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

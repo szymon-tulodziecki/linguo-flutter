@@ -48,17 +48,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (result.cancelled) return;
 
     if (result.error != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(result.error!)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(result.error!)));
       return;
     }
 
     await _reload();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Dodano „${result.book!.title}".')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Dodano „${result.book!.title}".')));
   }
 
   Future<void> _confirmRemove(LibraryBook book) async {
@@ -93,6 +92,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final books = _books;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('Moje książki')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _importing ? null : _import,

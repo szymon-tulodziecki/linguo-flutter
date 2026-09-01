@@ -177,7 +177,8 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                           padding: const EdgeInsets.all(18),
                           child: Text(
                             _blanked(card),
-                            style: bookTextStyle(context).copyWith(fontSize: 16),
+                            style: bookTextStyle(context)
+                                .copyWith(fontSize: 16),
                           ),
                         ),
                       ),

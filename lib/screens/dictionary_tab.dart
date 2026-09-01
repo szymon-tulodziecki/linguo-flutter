@@ -52,6 +52,7 @@ class _DictionaryTabState extends State<DictionaryTab> {
               .toList();
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('Słownik')),
       body: Column(
         children: [

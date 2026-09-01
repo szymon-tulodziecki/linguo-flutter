@@ -93,12 +93,13 @@ class BookContent {
 
   static String _titleOf(EpubChapter chapter, int position) {
     final title = chapter.Title?.trim();
-    return title == null || title.isEmpty
-        ? 'Rozdział ${position + 1}'
-        : title;
+    return title == null || title.isEmpty ? 'Rozdział ${position + 1}' : title;
   }
 
-  static List<List<String>> _splitByAnchors(String? html, List<String?> anchors) {
+  static List<List<String>> _splitByAnchors(
+    String? html,
+    List<String?> anchors,
+  ) {
     final empty = List.generate(anchors.length, (_) => <String>[]);
     if (html == null || html.trim().isEmpty) return empty;
 
