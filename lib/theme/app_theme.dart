@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-const coral = Color(0xFFFF6B4A);
-const teal = Color(0xFF16BFA6);
-const sun = Color(0xFFFFC53D);
-const sky = Color(0xFF3B8FF3);
-const ink = Color(0xFF3B3446);
-const slate = Color(0xFF7E7789);
-const cream = Color(0xFFFDF8F3);
-const rule = Color(0x1A3B3446);
+const coral = Color(0xFF285749);
+const teal = Color(0xFF527565);
+const sun = Color(0xFFC6A66A);
+const sky = Color(0xFF657C91);
+const ink = Color(0xFF263C34);
+const slate = Color(0xFF70766F);
+const cream = Color(0xFFF7F5EF);
+const rule = Color(0xFFE2E5DC);
 
 const rubric = coral;
 const amber = sun;
@@ -17,8 +17,8 @@ const page = Colors.white;
 const uiFont = 'Nunito';
 const bookFont = 'Literata';
 
-const glassFill = Color(0xB3FFFFFF);
-const glassEdge = Color(0x66FFFFFF);
+const glassFill = Color(0xFFFFFEFA);
+const glassEdge = rule;
 
 ThemeData buildAppTheme() {
   final scheme =
@@ -49,9 +49,9 @@ ThemeData buildAppTheme() {
       scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
-        fontFamily: uiFont,
-        fontSize: 24,
-        fontWeight: FontWeight.w800,
+        fontFamily: bookFont,
+        fontSize: 28,
+        fontWeight: FontWeight.w400,
         color: ink,
       ),
     ),
@@ -59,8 +59,8 @@ ThemeData buildAppTheme() {
       elevation: 0,
       color: glassFill,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: glassEdge, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: glassEdge),
       ),
       margin: EdgeInsets.zero,
     ),
@@ -71,23 +71,22 @@ ThemeData buildAppTheme() {
         textStyle: const TextStyle(
           fontFamily: uiFont,
           fontSize: 16,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.3,
+          fontWeight: FontWeight.w600,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: ink,
         minimumSize: const Size(0, 54),
-        side: const BorderSide(color: rule, width: 2),
+        side: const BorderSide(color: rule),
         textStyle: const TextStyle(
           fontFamily: uiFont,
           fontSize: 16,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -104,8 +103,8 @@ ThemeData buildAppTheme() {
     ),
     dividerTheme: const DividerThemeData(color: rule, space: 1, thickness: 1),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.white.withValues(alpha: 0.86),
-      indicatorColor: coral.withValues(alpha: 0.18),
+      backgroundColor: cream,
+      indicatorColor: coral.withValues(alpha: 0.10),
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       height: 76,
@@ -113,13 +112,13 @@ ThemeData buildAppTheme() {
         TextStyle(
           fontFamily: uiFont,
           fontSize: 13,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
           color: ink,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
-          size: 32,
+          size: 23,
           color: states.contains(WidgetState.selected) ? coral : slate,
         ),
       ),
@@ -128,17 +127,22 @@ ThemeData buildAppTheme() {
       filled: true,
       fillColor: Colors.white.withValues(alpha: 0.8),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: rule, width: 2),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: rule),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: rule, width: 2),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: rule),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: coral, width: 2.5),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: coral, width: 1.5),
       ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: coral,
+      foregroundColor: Colors.white,
+      elevation: 0,
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: ink,

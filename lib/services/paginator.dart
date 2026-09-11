@@ -15,7 +15,10 @@ class Paginator {
     )..layout(maxWidth: size.width);
 
     final lines = painter.computeLineMetrics();
-    if (lines.isEmpty) return [text];
+    if (lines.isEmpty) {
+      painter.dispose();
+      return [text];
+    }
 
     final pages = <String>[];
     var start = 0;
@@ -50,6 +53,7 @@ class Paginator {
 
     if (start < text.length) pages.add(text.substring(start));
 
+    painter.dispose();
     return pages.isEmpty ? [text] : pages;
   }
 }

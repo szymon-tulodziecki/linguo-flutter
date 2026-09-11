@@ -159,8 +159,8 @@ class _BookCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              BookCover(book: book, width: 56, height: 80),
-              const SizedBox(width: 16),
+              BookCover(book: book, width: 68, height: 100),
+              const SizedBox(width: 20),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,8 +170,9 @@ class _BookCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontFamily: bookFont,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w400,
                         height: 1.25,
                       ),
                     ),
@@ -183,6 +184,12 @@ class _BookCard extends StatelessWidget {
                       style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 10),
+                    LinearProgressIndicator(
+                      value: (book.percentRead / 100).clamp(0.0, 1.0),
+                      minHeight: 3,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    const SizedBox(height: 8),
                     Text(
                       book.lastChapter == 0
                           ? '${book.chapterCount} chapters'
@@ -224,7 +231,7 @@ class BookCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = book.coverPath;
-    final radius = BorderRadius.circular(12);
+    final radius = BorderRadius.circular(5);
 
     final shadow = [
       BoxShadow(

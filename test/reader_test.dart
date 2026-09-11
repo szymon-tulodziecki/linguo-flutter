@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/library_book.dart';
 import 'package:linguo/screens/reader_screen.dart';
 import 'package:linguo/services/book_content.dart';
+import 'package:linguo/services/reader_pagination.dart';
 import 'package:linguo/theme/app_theme.dart';
 
 const book = LibraryBook(
@@ -13,125 +13,117 @@ const book = LibraryBook(
   author: 'Ernest Hemingway',
   fileName: 'b1.epub',
   directory: '/tmp',
-  chapterCount: 1,
+  chapterCount: 2,
 );
-
-Future<List<BookChapter>> oneChapter(String _) async => [
-  const BookChapter(
-    title: 'Rozdział pierwszy',
-    paragraphs: ['He fished alone in a skiff today.'],
+const chapters = [
+  BookChapter(
+    title: 'First chapter',
+    paragraphs: ['He fished alone in a skiff today. Another skiff passed.'],
+  ),
+  BookChapter(
+    title: 'Second chapter',
+    paragraphs: ['Tomorrow he would return to the sea.'],
   ),
 ];
 
-Future<void> tapWord(WidgetTester tester, String word, int times) async {
-  for (var i = 0; i < times; i++) {
-    await tester.tapOnText(find.textRange.ofSubstring(word));
-    await tester.pump(const Duration(milliseconds: 60));
-  }
-}
-
-Widget reader({List<CapturedWord>? saved}) => MaterialApp(
+Widget reader(List<CapturedWord> saved) => MaterialApp(
   theme: buildAppTheme(),
   home: ReaderScreen(
     book: book,
-    loadChapters: oneChapter,
-    saveWord: (w) async => saved?.add(w),
+    loadChapters: (_) async => chapters,
+    saveWord: (w) async => saved.add(w),
   ),
 );
 
-Future<void> enableSelection(WidgetTester tester) async {
-  await tester.tap(find.byIcon(Icons.text_fields));
-  await tester.pumpAndSettle();
-}
-
 void main() {
-  testWidgets('reading is undisturbed until selection mode is on', (
-    tester,
-  ) async {
+  testWidgets(
+    'one tap in capture mode saves only once without marking repeated words',
+    (tester) async {
+      final saved = <CapturedWord>[];
+      await tester.pumpWidget(reader(saved));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Catch words'));
+      await tester.pumpAndSettle();
+      await tester.tapOnText(
+        find.textRange
+            .ofSubstring('skiff', descendentOf: find.byType(PageView))
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(saved.single.word, 'skiff');
+      expect(saved.single.sentence, 'He fished alone in a skiff today.');
+      await tester.tapOnText(
+        find.textRange
+            .ofSubstring('skiff', descendentOf: find.byType(PageView))
+            .last,
+      );
+      await tester.pumpAndSettle();
+      expect(saved, hasLength(1));
+      expect(find.text('Already in this book’s set'), findsOneWidget);
+      final marked = <TextSpan>[];
+      for (final rich in tester.widgetList<RichText>(find.byType(RichText))) {
+        rich.text.visitChildren((span) {
+          if (span is TextSpan &&
+              span.text == 'skiff' &&
+              span.style?.backgroundColor != null) {
+            marked.add(span);
+          }
+          return true;
+        });
+      }
+      expect(marked, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'horizontal swipes continue through chapter boundaries both ways',
+    (tester) async {
+      final saved = <CapturedWord>[];
+      await tester.pumpWidget(reader(saved));
+      await tester.pumpAndSettle();
+      expect(find.text('Chapter 1 of 2'), findsOneWidget);
+      await tester.fling(find.byType(PageView), const Offset(-700, 0), 1200);
+      await tester.pumpAndSettle();
+      expect(find.text('Chapter 2 of 2'), findsOneWidget);
+      await tester.fling(find.byType(PageView), const Offset(700, 0), 1200);
+      await tester.pumpAndSettle();
+      expect(find.text('Chapter 1 of 2'), findsOneWidget);
+      expect(saved, isEmpty);
+    },
+  );
+
+  testWidgets('swiping in capture mode does not save a word', (tester) async {
     final saved = <CapturedWord>[];
-    await tester.pumpWidget(reader(saved: saved));
+    await tester.pumpWidget(reader(saved));
     await tester.pumpAndSettle();
-
-    await tapWord(tester, 'skiff', 3);
+    await tester.tap(find.byTooltip('Catch words'));
     await tester.pumpAndSettle();
-
+    await tester.fling(find.byType(PageView), const Offset(-700, 0), 1200);
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
     expect(saved, isEmpty);
   });
 
-  testWidgets('one tap does nothing, two outline the word, three save it', (
-    tester,
-  ) async {
-    final saved = <CapturedWord>[];
-    await tester.pumpWidget(reader(saved: saved));
-    await tester.pumpAndSettle();
-    await enableSelection(tester);
-
-    await tapWord(tester, 'skiff', 1);
-    await tester.pump();
-    expect(saved, isEmpty);
-
-    await tapWord(tester, 'skiff', 1);
-    await tester.pump();
-    expect(saved, isEmpty);
-
-    await tapWord(tester, 'skiff', 1);
-    await tester.pumpAndSettle();
-
-    expect(saved.single.word, 'skiff');
-    expect(saved.single.sentence, 'He fished alone in a skiff today.');
-  });
-
-  testWidgets('taps stop counting after the window closes', (tester) async {
-    final saved = <CapturedWord>[];
-    await tester.pumpWidget(reader(saved: saved));
-    await tester.pumpAndSettle();
-    await enableSelection(tester);
-
-    await tapWord(tester, 'skiff', 2);
-    await tester.pump(const Duration(seconds: 1));
-    await tapWord(tester, 'skiff', 1);
-    await tester.pumpAndSettle();
-
-    expect(saved, isEmpty);
-  });
-
-  testWidgets('the bar counts pages and chapters instead of offering buttons', (
-    tester,
-  ) async {
-    await tester.pumpWidget(reader());
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining(RegExp(r'^\d+ / \d+$')), findsOneWidget);
-    expect(find.text('Chapter 1 of 1'), findsOneWidget);
-    expect(find.text('Next'), findsNothing);
-    expect(find.text('Back'), findsNothing);
-  });
-
-  testWidgets('the chapter is paged, not scrolled', (tester) async {
-    await tester.pumpWidget(reader());
-    await tester.pumpAndSettle();
-
-    expect(find.byType(PageView), findsOneWidget);
-    expect(find.byType(ListView), findsNothing);
-  });
-
-  testWidgets('a third tap on a saved word takes it back off', (tester) async {
-    final saved = <CapturedWord>[];
-    await tester.pumpWidget(reader(saved: saved));
-    await tester.pumpAndSettle();
-    await enableSelection(tester);
-
-    await tapWord(tester, 'skiff', 3);
-    await tester.pumpAndSettle();
-    expect(saved, hasLength(1));
-
-    await tapWord(tester, 'skiff', 3);
-    await tester.pumpAndSettle();
-
-    expect(
-      find.textContaining('skiff', findRichText: true),
-      findsWidgets,
-      reason: 'the word stays in the text after being unmarked',
-    );
-  });
+  test(
+    'pagination preserves all text and locates an offset after resizing',
+    () {
+      final document = ReaderPagination([
+        BookChapter(
+          title: 'Long chapter',
+          paragraphs: [
+            List.filled(300, 'A small boat sailed across the sea.').join(' '),
+          ],
+        ),
+      ]);
+      const style = TextStyle(fontSize: 18, height: 1.7);
+      final narrow = document.paginate(const Size(280, 500), style);
+      final wide = document.paginate(const Size(700, 500), style);
+      expect(narrow.map((p) => p.text).join(), document.texts.single);
+      expect(wide.map((p) => p.text).join(), document.texts.single);
+      final offset = narrow[2].offset;
+      final newPage = wide[ReaderPagination.indexAt(wide, 0, offset)];
+      expect(newPage.offset, lessThanOrEqualTo(offset));
+      expect(newPage.offset + newPage.text.length, greaterThan(offset));
+    },
+  );
 }

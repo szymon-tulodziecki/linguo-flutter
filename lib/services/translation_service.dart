@@ -1,0 +1,72 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:html/parser.dart' show parseFragment;
+
+import '../data/captured_word.dart';
+import 'word_service.dart';
+
+class TranslationService {
+  static Future<String> translate(
+    String word,
+    String source,
+    String target,
+  ) async {
+    if (source == target) {
+      throw const FormatException(
+        'Choose different reading and target languages.',
+      );
+    }
+    if (utf8.encode(word).length > 500) {
+      throw const FormatException('Select a shorter word.');
+    }
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final request = await client
+          .getUrl(
+            Uri.https('api.mymemory.translated.net', '/get', {
+              'q': word,
+              'langpair': '$source|$target',
+            }),
+          )
+          .timeout(const Duration(seconds: 12));
+      final response = await request.close().timeout(
+        const Duration(seconds: 12),
+      );
+      final raw = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 12));
+      if (response.statusCode != 200) {
+        throw const HttpException('Translation unavailable.');
+      }
+      return parseResponse(jsonDecode(raw) as Map<String, dynamic>);
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  static String parseResponse(Map<String, dynamic> json) {
+    if ('${json['responseStatus']}' != '200' || json['quotaFinished'] == true) {
+      throw const FormatException(
+        'Translation unavailable or daily limit reached. Try again later.',
+      );
+    }
+    final text = (json['responseData'] as Map?)?['translatedText'];
+    if (text is! String || text.trim().isEmpty) {
+      throw const FormatException('No translation found.');
+    }
+    return parseFragment(text).text!.trim();
+  }
+
+  static Future<String> translateSaved(CapturedWord word) async {
+    final text = await translate(
+      word.word,
+      word.sourceLanguage,
+      word.targetLanguage,
+    );
+    await WordService.setTranslation(word, text);
+    return text;
+  }
+}

@@ -45,29 +45,30 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Image.asset(
-                    'assets/logo/logo.png',
-                    height: 230,
-                    fit: BoxFit.contain,
+                  const Icon(
+                    Icons.auto_stories_outlined,
+                    size: 48,
+                    color: coral,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 24),
                   Text(
                     'Linguo',
                     textAlign: TextAlign.center,
                     style: TextStyle(
+                      fontFamily: bookFont,
                       fontSize: 40,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w400,
                       letterSpacing: -1,
                       color: scheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Catch your words',
+                    'Read a little. Discover more.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.2,
                       color: coral,
                     ),

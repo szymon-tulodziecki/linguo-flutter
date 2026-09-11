@@ -3,13 +3,14 @@ import 'package:fsrs/fsrs.dart' as fsrs;
 import '../data/captured_word.dart';
 
 class ReviewScheduler {
-  static final _scheduler = fsrs.Scheduler();
+  // Local FSRS, also used by Anki. Shared defaults, not personalised weights.
+  static final _scheduler = fsrs.Scheduler(desiredRetention: 0.9);
 
   static CapturedWord grade(CapturedWord word, bool known, {DateTime? at}) {
     final now = (at ?? DateTime.now()).toUtc();
 
     final card = fsrs.Card(
-      cardId: word.key.hashCode,
+      cardId: word.identity.hashCode,
       state: fsrs.State.fromValue(word.fsrsState),
       step: word.step,
       stability: word.stability,

@@ -5,6 +5,7 @@ import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_art.dart';
 import '../widgets/marked_word.dart';
+import '../widgets/word_editor.dart';
 
 class DictionaryTab extends StatefulWidget {
   const DictionaryTab({super.key, this.loadWords});
@@ -168,6 +169,7 @@ class _WordTile extends StatelessWidget {
   }
 
   void _showContext(BuildContext context, CapturedWord word) {
+    final parentContext = context;
     final scheme = Theme.of(context).colorScheme;
     showModalBottomSheet(
       context: context,
@@ -228,6 +230,14 @@ class _WordTile extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 24),
+            TextButton.icon(
+              onPressed: () {
+                Navigator.pop(context);
+                editWord(parentContext, word);
+              },
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('Edit translation'),
+            ),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(

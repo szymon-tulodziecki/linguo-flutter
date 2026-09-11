@@ -127,6 +127,7 @@ class LibraryService {
         directory: dir.path,
         chapterCount: BookContent.chaptersOf(epub).length,
         coverColor: coverColor,
+        language: epub.Schema?.Package?.Metadata?.Languages?.firstOrNull,
       );
 
       final books = await load()
@@ -154,6 +155,7 @@ class LibraryService {
     LibraryBook book,
     int chapter, {
     int? chapterCount,
+    int? lastOffset,
   }) async {
     final books = await load();
     final i = books.indexWhere((b) => b.id == book.id);
@@ -161,6 +163,7 @@ class LibraryService {
     books[i] = books[i].copyWith(
       lastChapter: chapter,
       chapterCount: chapterCount,
+      lastOffset: lastOffset,
       lastOpenedAt: DateTime.now(),
     );
     await _save(books);

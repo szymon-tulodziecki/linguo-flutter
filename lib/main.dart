@@ -4,9 +4,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
+import 'services/language_settings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await LanguageSettings.load();
   await dotenv.load(fileName: '.env');
 
   await Supabase.initialize(
