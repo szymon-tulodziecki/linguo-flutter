@@ -26,9 +26,27 @@ class LanguageSettings {
 
   static String sourceFor(String? bookId, String? metadata) {
     final override = _bookSources[bookId] ?? source;
-    if (override != 'auto') return override;
-    final code = metadata?.toLowerCase().split(RegExp('[-_]')).first;
-    return languages.containsKey(code) ? code! : 'en';
+    return resolveSource(override, metadata);
+  }
+
+  static String resolveSource(String selected, String? metadata) {
+    if (selected != 'auto') return selected;
+    final code = metadata?.trim().toLowerCase().split(RegExp('[-_]')).first;
+    const aliases = {
+      'eng': 'en',
+      'pol': 'pl',
+      'deu': 'de',
+      'ger': 'de',
+      'spa': 'es',
+      'fra': 'fr',
+      'fre': 'fr',
+      'ita': 'it',
+      'por': 'pt',
+      'ukr': 'uk',
+      'jpn': 'ja',
+    };
+    final normalized = aliases[code] ?? code;
+    return languages.containsKey(normalized) ? normalized! : 'en';
   }
 
   static String selectionFor(String? bookId) => _bookSources[bookId] ?? source;
@@ -68,7 +86,16 @@ class LanguageSettings {
     required String from,
     required String to,
     String? bookId,
+    String? bookLanguage,
   }) async {
+    if ((!languages.containsKey(from) && from != 'auto') ||
+        !languages.containsKey(to) ||
+        from == to ||
+        (from == 'auto' &&
+            bookLanguage != null &&
+            resolveSource(from, bookLanguage) == to)) {
+      throw const FormatException('Choose two different languages.');
+    }
     final nextBooks = {..._bookSources};
     if (bookId != null) nextBooks[bookId] = from;
     final file = await _file();

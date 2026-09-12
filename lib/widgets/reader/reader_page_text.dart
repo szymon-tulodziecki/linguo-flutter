@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../services/reader_pagination.dart';
 import '../../services/word_capture.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/word_text.dart';
 
 class ReaderPageText extends StatefulWidget {
   const ReaderPageText({
@@ -40,7 +41,7 @@ class _ReaderPageTextState extends State<ReaderPageText> {
       final page = widget.page;
       final spans = <InlineSpan>[];
       var end = 0;
-      for (final match in RegExp(r'\S+').allMatches(page.text)) {
+      for (final match in WordText.tokens.allMatches(page.text)) {
         spans.add(TextSpan(text: page.text.substring(end, match.start)));
         final id = '${page.chapter}:${page.offset + match.start}';
         final recognizer = widget.selecting

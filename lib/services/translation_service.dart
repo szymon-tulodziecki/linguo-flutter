@@ -41,7 +41,9 @@ class TranslationService {
       if (response.statusCode != 200) {
         throw const HttpException('Translation unavailable.');
       }
-      return parseResponse(jsonDecode(raw) as Map<String, dynamic>);
+      final translated = parseResponse(jsonDecode(raw) as Map<String, dynamic>);
+      validateTranslation(word, translated);
+      return translated;
     } finally {
       client.close(force: true);
     }
@@ -58,6 +60,16 @@ class TranslationService {
       throw const FormatException('No translation found.');
     }
     return parseFragment(text).text!.trim();
+  }
+
+  static void validateTranslation(String original, String translated) {
+    if (original.trim().toLowerCase() == translated.trim().toLowerCase()) {
+      // Some cognates genuinely match, but require a manual confirmation rather
+      // than silently turning an unchanged machine response into a study card.
+      throw const FormatException(
+        'The translation matches the original. Check the languages or confirm it manually.',
+      );
+    }
   }
 
   static Future<String> translateSaved(CapturedWord word) async {

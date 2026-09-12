@@ -5,10 +5,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
 import 'services/language_settings.dart';
+import 'services/study_preferences.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LanguageSettings.load();
+  try {
+    await studyPreferences.load();
+  } catch (_) {
+    /* Keep defaults; failed preferences are not overwritten. */
+  }
   await dotenv.load(fileName: '.env');
 
   await Supabase.initialize(

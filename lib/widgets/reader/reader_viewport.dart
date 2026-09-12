@@ -16,14 +16,12 @@ class ReaderViewport extends StatefulWidget {
     required this.capture,
     required this.fullscreen,
     required this.selecting,
-    required this.onToggleFullscreen,
     required this.onPosition,
   });
   final LibraryBook book;
   final ReaderPagination document;
   final WordCapture capture;
   final bool fullscreen, selecting;
-  final VoidCallback onToggleFullscreen;
   final void Function(int index, int total, ReadingPage position, bool save)
   onPosition;
   @override
@@ -95,33 +93,18 @@ class ReaderViewportState extends State<ReaderViewport> {
           _page = page;
           widget.onPosition(page, _pages.length, _pages[page], true);
         },
-        itemBuilder: (context, index) => GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: widget.selecting
-              ? null
-              : (details) {
-                  if (details.localPosition.dx < constraints.maxWidth * .22) {
-                    turn(-1);
-                  } else if (details.localPosition.dx >
-                      constraints.maxWidth * .78) {
-                    turn(1);
-                  } else {
-                    widget.onToggleFullscreen();
-                  }
-                },
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: Container(
-              width: width,
-              padding: EdgeInsets.fromLTRB(24, top, 24, 24),
-              child: ReaderPageText(
-                key: ValueKey('${_layoutKey}_$index'),
-                page: _pages[index],
-                document: widget.document,
-                capture: widget.capture,
-                selecting: widget.selecting,
-                style: style,
-              ),
+        itemBuilder: (context, index) => Align(
+          alignment: Alignment.topCenter,
+          child: Container(
+            width: width,
+            padding: EdgeInsets.fromLTRB(24, top, 24, 24),
+            child: ReaderPageText(
+              key: ValueKey('${_layoutKey}_$index'),
+              page: _pages[index],
+              document: widget.document,
+              capture: widget.capture,
+              selecting: widget.selecting,
+              style: style,
             ),
           ),
         ),

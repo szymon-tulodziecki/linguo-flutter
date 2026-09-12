@@ -13,10 +13,14 @@ class WordCollection {
   final List<CapturedWord> words;
   int get due => words.where((w) => w.isDue && w.hasTranslation).length;
   int get known => words.where((w) => w.state == WordState.known).length;
-  List<List<CapturedWord>> get batches => [
-    for (var start = 0; start < words.length; start += 20)
-      words.sublist(start, (start + 20).clamp(0, words.length)),
-  ];
+  List<List<CapturedWord>> get batches => batchesOf(20);
+  List<List<CapturedWord>> batchesOf(int size) {
+    if (size <= 0) throw ArgumentError.value(size);
+    return [
+      for (var start = 0; start < words.length; start += size)
+        words.sublist(start, (start + size).clamp(0, words.length)),
+    ];
+  }
 
   static List<WordCollection> group(
     List<CapturedWord> words, {

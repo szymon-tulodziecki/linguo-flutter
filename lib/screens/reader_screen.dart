@@ -7,7 +7,9 @@ import '../services/book_content.dart';
 import '../services/library_service.dart';
 import '../services/reader_pagination.dart';
 import '../services/word_capture.dart';
+import '../widgets/reader/reader_controls.dart';
 import '../widgets/language_picker.dart';
+import '../services/language_settings.dart';
 import '../widgets/reader/reader_footer.dart';
 import '../widgets/reader/reader_viewport.dart';
 
@@ -76,6 +78,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
       );
   }
 
+  Future<void> _toggleSelection() async {
+    if (!_selecting &&
+        LanguageSettings.sourceFor(widget.book.id, widget.book.language) ==
+            LanguageSettings.target) {
+      await showLanguagePicker(
+        context,
+        bookId: widget.book.id,
+        bookLanguage: widget.book.language,
+      );
+      return;
+    }
+    setState(() => _selecting = !_selecting);
+  }
+
   void _toggleFullscreen() {
     setState(() => _fullscreen = !_fullscreen);
     SystemChrome.setEnabledSystemUIMode(
@@ -97,6 +113,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             position.chapter,
             chapterCount: _document!.texts.length,
             lastOffset: position.offset,
+            readProgress: total <= 1 ? 0 : page / (total - 1),
           ),
         )
         .catchError((Object _) => _message('Could not save reading position.'));
@@ -131,22 +148,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 ),
               ),
               actions: [
-                IconButton(
-                  onPressed: () =>
-                      showLanguagePicker(context, bookId: widget.book.id),
-                  tooltip: 'Translation languages',
-                  icon: const Icon(Icons.translate),
-                ),
-                IconButton(
-                  onPressed: () => setState(() => _selecting = !_selecting),
-                  tooltip: _selecting ? 'Stop catching words' : 'Catch words',
-                  isSelected: _selecting,
-                  icon: const Icon(Icons.text_fields),
-                ),
-                IconButton(
-                  onPressed: _toggleFullscreen,
-                  tooltip: 'Full screen',
-                  icon: const Icon(Icons.fullscreen),
+                ReaderControls(
+                  bookId: widget.book.id,
+                  bookLanguage: widget.book.language,
+                  selecting: _selecting,
+                  fullscreen: false,
+                  onSelection: _toggleSelection,
+                  onFullscreen: _toggleFullscreen,
                 ),
               ],
             ),
@@ -160,17 +168,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
               capture: _capture,
               fullscreen: _fullscreen,
               selecting: _selecting,
-              onToggleFullscreen: _toggleFullscreen,
               onPosition: _position,
             ),
             if (_fullscreen)
               Positioned(
                 top: 4,
                 right: 12,
-                child: IconButton.filledTonal(
-                  onPressed: _toggleFullscreen,
-                  tooltip: 'Leave full screen',
-                  icon: const Icon(Icons.fullscreen_exit),
+                child: Material(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  borderRadius: BorderRadius.circular(24),
+                  child: ReaderControls(
+                    bookId: widget.book.id,
+                    bookLanguage: widget.book.language,
+                    selecting: _selecting,
+                    fullscreen: true,
+                    onSelection: _toggleSelection,
+                    onFullscreen: _toggleFullscreen,
+                  ),
                 ),
               ),
           ],
@@ -183,7 +197,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
               pages: _pages,
               chapter: _chapter,
               chapters: document.texts.length,
-              selecting: _selecting,
               onTurn: (direction) => _viewport.currentState?.turn(direction),
             ),
     );

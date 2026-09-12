@@ -51,6 +51,17 @@ void main() {
 
       await tester.tap(find.text('Library').last);
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text(book.title),
+        200,
+        scrollable: find
+            .byWidgetPredicate(
+              (widget) =>
+                  widget is Scrollable &&
+                  widget.axisDirection == AxisDirection.down,
+            )
+            .last,
+      );
       expect(find.text(book.title), findsOneWidget);
 
       await tester.tap(find.text('Learning').last);

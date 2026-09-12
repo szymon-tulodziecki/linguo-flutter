@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/captured_word.dart';
 import '../services/typing_session.dart';
 import '../services/word_service.dart';
+import '../services/study_preferences.dart';
 import '../widgets/learning/session_message.dart';
 import '../widgets/learning/typing_prompt.dart';
 
@@ -13,10 +14,12 @@ class TypingReviewScreen extends StatefulWidget {
     this.loadDue,
     this.saveReview,
     this.title,
+    this.requireCorrection,
   });
   final Future<List<CapturedWord>> Function()? loadDue;
   final Future<void> Function(CapturedWord)? saveReview;
   final String? title;
+  final bool? requireCorrection;
 
   @override
   State<TypingReviewScreen> createState() => _TypingReviewScreenState();
@@ -27,6 +30,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
   final _focus = FocusNode();
   TypingSession? _session;
   bool _loadFailed = false;
+  bool _correctionError = false;
 
   @override
   void initState() {
@@ -42,6 +46,8 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
           () => _session = TypingSession(
             words,
             save: widget.saveReview ?? WordService.update,
+            requireCorrection:
+                widget.requireCorrection ?? studyPreferences.retypeMistakes,
           ),
         );
       }
@@ -57,13 +63,20 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit({bool unknown = false}) async {
     final session = _session!;
     if (session.saving) return;
     if (session.correct != null) {
+      if (session.correct == false &&
+          session.requireCorrection &&
+          !session.copyCorrection(_input.text)) {
+        setState(() => _correctionError = true);
+        return;
+      }
       setState(() {
         session.next();
         _input.clear();
+        _correctionError = false;
       });
       if (session.finished) {
         _focus.unfocus();
@@ -72,12 +85,16 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
       }
       return;
     }
-    final saving = session.submit(_input.text);
+    final saving = session.submit(_input.text, unknown: unknown);
     setState(() {});
     try {
       await saving;
       if (mounted) {
-        setState(() {});
+        setState(() {
+          if (session.correct == false && session.requireCorrection) {
+            _input.clear();
+          }
+        });
         HapticFeedback.lightImpact();
       }
     } catch (_) {
@@ -144,11 +161,23 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                                 correct: session.correct,
                                 busy: session.saving,
                                 onSubmit: _submit,
+                                lastAttempt: session.lastAttempt,
+                                copying:
+                                    session.correct == false &&
+                                    session.requireCorrection,
+                                correctionError: _correctionError,
                               ),
                             ],
                           ),
                         ),
                       ),
+                      if (session.correct == null)
+                        TextButton(
+                          onPressed: session.saving
+                              ? null
+                              : () => _submit(unknown: true),
+                          child: const Text("I don't know"),
+                        ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
                         child: FilledButton(
@@ -158,6 +187,10 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                                 ? 'Saving…'
                                 : session.correct == null
                                 ? 'Check'
+                                : session.correct == false
+                                ? session.requireCorrection
+                                      ? 'Confirm correction'
+                                      : 'Got it · repeat later'
                                 : 'Next',
                           ),
                         ),

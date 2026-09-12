@@ -52,8 +52,8 @@ void main() {
       await tester.drag(find.byType(PageView), const Offset(700, 0));
       await tester.pumpAndSettle();
       expect(find.text('2 of 3'), findsOneWidget);
-      await tester.tap(find.text('Celestial'));
-      await tester.pumpAndSettle();
+      expect(find.text('Celestial'), findsNothing);
+      expect(find.text('Botanical'), findsNothing);
       await tester.tap(find.text('Flip card'));
       await tester.pumpAndSettle();
       expect(find.text('two translated'), findsOneWidget);

@@ -8,6 +8,7 @@ class TypingSession {
     Iterable<CapturedWord> words, {
     required this.save,
     DateTime Function()? clock,
+    this.requireCorrection = false,
   }) : _clock = clock ?? DateTime.now,
        _queue = {
          for (final w in words.where((w) => w.hasTranslation)) w.identity: w,
@@ -16,6 +17,9 @@ class TypingSession {
   }
 
   final Future<void> Function(CapturedWord) save;
+  final bool requireCorrection;
+  bool correctionCopied = false;
+  String lastAttempt = '';
   final DateTime Function() _clock;
   final List<CapturedWord> _queue;
   late final int total;
@@ -26,18 +30,23 @@ class TypingSession {
   CapturedWord? get current => _queue.isEmpty ? null : _queue.first;
   bool get finished => total > 0 && _queue.isEmpty;
 
-  Future<void> submit(String input) async {
-    if (saving || correct != null || current == null || input.trim().isEmpty) {
+  Future<void> submit(String input, {bool unknown = false}) async {
+    if (saving ||
+        correct != null ||
+        current == null ||
+        (!unknown && input.trim().isEmpty)) {
       return;
     }
     saving = true;
     try {
-      final matches = input.trim().toLowerCase() == current!.key;
+      final matches = !unknown && input.trim().toLowerCase() == current!.key;
       final graded = ReviewScheduler.grade(current!, matches, at: _clock());
       // Keep the current question intact if persistence fails.
       await save(graded);
       _queue[0] = graded;
       correct = matches;
+      lastAttempt = input.trim();
+      correctionCopied = false;
       if (!matches) mistakes++;
     } finally {
       saving = false;
@@ -46,6 +55,7 @@ class TypingSession {
 
   void next() {
     if (saving || correct == null) return;
+    if (correct == false && requireCorrection && !correctionCopied) return;
     final reviewed = _queue.removeAt(0);
     if (correct!) {
       completed++;
@@ -53,5 +63,11 @@ class TypingSession {
       _queue.add(reviewed);
     }
     correct = null;
+  }
+
+  bool copyCorrection(String input) {
+    if (correct != false) return false;
+    correctionCopied = input.trim().toLowerCase() == current!.key;
+    return correctionCopied;
   }
 }

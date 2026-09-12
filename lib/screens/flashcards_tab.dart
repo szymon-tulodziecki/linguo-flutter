@@ -6,7 +6,7 @@ import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/language_picker.dart';
 import '../widgets/learning/learning_intro.dart';
-import '../widgets/learning/learning_set_tile.dart';
+import '../widgets/sets/collection_tile.dart';
 import 'dictionary_tab.dart';
 import 'library_screen.dart';
 import 'study_launcher.dart';
@@ -21,10 +21,8 @@ class FlashcardsTab extends StatefulWidget {
 
 class _FlashcardsTabState extends State<FlashcardsTab> {
   List<CapturedWord>? _words;
-  bool _dueOnly = false;
   StudyMode _mode = StudyMode.typing;
   SetSort _sort = SetSort.due;
-
   @override
   void initState() {
     super.initState();
@@ -76,7 +74,7 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
                     ),
                     const SizedBox(height: 10),
                     const Text(
-                      'Open a book and save a word. We collect its translation here, in sets of up to 20 words from each book.',
+                      'Open a book and save a word. Each book becomes a collection; choose the size of its sets inside.',
                       style: TextStyle(color: slate, height: 1.5),
                     ),
                     const SizedBox(height: 20),
@@ -97,7 +95,7 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
                       children: [
                         const Expanded(
                           child: Text(
-                            'Your sets',
+                            'Your collections',
                             style: TextStyle(
                               fontFamily: bookFont,
                               fontSize: 25,
@@ -136,39 +134,16 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
                       ],
                       onChanged: (value) => setState(() => _sort = value!),
                     ),
-                    if (_mode != StudyMode.flashcards)
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Only words due'),
-                        subtitle: const Text(
-                          'Review dates planned locally with FSRS',
-                        ),
-                        value: _dueOnly,
-                        onChanged: (value) => setState(() => _dueOnly = value),
-                      ),
-                    for (final collection in collections) ...[
+                    const SizedBox(height: 12),
+                    for (final collection in collections)
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Text(
-                          collection.title,
-                          style: const TextStyle(
-                            fontFamily: bookFont,
-                            fontSize: 22,
-                          ),
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: CollectionTile(
+                          collection: collection,
+                          mode: _mode,
+                          loadWords: widget.loadWords,
                         ),
                       ),
-                      for (final (index, batch) in collection.batches.indexed)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: LearningSetTile(
-                            words: batch,
-                            index: index,
-                            bookTitle: collection.title,
-                            mode: _mode,
-                            dueOnly: _dueOnly,
-                          ),
-                        ),
-                    ],
                   ],
                 ],
               ),

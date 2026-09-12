@@ -15,6 +15,57 @@ CapturedWord word(String text, {String? translation = 'translation'}) =>
     );
 
 void main() {
+  test('copying a shown correction is not a successful recall or another FSRS grade', () async {
+    var writes = 0;
+    final session = TypingSession(
+      [word('apple'), word('pear')],
+      requireCorrection: true,
+      save: (_) async {
+        writes++;
+      },
+    );
+    await session.submit('pineapple');
+    session.next();
+    expect(session.current!.word, 'apple');
+    expect(session.completed, 0);
+    expect(session.copyCorrection('appl'), isFalse);
+    session.next();
+    expect(session.current!.word, 'apple');
+    expect(session.copyCorrection('apple'), isTrue);
+    session.next();
+    expect(session.current!.word, 'pear');
+    expect(writes, 1);
+    expect(session.completed, 0);
+    await session.submit('pear');
+    session.next();
+    expect(session.current!.word, 'apple');
+    await session.submit('apple');
+    session.next();
+    expect(session.finished, isTrue);
+    expect(writes, 3);
+  });
+  test(
+    'unknown reveals a failed answer and repeats instead of finishing',
+    () async {
+      final session = TypingSession([
+        word('one'),
+        word('two'),
+      ], save: (_) async {});
+      await session.submit('', unknown: true);
+      expect(session.correct, isFalse);
+      expect(session.current!.lapses, 1);
+      session.next();
+      expect(session.current!.word, 'two');
+      expect(session.completed, 0);
+      await session.submit('two');
+      session.next();
+      expect(session.current!.word, 'one');
+      expect(session.finished, isFalse);
+      await session.submit('one');
+      session.next();
+      expect(session.finished, isTrue);
+    },
+  );
   test(
     'misses return after other words; every word must be answered correctly',
     () async {

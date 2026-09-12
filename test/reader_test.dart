@@ -6,6 +6,7 @@ import 'package:linguo/screens/reader_screen.dart';
 import 'package:linguo/services/book_content.dart';
 import 'package:linguo/services/reader_pagination.dart';
 import 'package:linguo/theme/app_theme.dart';
+import 'package:linguo/widgets/reader/reader_controls.dart';
 
 const book = LibraryBook(
   id: 'b1',
@@ -37,6 +38,46 @@ Widget reader(List<CapturedWord> saved) => MaterialApp(
 
 void main() {
   testWidgets(
+    'page taps do not turn pages or change fullscreen; toggles match',
+    (tester) async {
+      await tester.pumpWidget(reader([]));
+      await tester.pumpAndSettle();
+      final rect = tester.getRect(find.byType(PageView));
+      for (final dx in [10.0, rect.width / 2, rect.width - 10]) {
+        await tester.tapAt(Offset(rect.left + dx, rect.bottom - 20));
+        await tester.pumpAndSettle();
+        expect(find.text('1 / 2'), findsOneWidget);
+        expect(find.byTooltip('Leave full screen'), findsNothing);
+      }
+      await tester.tap(find.byTooltip('Catch words'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Full screen'));
+      await tester.pumpAndSettle();
+      final toggles = tester
+          .widgetList<ReaderToggle>(find.byType(ReaderToggle))
+          .toList();
+      expect(toggles.where((w) => w.active), hasLength(2));
+      final buttons = tester
+          .widgetList<IconButton>(
+            find.byWidgetPredicate(
+              (w) => w is IconButton && w.isSelected == true,
+            ),
+          )
+          .toList();
+      expect(buttons, hasLength(2));
+      expect(
+        buttons[0].style!.overlayColor!.resolve({WidgetState.hovered}),
+        buttons[1].style!.overlayColor!.resolve({WidgetState.hovered}),
+      );
+      await tester.tap(find.byTooltip('Stop catching words'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Catch words'), findsOneWidget);
+      await tester.tap(find.byTooltip('Leave full screen'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 2'), findsOneWidget);
+    },
+  );
+  testWidgets(
     'one tap in capture mode saves only once without marking repeated words',
     (tester) async {
       final saved = <CapturedWord>[];
@@ -44,6 +85,18 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Catch words'));
       await tester.pumpAndSettle();
+      expect(find.text('Word selection on · tap to save'), findsNothing);
+      expect(find.text('Tap a word to save & translate'), findsNothing);
+      expect(
+        tester
+            .widget<ReaderToggle>(
+              find.byWidgetPredicate(
+                (w) => w is ReaderToggle && w.icon == Icons.text_fields,
+              ),
+            )
+            .active,
+        isTrue,
+      );
       await tester.tapOnText(
         find.textRange
             .ofSubstring('skiff', descendentOf: find.byType(PageView))
@@ -59,7 +112,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(saved, hasLength(1));
-      expect(find.text('Already in this book’s set'), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
       final marked = <TextSpan>[];
       for (final rich in tester.widgetList<RichText>(find.byType(RichText))) {
         rich.text.visitChildren((span) {

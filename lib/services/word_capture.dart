@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
+import '../utils/word_text.dart';
 import 'language_settings.dart';
 import 'translation_service.dart';
 import 'word_service.dart';
@@ -15,6 +16,7 @@ class WordCapture extends ChangeNotifier {
   final _saved = <String>{};
   final _pending = <String>{};
   bool _disposed = false;
+  String? _warnedLanguagePair;
 
   Future<void> load() async {
     if (saveWord != null) return;
@@ -33,11 +35,20 @@ class WordCapture extends ChangeNotifier {
   }
 
   Future<void> capture(String token, String occurrence, String sentence) async {
-    final word = token.replaceAll(
-      RegExp(r'^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$', unicode: true),
-      '',
-    );
-    if (word.isEmpty) return;
+    final word = WordText.normalize(token);
+    if (!WordText.isValid(word)) return;
+    final source = LanguageSettings.sourceFor(book.id, book.language);
+    final target = LanguageSettings.target;
+    if (source == target) {
+      if (_warnedLanguagePair != '$source|$target') {
+        _message(
+          'Reading and translation languages are the same. Change them using the translation button.',
+        );
+      }
+      _warnedLanguagePair = '$source|$target';
+      return;
+    }
+    _warnedLanguagePair = null;
     final now = DateTime.now();
     final captured = CapturedWord(
       word: word,
@@ -46,12 +57,11 @@ class WordCapture extends ChangeNotifier {
       due: now,
       bookId: book.id,
       bookTitle: book.title,
-      sourceLanguage: LanguageSettings.sourceFor(book.id, book.language),
-      targetLanguage: LanguageSettings.target,
+      sourceLanguage: source,
+      targetLanguage: target,
     );
     if (_saved.contains(captured.identity) ||
         _pending.contains(captured.identity)) {
-      _message('Already in this book’s set');
       return;
     }
     _pending.add(captured.identity);
@@ -64,18 +74,15 @@ class WordCapture extends ChangeNotifier {
       }
       _saved.add(captured.identity);
       if (!added) {
-        _message('Already in this book’s set');
         return;
       }
       marked.add(occurrence);
       if (!_disposed) notifyListeners();
-      _message('Saved “$word”');
       if (saveWord == null) {
         try {
-          final translation = await TranslationService.translateSaved(captured);
-          _message('$word → $translation');
+          await TranslationService.translateSaved(captured);
         } catch (_) {
-          _message('Word saved. Add or retry its translation in Sets.');
+          // Missing translations are shown in the collection, not over the book.
         }
       }
     } catch (_) {

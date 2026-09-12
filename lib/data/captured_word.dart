@@ -1,10 +1,12 @@
+import '../utils/word_text.dart';
+
 enum WordState { fresh, learning, known }
 
 const knownAfterDays = 21.0;
 
 class CapturedWord {
   const CapturedWord({
-    required this.word,
+    required String word,
     required this.sentence,
     required this.addedAt,
     required this.due,
@@ -21,9 +23,12 @@ class CapturedWord {
     this.lastReview,
     this.reps = 0,
     this.lapses = 0,
-  });
+    // Keep the public `word:` constructor argument while normalising on access.
+    // ignore: prefer_initializing_formals
+  }) : _word = word;
 
-  final String word;
+  final String _word;
+  String get word => WordText.normalize(_word);
   final String sentence;
   final String? translation;
   final String? partOfSpeech;
@@ -41,12 +46,14 @@ class CapturedWord {
   final int reps;
   final int lapses;
 
-  String get key => word.trim().toLowerCase();
+  String get key => word;
 
   String get collectionKey =>
       '${bookId ?? bookTitle ?? 'unassigned'}|$sourceLanguage|$targetLanguage';
   String get identity => '$collectionKey|$key';
-  bool get hasTranslation => translation?.trim().isNotEmpty == true;
+  bool get hasTranslation =>
+      sourceLanguage != targetLanguage &&
+      translation?.trim().isNotEmpty == true;
 
   bool get isDue => !due.isAfter(DateTime.now());
 

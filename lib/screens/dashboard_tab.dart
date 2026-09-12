@@ -9,6 +9,7 @@ import '../widgets/language_picker.dart';
 import 'login_screen.dart';
 import 'reader_screen.dart';
 import 'typing_review_screen.dart';
+import 'profile_settings_screen.dart';
 
 class DashboardTab extends StatefulWidget {
   const DashboardTab({super.key, this.onGoToTab, this.loadBooks});
@@ -112,8 +113,19 @@ class _DashboardTabState extends State<DashboardTab> {
                   PopupMenuButton<String>(
                     tooltip: 'Account',
                     icon: const Icon(Icons.person_outline_rounded),
-                    onSelected: (_) => _logout(),
+                    onSelected: (value) => value == 'settings'
+                        ? Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ProfileSettingsScreen(),
+                            ),
+                          )
+                        : _logout(),
                     itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'settings',
+                        child: Text('Profile & preferences'),
+                      ),
                       PopupMenuItem(value: 'logout', child: Text('Sign out')),
                     ],
                   ),

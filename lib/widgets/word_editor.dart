@@ -81,6 +81,8 @@ class _WordEditorState extends State<_WordEditor> {
                         widget.word.targetLanguage,
                       );
                       if (mounted) _text.text = value;
+                    } on FormatException catch (error) {
+                      if (mounted) setState(() => _error = error.message);
                     } catch (_) {
                       if (mounted) {
                         setState(

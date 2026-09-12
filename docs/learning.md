@@ -10,7 +10,10 @@ remaining queue; a correct answer removes that word. The session finishes only
 when all included words have been typed correctly. Missing translations are
 excluded and duplicate identities are collapsed. A failed save leaves the
 question retryable. Results are saved when checked, including if the user leaves
-before pressing Next.
+before confirming. **I don't know** records Again and reveals the correction.
+Wrong answers have red feedback. By default the correction must be retyped;
+Profile & preferences can switch this to a simple acknowledgment. Copying a
+shown answer never grades Good or removes it from the retry queue.
 
 ## FSRS, without an API
 
@@ -40,8 +43,22 @@ and [Dart-FSRS implementation (MIT)](https://github.com/open-spaced-repetition/d
 ## Sets and cards
 
 Collections group words by book identity and language pair, in stable batches of
-up to 20. Learning offers typing, flashcards and quiz for each batch, plus sorting
+20 by default. Each collection can use 5, 10, 15, 20, 30 or 50 words per set.
+Duplicate sets are persisted snapshots of word identities; they share the
+underlying words and review history. Changing size does not change copies.
+Learning opens book collections first, then offers typing, flashcards and quiz
+for each batch, plus sorting
 by due count, recent additions or title. Flashcards include all translated words
 in the chosen set, regardless of due date. Tap/Space flips; swipe or arrow keys
 move in either direction. Each new page starts on the word face. Botanical and
-Celestial card backs are selectable during browsing.
+Celestial card backs are selectable in Profile & preferences and persisted on
+the device, not switched from the browsing screen.
+
+Source words use a shared normalisation policy (lowercase, strip surrounding
+punctuation; preserve accents and compound spelling). Same-language pairs are
+not eligible for practice. EPUB language resolution recognises common ISO
+three-letter aliases and region tags. An unchanged automatic translation is
+left for manual review, not silently accepted as a ready flashcard.
+
+See [interaction guidelines](interaction-guidelines.md) for the reader and UI
+decisions to preserve in future work.

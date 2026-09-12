@@ -3,16 +3,20 @@ import 'package:flutter/material.dart';
 import '../services/language_settings.dart';
 import '../theme/app_theme.dart';
 
-Future<void> showLanguagePicker(BuildContext context, {String? bookId}) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _LanguagePicker(bookId: bookId),
-    );
+Future<void> showLanguagePicker(
+  BuildContext context, {
+  String? bookId,
+  String? bookLanguage,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  builder: (_) => _LanguagePicker(bookId: bookId, bookLanguage: bookLanguage),
+);
 
 class _LanguagePicker extends StatefulWidget {
-  const _LanguagePicker({this.bookId});
+  const _LanguagePicker({this.bookId, this.bookLanguage});
   final String? bookId;
+  final String? bookLanguage;
   @override
   State<_LanguagePicker> createState() => _LanguagePickerState();
 }
@@ -61,6 +65,13 @@ class _LanguagePickerState extends State<_LanguagePicker> {
             onChanged: _busy ? null : (value) => setState(() => _from = value!),
           ),
           const SizedBox(height: 16),
+          if (_from == 'auto' && widget.bookId != null)
+            Text(
+              widget.bookLanguage == null
+                  ? 'No EPUB language found. English is assumed; change it above if needed.'
+                  : 'From this EPUB: ${languageLabel(LanguageSettings.resolveSource(_from, widget.bookLanguage))}',
+              style: const TextStyle(color: slate, fontSize: 12),
+            ),
           DropdownButtonFormField<String>(
             initialValue: _to,
             isExpanded: true,
@@ -87,7 +98,13 @@ class _LanguagePickerState extends State<_LanguagePicker> {
             onPressed: _busy
                 ? null
                 : () async {
-                    if (_from == _to) {
+                    if (_from == _to ||
+                        (widget.bookId != null &&
+                            LanguageSettings.resolveSource(
+                                  _from,
+                                  widget.bookLanguage,
+                                ) ==
+                                _to)) {
                       setState(
                         () => _error = 'Choose two different languages.',
                       );
@@ -102,6 +119,7 @@ class _LanguagePickerState extends State<_LanguagePicker> {
                         from: _from,
                         to: _to,
                         bookId: widget.bookId,
+                        bookLanguage: widget.bookLanguage,
                       );
                       if (context.mounted) Navigator.pop(context);
                     } catch (_) {

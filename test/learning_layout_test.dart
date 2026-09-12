@@ -4,6 +4,7 @@ import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
 import 'package:linguo/screens/review_session_screen.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
+import 'package:linguo/widgets/sets/batch_card.dart';
 import 'package:linguo/theme/app_theme.dart';
 
 final words = List.generate(
@@ -11,7 +12,7 @@ final words = List.generate(
   (i) => CapturedWord(
     word: 'word$i',
     translation: 'słowo$i',
-    sentence: 'Context should not appear in practice.',
+    sentence: 'Hidden context',
     bookId: 'book',
     bookTitle: 'The Old Man and the Sea',
     addedAt: DateTime(2026, 1, 1).add(Duration(seconds: i)),
@@ -21,7 +22,7 @@ final words = List.generate(
 
 void main() {
   for (final size in [const Size(320, 740), const Size(1000, 800)]) {
-    testWidgets('learning and cards fit at ${size.width} with large text', (
+    testWidgets('collection then sets and cards fit at ${size.width}', (
       tester,
     ) async {
       tester.view.physicalSize = size;
@@ -40,21 +41,31 @@ void main() {
       );
       await tester.pumpWidget(app(FlashcardsTab(loadWords: () async => words)));
       await tester.pumpAndSettle();
+      expect(find.text('Set 1'), findsNothing);
+      await tester.tap(find.text('Flashcards'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('The Old Man and the Sea'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('The Old Man and the Sea'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Set 2'),
-        250,
+        200,
         scrollable: find.byType(Scrollable).last,
       );
       expect(find.text('Set 2'), findsOneWidget);
-      await tester.tap(find.text('Flashcards'));
-      await tester.pumpAndSettle();
       expect(find.text('Only words due'), findsNothing);
-      await tester.scrollUntilVisible(
-        find.text('Explore cards').last,
-        150,
-        scrollable: find.byType(Scrollable).last,
+      final learn = find.descendant(
+        of: find.byType(BatchCard).last,
+        matching: find.text('Learn this set'),
       );
-      await tester.tap(find.text('Explore cards').last);
+      await tester.ensureVisible(learn);
+      await tester.pumpAndSettle();
+      await tester.tap(learn);
       await tester.pumpAndSettle();
       expect(find.text('1 of 1'), findsOneWidget);
       await tester.tap(find.text('Flip card'));
@@ -77,38 +88,29 @@ void main() {
       expect(find.text('Set complete'), findsOneWidget);
     });
   }
-
-  testWidgets('due filter never removes cards from flashcard browsing', (
-    tester,
-  ) async {
+  testWidgets('batch due filter never removes flashcards', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: FlashcardsTab(loadWords: () async => [words.first]),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: BatchCard(index: 0, words: [words.first]),
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Only words due'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
     await tester.tap(find.text('Only words due'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Start session'),
-      150,
-      scrollable: find.byType(Scrollable).last,
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
     );
-    expect(find.text('0 to practise · 0 due now'), findsOneWidget);
-    await tester.tap(find.text('Flashcards'));
+    await tester.tap(find.text('Typing · recommended'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Explore cards'),
-      150,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.text('Explore cards'));
+    await tester.tap(find.text('Flashcards').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn this set'));
     await tester.pumpAndSettle();
     expect(find.byType(ReviewSessionScreen), findsOneWidget);
     expect(find.text('1 of 1'), findsOneWidget);

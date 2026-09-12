@@ -156,6 +156,7 @@ class LibraryService {
     int chapter, {
     int? chapterCount,
     int? lastOffset,
+    double? readProgress,
   }) async {
     final books = await load();
     final i = books.indexWhere((b) => b.id == book.id);
@@ -164,6 +165,7 @@ class LibraryService {
       lastChapter: chapter,
       chapterCount: chapterCount,
       lastOffset: lastOffset,
+      readProgress: readProgress,
       lastOpenedAt: DateTime.now(),
     );
     await _save(books);

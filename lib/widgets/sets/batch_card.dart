@@ -7,15 +7,29 @@ import '../playful.dart';
 import '../word_editor.dart';
 
 class BatchCard extends StatefulWidget {
-  const BatchCard({super.key, required this.index, required this.words});
+  const BatchCard({
+    super.key,
+    required this.index,
+    required this.words,
+    this.title,
+    this.size = 20,
+    this.initialMode = StudyMode.typing,
+    this.onDuplicate,
+    this.onRemoveCopy,
+  });
   final int index;
   final List<CapturedWord> words;
+  final String? title;
+  final int size;
+  final StudyMode initialMode;
+  final VoidCallback? onDuplicate;
+  final VoidCallback? onRemoveCopy;
   @override
   State<BatchCard> createState() => BatchCardState();
 }
 
 class BatchCardState extends State<BatchCard> {
-  StudyMode _mode = StudyMode.typing;
+  late StudyMode _mode = widget.initialMode;
   bool _dueOnly = false;
   @override
   Widget build(BuildContext context) {
@@ -32,13 +46,37 @@ class BatchCardState extends State<BatchCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Set ${widget.index + 1}',
-            style: const TextStyle(fontFamily: bookFont, fontSize: 24),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.title ?? 'Set ${widget.index + 1}',
+                  style: const TextStyle(fontFamily: bookFont, fontSize: 24),
+                ),
+              ),
+              PopupMenuButton<String>(
+                tooltip: 'Set options',
+                onSelected: (value) => value == 'copy'
+                    ? widget.onDuplicate?.call()
+                    : widget.onRemoveCopy?.call(),
+                itemBuilder: (_) => [
+                  if (widget.onDuplicate != null)
+                    const PopupMenuItem(
+                      value: 'copy',
+                      child: Text('Duplicate set'),
+                    ),
+                  if (widget.onRemoveCopy != null)
+                    const PopupMenuItem(
+                      value: 'remove',
+                      child: Text('Remove copy'),
+                    ),
+                ],
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           Text(
-            '${widget.words.length} / 20 words · ${widget.words.where((w) => w.isDue && w.hasTranslation).length} due',
+            '${widget.words.length} / ${widget.size} words · ${widget.words.where((w) => w.isDue && w.hasTranslation).length} due',
             style: const TextStyle(color: slate),
           ),
           const SizedBox(height: 16),
@@ -87,7 +125,7 @@ class BatchCardState extends State<BatchCard> {
                     context,
                     ready,
                     _mode,
-                    title: 'Set ${widget.index + 1}',
+                    title: widget.title ?? 'Set ${widget.index + 1}',
                   ),
           ),
           const SizedBox(height: 12),

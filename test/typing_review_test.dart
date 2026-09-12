@@ -18,10 +18,49 @@ Widget screen(List<CapturedWord> queue) => MaterialApp(
   home: TypingReviewScreen(
     loadDue: () async => queue,
     saveReview: (_) async {},
+    requireCorrection: false,
   ),
 );
 
 void main() {
+  testWidgets(
+    'unknown requires a visible correction and retyping when enabled',
+    (tester) async {
+      final saved = <CapturedWord>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(),
+          home: TypingReviewScreen(
+            loadDue: () async => [skiff()],
+            requireCorrection: true,
+            saveReview: (w) async => saved.add(w),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("I don't know"));
+      await tester.pumpAndSettle();
+      expect(find.text('Not quite'), findsOneWidget);
+      expect(find.text('It was: skiff'), findsOneWidget);
+      await tester.tap(find.text('Confirm correction'));
+      await tester.pumpAndSettle();
+      expect(find.text('Copy the spelling shown above.'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'skiff');
+      await tester.tap(find.text('Confirm correction'));
+      await tester.pumpAndSettle();
+      expect(find.text('Set complete'), findsNothing);
+      expect(find.text('łódka'), findsOneWidget);
+      expect(saved, hasLength(1));
+      expect(saved.single.lapses, 1);
+      await tester.enterText(find.byType(TextField), 'skiff');
+      await tester.tap(find.text('Check'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Set complete'), findsOneWidget);
+      expect(saved, hasLength(2));
+    },
+  );
   testWidgets(
     'the prompt is only the translation, with an explicit direction',
     (tester) async {
@@ -48,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('It was: skiff'), findsOneWidget);
-    expect(find.text('Next'), findsOneWidget);
+    expect(find.text('Got it · repeat later'), findsOneWidget);
   });
 
   testWidgets('a correct answer does not reveal a correction', (tester) async {

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../data/captured_word.dart';
+import '../utils/word_text.dart';
 
 /// Serialises writes so simultaneous captures never overwrite each other.
 class WordStore {
@@ -34,6 +35,9 @@ class WordStore {
   }
 
   Future<bool> add(CapturedWord word) => _exclusive(() async {
+    if (!WordText.isValid(word.word)) {
+      throw const FormatException('Select a single word.');
+    }
     final words = await load();
     if (words.any((w) => w.identity == word.identity)) return false;
     words.add(word);

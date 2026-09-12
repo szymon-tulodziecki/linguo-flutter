@@ -9,11 +9,9 @@ class ReaderFooter extends StatelessWidget {
     required this.pages,
     required this.chapter,
     required this.chapters,
-    required this.selecting,
     required this.onTurn,
   });
   final int page, pages, chapter, chapters;
-  final bool selecting;
   final ValueChanged<int> onTurn;
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -34,9 +32,7 @@ class ReaderFooter extends StatelessWidget {
                   children: [
                     Text('${page + 1} / $pages'),
                     Text(
-                      selecting
-                          ? 'Tap a word to save & translate'
-                          : 'Chapter ${chapter + 1} of $chapters',
+                      'Chapter ${chapter + 1} of $chapters',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: slate, fontSize: 12),
                     ),
@@ -51,7 +47,7 @@ class ReaderFooter extends StatelessWidget {
             ],
           ),
           LinearProgressIndicator(
-            value: pages == 0 ? 0 : (page + 1) / pages,
+            value: pages <= 1 ? 0 : page / (pages - 1),
             minHeight: 2,
           ),
         ],

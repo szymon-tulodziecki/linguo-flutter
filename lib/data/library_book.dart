@@ -12,6 +12,7 @@ class LibraryBook {
     this.coverColor,
     this.language,
     this.lastOffset = 0,
+    this.readProgress,
   });
 
   final String id;
@@ -26,14 +27,16 @@ class LibraryBook {
   final int? coverColor;
   final String? language;
   final int lastOffset;
+  final double? readProgress;
 
   String get filePath => '$directory/$fileName';
 
   String? get coverPath => coverName == null ? null : '$directory/$coverName';
 
   int get percentRead {
+    if (readProgress != null) return (readProgress!.clamp(0, 1) * 100).round();
     if (chapterCount <= 0) return 0;
-    return (((lastChapter + 1) / chapterCount) * 100).clamp(0, 100).round();
+    return ((lastChapter / chapterCount) * 100).clamp(0, 100).round();
   }
 
   LibraryBook copyWith({
@@ -41,6 +44,7 @@ class LibraryBook {
     int? chapterCount,
     DateTime? lastOpenedAt,
     int? lastOffset,
+    double? readProgress,
   }) => LibraryBook(
     id: id,
     title: title,
@@ -54,6 +58,7 @@ class LibraryBook {
     coverColor: coverColor,
     language: language,
     lastOffset: lastOffset ?? this.lastOffset,
+    readProgress: readProgress ?? this.readProgress,
   );
 
   LibraryBook withCoverColor(int colour) => LibraryBook(
@@ -69,6 +74,7 @@ class LibraryBook {
     coverColor: colour,
     language: language,
     lastOffset: lastOffset,
+    readProgress: readProgress,
   );
 
   Map<String, dynamic> toJson() => {
@@ -83,6 +89,7 @@ class LibraryBook {
     'coverColor': coverColor,
     'language': language,
     'lastOffset': lastOffset,
+    'readProgress': readProgress,
   };
 
   factory LibraryBook.fromJson(Map<String, dynamic> json, String directory) =>
@@ -99,5 +106,6 @@ class LibraryBook {
         coverColor: json['coverColor'] as int?,
         language: json['language'] as String?,
         lastOffset: json['lastOffset'] as int? ?? 0,
+        readProgress: (json['readProgress'] as num?)?.toDouble(),
       );
 }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/captured_word.dart';
 import '../services/word_service.dart';
+import '../services/study_preferences.dart';
 import '../theme/app_theme.dart';
 import '../widgets/learning/card_design.dart';
 import '../widgets/learning/session_message.dart';
@@ -23,7 +24,8 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   int _index = 0;
   bool _flipped = false;
   bool _loadFailed = false;
-  CardDesign _design = CardDesign.botanical;
+  CardDesign get _design =>
+      CardDesign.values.byName(studyPreferences.cardDesign);
 
   @override
   void initState() {
@@ -163,14 +165,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
                           ],
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        child: CardDesignPicker(
-                          selected: _design,
-                          onChanged: (design) =>
-                              setState(() => _design = design),
-                        ),
-                      ),
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),

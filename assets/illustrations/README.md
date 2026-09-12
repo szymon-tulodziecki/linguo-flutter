@@ -1,5 +1,15 @@
 # Reading world
 
+## Library philosopher
+
+`library-philosopher.png` was generated with the built-in image generation tool,
+using `reading-world.png` as a style reference. The title is native Flutter text;
+the illustration retains its natural colours, without a green tint.
+
+Prompt: “Use case: illustration-story. Generate a NEW wide 3:2 editorial illustration for the Library header of Linguo, an ebook reading app. Image 1 is a STYLE REFERENCE ONLY, not an edit target. Match its refined gouache, torn-paper collage textures, sun-warmed ivory, terracotta and muted olive, soft blue sea, understated bookish sophistication. Scene: a classical cream marble statue of a seated Greek philosopher absorbed in reading an open book, on a quiet Mediterranean terrace with a column, olive foliage and distant blue hills and sea. Place the philosopher in the right half, fully readable silhouette and book, with calm pale warm paper sky and stone wall in the left half reserved for the app's dark text overlay. Warm natural sun, no green cast, no green overlay or vignette. Flat illustration, not a phone mockup, not photographic. No words, letters, watermark or logos; app renders its own title. Make it inviting and literary, matching the Home reference without repeating its central giant book composition.”
+
+## Home banner
+
 `reading-world.png` was generated with the built-in image generation tool for the home banner.
 
 Prompt: “Use case: illustration-story. Asset type: wide banner illustration for an ebook reading and language learning app. Primary request: a beautiful editorial illustration of an open book transforming into a sunlit Mediterranean landscape, rolling hills and a distant small town, a quiet invitation to discover the world through reading. Style: sophisticated gouache and paper collage, tactile paper grain, restrained detail. Palette: warm ivory, forest green, sage, with apricot and terracotta accents for warmth. Composition: wide landscape 3:2, central open book and landscape, readable when cropped to a wide banner. No text, no letters, no logo, no watermark.”

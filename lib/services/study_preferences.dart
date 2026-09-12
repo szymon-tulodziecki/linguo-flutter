@@ -1,0 +1,124 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../data/collection_options.dart';
+
+final studyPreferences = StudyPreferences();
+
+/// Local UI/deck preferences. Set copies reference words, not duplicate records.
+class StudyPreferences extends ChangeNotifier {
+  StudyPreferences({File? file}) : _override = file;
+  final File? _override;
+  String cardDesign = 'botanical';
+  bool retypeMistakes = true;
+  Map<String, CollectionOptions> _collections = {};
+  Future<void> _pending = Future.value();
+  bool _loaded = false;
+  Future<File> _file() async =>
+      _override ??
+      File(
+        '${(await getApplicationDocumentsDirectory()).path}/study-preferences.json',
+      );
+  CollectionOptions collection(String id) =>
+      _collections[id] ?? const CollectionOptions();
+
+  Future<void> load() async {
+    if (_loaded) return;
+    final file = await _file();
+    if (await file.exists()) {
+      final data =
+          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      final design = data['cardDesign'];
+      retypeMistakes = data['retypeMistakes'] as bool? ?? true;
+      if (design == 'botanical' || design == 'celestial') {
+        cardDesign = design as String;
+      }
+      _collections = (data['collections'] as Map<String, dynamic>? ?? {}).map(
+        (key, value) => MapEntry(
+          key,
+          CollectionOptions.fromJson(Map<String, dynamic>.from(value as Map)),
+        ),
+      );
+    }
+    _loaded = true;
+    notifyListeners();
+  }
+
+  Future<void> _change({
+    String? design,
+    bool? retype,
+    String? id,
+    CollectionOptions Function(CollectionOptions)? update,
+  }) {
+    final result = _pending.then((_) async {
+      await load();
+      final next = {..._collections};
+      if (id != null) next[id] = update!(collection(id));
+      final file = await _file();
+      await file.parent.create(recursive: true);
+      final temporary = File('${file.path}.tmp');
+      await temporary.writeAsString(
+        jsonEncode({
+          'cardDesign': design ?? cardDesign,
+          'retypeMistakes': retype ?? retypeMistakes,
+          'collections': next.map(
+            (key, value) => MapEntry(key, value.toJson()),
+          ),
+        }),
+        flush: true,
+      );
+      await temporary.rename(file.path);
+      cardDesign = design ?? cardDesign;
+      retypeMistakes = retype ?? retypeMistakes;
+      _collections = next;
+      notifyListeners();
+    });
+    _pending = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return result;
+  }
+
+  Future<void> setDesign(String design) {
+    if (!['botanical', 'celestial'].contains(design)) {
+      throw ArgumentError.value(design);
+    }
+    return _change(design: design);
+  }
+
+  Future<void> setRetypeMistakes(bool value) => _change(retype: value);
+
+  Future<void> setSize(String id, int size) {
+    if (!CollectionOptions.sizes.contains(size)) {
+      throw ArgumentError.value(size);
+    }
+    return _change(
+      id: id,
+      update: (old) => CollectionOptions(size: size, copies: old.copies),
+    );
+  }
+
+  Future<void> duplicate(String id, String title, Iterable<String> words) =>
+      _change(
+        id: id,
+        update: (old) => CollectionOptions(
+          size: old.size,
+          copies: [
+            ...old.copies,
+            SetCopy(
+              id: DateTime.now().microsecondsSinceEpoch.toString(),
+              title: '$title · copy ${old.copies.length + 1}',
+              words: words.toSet().toList(),
+            ),
+          ],
+        ),
+      );
+  Future<void> removeCopy(String id, String copyId) => _change(
+    id: id,
+    update: (old) => CollectionOptions(
+      size: old.size,
+      copies: old.copies.where((c) => c.id != copyId).toList(),
+    ),
+  );
+}
