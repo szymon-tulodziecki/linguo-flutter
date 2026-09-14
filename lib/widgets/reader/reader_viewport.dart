@@ -42,6 +42,10 @@ class ReaderViewportState extends State<ReaderViewport> {
   void turn(int direction) {
     final next = _page + direction;
     if (next < 0 || next >= _pages.length) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pager?.jumpToPage(next);
+      return;
+    }
     _pager?.animateToPage(
       next,
       duration: const Duration(milliseconds: 280),
@@ -50,7 +54,7 @@ class ReaderViewportState extends State<ReaderViewport> {
   }
 
   void _paginate(Size size, TextStyle style) {
-    final key = '${size.width}:${size.height}:${style.fontSize}';
+    final key = '${size.width}:${size.height}:${style.hashCode}';
     if (_layoutKey == key) return;
     final previous = _pages.isEmpty ? null : _pages[_page];
     _pages = widget.document.paginate(size, style);
@@ -74,13 +78,14 @@ class ReaderViewportState extends State<ReaderViewport> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final width = math.min(constraints.maxWidth, 760.0);
-      final top = widget.fullscreen ? 56.0 : 20.0;
+      final top = widget.fullscreen ? 56.0 : 12.0;
       final style = bookTextStyle(context)
           .copyWith(fontSize: MediaQuery.textScalerOf(context).scale(18));
       _paginate(
         Size(
-          math.max(1, width - 48),
-          math.max(1, constraints.maxHeight - top - 24),
+          math.max(1, width - 40),
+          // A small rounding guard keeps the last baseline above the footer.
+          math.max(1, constraints.maxHeight - top - 20),
         ),
         style,
       );
@@ -97,13 +102,13 @@ class ReaderViewportState extends State<ReaderViewport> {
           alignment: Alignment.topCenter,
           child: Container(
             width: width,
-            padding: EdgeInsets.fromLTRB(24, top, 24, 24),
+            padding: EdgeInsets.fromLTRB(20, top, 20, 16),
             child: ReaderPageText(
               key: ValueKey('${_layoutKey}_$index'),
               page: _pages[index],
               document: widget.document,
               capture: widget.capture,
-              selecting: widget.selecting,
+              selecting: widget.selecting && index == _page,
               style: style,
             ),
           ),

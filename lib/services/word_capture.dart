@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/captured_word.dart';
@@ -8,13 +10,21 @@ import 'translation_service.dart';
 import 'word_service.dart';
 
 class WordCapture extends ChangeNotifier {
-  WordCapture({required this.book, required this.onMessage, this.saveWord});
+  WordCapture({
+    required this.book,
+    required this.onMessage,
+    this.saveWord,
+    this.removeWord,
+  });
   final LibraryBook book;
   final ValueChanged<String> onMessage;
   final Future<void> Function(CapturedWord)? saveWord;
+  final Future<void> Function(CapturedWord)? removeWord;
   final marked = <String>{};
   final _saved = <String>{};
   final _pending = <String>{};
+  final _added = <String, CapturedWord>{};
+  bool get canUndo => _added.values.any((w) => !_pending.contains(w.identity));
   bool _disposed = false;
   String? _warnedLanguagePair;
 
@@ -32,6 +42,42 @@ class WordCapture extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     super.dispose();
+  }
+
+  Future<void> toggle(String token, String occurrence, String sentence) =>
+      _added.containsKey(occurrence)
+      ? undo(occurrence)
+      : capture(token, occurrence, sentence);
+
+  Future<void> undoLast() async {
+    final available = _added.entries.where(
+      (e) => !_pending.contains(e.value.identity),
+    );
+    if (available.isNotEmpty) await undo(available.last.key);
+  }
+
+  /// Only words newly added by this reader session can be undone here.
+  Future<void> undo(String occurrence) async {
+    final word = _added[occurrence];
+    if (word == null || _pending.contains(word.identity)) return;
+    _pending.add(word.identity);
+    try {
+      if (removeWord != null) {
+        await removeWord!(word);
+      } else if (saveWord == null) {
+        await WordService.remove(word);
+      } else {
+        throw StateError('Custom capture storage must provide removal.');
+      }
+      _saved.remove(word.identity);
+      _added.remove(occurrence);
+      marked.remove(occurrence);
+    } catch (_) {
+      _message('Could not undo this word. Try again.');
+    } finally {
+      _pending.remove(word.identity);
+      if (!_disposed) notifyListeners();
+    }
   }
 
   Future<void> capture(String token, String occurrence, String sentence) async {
@@ -77,18 +123,24 @@ class WordCapture extends ChangeNotifier {
         return;
       }
       marked.add(occurrence);
-      if (!_disposed) notifyListeners();
+      _added[occurrence] = captured;
       if (saveWord == null) {
-        try {
-          await TranslationService.translateSaved(captured);
-        } catch (_) {
-          // Missing translations are shown in the collection, not over the book.
-        }
+        // A late translation updates an existing record only, never adds it.
+        unawaited(_translate(captured));
       }
     } catch (_) {
-      _message('Could not save the word. Tap it to try again.');
+      _message('Could not save the word. Triple-tap it to try again.');
     } finally {
       _pending.remove(captured.identity);
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  Future<void> _translate(CapturedWord word) async {
+    try {
+      await TranslationService.translateSaved(word);
+    } catch (_) {
+      // Missing translations are handled in the collection, not over the book.
     }
   }
 }

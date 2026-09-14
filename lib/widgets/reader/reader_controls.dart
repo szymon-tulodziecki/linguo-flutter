@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../language_picker.dart';
+import '../../services/word_capture.dart';
+import 'reader_options.dart';
 
 class ReaderControls extends StatelessWidget {
   const ReaderControls({
     super.key,
     required this.bookId,
+    required this.capture,
     this.bookLanguage,
     required this.selecting,
     required this.fullscreen,
@@ -13,6 +15,7 @@ class ReaderControls extends StatelessWidget {
     required this.onFullscreen,
   });
   final String bookId;
+  final WordCapture capture;
   final String? bookLanguage;
   final bool selecting, fullscreen;
   final VoidCallback onSelection, onFullscreen;
@@ -20,14 +23,10 @@ class ReaderControls extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      IconButton(
-        onPressed: () => showLanguagePicker(
-          context,
-          bookId: bookId,
-          bookLanguage: bookLanguage,
-        ),
-        tooltip: 'Translation languages',
-        icon: const Icon(Icons.translate),
+      ReaderOptions(
+        capture: capture,
+        bookId: bookId,
+        bookLanguage: bookLanguage,
       ),
       ReaderToggle(
         active: selecting,
@@ -65,8 +64,8 @@ class ReaderToggle extends StatelessWidget {
       isSelected: active,
       tooltip: tooltip,
       onPressed: onPressed,
-      icon: Icon(icon),
-      selectedIcon: Icon(icon),
+      icon: Icon(icon, size: 22),
+      selectedIcon: Icon(icon, size: 22),
       style: IconButton.styleFrom(
         backgroundColor: active ? colors.primary : Colors.transparent,
         foregroundColor: active ? colors.onPrimary : colors.onSurface,

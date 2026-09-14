@@ -19,10 +19,12 @@ class ReaderScreen extends StatefulWidget {
     required this.book,
     this.loadChapters,
     this.saveWord,
+    this.removeWord,
   });
   final LibraryBook book;
   final Future<List<BookChapter>> Function(String path)? loadChapters;
   final Future<void> Function(CapturedWord word)? saveWord;
+  final Future<void> Function(CapturedWord word)? removeWord;
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
 }
@@ -32,6 +34,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   late final _capture = WordCapture(
     book: widget.book,
     saveWord: widget.saveWord,
+    removeWord: widget.removeWord,
     onMessage: _message,
   );
   ReaderPagination? _document;
@@ -138,6 +141,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       appBar: _fullscreen
           ? null
           : AppBar(
+              toolbarHeight: 48,
               title: Text(
                 widget.book.title,
                 maxLines: 1,
@@ -149,6 +153,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               ),
               actions: [
                 ReaderControls(
+                  capture: _capture,
                   bookId: widget.book.id,
                   bookLanguage: widget.book.language,
                   selecting: _selecting,
@@ -178,6 +183,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   color: Theme.of(context).scaffoldBackgroundColor,
                   borderRadius: BorderRadius.circular(24),
                   child: ReaderControls(
+                    capture: _capture,
                     bookId: widget.book.id,
                     bookLanguage: widget.book.language,
                     selecting: _selecting,

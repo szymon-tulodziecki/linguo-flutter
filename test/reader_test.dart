@@ -27,16 +27,84 @@ const chapters = [
   ),
 ];
 
-Widget reader(List<CapturedWord> saved) => MaterialApp(
-  theme: buildAppTheme(),
+Widget reader(List<CapturedWord> saved, {bool eink = false}) => MaterialApp(
+  theme: buildAppTheme(eink: eink),
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(disableAnimations: eink),
+    child: child!,
+  ),
   home: ReaderScreen(
     book: book,
     loadChapters: (_) async => chapters,
     saveWord: (w) async => saved.add(w),
+    removeWord: (w) async =>
+        saved.removeWhere((entry) => entry.identity == w.identity),
   ),
 );
 
+Future<void> tapWord(WidgetTester tester, {bool last = false}) async {
+  for (var i = 0; i < 3; i++) {
+    final word = find.textRange.ofSubstring(
+      'skiff',
+      descendentOf: find.byType(PageView),
+    );
+    await tester.tapOnText(last ? word.last : word.first);
+    await tester.pump(const Duration(milliseconds: 80));
+  }
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  testWidgets('triple-tap toggles a new word; options undo the last save', (
+    tester,
+  ) async {
+    final saved = <CapturedWord>[];
+    await tester.pumpWidget(reader(saved));
+    await tester.pumpAndSettle();
+    await tapWord(tester);
+    expect(saved, isEmpty);
+    await tester.tap(find.byTooltip('Catch words'));
+    await tester.pumpAndSettle();
+    await tapWord(tester);
+    expect(saved, hasLength(1));
+    await tapWord(tester);
+    expect(saved, isEmpty);
+    await tapWord(tester);
+    expect(saved, hasLength(1));
+    await tester.tap(find.byTooltip('Reader options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Undo last saved word'));
+    await tester.pumpAndSettle();
+    expect(saved, isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+  testWidgets(
+    'e-ink page buttons jump immediately; capture and swipes still work',
+    (tester) async {
+      final saved = <CapturedWord>[];
+      await tester.pumpWidget(reader(saved, eink: true));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Next page'));
+      await tester.pump();
+      expect(find.text('2 / 2'), findsOneWidget);
+      expect(
+        tester.widget<PageView>(find.byType(PageView)).controller!.page,
+        1,
+      );
+      await tester.drag(find.byType(PageView), const Offset(700, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 2'), findsOneWidget);
+      await tester.tap(find.byTooltip('Catch words'));
+      await tester.pumpAndSettle();
+      await tapWord(tester);
+      await tester.pumpAndSettle();
+      expect(saved.single.word, 'skiff');
+      final context = tester.element(find.byType(PageView));
+      expect(bookTextStyle(context).color, Colors.black);
+      expect(wordMarkColor(context), const Color(0xFFCCCCCC));
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets(
     'page taps do not turn pages or change fullscreen; toggles match',
     (tester) async {
@@ -78,7 +146,7 @@ void main() {
     },
   );
   testWidgets(
-    'one tap in capture mode saves only once without marking repeated words',
+    'only the third tap saves; repeated words do not create extra marks',
     (tester) async {
       final saved = <CapturedWord>[];
       await tester.pumpWidget(reader(saved));
@@ -97,6 +165,15 @@ void main() {
             .active,
         isTrue,
       );
+      for (var i = 0; i < 2; i++) {
+        await tester.tapOnText(
+          find.textRange
+              .ofSubstring('skiff', descendentOf: find.byType(PageView))
+              .first,
+        );
+        await tester.pump(const Duration(milliseconds: 80));
+        expect(saved, isEmpty);
+      }
       await tester.tapOnText(
         find.textRange
             .ofSubstring('skiff', descendentOf: find.byType(PageView))
@@ -105,11 +182,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(saved.single.word, 'skiff');
       expect(saved.single.sentence, 'He fished alone in a skiff today.');
-      await tester.tapOnText(
-        find.textRange
-            .ofSubstring('skiff', descendentOf: find.byType(PageView))
-            .last,
-      );
+      await tapWord(tester, last: true);
       await tester.pumpAndSettle();
       expect(saved, hasLength(1));
       expect(find.byType(SnackBar), findsNothing);

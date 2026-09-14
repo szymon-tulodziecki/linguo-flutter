@@ -16,7 +16,7 @@ class ReaderFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -30,11 +30,14 @@ class ReaderFooter extends StatelessWidget {
               Expanded(
                 child: Column(
                   children: [
-                    Text('${page + 1} / $pages'),
+                    Text(
+                      '${page + 1} / $pages',
+                      style: const TextStyle(fontSize: 12),
+                    ),
                     Text(
                       'Chapter ${chapter + 1} of $chapters',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: slate, fontSize: 12),
+                      style: const TextStyle(color: slate, fontSize: 10),
                     ),
                   ],
                 ),
