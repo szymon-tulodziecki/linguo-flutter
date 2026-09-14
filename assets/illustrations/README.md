@@ -1,5 +1,12 @@
 # Reading world
 
+## Dedicated e-ink artwork
+
+E-ink reader mode uses four original black-ink illustrations rather than merely
+desaturating these colour assets. See [the saved prompts and asset links](eink-prompts.md).
+Home, Library, Sets, flashcards and design previews switch together; colour mode
+keeps the original artwork. No generated text is used for study content.
+
 ## Library philosopher
 
 `library-philosopher.png` was generated with the built-in image generation tool,
