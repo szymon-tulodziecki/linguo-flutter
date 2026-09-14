@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'eink_theme.dart';
+import 'compact_theme.dart';
+
 const coral = Color(0xFF285749);
 const teal = Color(0xFF527565);
 const sun = Color(0xFFC6A66A);
@@ -20,7 +23,7 @@ const bookFont = 'Literata';
 const glassFill = Color(0xFFFFFEFA);
 const glassEdge = rule;
 
-ThemeData buildAppTheme() {
+ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
   final scheme =
       ColorScheme.fromSeed(
         seedColor: coral,
@@ -37,7 +40,7 @@ ThemeData buildAppTheme() {
         outlineVariant: rule,
       );
 
-  return ThemeData(
+  final theme = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     fontFamily: uiFont,
@@ -170,13 +173,20 @@ ThemeData buildAppTheme() {
       ),
     ),
   );
+  final appearance = eink ? buildEinkTheme(theme) : theme;
+  return compact ? buildCompactTheme(appearance) : appearance;
 }
 
-Color wordMarkColor(BuildContext context) => sun.withValues(alpha: 0.55);
+Color wordMarkColor(BuildContext context) =>
+    isEink(context) ? const Color(0xFFCCCCCC) : sun.withValues(alpha: 0.55);
 
-TextStyle bookTextStyle(BuildContext context) => const TextStyle(
+TextStyle bookTextStyle(BuildContext context) => TextStyle(
+  inherit: false,
   fontFamily: bookFont,
   fontSize: 18,
   height: 1.72,
-  color: ink,
+  letterSpacing: 0,
+  wordSpacing: 0,
+  fontWeight: FontWeight.w400,
+  color: isEink(context) ? Colors.black : ink,
 );

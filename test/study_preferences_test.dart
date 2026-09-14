@@ -5,6 +5,20 @@ import 'package:linguo/data/library_book.dart';
 import 'package:linguo/services/study_preferences.dart';
 
 void main() {
+  test('existing preferences without e-ink stay in colour mode', () async {
+    final dir = await Directory.systemTemp.createTemp('linguo-old-prefs-');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/settings.json');
+    await file.writeAsString(
+      '{"cardDesign":"celestial","retypeMistakes":false}',
+    );
+    final preferences = StudyPreferences(file: file);
+    await preferences.load();
+    expect(preferences.einkMode, isFalse);
+    expect(preferences.cardDesign, 'celestial');
+    expect(preferences.retypeMistakes, isFalse);
+    preferences.dispose();
+  });
   test(
     'card style, per-book sizes and independent set copies survive reload',
     () async {
@@ -15,6 +29,8 @@ void main() {
       await Future.wait([
         preferences.setSize('a', 5),
         preferences.setDesign('celestial'),
+        preferences.setEinkMode(true),
+        preferences.setCompactInterface(true),
         preferences.duplicate('a', 'Set 1', ['word1', 'word1', 'word2']),
       ]);
       await preferences.setSize('a', 30);
@@ -23,6 +39,8 @@ void main() {
       await loaded.load();
       expect(loaded.cardDesign, 'celestial');
       expect(loaded.retypeMistakes, isFalse);
+      expect(loaded.einkMode, isTrue);
+      expect(loaded.compactInterface, isTrue);
       expect(loaded.collection('a').size, 30);
       expect(loaded.collection('b').size, 20);
       expect(loaded.collection('a').copies.single.words, ['word1', 'word2']);
@@ -31,6 +49,14 @@ void main() {
       await restored.load();
       expect(restored.collection('a').copies, isEmpty);
       expect(restored.collection('a').size, 30);
+      expect(restored.einkMode, isTrue);
+      await restored.setEinkMode(false);
+      final colour = StudyPreferences(file: file);
+      await colour.load();
+      expect(colour.einkMode, isFalse);
+      expect(colour.compactInterface, isTrue);
+      expect(colour.cardDesign, 'celestial');
+      colour.dispose();
       preferences.dispose();
       loaded.dispose();
       restored.dispose();
@@ -46,6 +72,8 @@ void main() {
       final preferences = StudyPreferences(file: file);
       expect(() => preferences.setSize('a', 0), throwsArgumentError);
       await expectLater(preferences.setSize('a', 10), throwsFormatException);
+      await expectLater(preferences.setEinkMode(true), throwsFormatException);
+      expect(preferences.einkMode, isFalse);
       expect(await file.readAsString(), 'invalid');
       preferences.dispose();
     },

@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../services/study_preferences.dart';
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
+import '../theme/app_artwork.dart';
 import '../widgets/language_picker.dart';
+import '../widgets/eink_setting.dart';
+import '../widgets/compact_setting.dart';
 import '../widgets/learning/card_design.dart';
 
 class ProfileSettingsScreen extends StatelessWidget {
@@ -22,6 +26,9 @@ class ProfileSettingsScreen extends StatelessWidget {
             style: TextStyle(fontFamily: bookFont, fontSize: 28),
           ),
           const SizedBox(height: 24),
+          EinkSetting(preferences: _preferences),
+          CompactSetting(preferences: _preferences),
+          const Divider(height: 32),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: const Text('Retype after a mistake'),
@@ -54,13 +61,15 @@ class ProfileSettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           for (final design in CardDesign.values)
-            Card(
-              child: ListTile(
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Card(
+                child: ListTile(
                 contentPadding: const EdgeInsets.all(16),
                 leading: ClipRRect(
                   borderRadius: BorderRadius.circular(6),
                   child: Image.asset(
-                    design.asset,
+                    appArtwork(context, design.asset),
                     width: 40,
                     height: 60,
                     fit: BoxFit.cover,
@@ -72,7 +81,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                   _preferences.cardDesign == design.name
                       ? Icons.radio_button_checked
                       : Icons.radio_button_off,
-                  color: coral,
+                  color: paperInk(context, coral),
                 ),
                 onTap: () async {
                   try {
@@ -89,6 +98,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                     }
                   }
                 },
+                ),
               ),
             ),
           const SizedBox(height: 24),

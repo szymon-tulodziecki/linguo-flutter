@@ -14,6 +14,8 @@ class StudyPreferences extends ChangeNotifier {
   final File? _override;
   String cardDesign = 'botanical';
   bool retypeMistakes = true;
+  bool einkMode = false;
+  bool compactInterface = false;
   Map<String, CollectionOptions> _collections = {};
   Future<void> _pending = Future.value();
   bool _loaded = false;
@@ -33,6 +35,8 @@ class StudyPreferences extends ChangeNotifier {
           jsonDecode(await file.readAsString()) as Map<String, dynamic>;
       final design = data['cardDesign'];
       retypeMistakes = data['retypeMistakes'] as bool? ?? true;
+      einkMode = data['einkMode'] as bool? ?? false;
+      compactInterface = data['compactInterface'] as bool? ?? false;
       if (design == 'botanical' || design == 'celestial') {
         cardDesign = design as String;
       }
@@ -50,6 +54,8 @@ class StudyPreferences extends ChangeNotifier {
   Future<void> _change({
     String? design,
     bool? retype,
+    bool? eink,
+    bool? compact,
     String? id,
     CollectionOptions Function(CollectionOptions)? update,
   }) {
@@ -64,6 +70,8 @@ class StudyPreferences extends ChangeNotifier {
         jsonEncode({
           'cardDesign': design ?? cardDesign,
           'retypeMistakes': retype ?? retypeMistakes,
+          'einkMode': eink ?? einkMode,
+          'compactInterface': compact ?? compactInterface,
           'collections': next.map(
             (key, value) => MapEntry(key, value.toJson()),
           ),
@@ -73,6 +81,8 @@ class StudyPreferences extends ChangeNotifier {
       await temporary.rename(file.path);
       cardDesign = design ?? cardDesign;
       retypeMistakes = retype ?? retypeMistakes;
+      einkMode = eink ?? einkMode;
+      compactInterface = compact ?? compactInterface;
       _collections = next;
       notifyListeners();
     });
@@ -88,6 +98,10 @@ class StudyPreferences extends ChangeNotifier {
   }
 
   Future<void> setRetypeMistakes(bool value) => _change(retype: value);
+
+  Future<void> setEinkMode(bool value) => _change(eink: value);
+
+  Future<void> setCompactInterface(bool value) => _change(compact: value);
 
   Future<void> setSize(String id, int size) {
     if (!CollectionOptions.sizes.contains(size)) {
