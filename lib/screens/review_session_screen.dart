@@ -1,26 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/captured_word.dart';
-import '../services/review_scheduler.dart';
 import '../services/word_service.dart';
+import '../services/study_preferences.dart';
 import '../theme/app_theme.dart';
-import '../widgets/empty_art.dart';
-import '../widgets/marked_word.dart';
+import '../widgets/learning/card_design.dart';
+import '../widgets/learning/session_message.dart';
+import '../widgets/learning/study_card.dart';
 
 class ReviewSessionScreen extends StatefulWidget {
-  const ReviewSessionScreen({super.key, this.loadDue});
-
-  final Future<List<CapturedWord>> Function()? loadDue;
+  const ReviewSessionScreen({super.key, this.loadWords, this.title});
+  final Future<List<CapturedWord>> Function()? loadWords;
+  final String? title;
 
   @override
   State<ReviewSessionScreen> createState() => _ReviewSessionScreenState();
 }
 
 class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
-  List<CapturedWord>? _queue;
+  final _pages = PageController();
+  List<CapturedWord>? _words;
   int _index = 0;
-  bool _revealed = false;
-  int _done = 0;
+  bool _flipped = false;
+  bool _loadFailed = false;
+  CardDesign get _design =>
+      CardDesign.values.byName(studyPreferences.cardDesign);
 
   @override
   void initState() {
@@ -29,196 +34,145 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   }
 
   Future<void> _load() async {
-    final due = await (widget.loadDue ?? WordService.due)();
-    if (mounted) setState(() => _queue = due);
+    try {
+      // Browsing includes future-due cards and never grades a review.
+      final words = await (widget.loadWords ?? WordService.load)();
+      if (mounted) {
+        setState(() => _words = words.where((w) => w.hasTranslation).toList());
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadFailed = true);
+    }
   }
 
-  Future<void> _answer(bool known) async {
-    final queue = _queue!;
-    await WordService.update(ReviewScheduler.grade(queue[_index], known));
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
 
-    if (!mounted) return;
+  void _flip() => setState(() => _flipped = !_flipped);
 
-    if (_index + 1 >= queue.length) {
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Reviewed ${_done + 1}.')));
+  void _move(int delta) {
+    final next = _index + delta;
+    if (!_pages.hasClients || next < 0 || next >= (_words?.length ?? 0)) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pages.jumpToPage(next);
       return;
     }
-
-    setState(() {
-      _index++;
-      _done++;
-      _revealed = false;
-    });
+    _pages.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final queue = _queue;
-
-    if (queue == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Flashcards')),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    if (queue.isEmpty) return const _NothingDue();
-
-    final card = queue[_index];
-
+    final words = _words;
     return Scaffold(
-      appBar: AppBar(
-        title: Text('${_index + 1} of ${queue.length}'),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          tooltip: 'End session',
-          onPressed: () => Navigator.pop(context),
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(4),
-          child: LinearProgressIndicator(
-            value: (_index + 1) / queue.length,
-            minHeight: 4,
-          ),
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-        child: Column(
-          children: [
-            Expanded(
-              child: Center(
-                child: SingleChildScrollView(
+      appBar: AppBar(title: Text(widget.title ?? 'Flashcards')),
+      body: _loadFailed
+          ? const SessionMessage(
+              title: 'Could not load cards',
+              message: 'Go back and try opening this set again.',
+            )
+          : words == null
+          ? const Center(child: CircularProgressIndicator())
+          : words.isEmpty
+          ? const SessionMessage(
+              title: 'No cards yet',
+              message: 'Save a word and its translation while reading to start your deck.',
+            )
+          : CallbackShortcuts(
+              bindings: {
+                const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                    _move(-1),
+                const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+                    _move(1),
+                const SingleActivator(LogicalKeyboardKey.space): _flip,
+              },
+              child: Focus(
+                autofocus: true,
+                child: SafeArea(
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        card.word,
-                        style: TextStyle(
-                          fontFamily: bookFont,
-                          fontSize: 40,
-                          fontWeight: FontWeight.w600,
-                          color: scheme.onSurface,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                        child: Text(
+                          '${_index + 1} of ${words.length}',
+                          style: const TextStyle(color: slate),
                         ),
                       ),
-                      const SizedBox(height: 32),
-                      if (card.sentence.isNotEmpty)
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Text.rich(
-                              _sentenceSpan(context, card),
-                              textAlign: TextAlign.center,
+                      Expanded(
+                        child: PageView.builder(
+                          controller: _pages,
+                          itemCount: words.length,
+                          onPageChanged: (index) => setState(() {
+                            _index = index;
+                            _flipped = false;
+                          }),
+                          itemBuilder: (context, index) => Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 380,
+                                ),
+                                child: AspectRatio(
+                                  aspectRatio: 2 / 3,
+                                  child: StudyCard(
+                                    word: words[index],
+                                    number: index + 1,
+                                    flipped: index == _index && _flipped,
+                                    design: _design,
+                                    onFlip: _flip,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      const SizedBox(height: 32),
-                      if (_revealed)
-                        Text(
-                          card.translation ?? 'no translation yet',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 20,
-                            color: scheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      ),
+                      const Text(
+                        'Tap to flip · swipe to explore',
+                        style: TextStyle(color: slate, fontSize: 13),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            IconButton(
+                              tooltip: 'Previous card',
+                              onPressed: _index == 0 ? null : () => _move(-1),
+                              icon: const Icon(Icons.arrow_back),
+                            ),
+                            const SizedBox(width: 16),
+                            Flexible(
+                              child: OutlinedButton.icon(
+                                onPressed: _flip,
+                                icon: const Icon(Icons.flip_to_front),
+                                label: const Text('Flip card'),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            IconButton(
+                              tooltip: 'Next card',
+                              onPressed: _index == words.length - 1
+                                  ? null
+                                  : () => _move(1),
+                              icon: const Icon(Icons.arrow_forward),
+                            ),
+                          ],
                         ),
+                      ),
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
               ),
             ),
-            if (!_revealed)
-              FilledButton(
-                onPressed: () => setState(() => _revealed = true),
-                child: const Text('Show translation'),
-              )
-            else
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 52),
-                      ),
-                      onPressed: () => _answer(false),
-                      child: const Text("Didn't know"),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () => _answer(true),
-                      child: const Text('Knew it'),
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  TextSpan _sentenceSpan(BuildContext context, CapturedWord word) {
-    final style = bookTextStyle(context).copyWith(fontSize: 16);
-    final index = word.sentence.toLowerCase().indexOf(word.key);
-
-    if (index < 0) return TextSpan(text: word.sentence, style: style);
-
-    return TextSpan(
-      children: [
-        TextSpan(text: word.sentence.substring(0, index)),
-        wordMarkSpan(
-          word.sentence.substring(index, index + word.word.length),
-          style: style,
-          color: wordMarkColor(context),
-        ),
-        TextSpan(text: word.sentence.substring(index + word.word.length)),
-      ],
-      style: style,
-    );
-  }
-}
-
-class _NothingDue extends StatelessWidget {
-  const _NothingDue();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Flashcards')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const EmptyArt(
-                asset: 'assets/icons/icons8-tarot-cards-pulsar-gradient/icons8-tarot-cards-144.svg',
-                fallback: Icons.check_circle_outline,
-                size: 76,
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Nothing due',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Everything is reviewed. Catch more while you read.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.onSurfaceVariant, height: 1.5),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

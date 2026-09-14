@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+
+import '../../data/library_book.dart';
+import '../../theme/app_artwork.dart';
+import '../../theme/app_theme.dart';
+import '../playful.dart';
+import 'dashboard_cards.dart';
+
+/// One quiet landing page: artwork yields space before reading actions do.
+class EinkDashboard extends StatelessWidget {
+  const EinkDashboard({
+    super.key,
+    required this.header,
+    required this.book,
+    required this.loading,
+    required this.onRead,
+    required this.onLibrary,
+    required this.onLearn,
+    required this.onSets,
+  });
+
+  final Widget header;
+  final LibraryBook? book;
+  final bool loading;
+  final VoidCallback onRead, onLibrary, onLearn, onSets;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final content = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          const SizedBox(height: 12),
+          const Text(
+            'A little reading. A wider world.',
+            style: TextStyle(fontFamily: bookFont, fontSize: 23, height: 1.25),
+          ),
+          const SizedBox(height: 12),
+          if (loading)
+            const Text('Loading your books…')
+          else if (book == null)
+            StartCard(onAdd: onLibrary)
+          else ...[
+            SizedBox(
+              height: (constraints.maxHeight * .22).clamp(0.0, 170.0),
+              child: Glass(
+                padding: EdgeInsets.zero,
+                child: Image.asset(
+                  appArtwork(context, 'assets/illustrations/reading-world.png'),
+                  fit: BoxFit.cover,
+                  semanticLabel: 'An open book unfolds into a landscape',
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            ContinueCard(book: book!, onOpen: onRead),
+            const Spacer(),
+          ],
+          if (book == null) const Spacer(),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onLearn,
+                  icon: const Icon(Icons.school_outlined, size: 20),
+                  label: const Text('Learn'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onSets,
+                  icon: const Icon(
+                    Icons.collections_bookmark_outlined,
+                    size: 20,
+                  ),
+                  label: const Text('Sets'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+      // Keep controls accessible on landscape phones / enlarged system type.
+      final minimum =
+          440.0 * MediaQuery.textScalerOf(context).scale(14).clamp(14, 28) / 14;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+        child: constraints.maxHeight < minimum
+            ? SingleChildScrollView(
+                child: SizedBox(height: minimum, child: content),
+              )
+            : content,
+      );
+    },
+  );
+}

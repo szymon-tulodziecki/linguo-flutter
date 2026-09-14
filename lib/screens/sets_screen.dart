@@ -1,35 +1,32 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/captured_word.dart';
+import '../data/word_collection.dart';
+import '../data/library_book.dart';
+import '../services/library_service.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/empty_art.dart';
-import '../widgets/playful.dart';
-import 'typing_review_screen.dart';
-
-class WordSet {
-  const WordSet({required this.name, required this.words});
-
-  final String name;
-  final List<CapturedWord> words;
-
-  int get due => words.where((w) => w.isDue).length;
-
-  int get known => words.where((w) => w.state == WordState.known).length;
-}
+import '../theme/eink_theme.dart';
+import '../widgets/adaptive_paged_body.dart';
+import '../widgets/language_picker.dart';
+import '../widgets/section_banner.dart';
+import '../widgets/sets/collection_tile.dart';
 
 class SetsScreen extends StatefulWidget {
-  const SetsScreen({super.key, this.loadWords});
-
+  const SetsScreen({super.key, this.loadWords, this.loadBooks});
   final Future<List<CapturedWord>> Function()? loadWords;
-
+  final Future<List<LibraryBook>> Function()? loadBooks;
   @override
   State<SetsScreen> createState() => _SetsScreenState();
 }
 
 class _SetsScreenState extends State<SetsScreen> {
-  List<WordSet>? _sets;
-
+  List<CapturedWord>? _words;
+  List<LibraryBook> _books = const [];
+  SetSort _sort = SetSort.recent;
+  String _query = '';
   @override
   void initState() {
     super.initState();
@@ -45,133 +42,111 @@ class _SetsScreenState extends State<SetsScreen> {
 
   Future<void> _reload() async {
     final words = await (widget.loadWords ?? WordService.load)();
-    final grouped = <String, List<CapturedWord>>{};
-    for (final w in words) {
-      grouped.putIfAbsent(w.bookTitle ?? 'No book', () => []).add(w);
+    if (mounted) setState(() => _words = words);
+    unawaited(_reloadCovers());
+  }
+
+  Future<void> _reloadCovers() async {
+    final books = await (widget.loadBooks ?? LibraryService.load)();
+    if (mounted) setState(() => _books = books);
+  }
+
+  LibraryBook? _bookFor(WordCollection collection) {
+    final id = collection.id.split('|').first;
+    for (final book in _books) {
+      if (book.id == id) return book;
     }
-
-    final sets =
-        grouped.entries
-            .map((e) => WordSet(name: e.key, words: e.value))
-            .toList()
-          ..sort((a, b) => b.words.length.compareTo(a.words.length));
-
-    if (mounted) setState(() => _sets = sets);
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final sets = _sets;
-
+    final collections = WordCollection.group(_words ?? [], sort: _sort)
+        .where((c) => c.title.toLowerCase().contains(_query.toLowerCase()))
+        .toList();
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Sets')),
-      body: sets == null
+      appBar: AppBar(
+        title: const Text('Sets'),
+        actions: const [LanguageButton()],
+      ),
+      body: _words == null
           ? const Center(child: CircularProgressIndicator())
-          : sets.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const EmptyArt(
-                      asset: 'assets/icons/icons8-folder-pulsar-gradient/icons8-folder-144.svg',
-                      fallback: Icons.folder_copy_outlined,
+          : AdaptivePagedBody(
+              onRefresh: _reload,
+              padding: const EdgeInsets.all(20),
+              itemExtent: isEink(context) ? 122 : 136,
+              pageKey: ValueKey('$_query/$_sort'),
+              header: [
+                const SectionBanner(
+                  title: 'Your books. Your vocabulary.',
+                  subtitle: 'Open a collection to study, resize or duplicate its sets.',
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: const InputDecoration(
+                    hintText: 'Find a book',
+                    prefixIcon: Icon(Icons.search),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButton<SetSort>(
+                  value: _sort,
+                  isExpanded: true,
+                  items: const [
+                    DropdownMenuItem(
+                      value: SetSort.recent,
+                      child: Text('Recently added'),
                     ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'No sets yet',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    DropdownMenuItem(
+                      value: SetSort.title,
+                      child: Text('Book title · A–Z'),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Every book you catch words from becomes its own set.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: scheme.onSurfaceVariant,
-                        height: 1.5,
-                      ),
+                    DropdownMenuItem(
+                      value: SetSort.due,
+                      child: Text('Most words due'),
                     ),
                   ],
+                  onChanged: (value) => setState(() => _sort = value!),
                 ),
-              ),
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-              itemCount: sets.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, i) => _SetCard(set: sets[i]),
-            ),
-    );
-  }
-}
-
-class _SetCard extends StatelessWidget {
-  const _SetCard({required this.set});
-
-  final WordSet set;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final progress = set.words.isEmpty ? 0.0 : set.known / set.words.length;
-
-    return Glass(
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            set.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              height: 1.25,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 5,
-              color: moss,
-              backgroundColor: rule,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${set.words.length} words · ${set.known} learned'
-            '${set.due > 0 ? ' · ${set.due} due' : ''}',
-            style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 14),
-          ChunkyButton(
-            label: set.due == 0 ? 'Nothing due' : 'Review ${set.due}',
-            icon: Icons.keyboard,
-            color: teal,
-            onPressed: set.due == 0
-                ? null
-                : () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => TypingReviewScreen(
-                        title: set.name,
-                        loadDue: () async =>
-                            set.words.where((w) => w.isDue).toList(),
-                      ),
+                const SizedBox(height: 16),
+                if (collections.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.collections_bookmark_outlined,
+                          size: 40,
+                          color: paperInk(context, teal),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          _words!.isEmpty ? 'No sets yet' : 'No matching books',
+                          style: const TextStyle(fontSize: 20),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Save words while reading. We’ll organise them for you.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
                   ),
-          ),
-        ],
-      ),
+              ],
+              items: [
+                for (final collection in collections)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: CollectionTile(
+                      collection: collection,
+                      loadWords: widget.loadWords,
+                      book: _bookFor(collection),
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }

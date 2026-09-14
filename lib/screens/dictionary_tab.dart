@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../data/captured_word.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
+import '../widgets/paged_items.dart';
 import '../widgets/empty_art.dart';
 import '../widgets/marked_word.dart';
+import '../widgets/word_editor.dart';
 
 class DictionaryTab extends StatefulWidget {
   const DictionaryTab({super.key, this.loadWords});
@@ -72,6 +75,15 @@ class _DictionaryTabState extends State<DictionaryTab> {
                 ? const _NoWords()
                 : words.isEmpty
                 ? const Center(child: Text('Nothing matches.'))
+                : isEink(context)
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: PagedItems(
+                      key: ValueKey(_query),
+                      itemExtent: 88,
+                      items: [for (final word in words) _WordTile(word: word)],
+                    ),
+                  )
                 : ListView.separated(
                     padding: const EdgeInsets.only(bottom: 24),
                     itemCount: words.length,
@@ -152,13 +164,19 @@ class _WordTile extends StatelessWidget {
       minLeadingWidth: 8,
       title: Text(
         word.word,
+        maxLines: isEink(context) ? 1 : null,
+        overflow: isEink(context) ? TextOverflow.ellipsis : null,
         style: const TextStyle(
           fontFamily: bookFont,
           fontSize: 18,
           fontWeight: FontWeight.w600,
         ),
       ),
-      subtitle: Text(word.translation ?? 'no translation yet'),
+      subtitle: Text(
+        word.translation ?? 'no translation yet',
+        maxLines: isEink(context) ? 2 : null,
+        overflow: isEink(context) ? TextOverflow.ellipsis : null,
+      ),
       trailing: Text(
         due,
         style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
@@ -168,6 +186,7 @@ class _WordTile extends StatelessWidget {
   }
 
   void _showContext(BuildContext context, CapturedWord word) {
+    final parentContext = context;
     final scheme = Theme.of(context).colorScheme;
     showModalBottomSheet(
       context: context,
@@ -228,6 +247,14 @@ class _WordTile extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 24),
+            TextButton.icon(
+              onPressed: () {
+                Navigator.pop(context);
+                editWord(parentContext, word);
+              },
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('Edit translation'),
+            ),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(

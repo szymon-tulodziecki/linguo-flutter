@@ -22,13 +22,14 @@ CapturedWord word(String text) => CapturedWord(
 
 Widget app(Widget home) => MaterialApp(theme: buildAppTheme(), home: home);
 
-Widget shell({int tab = 0, Future<List<CapturedWord>> Function()? words}) => app(
-  AppShell(
-    initialIndex: tab,
-    loadBooks: emptyShelf,
-    loadWords: words ?? noWords,
-  ),
-);
+Widget shell({int tab = 0, Future<List<CapturedWord>> Function()? words}) =>
+    app(
+      AppShell(
+        initialIndex: tab,
+        loadBooks: emptyShelf,
+        loadWords: words ?? noWords,
+      ),
+    );
 
 void main() {
   testWidgets('login leads to the dashboard, not back to itself', (
@@ -58,7 +59,7 @@ void main() {
 
     await tester.tap(find.text('Learning').last);
     await tester.pumpAndSettle();
-    expect(find.text('Start session'), findsOneWidget);
+    expect(find.text('Build your first set'), findsOneWidget);
 
     await tester.tap(find.text('Sets').last);
     await tester.pumpAndSettle();
@@ -81,27 +82,32 @@ void main() {
     expect(find.text('No sets yet'), findsOneWidget);
   });
 
-  testWidgets('review session reveals the translation before grading', (
-    tester,
-  ) async {
+  testWidgets('flashcards flip without asking for a grade', (tester) async {
     await tester.pumpWidget(
-      app(ReviewSessionScreen(loadDue: () async => [word('skiff')])),
+      app(ReviewSessionScreen(loadWords: () async => [word('skiff')])),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Knew it'), findsNothing);
 
-    await tester.tap(find.text('Show translation'));
+    expect(find.text('skiff'), findsOneWidget);
+    expect(find.text('łódka'), findsNothing);
+    await tester.tap(find.text('Flip card'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Knew it'), findsOneWidget);
-    expect(find.text("Didn't know"), findsOneWidget);
+    expect(find.text('łódka'), findsOneWidget);
+    expect(find.text('skiff'), findsNothing);
+    expect(find.text('Knew it'), findsNothing);
+    expect(find.text("Didn't know"), findsNothing);
+    await tester.tap(find.text('Flip card'));
+    await tester.pumpAndSettle();
+    expect(find.text('skiff'), findsOneWidget);
   });
 
   testWidgets('a session with nothing due does not crash', (tester) async {
-    await tester.pumpWidget(app(ReviewSessionScreen(loadDue: noWords)));
+    await tester.pumpWidget(app(ReviewSessionScreen(loadWords: noWords)));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nothing due'), findsOneWidget);
+    expect(find.text('No cards yet'), findsOneWidget);
   });
 }

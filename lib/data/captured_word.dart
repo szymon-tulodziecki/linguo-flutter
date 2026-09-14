@@ -1,10 +1,12 @@
+import '../utils/word_text.dart';
+
 enum WordState { fresh, learning, known }
 
 const knownAfterDays = 21.0;
 
 class CapturedWord {
   const CapturedWord({
-    required this.word,
+    required String word,
     required this.sentence,
     required this.addedAt,
     required this.due,
@@ -12,6 +14,8 @@ class CapturedWord {
     this.partOfSpeech,
     this.bookId,
     this.bookTitle,
+    this.sourceLanguage = 'en',
+    this.targetLanguage = 'pl',
     this.fsrsState = 1,
     this.step = 0,
     this.stability,
@@ -19,14 +23,19 @@ class CapturedWord {
     this.lastReview,
     this.reps = 0,
     this.lapses = 0,
-  });
+    // Keep the public `word:` constructor argument while normalising on access.
+    // ignore: prefer_initializing_formals
+  }) : _word = word;
 
-  final String word;
+  final String _word;
+  String get word => WordText.normalize(_word);
   final String sentence;
   final String? translation;
   final String? partOfSpeech;
   final String? bookId;
   final String? bookTitle;
+  final String sourceLanguage;
+  final String targetLanguage;
   final DateTime addedAt;
   final DateTime due;
   final int fsrsState;
@@ -37,7 +46,14 @@ class CapturedWord {
   final int reps;
   final int lapses;
 
-  String get key => word.toLowerCase();
+  String get key => word;
+
+  String get collectionKey =>
+      '${bookId ?? bookTitle ?? 'unassigned'}|$sourceLanguage|$targetLanguage';
+  String get identity => '$collectionKey|$key';
+  bool get hasTranslation =>
+      sourceLanguage != targetLanguage &&
+      translation?.trim().isNotEmpty == true;
 
   bool get isDue => !due.isAfter(DateTime.now());
 
@@ -70,6 +86,8 @@ class CapturedWord {
     partOfSpeech: partOfSpeech ?? this.partOfSpeech,
     bookId: bookId,
     bookTitle: bookTitle,
+    sourceLanguage: sourceLanguage,
+    targetLanguage: targetLanguage,
     addedAt: addedAt,
     due: due ?? this.due,
     fsrsState: fsrsState ?? this.fsrsState,
@@ -88,6 +106,8 @@ class CapturedWord {
     'partOfSpeech': partOfSpeech,
     'bookId': bookId,
     'bookTitle': bookTitle,
+    'sourceLanguage': sourceLanguage,
+    'targetLanguage': targetLanguage,
     'addedAt': addedAt.toIso8601String(),
     'due': due.toIso8601String(),
     'fsrsState': fsrsState,
@@ -106,6 +126,8 @@ class CapturedWord {
     partOfSpeech: json['partOfSpeech'] as String?,
     bookId: json['bookId'] as String?,
     bookTitle: json['bookTitle'] as String?,
+    sourceLanguage: json['sourceLanguage'] as String? ?? 'en',
+    targetLanguage: json['targetLanguage'] as String? ?? 'pl',
     addedAt:
         DateTime.tryParse(json['addedAt'] as String? ?? '') ?? DateTime.now(),
     due: DateTime.tryParse(json['due'] as String? ?? '') ?? DateTime.now(),

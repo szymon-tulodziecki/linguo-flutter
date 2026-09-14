@@ -1,11 +1,13 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../data/library_book.dart';
 import '../services/library_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/empty_art.dart';
+import '../theme/compact_theme.dart';
+import '../theme/eink_theme.dart';
+import '../widgets/adaptive_paged_body.dart';
+import '../widgets/library/library_book_card.dart';
+export '../widgets/library/book_cover.dart';
 import 'reader_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -20,6 +22,8 @@ class LibraryScreen extends StatefulWidget {
 class _LibraryScreenState extends State<LibraryScreen> {
   List<LibraryBook>? _books;
   bool _importing = false;
+  String _query = '';
+  int _filter = 0;
 
   @override
   void initState() {
@@ -90,225 +94,154 @@ class _LibraryScreenState extends State<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final books = _books;
-
+    final visible = LibraryService.byRecentlyRead(books ?? []).where((book) {
+      final matches = '${book.title} ${book.author}'.toLowerCase().contains(
+        _query.toLowerCase(),
+      );
+      final status = book.percentRead >= 100
+          ? 3
+          : book.lastOpenedAt != null || book.percentRead > 0
+          ? 2
+          : 1;
+      return matches && (_filter == 0 || _filter == status);
+    }).toList();
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Library')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _importing ? null : _import,
-        icon: _importing
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(Icons.add),
-        label: Text(_importing ? 'Loading…' : 'Add EPUB'),
-      ),
-      body: switch (books) {
-        null => const Center(child: CircularProgressIndicator()),
-        [] => const _EmptyShelf(),
-        _ => RefreshIndicator(
-          onRefresh: _reload,
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
-            itemCount: books.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, i) => _BookCard(
-              book: books[i],
-              onOpen: () async {
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ReaderScreen(book: books[i]),
+      appBar: AppBar(
+        title: const Text('Library'),
+        actions: [
+          if (isEink(context))
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: TextButton.icon(
+                onPressed: _importing ? null : _import,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  side: const BorderSide(color: Colors.black),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                );
-                await _reload();
-              },
-              onRemove: () => _confirmRemove(books[i]),
-            ),
-          ),
-        ),
-      },
-    );
-  }
-}
-
-class _BookCard extends StatelessWidget {
-  const _BookCard({
-    required this.book,
-    required this.onOpen,
-    required this.onRemove,
-  });
-
-  final LibraryBook book;
-  final VoidCallback onOpen;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Card(
-      child: InkWell(
-        onTap: onOpen,
-        onLongPress: onRemove,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              BookCover(book: book, width: 56, height: 80),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      book.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        height: 1.25,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      book.author,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: scheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      book.lastChapter == 0
-                          ? '${book.chapterCount} chapters'
-                          : '${book.percentRead}% · chapter '
-                                '${book.lastChapter + 1} of ${book.chapterCount}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
                 ),
+                icon: const Icon(Icons.add, size: 20),
+                label: Text(_importing ? 'Loading…' : 'Add EPUB'),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-const _coverPalette = [coral, teal, sun, sky];
-
-Color coverColour(String title) =>
-    _coverPalette[title.hashCode.abs() % _coverPalette.length];
-
-class BookCover extends StatelessWidget {
-  const BookCover({
-    super.key,
-    required this.book,
-    required this.width,
-    required this.height,
-  });
-
-  final LibraryBook book;
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    final path = book.coverPath;
-    final radius = BorderRadius.circular(12);
-
-    final shadow = [
-      BoxShadow(
-        color: ink.withValues(alpha: 0.18),
-        blurRadius: 14,
-        offset: const Offset(0, 6),
-      ),
-    ];
-
-    if (path != null && File(path).existsSync()) {
-      return Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(borderRadius: radius, boxShadow: shadow),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Image.file(
-            File(path),
-            width: width,
-            height: height,
-            fit: BoxFit.cover,
-          ),
-        ),
-      );
-    }
-
-    final color = coverColour(book.title);
-    final letter = book.title.trim().isEmpty
-        ? '?'
-        : book.title.trim().characters.first.toUpperCase();
-
-    return Container(
-      width: width,
-      height: height,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: radius,
-        boxShadow: shadow,
-      ),
-      child: Text(
-        letter,
-        style: TextStyle(
-          fontFamily: bookFont,
-          fontSize: width * 0.5,
-          fontWeight: FontWeight.w700,
-          color: page,
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyShelf extends StatelessWidget {
-  const _EmptyShelf();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const EmptyArt(
-              asset: 'assets/icons/icons8-read-pulsar-gradient/icons8-read-144.svg',
-              fallback: Icons.library_books_outlined,
-              size: 96,
             ),
-            const SizedBox(height: 20),
-            const Text(
-              'Your shelf is empty',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Add your first EPUB.',
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-          ],
-        ),
+        ],
       ),
+      floatingActionButton: isEink(context)
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _importing ? null : _import,
+              icon: _importing
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.add),
+              label: Text(_importing ? 'Loading…' : 'Add EPUB'),
+            ),
+      body: books == null
+          ? const Center(child: CircularProgressIndicator())
+          : AdaptivePagedBody(
+              onRefresh: _reload,
+              padding: EdgeInsets.fromLTRB(
+                20,
+                8,
+                20,
+                isEink(context) ? 8 : 110,
+              ),
+              itemExtent: isEink(context) ? 112 : roomy(context, 144.0, 190.0),
+              pageKey: ValueKey('$_query/$_filter'),
+              header: [
+                if (!isEink(context)) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: SizedBox(
+                      height: roomy(context, 150.0, 200.0),
+                      width: double.infinity,
+                      child: Image.asset(
+                        'assets/illustrations/library-philosopher.png',
+                        fit: BoxFit.cover,
+                        semanticLabel:
+                            'A philosopher reading on a sunlit terrace',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (books.isEmpty) ...[
+                  const Text(
+                    'Your shelf is empty',
+                    style: TextStyle(fontFamily: bookFont, fontSize: 25),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Add an EPUB to start reading and collecting words.',
+                    style: TextStyle(
+                      color: paperInk(context, slate),
+                      height: 1.5,
+                    ),
+                  ),
+                ] else ...[
+                  TextField(
+                    onChanged: (value) => setState(() => _query = value),
+                    decoration: const InputDecoration(
+                      hintText: 'Find a title or author',
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final (index, label) in [
+                        'All',
+                        'New',
+                        'Reading',
+                        'Finished',
+                      ].indexed)
+                        ChoiceChip(
+                          label: Text(label),
+                          selected: _filter == index,
+                          onSelected: (_) => setState(() => _filter = index),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (visible.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text('No books in this view. Try another filter.'),
+                    ),
+                ],
+              ],
+              items: [
+                for (final book in visible)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: LibraryBookCard(
+                      book: book,
+                      onOpen: () async {
+                        if (widget.loadBooks == null) {
+                          await LibraryService.markOpened(book);
+                        }
+                        if (!context.mounted) return;
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ReaderScreen(book: book),
+                          ),
+                        );
+                        await _reload();
+                      },
+                      onRemove: () => _confirmRemove(book),
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }

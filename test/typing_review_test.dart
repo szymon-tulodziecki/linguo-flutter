@@ -15,20 +15,66 @@ CapturedWord skiff() => CapturedWord(
 
 Widget screen(List<CapturedWord> queue) => MaterialApp(
   theme: buildAppTheme(),
-  home: TypingReviewScreen(loadDue: () async => queue),
+  home: TypingReviewScreen(
+    loadDue: () async => queue,
+    saveReview: (_) async {},
+    requireCorrection: false,
+  ),
 );
 
 void main() {
-  testWidgets('the prompt is the translation, with the word blanked out', (
-    tester,
-  ) async {
-    await tester.pumpWidget(screen([skiff()]));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'unknown requires a visible correction and retyping when enabled',
+    (tester) async {
+      final saved = <CapturedWord>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(),
+          home: TypingReviewScreen(
+            loadDue: () async => [skiff()],
+            requireCorrection: true,
+            saveReview: (w) async => saved.add(w),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("I don't know"));
+      await tester.pumpAndSettle();
+      expect(find.text('Not quite'), findsOneWidget);
+      expect(find.text('It was: skiff'), findsOneWidget);
+      await tester.tap(find.text('Confirm correction'));
+      await tester.pumpAndSettle();
+      expect(find.text('Copy the spelling shown above.'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'skiff');
+      await tester.tap(find.text('Confirm correction'));
+      await tester.pumpAndSettle();
+      expect(find.text('Set complete'), findsNothing);
+      expect(find.text('łódka'), findsOneWidget);
+      expect(saved, hasLength(1));
+      expect(saved.single.lapses, 1);
+      await tester.enterText(find.byType(TextField), 'skiff');
+      await tester.tap(find.text('Check'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Set complete'), findsOneWidget);
+      expect(saved, hasLength(2));
+    },
+  );
+  testWidgets(
+    'the prompt is only the translation, with an explicit direction',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(screen([skiff()]));
+      await tester.pumpAndSettle();
 
-    expect(find.text('łódka'), findsOneWidget);
-    expect(find.text('He fished alone in a _____ today.'), findsOneWidget);
-    expect(find.text('skiff'), findsNothing);
-  });
+      expect(find.text('łódka'), findsOneWidget);
+      expect(find.textContaining('He fished'), findsNothing);
+      expect(find.bySemanticsLabel('Polski to English'), findsOneWidget);
+      expect(find.text('skiff'), findsNothing);
+      semantics.dispose();
+    },
+  );
 
   testWidgets('a wrong answer shows the word it was looking for', (
     tester,
@@ -41,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('It was: skiff'), findsOneWidget);
-    expect(find.text('Next'), findsOneWidget);
+    expect(find.text('Got it · repeat later'), findsOneWidget);
   });
 
   testWidgets('a correct answer does not reveal a correction', (tester) async {
@@ -62,4 +108,41 @@ void main() {
 
     expect(find.text('Nothing due'), findsOneWidget);
   });
+
+  testWidgets(
+    'a missed word returns and completion requires typing it correctly',
+    (tester) async {
+      final other = CapturedWord(
+        word: 'sail',
+        translation: 'żagiel',
+        sentence: 'A sentence never displayed.',
+        addedAt: DateTime.now(),
+        due: DateTime.now(),
+      );
+      await tester.pumpWidget(screen([skiff(), other]));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'boat');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text('It was: skiff'), findsOneWidget);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text('żagiel'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'sail');
+      await tester.tap(find.text('Check'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('łódka'), findsOneWidget);
+      expect(find.text('1 / 2 words learned'), findsOneWidget);
+      expect(find.text('Set complete'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'skiff');
+      await tester.tap(find.text('Check'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Set complete'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+    },
+  );
 }

@@ -1,0 +1,34 @@
+import 'package:flutter/material.dart';
+
+import '../data/captured_word.dart';
+import 'quiz_screen.dart';
+import 'review_session_screen.dart';
+import 'typing_review_screen.dart';
+
+enum StudyMode { typing, flashcards, quiz }
+
+Future<void> launchStudy(
+  BuildContext context,
+  List<CapturedWord> words,
+  StudyMode mode, {
+  String? title,
+}) async {
+  final ready = words.where((w) => w.hasTranslation).toList();
+  if (ready.isEmpty) return;
+  await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => switch (mode) {
+        StudyMode.typing => TypingReviewScreen(
+          title: title,
+          loadDue: () async => ready,
+        ),
+        StudyMode.flashcards => ReviewSessionScreen(
+          loadWords: () async => ready,
+          title: title,
+        ),
+        StudyMode.quiz => QuizScreen(words: ready),
+      },
+    ),
+  );
+}

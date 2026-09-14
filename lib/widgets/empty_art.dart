@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+
+import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
 
 class EmptyArt extends StatelessWidget {
   const EmptyArt({
@@ -15,23 +17,20 @@ class EmptyArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (asset.endsWith('.svg')) {
-      return SvgPicture.asset(
-        asset,
-        width: size,
-        height: size,
-        placeholderBuilder: (_) => SizedBox(width: size, height: size),
-      );
-    }
-
-    return Image.asset(
-      asset,
+    return Container(
       width: size,
       height: size,
-      errorBuilder: (context, _, _) => Icon(
+      decoration: BoxDecoration(
+        color: isEink(context)
+            ? Colors.white
+            : coral.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(size * 0.28),
+        border: Border.all(color: paperInk(context, rule)),
+      ),
+      child: Icon(
         fallback,
-        size: size * 0.64,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        size: size * 0.42,
+        color: paperInk(context, coral),
       ),
     );
   }

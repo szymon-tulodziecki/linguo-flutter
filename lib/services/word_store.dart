@@ -1,0 +1,64 @@
+import 'dart:convert';
+import 'dart:io';
+
+import '../data/captured_word.dart';
+import '../utils/word_text.dart';
+
+/// Serialises writes so simultaneous captures never overwrite each other.
+class WordStore {
+  WordStore(this.file);
+  final File file;
+  Future<void> _pending = Future.value();
+
+  Future<T> _exclusive<T>(Future<T> Function() operation) {
+    final result = _pending.then((_) => operation());
+    _pending = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return result;
+  }
+
+  Future<List<CapturedWord>> load() async {
+    if (!await file.exists()) return [];
+    final raw = jsonDecode(await file.readAsString()) as List<dynamic>;
+    return raw
+        .map((e) => CapturedWord.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> _save(List<CapturedWord> words) async {
+    await file.parent.create(recursive: true);
+    final temporary = File('${file.path}.tmp');
+    await temporary.writeAsString(
+      jsonEncode(words.map((w) => w.toJson()).toList()),
+      flush: true,
+    );
+    await temporary.rename(file.path);
+  }
+
+  Future<bool> add(CapturedWord word) => _exclusive(() async {
+    if (!WordText.isValid(word.word)) {
+      throw const FormatException('Select a single word.');
+    }
+    final words = await load();
+    if (words.any((w) => w.identity == word.identity)) return false;
+    words.add(word);
+    await _save(words);
+    return true;
+  });
+
+  Future<void> update(CapturedWord word, {String? translation}) =>
+      _exclusive(() async {
+        final words = await load();
+        final i = words.indexWhere((w) => w.identity == word.identity);
+        if (i == -1) return;
+        words[i] = translation == null
+            ? word
+            : words[i].copyWith(translation: translation.trim());
+        await _save(words);
+      });
+
+  Future<void> remove(CapturedWord word) => _exclusive(() async {
+    final words = await load();
+    words.removeWhere((w) => w.identity == word.identity);
+    await _save(words);
+  });
+}

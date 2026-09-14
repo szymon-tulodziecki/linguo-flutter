@@ -10,6 +10,9 @@ class LibraryBook {
     this.lastChapter = 0,
     this.lastOpenedAt,
     this.coverColor,
+    this.language,
+    this.lastOffset = 0,
+    this.readProgress,
   });
 
   final String id;
@@ -22,20 +25,26 @@ class LibraryBook {
   final int lastChapter;
   final DateTime? lastOpenedAt;
   final int? coverColor;
+  final String? language;
+  final int lastOffset;
+  final double? readProgress;
 
   String get filePath => '$directory/$fileName';
 
   String? get coverPath => coverName == null ? null : '$directory/$coverName';
 
   int get percentRead {
+    if (readProgress != null) return (readProgress!.clamp(0, 1) * 100).round();
     if (chapterCount <= 0) return 0;
-    return (((lastChapter + 1) / chapterCount) * 100).clamp(0, 100).round();
+    return ((lastChapter / chapterCount) * 100).clamp(0, 100).round();
   }
 
   LibraryBook copyWith({
     int? lastChapter,
     int? chapterCount,
     DateTime? lastOpenedAt,
+    int? lastOffset,
+    double? readProgress,
   }) => LibraryBook(
     id: id,
     title: title,
@@ -47,6 +56,9 @@ class LibraryBook {
     lastChapter: lastChapter ?? this.lastChapter,
     lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
     coverColor: coverColor,
+    language: language,
+    lastOffset: lastOffset ?? this.lastOffset,
+    readProgress: readProgress ?? this.readProgress,
   );
 
   LibraryBook withCoverColor(int colour) => LibraryBook(
@@ -60,6 +72,9 @@ class LibraryBook {
     lastChapter: lastChapter,
     lastOpenedAt: lastOpenedAt,
     coverColor: colour,
+    language: language,
+    lastOffset: lastOffset,
+    readProgress: readProgress,
   );
 
   Map<String, dynamic> toJson() => {
@@ -72,6 +87,9 @@ class LibraryBook {
     'lastChapter': lastChapter,
     'lastOpenedAt': lastOpenedAt?.toIso8601String(),
     'coverColor': coverColor,
+    'language': language,
+    'lastOffset': lastOffset,
+    'readProgress': readProgress,
   };
 
   factory LibraryBook.fromJson(Map<String, dynamic> json, String directory) =>
@@ -86,5 +104,8 @@ class LibraryBook {
         lastChapter: json['lastChapter'] as int? ?? 0,
         lastOpenedAt: DateTime.tryParse(json['lastOpenedAt'] as String? ?? ''),
         coverColor: json['coverColor'] as int?,
+        language: json['language'] as String?,
+        lastOffset: json['lastOffset'] as int? ?? 0,
+        readProgress: (json['readProgress'] as num?)?.toDouble(),
       );
 }

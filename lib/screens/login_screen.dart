@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
 import '../app/app_shell.dart';
 import '../widgets/playful.dart';
+import '../widgets/brand_mark.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -45,36 +47,33 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Image.asset(
-                    'assets/logo/logo.png',
-                    height: 230,
-                    fit: BoxFit.contain,
-                  ),
-                  const SizedBox(height: 4),
+                  const Center(child: BrandMark(size: 96)),
+                  const SizedBox(height: 24),
                   Text(
                     'Linguo',
                     textAlign: TextAlign.center,
                     style: TextStyle(
+                      fontFamily: bookFont,
                       fontSize: 40,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w400,
                       letterSpacing: -1,
                       color: scheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Catch your words',
+                  Text(
+                    'Read a little. Discover more.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.2,
-                      color: coral,
+                      color: isEink(context) ? Colors.black : coral,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Tap a word you don\'t know while you read.\nIt comes back until it sticks.',
+                    'Catch unfamiliar words as you read.\nThey come back until they stick.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14.5,
