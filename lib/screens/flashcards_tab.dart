@@ -80,16 +80,24 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
           actions: const [LanguageButton()],
           bottom: TabBar(
             onTap: (index) => setState(() => _mode = StudyMode.values[index]),
+            padding: isEink(context)
+                ? const EdgeInsets.symmetric(horizontal: 16)
+                : null,
+            indicatorPadding: isEink(context)
+                ? const EdgeInsets.symmetric(horizontal: 6, vertical: 6)
+                : EdgeInsets.zero,
             indicator: isEink(context)
-                ? BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.circular(8),
+                ? ShapeDecoration(
+                    shape: RoundedRectangleBorder(
+                      side: const BorderSide(color: Colors.black, width: 2),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   )
                 : null,
             indicatorSize: isEink(context)
                 ? TabBarIndicatorSize.tab
                 : TabBarIndicatorSize.label,
-            labelColor: isEink(context) ? Colors.white : null,
+            labelColor: isEink(context) ? Colors.black : null,
             unselectedLabelColor: isEink(context) ? Colors.black : null,
             splashFactory: isEink(context) ? NoSplash.splashFactory : null,
             overlayColor: isEink(context)

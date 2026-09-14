@@ -74,9 +74,9 @@ class TypingPrompt extends StatelessWidget {
           onSubmitted: (_) => onSubmit(),
           style: TextStyle(
             fontSize: paper ? 18 : 22,
-            color: correct == false
-                ? Theme.of(context).colorScheme.error
-                : null,
+            color: paper || correct != false
+                ? null
+                : Theme.of(context).colorScheme.error,
           ),
           decoration: InputDecoration(
             labelText: copying
@@ -87,16 +87,15 @@ class TypingPrompt extends StatelessWidget {
                 : correct == false && !copying
                 ? 'Incorrect answer'
                 : null,
-            filled: true,
-            fillColor: correct == false
-                ? Theme.of(context).colorScheme.errorContainer
-                      .withValues(alpha: .25)
-                : null,
+            filled: !paper,
+            fillColor: paper ? null : Colors.white,
             focusedBorder: correct == false
                 ? OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.error,
+                      color: paper
+                          ? Colors.black
+                          : Theme.of(context).colorScheme.error,
                       width: 2,
                     ),
                   )
@@ -106,9 +105,11 @@ class TypingPrompt extends StatelessWidget {
                 ? null
                 : Icon(
                     correct! ? Icons.check_circle_outline : Icons.replay,
-                    color: correct!
-                        ? coral
-                        : Theme.of(context).colorScheme.error,
+                    color: paper
+                        ? Colors.black
+                        : (correct!
+                              ? teal
+                              : Theme.of(context).colorScheme.error),
                   ),
           ),
         ),
