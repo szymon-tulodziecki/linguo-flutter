@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/eink_theme.dart';
 
 const _coverPalette = [coral, teal, sun, sky];
 
@@ -25,34 +26,42 @@ class BookCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = book.coverPath;
+    final eink = isEink(context);
     final radius = BorderRadius.circular(5);
 
-    final shadow = [
-      BoxShadow(
-        color: ink.withValues(alpha: 0.18),
-        blurRadius: 14,
-        offset: const Offset(0, 6),
-      ),
-    ];
+    final shadow = eink
+        ? const <BoxShadow>[]
+        : [
+            BoxShadow(
+              color: ink.withValues(alpha: 0.18),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ];
 
     if (path != null && File(path).existsSync()) {
+      Widget image = Image.file(
+        File(path),
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+      );
+      if (eink) {
+        image = ColorFiltered(colorFilter: einkGrayscale, child: image);
+      }
       return Container(
         width: width,
         height: height,
-        decoration: BoxDecoration(borderRadius: radius, boxShadow: shadow),
-        child: ClipRRect(
+        decoration: BoxDecoration(
           borderRadius: radius,
-          child: Image.file(
-            File(path),
-            width: width,
-            height: height,
-            fit: BoxFit.cover,
-          ),
+          boxShadow: shadow,
+          border: eink ? Border.all(color: Colors.black) : null,
         ),
+        child: ClipRRect(borderRadius: radius, child: image),
       );
     }
 
-    final color = coverColour(book.title);
+    final color = eink ? Colors.black : coverColour(book.title);
     final letter = book.title.trim().isEmpty
         ? '?'
         : book.title.trim().characters.first.toUpperCase();

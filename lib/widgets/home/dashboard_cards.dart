@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../data/library_book.dart';
+import '../../theme/app_artwork.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/eink_theme.dart';
+import '../../theme/compact_theme.dart';
 import '../../screens/library_screen.dart';
 import '../playful.dart';
 
@@ -24,43 +27,81 @@ class Eyebrow extends StatelessWidget {
 class StartCard extends StatelessWidget {
   const StartCard({super.key, required this.onAdd});
   final VoidCallback onAdd;
+
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(26),
-    decoration: BoxDecoration(
-      color: ink,
-      borderRadius: BorderRadius.circular(18),
-    ),
-    child: Column(
+  Widget build(BuildContext context) {
+    final eink = isEink(context);
+    final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.menu_book_outlined, color: sun, size: 32),
-        const SizedBox(height: 22),
-        const Text(
-          'Your next chapter\nstarts here.',
+        Text(
+          'Your next chapter',
           style: TextStyle(
             fontFamily: bookFont,
-            fontSize: 26,
-            height: 1.3,
-            color: Colors.white,
+            fontSize: roomy(context, 20.0, 27.0),
+            color: eink ? Colors.black : ink,
           ),
         ),
-        const SizedBox(height: 12),
-        const Text(
-          'Bring an EPUB you love. Tap unfamiliar words\nas you read, then revisit them in your own time.',
-          style: TextStyle(color: Color(0xFFD0DCD2), height: 1.6, fontSize: 14),
+        SizedBox(height: roomy(context, 4.0, 8.0)),
+        Text(
+          'Bring an EPUB you love.',
+          style: TextStyle(
+            fontSize: roomy(context, 13.0, 16.0),
+            height: 1.4,
+            color: eink ? Colors.black : slate,
+          ),
         ),
-        const SizedBox(height: 24),
-        ChunkyButton(
-          label: 'Add EPUB',
-          icon: Icons.add,
-          color: cream,
-          expand: false,
-          onPressed: onAdd,
+        SizedBox(height: roomy(context, 12.0, 20.0)),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            onPressed: onAdd,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 42),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+            ),
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('Add EPUB'),
+          ),
         ),
       ],
-    ),
-  );
+    );
+    return Glass(
+      padding: EdgeInsets.zero,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final padded = Padding(
+            padding: EdgeInsets.all(roomy(context, 14.0, 24.0)),
+            child: copy,
+          );
+          if (constraints.maxWidth < 320 ||
+              !(eink || isCompact(context))) {
+            return padded;
+          }
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: padded),
+                SizedBox(
+                  width: (constraints.maxWidth * .34).clamp(0.0, 160.0),
+                  child: Image.asset(
+                    appArtwork(
+                      context,
+                      'assets/illustrations/reading-world.png',
+                    ),
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 class ContinueCard extends StatelessWidget {
@@ -68,62 +109,129 @@ class ContinueCard extends StatelessWidget {
   final LibraryBook book;
   final VoidCallback onOpen;
   @override
-  Widget build(BuildContext context) => Glass(
-    padding: const EdgeInsets.all(22),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Eyebrow('CONTINUE READING', color: coral),
-        const SizedBox(height: 20),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BookCover(book: book, width: 80, height: 120),
-            const SizedBox(width: 20),
-            Expanded(
-              child: Column(
+  Widget build(BuildContext context) => isEink(context) || isCompact(context)
+      ? Glass(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    book.title,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: bookFont,
-                      fontSize: 21,
-                      height: 1.3,
+                  BookCover(book: book, width: 62, height: 93),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          book.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: bookFont,
+                            fontSize: 19,
+                            height: 1.25,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          book.author,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: paperInk(context, slate),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        LinearProgressIndicator(
+                          value: (book.percentRead / 100).clamp(0.0, 1.0),
+                          minHeight: 3,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${book.percentRead}% read · Chapter ${book.lastChapter + 1}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: paperInk(context, slate),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    book.author,
-                    style: const TextStyle(color: slate, fontSize: 13),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    '${book.percentRead}% read · Chapter ${book.lastChapter + 1}',
-                    style: const TextStyle(color: slate, fontSize: 12),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        LinearProgressIndicator(
-          value: (book.percentRead / 100).clamp(0.0, 1.0),
-          minHeight: 3,
-          borderRadius: BorderRadius.circular(3),
-        ),
-        const SizedBox(height: 20),
-        ChunkyButton(
-          label: 'Resume',
-          icon: Icons.arrow_forward_rounded,
-          onPressed: onOpen,
-        ),
-      ],
-    ),
-  );
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: onOpen,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 46),
+                ),
+                icon: const Icon(Icons.arrow_forward, size: 18),
+                label: const Text('Resume'),
+              ),
+            ],
+          ),
+        )
+      : Glass(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Eyebrow('CONTINUE READING', color: coral),
+              const SizedBox(height: 20),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  BookCover(book: book, width: 80, height: 120),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          book.title,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: bookFont,
+                            fontSize: 21,
+                            height: 1.3,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          book.author,
+                          style: const TextStyle(color: slate, fontSize: 13),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          '${book.percentRead}% read · Chapter ${book.lastChapter + 1}',
+                          style: const TextStyle(color: slate, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              LinearProgressIndicator(
+                value: (book.percentRead / 100).clamp(0.0, 1.0),
+                minHeight: 3,
+                borderRadius: BorderRadius.circular(3),
+              ),
+              const SizedBox(height: 20),
+              ChunkyButton(
+                label: 'Resume',
+                icon: Icons.arrow_forward_rounded,
+                onPressed: onOpen,
+              ),
+            ],
+          ),
+        );
 }
 
 class PracticeCard extends StatelessWidget {
@@ -146,16 +254,23 @@ class PracticeCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: teal, size: 26),
-        const SizedBox(height: 22),
+        Icon(icon, color: teal, size: roomy(context, 26.0, 34.0)),
+        SizedBox(height: roomy(context, 22.0, 28.0)),
         Text(
           title,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            fontSize: roomy(context, 17.0, 21.0),
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
           subtitle,
-          style: const TextStyle(fontSize: 13, color: slate, height: 1.5),
+          style: TextStyle(
+            fontSize: roomy(context, 13.0, 15.0),
+            color: slate,
+            height: 1.5,
+          ),
         ),
         const SizedBox(height: 22),
         Row(

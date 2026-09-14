@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
 import '../app/app_shell.dart';
 import '../widgets/playful.dart';
+import '../widgets/brand_mark.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -45,11 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(
-                    Icons.auto_stories_outlined,
-                    size: 48,
-                    color: coral,
-                  ),
+                  const Center(child: BrandMark(size: 96)),
                   const SizedBox(height: 24),
                   Text(
                     'Linguo',
@@ -63,19 +61,19 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Read a little. Discover more.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.2,
-                      color: coral,
+                      color: isEink(context) ? Colors.black : coral,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Tap a word you don\'t know while you read.\nIt comes back until it sticks.',
+                    'Catch unfamiliar words as you read.\nThey come back until they stick.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14.5,

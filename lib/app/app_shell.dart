@@ -7,6 +7,8 @@ import '../screens/flashcards_tab.dart';
 import '../screens/sets_screen.dart';
 import '../screens/library_screen.dart';
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
+import '../widgets/brand_mark.dart';
 
 const _destinations = [
   (Icons.space_dashboard_outlined, 'Home'),
@@ -47,9 +49,13 @@ class _AppShellState extends State<AppShell> {
         LibraryScreen(loadBooks: widget.loadBooks),
         FlashcardsTab(
           loadWords: widget.loadWords,
+          loadBooks: widget.loadBooks,
           onOpenLibrary: () => _goTo(1),
         ),
-        SetsScreen(loadWords: widget.loadWords),
+        SetsScreen(
+          loadWords: widget.loadWords,
+          loadBooks: widget.loadBooks,
+        ),
       ],
     );
     return LayoutBuilder(
@@ -60,21 +66,29 @@ class _AppShellState extends State<AppShell> {
             children: [
               if (wide) ...[
                 NavigationRail(
-                  backgroundColor: cream,
+                  backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                   extended: true,
                   minExtendedWidth: 200,
                   selectedIndex: _index,
                   onDestinationSelected: _goTo,
-                  indicatorColor: coral.withValues(alpha: 0.10),
+                  indicatorColor: isEink(context)
+                      ? const Color(0xFFDDDDDD)
+                      : coral.withValues(alpha: 0.10),
                   leading: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 32),
-                    child: Text(
-                      'linguo',
-                      style: TextStyle(
-                        fontFamily: bookFont,
-                        fontSize: 28,
-                        color: ink,
-                      ),
+                    child: Column(
+                      children: [
+                        BrandMark(size: 64),
+                        SizedBox(height: 8),
+                        Text(
+                          'linguo',
+                          style: TextStyle(
+                            fontFamily: bookFont,
+                            fontSize: 28,
+                            color: ink,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   destinations: [
@@ -104,6 +118,9 @@ class _AppShellState extends State<AppShell> {
                     border: Border(top: BorderSide(color: rule)),
                   ),
                   child: NavigationBar(
+                    animationDuration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : null,
                     selectedIndex: _index,
                     onDestinationSelected: _goTo,
                     destinations: [

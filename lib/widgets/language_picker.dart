@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/language_settings.dart';
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
 
 Future<void> showLanguagePicker(
   BuildContext context, {
@@ -145,11 +146,25 @@ class LanguageButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: LanguageSettings.revision,
-    builder: (context, _, _) => TextButton(
-      onPressed: () => showLanguagePicker(context, bookId: bookId),
-      child: Semantics(
-        label: 'Translate into ${languageLabel(LanguageSettings.target)}',
-        child: Text(LanguageSettings.target.toUpperCase()),
+    builder: (context, _, _) => Padding(
+      padding: EdgeInsets.only(right: isEink(context) ? 12 : 4),
+      child: TextButton(
+        onPressed: () => showLanguagePicker(context, bookId: bookId),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(44, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          side: isEink(context)
+              ? const BorderSide(color: Colors.black)
+              : null,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        child: Semantics(
+          label: 'Translate into ${languageLabel(LanguageSettings.target)}',
+          child: Text(LanguageSettings.target.toUpperCase()),
+        ),
       ),
     ),
   );

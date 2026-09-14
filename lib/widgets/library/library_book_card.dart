@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/compact_theme.dart';
+import '../../theme/eink_theme.dart';
 import 'book_cover.dart';
 
 class LibraryBookCard extends StatelessWidget {
@@ -19,6 +21,7 @@ class LibraryBookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final paper = isEink(context);
 
     return Card(
       child: InkWell(
@@ -26,12 +29,18 @@ class LibraryBookCard extends StatelessWidget {
         onLongPress: onRemove,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(
+            paper ? 10 : roomy(context, 16.0, 22.0),
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              BookCover(book: book, width: 68, height: 100),
-              const SizedBox(width: 20),
+              BookCover(
+                book: book,
+                width: paper ? 52 : roomy(context, 68.0, 92.0),
+                height: paper ? 78 : roomy(context, 100.0, 136.0),
+              ),
+              SizedBox(width: paper ? 12 : roomy(context, 20.0, 26.0)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,9 +49,9 @@ class LibraryBookCard extends StatelessWidget {
                       book.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: bookFont,
-                        fontSize: 18,
+                        fontSize: paper ? 18 : roomy(context, 18.0, 23.0),
                         fontWeight: FontWeight.w400,
                         height: 1.25,
                       ),
@@ -54,19 +63,21 @@ class LibraryBookCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: paper ? 4 : 10),
                     if (book.percentRead > 0)
                       LinearProgressIndicator(
                         value: (book.percentRead / 100).clamp(0.0, 1.0),
                         minHeight: 3,
                         borderRadius: BorderRadius.circular(3),
                       ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: paper ? 4 : 8),
                     Text(
                       book.percentRead == 0
                           ? 'Not started · ${book.chapterCount} chapters'
                           : '${book.percentRead}% · chapter '
                                 '${book.lastChapter + 1} of ${book.chapterCount}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
                         color: scheme.onSurfaceVariant,

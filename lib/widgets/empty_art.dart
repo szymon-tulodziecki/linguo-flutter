@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
 
 class EmptyArt extends StatelessWidget {
   const EmptyArt({
@@ -20,11 +21,17 @@ class EmptyArt extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: coral.withValues(alpha: 0.06),
+        color: isEink(context)
+            ? Colors.white
+            : coral.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(size * 0.28),
-        border: Border.all(color: rule),
+        border: Border.all(color: paperInk(context, rule)),
       ),
-      child: Icon(fallback, size: size * 0.42, color: coral),
+      child: Icon(
+        fallback,
+        size: size * 0.42,
+        color: paperInk(context, coral),
+      ),
     );
   }
 }

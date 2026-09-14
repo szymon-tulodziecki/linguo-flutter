@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/compact_theme.dart';
+import '../theme/eink_theme.dart';
 import '../widgets/home/dashboard_cards.dart';
 import '../widgets/playful.dart';
-import '../widgets/language_picker.dart';
+import '../widgets/home/dashboard_header.dart';
+import '../widgets/home/eink_dashboard.dart';
 import 'login_screen.dart';
 import 'reader_screen.dart';
 import 'typing_review_screen.dart';
@@ -79,200 +82,188 @@ class _DashboardTabState extends State<DashboardTab> {
   @override
   Widget build(BuildContext context) {
     final recent = LibraryService.byRecentlyRead(_books ?? []);
+    final header = DashboardHeader(
+      onSettings: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const ProfileSettingsScreen()),
+      ),
+      onLogout: _logout,
+    );
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
-        child: RefreshIndicator(
-          onRefresh: _reload,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.auto_stories_outlined,
-                    color: coral,
-                    size: 25,
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text(
-                      'linguo',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+        child: isEink(context)
+            ? EinkDashboard(
+                header: header,
+                book: recent.isEmpty ? null : recent.first,
+                loading: _books == null,
+                onRead: () {
+                  if (recent.isNotEmpty) _open(recent.first);
+                },
+                onLibrary: () => widget.onGoToTab?.call(1),
+                onLearn: () => widget.onGoToTab?.call(2),
+                onSets: () => widget.onGoToTab?.call(3),
+              )
+            : RefreshIndicator(
+                onRefresh: _reload,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+                  children: [
+                    header,
+                    const SizedBox(height: 32),
+                    const Eyebrow('YOUR DAILY CHAPTER'),
+                    const SizedBox(height: 10),
+                    Text(
+                      'A little reading.\nA wider world.',
                       style: TextStyle(
                         fontFamily: bookFont,
-                        fontSize: 25,
+                        fontSize: roomy(context, 34.0, 46.0),
+                        height: 1.22,
                         letterSpacing: -1,
-                      ),
-                    ),
-                  ),
-                  const LanguageButton(),
-                  PopupMenuButton<String>(
-                    tooltip: 'Account',
-                    icon: const Icon(Icons.person_outline_rounded),
-                    onSelected: (value) => value == 'settings'
-                        ? Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ProfileSettingsScreen(),
-                            ),
-                          )
-                        : _logout(),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(
-                        value: 'settings',
-                        child: Text('Profile & preferences'),
-                      ),
-                      PopupMenuItem(value: 'logout', child: Text('Sign out')),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 32),
-              const Eyebrow('YOUR DAILY CHAPTER'),
-              const SizedBox(height: 10),
-              const Text(
-                'A little reading.\nA wider world.',
-                style: TextStyle(
-                  fontFamily: bookFont,
-                  fontSize: 34,
-                  height: 1.22,
-                  letterSpacing: -1,
-                  color: ink,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Discover a story. Make its words your own.',
-                style: TextStyle(color: slate, fontSize: 15, height: 1.5),
-              ),
-              const SizedBox(height: 28),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: Image.asset(
-                  'assets/illustrations/reading-world.png',
-                  height: 190,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  cacheWidth: 1200,
-                  semanticLabel: 'An open book unfolds into a sunlit landscape',
-                ),
-              ),
-              const SizedBox(height: 24),
-              if (_books == null)
-                const LinearProgressIndicator()
-              else if (recent.isEmpty)
-                StartCard(onAdd: () => widget.onGoToTab?.call(1))
-              else
-                ContinueCard(
-                  book: recent.first,
-                  onOpen: () => _open(recent.first),
-                ),
-              const SizedBox(height: 32),
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Make it stick',
-                      style: TextStyle(
-                        fontFamily: bookFont,
-                        fontSize: 23,
                         color: ink,
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Your learning',
-                    onPressed: () => widget.onGoToTab?.call(2),
-                    icon: const Icon(Icons.arrow_forward_rounded),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Small sessions. Words that stay with you.',
-                style: TextStyle(color: slate, height: 1.5),
-              ),
-              const SizedBox(height: 18),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final cards = [
-                    PracticeCard(
-                      icon: Icons.style_outlined,
-                      title: 'Flashcards',
-                      subtitle: 'Turn recognition into recall.',
-                      label: 'Review words',
-                      onTap: () => widget.onGoToTab?.call(2),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Discover a story. Make its words your own.',
+                      style: TextStyle(
+                        color: slate,
+                        fontSize: roomy(context, 15.0, 18.0),
+                        height: 1.5,
+                      ),
                     ),
-                    PracticeCard(
-                      icon: Icons.keyboard_alt_outlined,
-                      title: 'Type it out',
-                      subtitle: 'Find the word from memory.',
-                      label: 'Practise writing',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const TypingReviewScreen(),
+                    const SizedBox(height: 24),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: SizedBox(
+                        height: roomy(context, 200.0, 260.0),
+                        width: double.infinity,
+                        child: Image.asset(
+                          'assets/illustrations/reading-world.png',
+                          fit: BoxFit.cover,
+                          semanticLabel:
+                              'An open book unfolds into a sunlit landscape',
                         ),
                       ),
                     ),
-                  ];
-                  if (constraints.maxWidth < 360) {
-                    return Column(
+                    const SizedBox(height: 24),
+                    if (_books == null)
+                      const LinearProgressIndicator()
+                    else if (recent.isEmpty)
+                      StartCard(onAdd: () => widget.onGoToTab?.call(1))
+                    else
+                      ContinueCard(
+                        book: recent.first,
+                        onOpen: () => _open(recent.first),
+                      ),
+                    const SizedBox(height: 32),
+                    Row(
                       children: [
-                        cards[0],
-                        const SizedBox(height: 12),
-                        cards[1],
-                      ],
-                    );
-                  }
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: cards[0]),
-                      const SizedBox(width: 14),
-                      Expanded(child: cards[1]),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              Glass(
-                onTap: () => widget.onGoToTab?.call(3),
-                child: const Row(
-                  children: [
-                    Icon(
-                      Icons.collections_bookmark_outlined,
-                      color: teal,
-                      size: 22,
-                    ),
-                    SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Your word collections',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                        Expanded(
+                          child: Text(
+                            'Make it stick',
+                            style: TextStyle(
+                              fontFamily: bookFont,
+                              fontSize: roomy(context, 23.0, 30.0),
+                              color: ink,
+                            ),
                           ),
-                          SizedBox(height: 3),
-                          Text(
-                            'A little of every book, saved.',
-                            style: TextStyle(color: slate, fontSize: 13),
+                        ),
+                        IconButton(
+                          tooltip: 'Your learning',
+                          onPressed: () => widget.onGoToTab?.call(2),
+                          icon: const Icon(Icons.arrow_forward_rounded),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Small sessions. Words that stay with you.',
+                      style: TextStyle(color: slate, height: 1.5),
+                    ),
+                    const SizedBox(height: 18),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final cards = [
+                          PracticeCard(
+                            icon: Icons.style_outlined,
+                            title: 'Flashcards',
+                            subtitle: 'Turn recognition into recall.',
+                            label: 'Review words',
+                            onTap: () => widget.onGoToTab?.call(2),
+                          ),
+                          PracticeCard(
+                            icon: Icons.keyboard_alt_outlined,
+                            title: 'Type it out',
+                            subtitle: 'Find the word from memory.',
+                            label: 'Practise writing',
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const TypingReviewScreen(),
+                              ),
+                            ),
+                          ),
+                        ];
+                        if (constraints.maxWidth < 360) {
+                          return Column(
+                            children: [
+                              cards[0],
+                              const SizedBox(height: 12),
+                              cards[1],
+                            ],
+                          );
+                        }
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: cards[0]),
+                            const SizedBox(width: 14),
+                            Expanded(child: cards[1]),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    Glass(
+                      onTap: () => widget.onGoToTab?.call(3),
+                      child: const Row(
+                        children: [
+                          Icon(
+                            Icons.collections_bookmark_outlined,
+                            color: teal,
+                            size: 22,
+                          ),
+                          SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Your word collections',
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                                SizedBox(height: 3),
+                                Text(
+                                  'A little of every book, saved.',
+                                  style: TextStyle(color: slate, fontSize: 13),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 18,
+                            color: slate,
                           ),
                         ],
                       ),
                     ),
-                    Icon(Icons.arrow_forward_rounded, size: 18, color: slate),
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
       ),
     );
   }
