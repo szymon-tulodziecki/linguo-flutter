@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../data/captured_word.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
+import '../widgets/paged_items.dart';
 import '../widgets/empty_art.dart';
 import '../widgets/marked_word.dart';
 import '../widgets/word_editor.dart';
@@ -73,6 +75,15 @@ class _DictionaryTabState extends State<DictionaryTab> {
                 ? const _NoWords()
                 : words.isEmpty
                 ? const Center(child: Text('Nothing matches.'))
+                : isEink(context)
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: PagedItems(
+                      key: ValueKey(_query),
+                      itemExtent: 88,
+                      items: [for (final word in words) _WordTile(word: word)],
+                    ),
+                  )
                 : ListView.separated(
                     padding: const EdgeInsets.only(bottom: 24),
                     itemCount: words.length,
@@ -153,13 +164,19 @@ class _WordTile extends StatelessWidget {
       minLeadingWidth: 8,
       title: Text(
         word.word,
+        maxLines: isEink(context) ? 1 : null,
+        overflow: isEink(context) ? TextOverflow.ellipsis : null,
         style: const TextStyle(
           fontFamily: bookFont,
           fontSize: 18,
           fontWeight: FontWeight.w600,
         ),
       ),
-      subtitle: Text(word.translation ?? 'no translation yet'),
+      subtitle: Text(
+        word.translation ?? 'no translation yet',
+        maxLines: isEink(context) ? 2 : null,
+        overflow: isEink(context) ? TextOverflow.ellipsis : null,
+      ),
       trailing: Text(
         due,
         style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),

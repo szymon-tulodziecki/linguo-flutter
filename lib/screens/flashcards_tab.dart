@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/captured_word.dart';
 import '../data/word_collection.dart';
+import '../data/library_book.dart';
+import '../services/library_service.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
+import '../widgets/adaptive_paged_body.dart';
 import '../widgets/language_picker.dart';
 import '../widgets/learning/learning_intro.dart';
 import '../widgets/sets/collection_tile.dart';
@@ -12,8 +18,14 @@ import 'library_screen.dart';
 import 'study_launcher.dart';
 
 class FlashcardsTab extends StatefulWidget {
-  const FlashcardsTab({super.key, this.loadWords, this.onOpenLibrary});
+  const FlashcardsTab({
+    super.key,
+    this.loadWords,
+    this.loadBooks,
+    this.onOpenLibrary,
+  });
   final Future<List<CapturedWord>> Function()? loadWords;
+  final Future<List<LibraryBook>> Function()? loadBooks;
   final VoidCallback? onOpenLibrary;
   @override
   State<FlashcardsTab> createState() => _FlashcardsTabState();
@@ -21,6 +33,7 @@ class FlashcardsTab extends StatefulWidget {
 
 class _FlashcardsTabState extends State<FlashcardsTab> {
   List<CapturedWord>? _words;
+  List<LibraryBook> _books = const [];
   StudyMode _mode = StudyMode.typing;
   SetSort _sort = SetSort.due;
   @override
@@ -39,6 +52,20 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
   Future<void> _reload() async {
     final words = await (widget.loadWords ?? WordService.load)();
     if (mounted) setState(() => _words = words);
+    unawaited(_reloadCovers());
+  }
+
+  Future<void> _reloadCovers() async {
+    final books = await (widget.loadBooks ?? LibraryService.load)();
+    if (mounted) setState(() => _books = books);
+  }
+
+  LibraryBook? _bookFor(WordCollection collection) {
+    final id = collection.id.split('|').first;
+    for (final book in _books) {
+      if (book.id == id) return book;
+    }
+    return null;
   }
 
   @override
@@ -53,6 +80,21 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
           actions: const [LanguageButton()],
           bottom: TabBar(
             onTap: (index) => setState(() => _mode = StudyMode.values[index]),
+            indicator: isEink(context)
+                ? BoxDecoration(
+                    color: Colors.black,
+                    borderRadius: BorderRadius.circular(8),
+                  )
+                : null,
+            indicatorSize: isEink(context)
+                ? TabBarIndicatorSize.tab
+                : TabBarIndicatorSize.label,
+            labelColor: isEink(context) ? Colors.white : null,
+            unselectedLabelColor: isEink(context) ? Colors.black : null,
+            splashFactory: isEink(context) ? NoSplash.splashFactory : null,
+            overlayColor: isEink(context)
+                ? const WidgetStatePropertyAll(Colors.transparent)
+                : null,
             tabs: const [
               Tab(text: 'Typing', icon: Icon(Icons.keyboard_alt_outlined)),
               Tab(text: 'Flashcards', icon: Icon(Icons.style_outlined)),
@@ -62,11 +104,16 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
         ),
         body: _words == null
             ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
+            : AdaptivePagedBody(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: isEink(context) ? 12 : 20,
+                ),
+                itemExtent: 136,
+                pageKey: ValueKey('$_mode/$_sort'),
+                header: [
                   LearningIntro(mode: _mode),
-                  const SizedBox(height: 24),
+                  SizedBox(height: isEink(context) ? 12 : 24),
                   if (collections.isEmpty) ...[
                     const Text(
                       'Build your first set',
@@ -78,17 +125,20 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
                       style: TextStyle(color: slate, height: 1.5),
                     ),
                     const SizedBox(height: 20),
-                    FilledButton.icon(
-                      onPressed:
-                          widget.onOpenLibrary ??
-                          () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const LibraryScreen(),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: FilledButton.icon(
+                        onPressed:
+                            widget.onOpenLibrary ??
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const LibraryScreen(),
+                              ),
                             ),
-                          ),
-                      icon: const Icon(Icons.auto_stories_outlined),
-                      label: const Text('Open library'),
+                        icon: const Icon(Icons.auto_stories_outlined),
+                        label: const Text('Open library'),
+                      ),
                     ),
                   ] else ...[
                     Row(
@@ -135,16 +185,19 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
                       onChanged: (value) => setState(() => _sort = value!),
                     ),
                     const SizedBox(height: 12),
-                    for (final collection in collections)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: CollectionTile(
-                          collection: collection,
-                          mode: _mode,
-                          loadWords: widget.loadWords,
-                        ),
-                      ),
                   ],
+                ],
+                items: [
+                  for (final collection in collections)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: CollectionTile(
+                        collection: collection,
+                        mode: _mode,
+                        loadWords: widget.loadWords,
+                        book: _bookFor(collection),
+                      ),
+                    ),
                 ],
               ),
       ),

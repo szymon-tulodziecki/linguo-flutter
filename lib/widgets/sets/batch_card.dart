@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/captured_word.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/eink_theme.dart';
+import '../paged_items.dart';
 import '../../screens/study_launcher.dart';
 import '../playful.dart';
 import '../word_editor.dart';
@@ -43,6 +45,7 @@ class BatchCardState extends State<BatchCard> {
     final missing = widget.words.where((w) => !w.hasTranslation).length;
     final quizReady = ready.map((w) => w.translation).toSet().length >= 2;
     return Glass(
+      padding: EdgeInsets.all(isEink(context) ? 12 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -51,6 +54,8 @@ class BatchCardState extends State<BatchCard> {
               Expanded(
                 child: Text(
                   widget.title ?? 'Set ${widget.index + 1}',
+                  maxLines: isEink(context) ? 2 : null,
+                  overflow: isEink(context) ? TextOverflow.ellipsis : null,
                   style: const TextStyle(fontFamily: bookFont, fontSize: 24),
                 ),
               ),
@@ -80,10 +85,16 @@ class BatchCardState extends State<BatchCard> {
             style: const TextStyle(color: slate),
           ),
           const SizedBox(height: 16),
-          DropdownButton<StudyMode>(
-            value: _mode,
-            isExpanded: true,
-            items: const [
+          _Framed(
+            child: DropdownButton<StudyMode>(
+              value: _mode,
+              isExpanded: true,
+              underline: isEink(context) ? const SizedBox.shrink() : null,
+              focusColor: Colors.transparent,
+              padding: isEink(context)
+                  ? const EdgeInsets.symmetric(horizontal: 12)
+                  : null,
+              items: const [
               DropdownMenuItem(
                 value: StudyMode.typing,
                 child: Text('Typing · recommended'),
@@ -97,7 +108,8 @@ class BatchCardState extends State<BatchCard> {
                 child: Text('Quick quiz'),
               ),
             ],
-            onChanged: (mode) => setState(() => _mode = mode!),
+              onChanged: (mode) => setState(() => _mode = mode!),
+            ),
           ),
           if (_mode != StudyMode.flashcards)
             SwitchListTile.adaptive(
@@ -129,22 +141,81 @@ class BatchCardState extends State<BatchCard> {
                   ),
           ),
           const SizedBox(height: 12),
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: const Text('Words in this set'),
-            children: [
-              for (final word in widget.words)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(word.word),
-                  subtitle: Text(word.translation ?? 'Add translation'),
-                  trailing: const Icon(Icons.edit_outlined, size: 18),
-                  onTap: () => editWord(context, word),
+          if (isEink(context))
+            TextButton.icon(
+              icon: const Icon(Icons.list_alt),
+              label: const Text('Words in this set'),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text(widget.title ?? 'Set ${widget.index + 1}'),
+                  content: SizedBox(
+                    width: 480,
+                    height: MediaQuery.sizeOf(context).height * .55,
+                    child: PagedItems(
+                      itemExtent: 80,
+                      items: [
+                        for (final word in widget.words)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              word.word,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              word.translation ?? 'Add translation',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            trailing: const Icon(Icons.edit_outlined, size: 18),
+                            onTap: () => editWord(context, word),
+                          ),
+                      ],
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Close'),
+                    ),
+                  ],
                 ),
-            ],
-          ),
+              ),
+            )
+          else
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: const Text('Words in this set'),
+              children: [
+                for (final word in widget.words)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(word.word),
+                    subtitle: Text(word.translation ?? 'Add translation'),
+                    trailing: const Icon(Icons.edit_outlined, size: 18),
+                    onTap: () => editWord(context, word),
+                  ),
+              ],
+            ),
         ],
       ),
     );
   }
+}
+
+class _Framed extends StatelessWidget {
+  const _Framed({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => isEink(context)
+      ? DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.black),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: child,
+        )
+      : child;
 }

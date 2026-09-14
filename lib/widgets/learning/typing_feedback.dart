@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import '../../theme/eink_theme.dart';
 
 class TypingFeedback extends StatelessWidget {
   const TypingFeedback({
@@ -12,17 +13,28 @@ class TypingFeedback extends StatelessWidget {
   });
   final bool correct, copying;
   final String answer, attempt;
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final color = correct ? coral : colors.error;
+    final paper = isEink(context);
+    final scheme = Theme.of(context).colorScheme;
+    final accent = paper ? Colors.black : (correct ? teal : scheme.error);
+    final body = paper ? Colors.black : ink;
+    final muted = paper ? Colors.black : slate;
+
     return Semantics(
       liveRegion: true,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(
+          horizontal: paper ? 14 : 16,
+          vertical: paper ? 12 : 14,
+        ),
         decoration: BoxDecoration(
-          color: correct ? coral.withValues(alpha: .08) : colors.errorContainer,
-          border: Border.all(color: color.withValues(alpha: .4)),
+          color: paper ? Colors.white : glassFill,
+          border: Border.all(
+            color: paper ? Colors.black : rule,
+            width: paper ? 1.5 : 1,
+          ),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -32,44 +44,50 @@ class TypingFeedback extends StatelessWidget {
               children: [
                 Icon(
                   correct ? Icons.check_circle_outline : Icons.error_outline,
-                  color: color,
+                  size: 18,
+                  color: accent,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     correct ? 'Correct. One word closer.' : 'Not quite',
-                    style: TextStyle(color: color, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      color: accent,
+                      fontSize: 12,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
             ),
             if (!correct) ...[
-              const SizedBox(height: 12),
-              if (attempt.isNotEmpty)
-                Text(
-                  attempt,
-                  style: TextStyle(
-                    color: color,
-                    decoration: TextDecoration.lineThrough,
-                    decorationColor: color,
-                    fontSize: 20,
-                  ),
-                ),
-              const SizedBox(height: 6),
+              SizedBox(height: paper ? 10 : 12),
               Text(
                 'It was: $answer',
                 style: TextStyle(
-                  color: color,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
+                  fontFamily: bookFont,
+                  color: body,
+                  fontSize: paper ? 24 : 26,
+                  height: 1.2,
                 ),
               ),
-              const SizedBox(height: 10),
+              if (attempt.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  attempt,
+                  style: TextStyle(
+                    color: muted,
+                    fontSize: 15,
+                    decoration: TextDecoration.lineThrough,
+                    decorationColor: muted,
+                  ),
+                ),
+              ],
+              SizedBox(height: paper ? 8 : 10),
               Text(
-                copying
-                    ? 'Type the correct word below to continue. It will still return later without the hint.'
-                    : 'Read the correction, then confirm. This word will return later in this session.',
-                style: TextStyle(color: colors.onErrorContainer, height: 1.4),
+                copying ? 'Type it again to continue.' : 'It returns later.',
+                style: TextStyle(color: muted, fontSize: 13, height: 1.4),
               ),
             ],
           ],

@@ -4,6 +4,8 @@ import '../data/captured_word.dart';
 import '../data/word_collection.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
+import '../widgets/adaptive_paged_body.dart';
 import '../widgets/sets/batch_card.dart';
 import '../widgets/sets/collection_settings.dart';
 import '../widgets/section_banner.dart';
@@ -123,17 +125,27 @@ class _CollectionScreenState extends State<CollectionScreen> {
       appBar: AppBar(title: Text(widget.title)),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                SectionBanner(
-                  title: 'One book. Your own collection.',
-                  subtitle:
-                      '${_collection?.words.length ?? 0} words, organised into sets of ${options.size}.',
-                ),
+          : AdaptivePagedBody(
+              padding: EdgeInsets.all(isEink(context) ? 16 : 24),
+              itemExtent: isEink(context) ? 340 : 520,
+              pageKey: ValueKey(options.size),
+              header: [
+                if (isEink(context))
+                  Text(
+                    '${_collection?.words.length ?? 0} words · ${batches.length} sets',
+                    style: const TextStyle(fontSize: 16),
+                  )
+                else
+                  SectionBanner(
+                    title: 'One book. Your own collection.',
+                    subtitle:
+                        '${_collection?.words.length ?? 0} words, organised into sets of ${options.size}.',
+                  ),
                 CollectionSettings(id: widget.id, preferences: _preferences),
-                const SizedBox(height: 24),
+                SizedBox(height: isEink(context) ? 8 : 24),
                 if (batches.isEmpty) const Text('This collection is empty.'),
+              ],
+              items: [
                 for (var i = 0; i < batches.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
@@ -146,7 +158,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       onDuplicate: () => _duplicate('Set ${i + 1}', batches[i]),
                     ),
                   ),
-                if (options.copies.isNotEmpty)
+                if (options.copies.isNotEmpty && !isEink(context))
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Text(

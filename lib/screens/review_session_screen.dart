@@ -56,11 +56,13 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   void _move(int delta) {
     final next = _index + delta;
     if (!_pages.hasClients || next < 0 || next >= (_words?.length ?? 0)) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pages.jumpToPage(next);
+      return;
+    }
     _pages.animateToPage(
       next,
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 280),
+      duration: const Duration(milliseconds: 280),
       curve: Curves.easeOutCubic,
     );
   }

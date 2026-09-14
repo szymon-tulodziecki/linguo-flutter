@@ -94,6 +94,12 @@ void main() {
       of: find.text('Celestial'),
       matching: find.byType(ListTile),
     );
+    await tester.scrollUntilVisible(
+      find.text('Celestial'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(
       find.descendant(
         of: celestial,
@@ -102,9 +108,18 @@ void main() {
       findsOneWidget,
     );
     await tester.runAsync(() => prefs.setRetypeMistakes(false));
+    await tester.scrollUntilVisible(
+      find.text('Retype after a mistake'),
+      -180,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      tester
+          .widget<SwitchListTile>(
+            find.widgetWithText(SwitchListTile, 'Retype after a mistake'),
+          )
+          .value,
       isFalse,
     );
     await tester.pumpWidget(const SizedBox());
