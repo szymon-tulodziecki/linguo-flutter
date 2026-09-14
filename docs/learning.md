@@ -60,5 +60,14 @@ not eligible for practice. EPUB language resolution recognises common ISO
 three-letter aliases and region tags. An unchanged automatic translation is
 left for manual review, not silently accepted as a ready flashcard.
 
+Reader capture uses three taps on the same occurrence while capture mode is on.
+Triple-tap its highlight again, or use Reader options → Undo last saved word,
+to remove a word added during this reading session from the book's sets.
+Words saved before this session are not removed by this shortcut. Late
+translation responses never recreate deleted words.
+
+Profile & preferences includes an independent Compact interface setting for
+smaller controls, headings and artwork, without reducing book text size.
+
 See [interaction guidelines](interaction-guidelines.md) for the reader and UI
 decisions to preserve in future work.
