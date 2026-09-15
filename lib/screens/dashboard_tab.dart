@@ -5,6 +5,8 @@ import '../services/library_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/compact_theme.dart';
 import '../theme/eink_theme.dart';
+import '../theme/surface_layout.dart';
+import '../widgets/home/tablet_dashboard.dart';
 import '../widgets/home/dashboard_cards.dart';
 import '../widgets/playful.dart';
 import '../widgets/home/dashboard_header.dart';
@@ -104,6 +106,23 @@ class _DashboardTabState extends State<DashboardTab> {
                 onLibrary: () => widget.onGoToTab?.call(1),
                 onLearn: () => widget.onGoToTab?.call(2),
                 onSets: () => widget.onGoToTab?.call(3),
+              )
+            : isTabletSurface(context)
+            ? TabletDashboard(
+                header: header,
+                loading: _books == null,
+                book: recent.isEmpty ? null : recent.first,
+                onRead: () {
+                  if (recent.isNotEmpty) _open(recent.first);
+                },
+                onLibrary: () => widget.onGoToTab?.call(1),
+                onLearn: () => widget.onGoToTab?.call(2),
+                onSets: () => widget.onGoToTab?.call(3),
+                onTyping: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const TypingReviewScreen()),
+                ),
+                onRefresh: _reload,
               )
             : RefreshIndicator(
                 onRefresh: _reload,

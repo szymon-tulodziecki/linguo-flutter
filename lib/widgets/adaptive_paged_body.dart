@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/eink_theme.dart';
+import '../theme/surface_layout.dart';
 import 'paged_items.dart';
 
 /// Scrolling on LCD; a stationary header and whole-row pages on e-paper.
@@ -13,6 +14,8 @@ class AdaptivePagedBody extends StatelessWidget {
     this.pageKey,
     this.padding = const EdgeInsets.all(20),
     this.onRefresh,
+    this.gridTileWidth,
+    this.gridTileHeight = 260,
   });
 
   final List<Widget> header;
@@ -21,6 +24,8 @@ class AdaptivePagedBody extends StatelessWidget {
   final Key? pageKey;
   final EdgeInsets padding;
   final Future<void> Function()? onRefresh;
+  final double? gridTileWidth;
+  final double gridTileHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -67,11 +72,50 @@ class AdaptivePagedBody extends StatelessWidget {
         ),
       );
     }
-    final list = ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: padding,
-      children: [...header, ...items],
-    );
+    final Widget list = isTabletSurface(context) && gridTileWidth != null
+        ? LayoutBuilder(
+            builder: (context, constraints) => CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: padding,
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: header,
+                        ),
+                      ),
+                      SliverGrid(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount:
+                              ((constraints.maxWidth - padding.horizontal) /
+                                      gridTileWidth!)
+                                  .floor()
+                                  .clamp(1, 4),
+                          crossAxisSpacing: 20,
+                          mainAxisSpacing: 4,
+                          mainAxisExtent:
+                              gridTileHeight +
+                              (MediaQuery.textScalerOf(context).scale(14) / 14 -
+                                          1)
+                                      .clamp(0, 2) *
+                                  160,
+                        ),
+                        delegate: SliverChildListDelegate(items),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          )
+        : ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: padding,
+            children: [...header, ...items],
+          );
     return onRefresh == null
         ? list
         : RefreshIndicator(onRefresh: onRefresh!, child: list);

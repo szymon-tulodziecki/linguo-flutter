@@ -2,6 +2,30 @@
 
 Linguo — ebook reader z przechwytywaniem słów, tłumaczeniem w kontekście i nauką przez fiszki (spaced repetition)
 
+## Automated checks
+
+[Flutter CI](.github/workflows/flutter-ci.yml) runs `flutter analyze` and the full
+test suite on every push and pull request. It can also be started manually from
+the Actions tab once the workflow is on the default branch.
+
+CI uses Flutter **3.47.2** (Dart 3.13.2), installs dependencies from
+`pubspec.lock`, and creates `.env` from the blank `.env.example`. No Supabase
+keys or repository secrets are needed; tests do not connect to Supabase.
+Keep the Flutter version in the workflow in sync with SDK upgrades.
+
+To run the same checks locally, ensure a local `.env` exists (copy
+`.env.example` only if you do not already have one), then run:
+
+```sh
+flutter pub get --enforce-lockfile
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+```
+
+The status check is named **Analyze and test**. Making it mandatory before a
+merge is a separate repository ruleset/branch-protection setting; the workflow
+does not change repository protection rules.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

@@ -8,6 +8,8 @@ import '../../screens/study_launcher.dart';
 import '../../data/captured_word.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import '../../theme/surface_layout.dart';
+import 'tablet_collection_card.dart';
 import '../library/book_cover.dart';
 import '../language_pair.dart';
 import '../playful.dart';
@@ -31,6 +33,25 @@ class CollectionTile extends StatelessWidget {
       final options = studyPreferences.collection(collection.id);
       final sets =
           collection.batchesOf(options.size).length + options.copies.length;
+      void open() => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => CollectionScreen(
+            id: collection.id,
+            title: collection.title,
+            loadWords: loadWords,
+            initialMode: mode,
+          ),
+        ),
+      );
+      if (isTabletSurface(context)) {
+        return TabletCollectionCard(
+          collection: collection,
+          sets: sets,
+          book: book,
+          onOpen: open,
+        );
+      }
       return Glass(
         padding: EdgeInsets.all(isEink(context) ? 12 : 20),
         onTap: () => Navigator.push(

@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+
+import '../../data/library_book.dart';
+import '../../theme/app_theme.dart';
+import '../library/book_cover.dart';
+
+class FeaturedReadingCard extends StatelessWidget {
+  const FeaturedReadingCard({
+    super.key,
+    this.book,
+    required this.onRead,
+    required this.onLibrary,
+  });
+  final LibraryBook? book;
+  final VoidCallback onRead, onLibrary;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = book;
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: coral,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            current == null ? 'A PLACE TO BEGIN' : 'ON YOUR NIGHTSTAND',
+            style: const TextStyle(
+              fontFamily: 'IBMPlexMono',
+              fontSize: 10,
+              letterSpacing: 1.6,
+              color: Color(0xFFCFD9CB),
+            ),
+          ),
+          const SizedBox(height: 22),
+          if (current == null) ...[
+            const Icon(Icons.auto_stories_outlined, size: 40, color: sun),
+            const SizedBox(height: 20),
+            const Text(
+              'Your next chapter\nstarts here.',
+              style: TextStyle(
+                fontFamily: bookFont,
+                fontSize: 28,
+                height: 1.25,
+                color: cream,
+              ),
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'Bring a book you love. Leave with words that stay.',
+              style: TextStyle(color: Color(0xFFCFD9CB), height: 1.5),
+            ),
+          ] else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BookCover(book: current, width: 96, height: 144),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        current.title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: bookFont,
+                          fontSize: 23,
+                          height: 1.2,
+                          color: cream,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        current.author,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFCFD9CB),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Text(
+              '${current.percentRead}% read · Chapter ${current.lastChapter + 1}',
+              style: const TextStyle(fontSize: 12, color: Color(0xFFCFD9CB)),
+            ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: current.percentRead / 100,
+              minHeight: 3,
+              color: sun,
+              backgroundColor: Colors.white24,
+            ),
+          ],
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: cream,
+                foregroundColor: ink,
+              ),
+              onPressed: current == null ? onLibrary : onRead,
+              icon: Icon(
+                current == null ? Icons.add : Icons.arrow_forward,
+                size: 20,
+              ),
+              label: Text(current == null ? 'Add EPUB' : 'Resume'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

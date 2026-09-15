@@ -20,11 +20,13 @@ class ReaderScreen extends StatefulWidget {
     this.loadChapters,
     this.saveWord,
     this.removeWord,
+    this.loadWords,
   });
   final LibraryBook book;
   final Future<List<BookChapter>> Function(String path)? loadChapters;
   final Future<void> Function(CapturedWord word)? saveWord;
   final Future<void> Function(CapturedWord word)? removeWord;
+  final Future<List<CapturedWord>> Function()? loadWords;
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
 }
@@ -35,6 +37,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     book: widget.book,
     saveWord: widget.saveWord,
     removeWord: widget.removeWord,
+    loadWords: widget.loadWords,
     onMessage: _message,
   );
   ReaderPagination? _document;
@@ -61,8 +64,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
       final chapters = await (widget.loadChapters ?? BookContent.read)(
         widget.book.filePath,
       );
-      await _capture.load();
-      if (mounted) setState(() => _document = ReaderPagination(chapters));
+      final document = ReaderPagination(chapters);
+      await _capture.load(chapters: document.texts);
+      if (mounted) setState(() => _document = document);
     } catch (_) {
       if (mounted) {
         setState(

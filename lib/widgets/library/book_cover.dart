@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import '../../theme/surface_layout.dart';
+import 'printed_cover.dart';
 
 const _coverPalette = [coral, teal, sun, sky];
 
@@ -62,6 +64,13 @@ class BookCover extends StatelessWidget {
     }
 
     final color = eink ? Colors.black : coverColour(book.title);
+    if (isTabletSurface(context) && width >= 60) {
+      return SizedBox(
+        width: width,
+        height: height,
+        child: PrintedCover(book: book, color: color),
+      );
+    }
     final letter = book.title.trim().isEmpty
         ? '?'
         : book.title.trim().characters.first.toUpperCase();

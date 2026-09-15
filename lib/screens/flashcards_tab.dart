@@ -9,6 +9,8 @@ import '../services/library_service.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
+import '../theme/surface_layout.dart';
+import '../widgets/sets/collection_welcome.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../widgets/language_picker.dart';
 import '../widgets/learning/learning_intro.dart';
@@ -113,6 +115,8 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
         body: _words == null
             ? const Center(child: CircularProgressIndicator())
             : AdaptivePagedBody(
+                gridTileWidth: 295,
+                gridTileHeight: 260,
                 padding: EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: isEink(context) ? 12 : 20,
@@ -122,7 +126,20 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
                 header: [
                   LearningIntro(mode: _mode),
                   SizedBox(height: isEink(context) ? 12 : 24),
-                  if (collections.isEmpty) ...[
+                  if (collections.isEmpty && isTabletSurface(context))
+                    CollectionWelcome(
+                      title: 'Build your first set',
+                      onOpenLibrary:
+                          widget.onOpenLibrary ??
+                          () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  LibraryScreen(loadBooks: widget.loadBooks),
+                            ),
+                          ),
+                    )
+                  else if (collections.isEmpty) ...[
                     const Text(
                       'Build your first set',
                       style: TextStyle(fontFamily: bookFont, fontSize: 25),
@@ -173,24 +190,34 @@ class _FlashcardsTabState extends State<FlashcardsTab> {
                         ),
                       ],
                     ),
-                    DropdownButton<SetSort>(
-                      value: _sort,
-                      isExpanded: true,
-                      items: const [
-                        DropdownMenuItem(
-                          value: SetSort.due,
-                          child: Text('Most words due'),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: isTabletSurface(context)
+                              ? 260
+                              : double.infinity,
                         ),
-                        DropdownMenuItem(
-                          value: SetSort.recent,
-                          child: Text('Recently added'),
+                        child: DropdownButton<SetSort>(
+                          value: _sort,
+                          isExpanded: true,
+                          items: const [
+                            DropdownMenuItem(
+                              value: SetSort.due,
+                              child: Text('Most words due'),
+                            ),
+                            DropdownMenuItem(
+                              value: SetSort.recent,
+                              child: Text('Recently added'),
+                            ),
+                            DropdownMenuItem(
+                              value: SetSort.title,
+                              child: Text('Book title · A–Z'),
+                            ),
+                          ],
+                          onChanged: (value) => setState(() => _sort = value!),
                         ),
-                        DropdownMenuItem(
-                          value: SetSort.title,
-                          child: Text('Book title · A–Z'),
-                        ),
-                      ],
-                      onChanged: (value) => setState(() => _sort = value!),
+                      ),
                     ),
                     const SizedBox(height: 12),
                   ],

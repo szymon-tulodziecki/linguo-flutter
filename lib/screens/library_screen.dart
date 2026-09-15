@@ -5,6 +5,9 @@ import '../services/library_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/compact_theme.dart';
 import '../theme/eink_theme.dart';
+import '../theme/surface_layout.dart';
+import '../widgets/editorial_masthead.dart';
+import '../widgets/library/shelf_book_card.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../widgets/library/library_book_card.dart';
 export '../widgets/library/book_cover.dart';
@@ -93,6 +96,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tablet = isTabletSurface(context);
     final books = _books;
     final visible = LibraryService.byRecentlyRead(books ?? []).where((book) {
       final matches = '${book.title} ${book.author}'.toLowerCase().contains(
@@ -110,6 +114,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
       appBar: AppBar(
         title: const Text('Library'),
         actions: [
+          if (tablet)
+            Padding(
+              padding: const EdgeInsets.only(right: 20),
+              child: FilledButton.icon(
+                onPressed: _importing ? null : _import,
+                icon: const Icon(Icons.add, size: 20),
+                label: Text(_importing ? 'Loading…' : 'Add EPUB'),
+              ),
+            ),
           if (isEink(context))
             Padding(
               padding: const EdgeInsets.only(right: 12),
@@ -130,7 +143,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
         ],
       ),
-      floatingActionButton: isEink(context)
+      floatingActionButton: isEink(context) || tablet
           ? null
           : FloatingActionButton.extended(
               onPressed: _importing ? null : _import,
@@ -146,17 +159,29 @@ class _LibraryScreenState extends State<LibraryScreen> {
       body: books == null
           ? const Center(child: CircularProgressIndicator())
           : AdaptivePagedBody(
+              gridTileWidth: 215,
+              gridTileHeight: 334,
               onRefresh: _reload,
               padding: EdgeInsets.fromLTRB(
                 20,
                 8,
                 20,
-                isEink(context) ? 8 : 110,
+                isEink(context)
+                    ? 8
+                    : tablet
+                    ? 24
+                    : 110,
               ),
               itemExtent: isEink(context) ? 112 : roomy(context, 144.0, 190.0),
               pageKey: ValueKey('$_query/$_filter'),
               header: [
-                if (!isEink(context)) ...[
+                if (tablet) ...[
+                  const EditorialMasthead(
+                    title: 'A place for every chapter.',
+                    subtitle: 'Your books, ready when you are.',
+                  ),
+                  const SizedBox(height: 20),
+                ] else if (!isEink(context)) ...[
                   ClipRRect(
                     borderRadius: BorderRadius.circular(18),
                     child: SizedBox(
@@ -222,26 +247,30 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 for (final book in visible)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 14),
-                    child: LibraryBookCard(
-                      book: book,
-                      onOpen: () async {
-                        if (widget.loadBooks == null) {
-                          await LibraryService.markOpened(book);
-                        }
-                        if (!context.mounted) return;
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => ReaderScreen(book: book),
+                    child: tablet
+                        ? ShelfBookCard(
+                            book: book,
+                            onOpen: () => _openBook(book),
+                            onRemove: () => _confirmRemove(book),
+                          )
+                        : LibraryBookCard(
+                            book: book,
+                            onOpen: () => _openBook(book),
+                            onRemove: () => _confirmRemove(book),
                           ),
-                        );
-                        await _reload();
-                      },
-                      onRemove: () => _confirmRemove(book),
-                    ),
                   ),
               ],
             ),
     );
+  }
+
+  Future<void> _openBook(LibraryBook book) async {
+    if (widget.loadBooks == null) await LibraryService.markOpened(book);
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ReaderScreen(book: book)),
+    );
+    await _reload();
   }
 }

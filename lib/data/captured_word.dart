@@ -14,6 +14,7 @@ class CapturedWord {
     this.partOfSpeech,
     this.bookId,
     this.bookTitle,
+    this.readerOccurrence,
     this.sourceLanguage = 'en',
     this.targetLanguage = 'pl',
     this.fsrsState = 1,
@@ -34,6 +35,9 @@ class CapturedWord {
   final String? partOfSpeech;
   final String? bookId;
   final String? bookTitle;
+
+  /// Chapter index and character offset, independent of screen pagination.
+  final String? readerOccurrence;
   final String sourceLanguage;
   final String targetLanguage;
   final DateTime addedAt;
@@ -86,6 +90,7 @@ class CapturedWord {
     partOfSpeech: partOfSpeech ?? this.partOfSpeech,
     bookId: bookId,
     bookTitle: bookTitle,
+    readerOccurrence: readerOccurrence,
     sourceLanguage: sourceLanguage,
     targetLanguage: targetLanguage,
     addedAt: addedAt,
@@ -106,6 +111,7 @@ class CapturedWord {
     'partOfSpeech': partOfSpeech,
     'bookId': bookId,
     'bookTitle': bookTitle,
+    'readerOccurrence': readerOccurrence,
     'sourceLanguage': sourceLanguage,
     'targetLanguage': targetLanguage,
     'addedAt': addedAt.toIso8601String(),
@@ -126,6 +132,7 @@ class CapturedWord {
     partOfSpeech: json['partOfSpeech'] as String?,
     bookId: json['bookId'] as String?,
     bookTitle: json['bookTitle'] as String?,
+    readerOccurrence: json['readerOccurrence'] as String?,
     sourceLanguage: json['sourceLanguage'] as String? ?? 'en',
     targetLanguage: json['targetLanguage'] as String? ?? 'pl',
     addedAt:
