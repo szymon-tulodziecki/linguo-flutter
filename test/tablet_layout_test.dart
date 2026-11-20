@@ -96,8 +96,9 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.byType(TabletDashboard), findsOneWidget);
-          expect(find.text('Your rhythm'), findsOneWidget);
-          expect(find.text('Learn your way'), findsOneWidget);
+          expect(find.text('Activity'), findsOneWidget);
+          expect(find.text('From the page to memory'), findsOneWidget);
+          expect(find.text('Learn your way'), findsNothing);
           expect(
             find.image(
               const AssetImage('assets/illustrations/home-reading-nook.png'),

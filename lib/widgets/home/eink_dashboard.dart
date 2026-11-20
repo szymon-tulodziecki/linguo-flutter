@@ -31,6 +31,8 @@ class EinkDashboard extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final largeText = MediaQuery.textScalerOf(context).scale(14) > 16;
+      final roomyPage = constraints.maxHeight >= 620 && !largeText;
+      final sectionGap = roomyPage ? 18.0 : 10.0;
       final content = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -44,7 +46,12 @@ class EinkDashboard extends StatelessWidget {
           if (loading)
             const Text('Loading your books…')
           else if (book == null)
-            StartCard(onAdd: onLibrary)
+            SizedBox(
+              height: roomyPage
+                  ? (constraints.maxHeight * .22).clamp(140.0, 180.0)
+                  : null,
+              child: StartCard(onAdd: onLibrary),
+            )
           else ...[
             if (!largeText) ...[
               SizedBox(
@@ -66,9 +73,9 @@ class EinkDashboard extends StatelessWidget {
             ],
             ContinueCard(book: book!, onOpen: onRead),
           ],
-          const Spacer(),
+          SizedBox(height: sectionGap),
           ActivityCalendar(days: activity, compact: true),
-          const SizedBox(height: 10),
+          SizedBox(height: sectionGap),
           Row(
             children: [
               Expanded(

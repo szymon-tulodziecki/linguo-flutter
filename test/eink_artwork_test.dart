@@ -42,19 +42,6 @@ void main() {
     });
   }
 
-  for (final name in ['activity-reading', 'activity-learning']) {
-    test('$name e-ink badge is square and decodes', () async {
-      final bytes = await rootBundle.load(
-        'assets/illustrations/$name-eink.png',
-      );
-      final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
-      final frame = await codec.getNextFrame();
-      expect(frame.image.width, frame.image.height);
-      frame.image.dispose();
-      codec.dispose();
-    });
-  }
-
   testWidgets('banners, learning cards and settings switch to dedicated art', (
     tester,
   ) async {

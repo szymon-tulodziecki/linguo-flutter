@@ -67,13 +67,15 @@ class TabletDashboard extends StatelessWidget {
           },
         ),
         const SizedBox(height: 28),
+        ActivityCalendar(days: activity),
+        const SizedBox(height: 28),
         const Text(
-          'Learn your way',
+          'From the page to memory',
           style: TextStyle(fontFamily: bookFont, fontSize: 24),
         ),
         const SizedBox(height: 5),
         const Text(
-          'Choose a short session. Your review schedule stays shared.',
+          'Fast actions for the words you want to keep.',
           style: TextStyle(color: slate, height: 1.4),
         ),
         const SizedBox(height: 14),
@@ -81,21 +83,21 @@ class TabletDashboard extends StatelessWidget {
           builder: (context, constraints) {
             final cards = [
               _PracticeLink(
-                number: '01',
+                icon: Icons.keyboard_alt_rounded,
                 title: 'Type it out',
                 subtitle: 'Recall the word without a hint.',
                 color: coral,
                 onTap: onTyping,
               ),
               _PracticeLink(
-                number: '02',
+                icon: Icons.style_rounded,
                 title: 'Flashcards',
                 subtitle: 'Browse both sides at your pace.',
                 color: teal,
                 onTap: onLearn,
               ),
               _PracticeLink(
-                number: '03',
+                icon: Icons.collections_bookmark_rounded,
                 title: 'Your collections',
                 subtitle: 'Return to words from each book.',
                 color: const Color(0xFF9C7448),
@@ -125,8 +127,6 @@ class TabletDashboard extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 24),
-        ActivityCalendar(days: activity),
       ],
     ),
   );
@@ -179,11 +179,11 @@ class _EditorialReadingCard extends StatelessWidget {
           ),
         ),
         AspectRatio(
-          aspectRatio: 16 / 8.4,
+          aspectRatio: 3 / 2,
           child: Image.asset(
             'assets/illustrations/home-reading-nook.png',
-            fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
+            fit: BoxFit.contain,
+            alignment: Alignment.bottomCenter,
             semanticLabel: 'A quiet reading chair beside an open book',
           ),
         ),
@@ -209,14 +209,15 @@ class _LoadingReadingCard extends StatelessWidget {
 
 class _PracticeLink extends StatelessWidget {
   const _PracticeLink({
-    required this.number,
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.color,
     required this.onTap,
   });
 
-  final String number, title, subtitle;
+  final IconData icon;
+  final String title, subtitle;
   final Color color;
   final VoidCallback onTap;
 
@@ -246,15 +247,7 @@ class _PracticeLink extends StatelessWidget {
                     color: color.withValues(alpha: .10),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(
-                    number,
-                    style: TextStyle(
-                      fontFamily: 'IBMPlexMono',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: color,
-                    ),
-                  ),
+                  child: Icon(icon, size: 19, color: color),
                 ),
                 const Spacer(),
                 Icon(Icons.arrow_forward_rounded, color: color, size: 18),

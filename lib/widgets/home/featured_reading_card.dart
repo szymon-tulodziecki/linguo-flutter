@@ -56,16 +56,6 @@ class FeaturedReadingCard extends StatelessWidget {
                   'Import an EPUB, settle in, and keep every useful word you meet.',
                   style: TextStyle(color: Color(0xFFCFD9CB), height: 1.5),
                 ),
-                const SizedBox(height: 18),
-                const Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _ReadingStep(number: '1', label: 'IMPORT'),
-                    _ReadingStep(number: '2', label: 'READ'),
-                    _ReadingStep(number: '3', label: 'KEEP'),
-                  ],
-                ),
               ] else ...[
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,28 +130,4 @@ class FeaturedReadingCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ReadingStep extends StatelessWidget {
-  const _ReadingStep({required this.number, required this.label});
-
-  final String number, label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-    decoration: BoxDecoration(
-      border: Border.all(color: Colors.white38),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Text(
-      '$number  $label',
-      style: const TextStyle(
-        fontFamily: 'IBMPlexMono',
-        fontSize: 9,
-        letterSpacing: .8,
-        color: cream,
-      ),
-    ),
-  );
 }

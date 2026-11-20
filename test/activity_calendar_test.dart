@@ -31,12 +31,12 @@ void main() {
       ],
     );
 
-    expect(days, hasLength(7));
-    expect(days[5].date, DateTime(2026, 11, 19));
-    expect(days[5].learned, isTrue);
-    expect(days[5].read, isFalse);
-    expect(days[6].date, DateTime(2026, 11, 20));
-    expect(days[6].read, isTrue);
-    expect(days[6].learned, isFalse);
+    expect(days, hasLength(14));
+    expect(days[12].date, DateTime(2026, 11, 19));
+    expect(days[12].learned, isTrue);
+    expect(days[12].read, isFalse);
+    expect(days[13].date, DateTime(2026, 11, 20));
+    expect(days[13].read, isTrue);
+    expect(days[13].learned, isFalse);
   });
 }
