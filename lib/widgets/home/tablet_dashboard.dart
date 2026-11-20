@@ -188,13 +188,19 @@ class _EditorialReadingCard extends StatelessWidget {
             ],
           ),
         ),
-        AspectRatio(
-          aspectRatio: 3 / 2,
-          child: Image.asset(
-            'assets/illustrations/home-reading-nook.png',
-            fit: BoxFit.contain,
-            alignment: Alignment.bottomCenter,
-            semanticLabel: 'A quiet reading chair beside an open book',
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: AspectRatio(
+              aspectRatio: 3 / 2,
+              child: Image.asset(
+                'assets/illustrations/home-reading-nook.png',
+                fit: BoxFit.contain,
+                alignment: Alignment.bottomCenter,
+                semanticLabel: 'A quiet reading chair beside an open book',
+              ),
+            ),
           ),
         ),
       ],
