@@ -96,7 +96,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.byType(TabletDashboard), findsOneWidget);
-          expect(find.text('Activity'), findsOneWidget);
+          expect(find.text('November 2026'), findsOneWidget);
           expect(find.text('From the page to memory'), findsOneWidget);
           expect(find.text('Learn your way'), findsNothing);
           expect(

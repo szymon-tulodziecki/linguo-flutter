@@ -17,6 +17,7 @@ class EinkDashboard extends StatelessWidget {
     required this.onRead,
     required this.onLibrary,
     required this.onLearn,
+    required this.onTyping,
     required this.onSets,
     required this.activity,
   });
@@ -24,7 +25,7 @@ class EinkDashboard extends StatelessWidget {
   final Widget header;
   final LibraryBook? book;
   final bool loading;
-  final VoidCallback onRead, onLibrary, onLearn, onSets;
+  final VoidCallback onRead, onLibrary, onLearn, onTyping, onSets;
   final List<ActivityDay> activity;
 
   @override
@@ -79,21 +80,26 @@ class EinkDashboard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onLearn,
-                  icon: const Icon(Icons.school_outlined, size: 20),
-                  label: const Text('Learn'),
+                child: _EinkAction(
+                  mark: 'Aa',
+                  label: 'Type',
+                  onPressed: onTyping,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               Expanded(
-                child: OutlinedButton.icon(
+                child: _EinkAction(
+                  mark: 'A/B',
+                  label: 'Cards',
+                  onPressed: onLearn,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _EinkAction(
+                  mark: '|||',
+                  label: 'Sets',
                   onPressed: onSets,
-                  icon: const Icon(
-                    Icons.collections_bookmark_outlined,
-                    size: 20,
-                  ),
-                  label: const Text('Sets'),
                 ),
               ),
             ],
@@ -112,5 +118,37 @@ class EinkDashboard extends StatelessWidget {
             : content,
       );
     },
+  );
+}
+
+class _EinkAction extends StatelessWidget {
+  const _EinkAction({
+    required this.mark,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String mark;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+    onPressed: onPressed,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          mark,
+          style: const TextStyle(
+            fontFamily: 'IBMPlexMono',
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(width: 7),
+        Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+      ],
+    ),
   );
 }

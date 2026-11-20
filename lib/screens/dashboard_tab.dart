@@ -129,6 +129,10 @@ class _DashboardTabState extends State<DashboardTab> {
                 },
                 onLibrary: () => widget.onGoToTab?.call(1),
                 onLearn: () => widget.onGoToTab?.call(2),
+                onTyping: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const TypingReviewScreen()),
+                ),
                 onSets: () => widget.onGoToTab?.call(3),
                 activity: activity,
               )
