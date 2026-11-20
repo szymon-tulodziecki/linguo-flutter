@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../screens/login_screen.dart';
+import 'auth_gate.dart';
+import '../services/auth_service.dart';
 import '../services/study_preferences.dart';
 import '../theme/app_theme.dart';
 
 class LinguoApp extends StatelessWidget {
-  const LinguoApp({super.key, this.preferences, this.home});
+  const LinguoApp({super.key, this.preferences, this.home, this.auth});
   final StudyPreferences? preferences;
   final Widget? home;
+  final AppAuth? auth;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +31,7 @@ class LinguoApp extends StatelessWidget {
           ),
           child: child!,
         ),
-        home: home ?? const LoginScreen(),
+        home: home ?? AuthGate(auth: auth ?? appAuth),
       ),
     );
   }

@@ -2,35 +2,38 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
-import '../app/app_shell.dart';
+import '../services/auth_service.dart';
 import '../widgets/playful.dart';
 import '../widgets/brand_mark.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.auth, this.onContinueWithoutAccount});
+
+  final AppAuth? auth;
+  final VoidCallback? onContinueWithoutAccount;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _email = TextEditingController(text: 'szymon@linguo.app');
-  final _password = TextEditingController(text: '••••••••');
   bool _busy = false;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    _password.dispose();
-    super.dispose();
-  }
+  String? _error;
 
   Future<void> _enter() async {
-    setState(() => _busy = true);
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    if (!mounted) return;
-    Navigator.of(context)
-        .pushReplacement(MaterialPageRoute(builder: (_) => const AppShell()));
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await (widget.auth ?? appAuth).signInWithMicrosoft();
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Microsoft sign-in failed. Please try again.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -82,38 +85,28 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 36),
-                  TextField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'E-mail',
-                      prefixIcon: Icon(Icons.mail_outline),
-                      border: OutlineInputBorder(),
+                  if (_error != null) ...[
+                    Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: scheme.error),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  TextField(
-                    controller: _password,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: Icon(Icons.lock_outline),
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
+                    const SizedBox(height: 16),
+                  ],
                   ChunkyButton(
-                    label: _busy ? 'One moment…' : 'Sign in',
+                    label: _busy
+                        ? 'Opening Microsoft…'
+                        : 'Continue with Microsoft',
                     onPressed: _busy ? null : _enter,
                   ),
                   const SizedBox(height: 8),
                   TextButton(
-                    onPressed: _busy ? null : _enter,
+                    onPressed: _busy ? null : widget.onContinueWithoutAccount,
                     child: const Text('Continue without an account'),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Sign-in is a placeholder for now — accounts arrive with sync.',
+                    'Microsoft verifies your identity. Your password is never shared with Linguo.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
