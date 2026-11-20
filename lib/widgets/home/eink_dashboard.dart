@@ -4,6 +4,7 @@ import '../../data/library_book.dart';
 import '../../theme/app_artwork.dart';
 import '../../theme/app_theme.dart';
 import '../playful.dart';
+import 'activity_calendar.dart';
 import 'dashboard_cards.dart';
 
 /// One quiet landing page: artwork yields space before reading actions do.
@@ -17,21 +18,24 @@ class EinkDashboard extends StatelessWidget {
     required this.onLibrary,
     required this.onLearn,
     required this.onSets,
+    required this.activity,
   });
 
   final Widget header;
   final LibraryBook? book;
   final bool loading;
   final VoidCallback onRead, onLibrary, onLearn, onSets;
+  final List<ActivityDay> activity;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      final largeText = MediaQuery.textScalerOf(context).scale(14) > 16;
       final content = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           header,
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           const Text(
             'A little reading. A wider world.',
             style: TextStyle(fontFamily: bookFont, fontSize: 23, height: 1.25),
@@ -42,23 +46,29 @@ class EinkDashboard extends StatelessWidget {
           else if (book == null)
             StartCard(onAdd: onLibrary)
           else ...[
-            SizedBox(
-              height: (constraints.maxHeight * .22).clamp(0.0, 170.0),
-              child: Glass(
-                padding: EdgeInsets.zero,
-                child: Image.asset(
-                  appArtwork(context, 'assets/illustrations/reading-world.png'),
-                  fit: BoxFit.cover,
-                  semanticLabel: 'An open book unfolds into a landscape',
+            if (!largeText) ...[
+              SizedBox(
+                height: (constraints.maxHeight * .16).clamp(96.0, 130.0),
+                child: Glass(
+                  padding: EdgeInsets.zero,
+                  child: Image.asset(
+                    appArtwork(
+                      context,
+                      'assets/illustrations/home-reading-nook.png',
+                    ),
+                    fit: BoxFit.contain,
+                    alignment: Alignment.centerRight,
+                    semanticLabel: 'A quiet reading chair beside an open book',
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 10),
+            ],
             ContinueCard(book: book!, onOpen: onRead),
-            const Spacer(),
           ],
-          if (book == null) const Spacer(),
-          const SizedBox(height: 12),
+          const Spacer(),
+          ActivityCalendar(days: activity, compact: true),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(

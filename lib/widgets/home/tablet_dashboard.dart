@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
+import 'activity_calendar.dart';
 import 'featured_reading_card.dart';
 
 class TabletDashboard extends StatelessWidget {
@@ -16,68 +17,29 @@ class TabletDashboard extends StatelessWidget {
     required this.onTyping,
     required this.onSets,
     required this.onRefresh,
+    required this.activity,
   });
+
   final Widget header;
   final bool loading;
   final LibraryBook? book;
   final VoidCallback onRead, onLibrary, onLearn, onTyping, onSets;
   final Future<void> Function() onRefresh;
+  final List<ActivityDay> activity;
 
   @override
   Widget build(BuildContext context) => RefreshIndicator(
     onRefresh: onRefresh,
     child: ListView(
-      padding: const EdgeInsets.fromLTRB(28, 20, 28, 28),
+      padding: const EdgeInsets.fromLTRB(28, 20, 28, 34),
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         header,
         const SizedBox(height: 24),
         LayoutBuilder(
           builder: (context, constraints) {
-            final editorial = Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'THE READING ROOM',
-                  style: TextStyle(
-                    fontFamily: 'IBMPlexMono',
-                    fontSize: 10,
-                    letterSpacing: 2,
-                    color: slate,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'A little reading.\nA wider world.',
-                  style: TextStyle(
-                    fontFamily: bookFont,
-                    fontSize: 34,
-                    height: 1.15,
-                    letterSpacing: -.7,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Discover a story. Make its words your own.',
-                  style: TextStyle(color: slate, height: 1.4),
-                ),
-                const SizedBox(height: 12),
-                AspectRatio(
-                  aspectRatio: 3 / 2,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.asset(
-                      'assets/illustrations/reading-world.png',
-                      fit: BoxFit.contain,
-                      semanticLabel:
-                          'An open book unfolds into a sunlit landscape',
-                    ),
-                  ),
-                ),
-              ],
-            );
             final reading = loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const _LoadingReadingCard()
                 : FeaturedReadingCard(
                     book: book,
                     onRead: onRead,
@@ -85,80 +47,182 @@ class TabletDashboard extends StatelessWidget {
                   );
             if (constraints.maxWidth < 650) {
               return Column(
-                children: [editorial, const SizedBox(height: 20), reading],
+                children: [
+                  const _EditorialReadingCard(),
+                  const SizedBox(height: 16),
+                  reading,
+                ],
               );
             }
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(flex: 5, child: editorial),
-                const SizedBox(width: 28),
-                Expanded(flex: 5, child: reading),
-              ],
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Expanded(child: _EditorialReadingCard()),
+                  const SizedBox(width: 18),
+                  Expanded(child: reading),
+                ],
+              ),
             );
           },
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 28),
         const Text(
-          'From the page to memory',
-          style: TextStyle(fontFamily: bookFont, fontSize: 23),
+          'Learn your way',
+          style: TextStyle(fontFamily: bookFont, fontSize: 24),
+        ),
+        const SizedBox(height: 5),
+        const Text(
+          'Choose a short session. Your review schedule stays shared.',
+          style: TextStyle(color: slate, height: 1.4),
         ),
         const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) {
             final cards = [
               _PracticeLink(
-                icon: Icons.keyboard_alt_outlined,
+                number: '01',
                 title: 'Type it out',
-                subtitle: 'Find the word from memory.',
+                subtitle: 'Recall the word without a hint.',
+                color: coral,
                 onTap: onTyping,
-                accented: true,
               ),
               _PracticeLink(
-                icon: Icons.style_outlined,
+                number: '02',
                 title: 'Flashcards',
-                subtitle: 'A quiet moment of recall.',
+                subtitle: 'Browse both sides at your pace.',
+                color: teal,
                 onTap: onLearn,
               ),
               _PracticeLink(
-                icon: Icons.collections_bookmark_outlined,
+                number: '03',
                 title: 'Your collections',
-                subtitle: 'A little of every book, saved.',
+                subtitle: 'Return to words from each book.',
+                color: const Color(0xFF9C7448),
                 onTap: onSets,
               ),
             ];
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < cards.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 14),
-                  Expanded(child: cards[i]),
+            if (constraints.maxWidth < 620) {
+              return Column(
+                children: [
+                  for (var i = 0; i < cards.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 10),
+                    cards[i],
+                  ],
                 ],
-              ],
+              );
+            }
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < cards.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    Expanded(child: cards[i]),
+                  ],
+                ],
+              ),
             );
           },
+        ),
+        const SizedBox(height: 24),
+        ActivityCalendar(days: activity),
+      ],
+    ),
+  );
+}
+
+class _EditorialReadingCard extends StatelessWidget {
+  const _EditorialReadingCard();
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFFF1EDE4),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(22),
+      side: const BorderSide(color: rule),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(22, 20, 22, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'THE READING ROOM',
+                style: TextStyle(
+                  fontFamily: 'IBMPlexMono',
+                  fontSize: 9,
+                  letterSpacing: 1.8,
+                  color: slate,
+                ),
+              ),
+              SizedBox(height: 10),
+              Text(
+                'A quiet place\nfor another world.',
+                style: TextStyle(
+                  fontFamily: bookFont,
+                  fontSize: 27,
+                  height: 1.15,
+                  letterSpacing: -.5,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Read a little. Keep what matters.',
+                style: TextStyle(color: slate, height: 1.4),
+              ),
+            ],
+          ),
+        ),
+        AspectRatio(
+          aspectRatio: 16 / 8.4,
+          child: Image.asset(
+            'assets/illustrations/home-reading-nook.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.centerRight,
+            semanticLabel: 'A quiet reading chair beside an open book',
+          ),
         ),
       ],
     ),
   );
 }
 
+class _LoadingReadingCard extends StatelessWidget {
+  const _LoadingReadingCard();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 300),
+    decoration: BoxDecoration(
+      color: coral,
+      borderRadius: BorderRadius.circular(22),
+    ),
+    alignment: Alignment.center,
+    child: const CircularProgressIndicator(color: cream),
+  );
+}
+
 class _PracticeLink extends StatelessWidget {
   const _PracticeLink({
-    required this.icon,
+    required this.number,
     required this.title,
     required this.subtitle,
+    required this.color,
     required this.onTap,
-    this.accented = false,
   });
-  final IconData icon;
-  final String title, subtitle;
+
+  final String number, title, subtitle;
+  final Color color;
   final VoidCallback onTap;
-  final bool accented;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: accented ? const Color(0xFFE5EADB) : glassFill,
+    color: glassFill,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
       side: const BorderSide(color: rule),
@@ -167,18 +231,36 @@ class _PracticeLink extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(17),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, color: coral, size: 25),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: .10),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    number,
+                    style: TextStyle(
+                      fontFamily: 'IBMPlexMono',
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
+                ),
                 const Spacer(),
-                const Icon(Icons.arrow_outward, color: slate, size: 17),
+                Icon(Icons.arrow_forward_rounded, color: color, size: 18),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             Text(
               title,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),

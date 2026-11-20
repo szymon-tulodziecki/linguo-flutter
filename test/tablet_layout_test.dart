@@ -33,6 +33,7 @@ final books = [
       directory: '/tmp',
       chapterCount: 20,
       lastChapter: i * 2,
+      lastOpenedAt: i == 0 ? DateTime(2026, 11, 20) : null,
     ),
 ];
 final words = [
@@ -45,6 +46,7 @@ final words = [
       bookTitle: books[i % 4].title,
       addedAt: DateTime(2026),
       due: DateTime(2026),
+      lastReview: i == 0 ? DateTime(2026, 11, 20) : null,
     ),
 ];
 
@@ -94,6 +96,14 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.byType(TabletDashboard), findsOneWidget);
+          expect(find.text('Your rhythm'), findsOneWidget);
+          expect(find.text('Learn your way'), findsOneWidget);
+          expect(
+            find.image(
+              const AssetImage('assets/illustrations/home-reading-nook.png'),
+            ),
+            findsOneWidget,
+          );
           if (scale == 1) {
             expect(find.text('Resume').hitTestable(), findsOneWidget);
           }

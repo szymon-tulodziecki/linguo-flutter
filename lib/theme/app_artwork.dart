@@ -11,6 +11,12 @@ const _einkArtwork = {
       'assets/illustrations/card-botanical-eink.png',
   'assets/illustrations/card-celestial.png':
       'assets/illustrations/card-celestial-eink.png',
+  'assets/illustrations/home-reading-nook.png':
+      'assets/illustrations/home-reading-nook-eink.png',
+  'assets/illustrations/activity-reading.png':
+      'assets/illustrations/activity-reading-eink.png',
+  'assets/illustrations/activity-learning.png':
+      'assets/illustrations/activity-learning-eink.png',
 };
 
 /// Original ink drawings replace app illustrations only, never imported covers.

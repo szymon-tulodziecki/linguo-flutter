@@ -25,6 +25,7 @@ void main() {
     'library-philosopher',
     'card-botanical',
     'card-celestial',
+    'home-reading-nook',
   ]) {
     test('$name e-ink asset decodes with the expected proportions', () async {
       final bytes = await rootBundle.load(
@@ -36,6 +37,19 @@ void main() {
         frame.image.width / frame.image.height,
         closeTo(name.startsWith('card-') ? 2 / 3 : 3 / 2, .001),
       );
+      frame.image.dispose();
+      codec.dispose();
+    });
+  }
+
+  for (final name in ['activity-reading', 'activity-learning']) {
+    test('$name e-ink badge is square and decodes', () async {
+      final bytes = await rootBundle.load(
+        'assets/illustrations/$name-eink.png',
+      );
+      final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
+      final frame = await codec.getNextFrame();
+      expect(frame.image.width, frame.image.height);
       frame.image.dispose();
       codec.dispose();
     });

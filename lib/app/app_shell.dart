@@ -45,17 +45,18 @@ class _AppShellState extends State<AppShell> {
     final content = IndexedStack(
       index: _index,
       children: [
-        DashboardTab(onGoToTab: _goTo, loadBooks: widget.loadBooks),
+        DashboardTab(
+          onGoToTab: _goTo,
+          loadBooks: widget.loadBooks,
+          loadWords: widget.loadWords,
+        ),
         LibraryScreen(loadBooks: widget.loadBooks),
         FlashcardsTab(
           loadWords: widget.loadWords,
           loadBooks: widget.loadBooks,
           onOpenLibrary: () => _goTo(1),
         ),
-        SetsScreen(
-          loadWords: widget.loadWords,
-          loadBooks: widget.loadBooks,
-        ),
+        SetsScreen(loadWords: widget.loadWords, loadBooks: widget.loadBooks),
       ],
     );
     return LayoutBuilder(
