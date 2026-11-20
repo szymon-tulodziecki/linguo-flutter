@@ -157,6 +157,9 @@ void main() {
       await shell(tester, scale: scale);
       expect(find.byType(EinkDashboard), findsOneWidget);
       expect(find.text('Resume').hitTestable(), findsOneWidget);
+      expect(find.text('Aa_'), findsOneWidget);
+      expect(find.text('Cards').hitTestable(), findsOneWidget);
+      expect(find.text('Sets').hitTestable(), findsWidgets);
       noVerticalScrolling(tester);
       final homeImages = tester.widgetList<Image>(
         find.descendant(
