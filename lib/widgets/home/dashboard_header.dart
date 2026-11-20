@@ -18,10 +18,13 @@ class DashboardHeader extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       if (isTabletSurface(context) && MediaQuery.sizeOf(context).width >= 900)
-        const Expanded(
+        Expanded(
           child: Text(
             'Your personal library',
-            style: TextStyle(color: slate, fontSize: 14),
+            style: TextStyle(
+              color: slate,
+              fontSize: tabletTextSize(context, 14, maxGrowth: .14),
+            ),
           ),
         )
       else ...[

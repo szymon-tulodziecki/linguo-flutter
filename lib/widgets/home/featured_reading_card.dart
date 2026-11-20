@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/surface_layout.dart';
 import '../library/book_cover.dart';
 
 class FeaturedReadingCard extends StatelessWidget {
@@ -33,28 +34,32 @@ class FeaturedReadingCard extends StatelessWidget {
             children: [
               Text(
                 current == null ? 'A PLACE TO BEGIN' : 'ON YOUR NIGHTSTAND',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'IBMPlexMono',
-                  fontSize: 10,
+                  fontSize: tabletTextSize(context, 10),
                   letterSpacing: 1.6,
                   color: Color(0xFFCFD9CB),
                 ),
               ),
               const SizedBox(height: 18),
               if (current == null) ...[
-                const Text(
+                Text(
                   'Bring your first\nbook to the shelf.',
                   style: TextStyle(
                     fontFamily: bookFont,
-                    fontSize: 27,
+                    fontSize: tabletTextSize(context, 27),
                     height: 1.2,
                     color: cream,
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
+                Text(
                   'Import an EPUB, settle in, and keep every useful word you meet.',
-                  style: TextStyle(color: Color(0xFFCFD9CB), height: 1.5),
+                  style: TextStyle(
+                    color: const Color(0xFFCFD9CB),
+                    height: 1.5,
+                    fontSize: tabletTextSize(context, 14),
+                  ),
                 ),
               ] else ...[
                 Row(
@@ -70,9 +75,9 @@ class FeaturedReadingCard extends StatelessWidget {
                             current.title,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: bookFont,
-                              fontSize: 23,
+                              fontSize: tabletTextSize(context, 23),
                               height: 1.2,
                               color: cream,
                             ),
@@ -82,9 +87,9 @@ class FeaturedReadingCard extends StatelessWidget {
                             current.author,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Color(0xFFCFD9CB),
-                              fontSize: 13,
+                              fontSize: tabletTextSize(context, 13),
                             ),
                           ),
                         ],
@@ -95,8 +100,8 @@ class FeaturedReadingCard extends StatelessWidget {
                 const SizedBox(height: 24),
                 Text(
                   '${current.percentRead}% read · Chapter ${current.lastChapter + 1}',
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: TextStyle(
+                    fontSize: tabletTextSize(context, 12),
                     color: Color(0xFFCFD9CB),
                   ),
                 ),

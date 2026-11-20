@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/surface_layout.dart';
 import 'activity_calendar.dart';
 import 'featured_reading_card.dart';
 
@@ -69,14 +70,21 @@ class TabletDashboard extends StatelessWidget {
         const SizedBox(height: 28),
         ActivityCalendar(days: activity),
         const SizedBox(height: 28),
-        const Text(
+        Text(
           'From the page to memory',
-          style: TextStyle(fontFamily: bookFont, fontSize: 24),
+          style: TextStyle(
+            fontFamily: bookFont,
+            fontSize: tabletTextSize(context, 24),
+          ),
         ),
         const SizedBox(height: 5),
-        const Text(
+        Text(
           'Fast actions for the words you want to keep.',
-          style: TextStyle(color: slate, height: 1.4),
+          style: TextStyle(
+            color: slate,
+            height: 1.4,
+            fontSize: tabletTextSize(context, 14),
+          ),
         ),
         const SizedBox(height: 14),
         LayoutBuilder(
@@ -156,7 +164,7 @@ class _EditorialReadingCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(22, 20, 22, 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,7 +173,7 @@ class _EditorialReadingCard extends StatelessWidget {
                 'THE READING ROOM',
                 style: TextStyle(
                   fontFamily: 'IBMPlexMono',
-                  fontSize: 9,
+                  fontSize: tabletTextSize(context, 9),
                   letterSpacing: 1.8,
                   color: slate,
                 ),
@@ -175,7 +183,7 @@ class _EditorialReadingCard extends StatelessWidget {
                 'A quiet place\nfor another world.',
                 style: TextStyle(
                   fontFamily: bookFont,
-                  fontSize: 27,
+                  fontSize: tabletTextSize(context, 27),
                   height: 1.15,
                   letterSpacing: -.5,
                 ),
@@ -183,7 +191,11 @@ class _EditorialReadingCard extends StatelessWidget {
               SizedBox(height: 8),
               Text(
                 'Read a little. Keep what matters.',
-                style: TextStyle(color: slate, height: 1.4),
+                style: TextStyle(
+                  color: slate,
+                  height: 1.4,
+                  fontSize: tabletTextSize(context, 14),
+                ),
               ),
             ],
           ),
@@ -275,7 +287,7 @@ class _PracticeLink extends StatelessWidget {
                     title,
                     style: TextStyle(
                       fontFamily: featured ? bookFont : null,
-                      fontSize: featured ? 22 : 15,
+                      fontSize: tabletTextSize(context, featured ? 22 : 15),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -284,9 +296,9 @@ class _PracticeLink extends StatelessWidget {
                     subtitle,
                     maxLines: featured ? 3 : 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: slate,
-                      fontSize: 11,
+                      fontSize: tabletTextSize(context, 11),
                       height: 1.35,
                     ),
                   ),
@@ -296,7 +308,7 @@ class _PracticeLink extends StatelessWidget {
                       'START PRACTICE  →',
                       style: TextStyle(
                         fontFamily: 'IBMPlexMono',
-                        fontSize: 9,
+                        fontSize: tabletTextSize(context, 9),
                         fontWeight: FontWeight.w700,
                         letterSpacing: .8,
                         color: color,
@@ -311,7 +323,7 @@ class _PracticeLink extends StatelessWidget {
                 '→',
                 style: TextStyle(
                   color: color,
-                  fontSize: 18,
+                  fontSize: tabletTextSize(context, 18),
                   fontWeight: FontWeight.w700,
                 ),
               ),

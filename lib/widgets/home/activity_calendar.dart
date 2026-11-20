@@ -4,6 +4,7 @@ import '../../data/captured_word.dart';
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import '../../theme/surface_layout.dart';
 
 class ActivityDay {
   const ActivityDay({
@@ -112,7 +113,7 @@ class ActivityCalendar extends StatelessWidget {
                         '${_months[reference.month - 1]} ${reference.year}',
                         style: TextStyle(
                           fontFamily: bookFont,
-                          fontSize: compact ? 18 : 23,
+                          fontSize: compact ? 18 : tabletTextSize(context, 23),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -123,7 +124,7 @@ class ActivityCalendar extends StatelessWidget {
                             : '$activeDays active ${activeDays == 1 ? 'day' : 'days'} · keep the line going',
                         style: TextStyle(
                           color: paperInk(context, slate),
-                          fontSize: compact ? 10 : 12,
+                          fontSize: compact ? 10 : tabletTextSize(context, 12),
                         ),
                       ),
                     ],
@@ -136,11 +137,11 @@ class ActivityCalendar extends StatelessWidget {
             if (firstWeek.isNotEmpty) ...[
               _WeekdayLabels(days: firstWeek, compact: compact),
               SizedBox(height: compact ? 4 : 6),
-              _WeekTrack(days: firstWeek, compact: compact),
+              _WeekTrack(days: firstWeek, compact: compact, today: reference),
             ],
             if (secondWeek.isNotEmpty) ...[
               SizedBox(height: compact ? 6 : 9),
-              _WeekTrack(days: secondWeek, compact: compact),
+              _WeekTrack(days: secondWeek, compact: compact, today: reference),
             ],
           ],
         ),
@@ -165,7 +166,7 @@ class _WeekdayLabels extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: 'IBMPlexMono',
-              fontSize: compact ? 8 : 10,
+              fontSize: compact ? 8 : tabletTextSize(context, 10),
               fontWeight: FontWeight.w700,
               color: paperInk(context, slate),
             ),
@@ -176,10 +177,15 @@ class _WeekdayLabels extends StatelessWidget {
 }
 
 class _WeekTrack extends StatelessWidget {
-  const _WeekTrack({required this.days, required this.compact});
+  const _WeekTrack({
+    required this.days,
+    required this.compact,
+    required this.today,
+  });
 
   final List<ActivityDay> days;
   final bool compact;
+  final DateTime today;
 
   @override
   Widget build(BuildContext context) {
@@ -199,6 +205,7 @@ class _WeekTrack extends StatelessWidget {
               child: _TrackDay(
                 day: days[index],
                 compact: compact,
+                isToday: days[index].date == today,
                 joinsLeft: index > 0 && days[index - 1].active,
                 joinsRight: index < days.length - 1 && days[index + 1].active,
               ),
@@ -213,12 +220,14 @@ class _TrackDay extends StatelessWidget {
   const _TrackDay({
     required this.day,
     required this.compact,
+    required this.isToday,
     required this.joinsLeft,
     required this.joinsRight,
   });
 
   final ActivityDay day;
   final bool compact;
+  final bool isToday;
   final bool joinsLeft;
   final bool joinsRight;
 
@@ -236,7 +245,7 @@ class _TrackDay extends StatelessWidget {
 
     return Semantics(
       label:
-          '${day.date.day}, ${day.read ? 'reading complete' : 'no reading'}, ${day.learned ? 'practice complete' : 'no practice'}',
+          '${day.date.day}${isToday ? ', today' : ''}, ${day.read ? 'reading complete' : 'no reading'}, ${day.learned ? 'practice complete' : 'no practice'}',
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         height: double.infinity,
@@ -252,10 +261,11 @@ class _TrackDay extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
+            if (isToday) _TodayRing(active: day.active, compact: compact),
             Text(
               '${day.date.day}',
               style: TextStyle(
-                fontSize: compact ? 11 : 14,
+                fontSize: compact ? 11 : tabletTextSize(context, 14),
                 fontWeight: FontWeight.w800,
                 color: day.active
                     ? Colors.white
@@ -277,6 +287,40 @@ class _TrackDay extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _TodayRing extends StatelessWidget {
+  const _TodayRing({required this.active, required this.compact});
+
+  final bool active;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final eink = isEink(context);
+    final color = active
+        ? Colors.white
+        : eink
+        ? Colors.black
+        : coral;
+    return Container(
+      width: compact ? 27 : 36,
+      height: compact ? 27 : 36,
+      padding: EdgeInsets.all(eink && !active ? 3 : 0),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: color, width: active ? 1.5 : 2),
+      ),
+      child: eink && !active
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.black),
+              ),
+            )
+          : null,
     );
   }
 }
