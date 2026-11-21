@@ -1,24 +1,5 @@
 # Interaction decisions
 
-## Colour tablets and saved marks (September 2026)
-
-- Colour tablets have an independent multi-column layout, not larger phone
-  spacing. Home pairs complete artwork with the current book and a visible
-  Resume action. Library uses a cover grid; Learning and Sets use collection
-  grids with cover art. Compact spacing does not disable the tablet layout.
-  E-ink keeps its existing dedicated layout and pagination.
-- Empty tablet collections explain reading, saving and practice, with an Open
-  library action. Do not show search/sort controls for a nonexistent collection.
-- New captures persist `readerOccurrence` (chapter index + character offset)
-  with the vocabulary entry. Restore only that occurrence when reopening or
-  repaginating; never highlight every instance of the spelling. Translation
-  and review updates preserve the anchor. Removed words leave no restored mark.
-- Older vocabulary entries lack an anchor. Recover a mark only when their
-  saved sentence and word identify exactly one location in this book. Do not
-  guess for repeated sentences, repeated words inside a sentence, or a changed
-  anchored source. Restored marks are not part of the current session's undo
-  history; reopening must not make old vocabulary accidentally undoable.
-
 Keep these product decisions when changing the UI (user feedback, September 2026).
 
 - Reader pages turn through horizontal swipes or explicit footer arrows only.

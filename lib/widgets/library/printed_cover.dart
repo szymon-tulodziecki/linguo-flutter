@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
 
-/// A typeset cloth-cover fallback for EPUBs without embedded artwork.
 class PrintedCover extends StatelessWidget {
   const PrintedCover({super.key, required this.book, required this.color});
   final LibraryBook book;

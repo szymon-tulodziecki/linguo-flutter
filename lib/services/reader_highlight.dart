@@ -1,7 +1,6 @@
 import '../data/captured_word.dart';
 import '../utils/word_text.dart';
 
-/// Resolves one saved occurrence, never every spelling match in the book.
 class ReaderHighlight {
   static String? resolve(CapturedWord word, List<String> chapters) {
     final anchor = word.readerOccurrence;
@@ -24,10 +23,9 @@ class ReaderHighlight {
           return '$chapter:$offset';
         }
       }
-      return null; // Changed source: do not move a known mark to a guess.
+      return null;
     }
 
-    // Older records only stored the sentence. Recover only a unique match.
     final sentence = word.sentence.trim();
     if (sentence.isEmpty) return null;
     final tokens = WordText.tokens

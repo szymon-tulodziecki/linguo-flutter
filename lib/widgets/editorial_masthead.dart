@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// A small editorial accent, not a full-width cropped photograph.
 class EditorialMasthead extends StatelessWidget {
   const EditorialMasthead({
     super.key,

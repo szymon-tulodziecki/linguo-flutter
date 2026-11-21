@@ -36,7 +36,6 @@ class CapturedWord {
   final String? bookId;
   final String? bookTitle;
 
-  /// Chapter index and character offset, independent of screen pagination.
   final String? readerOccurrence;
   final String sourceLanguage;
   final String targetLanguage;

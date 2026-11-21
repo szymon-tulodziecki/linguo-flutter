@@ -100,7 +100,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(marked(), hasLength(1));
       expect(saved, hasLength(1));
-      // A dictionary removal must not leave an orphan mark on the next open.
       saved.clear();
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(reader(saved));
