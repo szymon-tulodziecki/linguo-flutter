@@ -23,6 +23,7 @@ class AppShell extends StatefulWidget {
     this.initialIndex = 0,
     this.loadBooks,
     this.loadWords,
+    this.onSignOut,
   });
 
   final int initialIndex;
@@ -30,6 +31,8 @@ class AppShell extends StatefulWidget {
   final Future<List<LibraryBook>> Function()? loadBooks;
 
   final Future<List<CapturedWord>> Function()? loadWords;
+
+  final Future<void> Function()? onSignOut;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -49,6 +52,7 @@ class _AppShellState extends State<AppShell> {
           onGoToTab: _goTo,
           loadBooks: widget.loadBooks,
           loadWords: widget.loadWords,
+          onSignOut: widget.onSignOut,
         ),
         LibraryScreen(loadBooks: widget.loadBooks),
         FlashcardsTab(

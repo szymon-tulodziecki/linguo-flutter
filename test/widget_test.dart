@@ -32,21 +32,18 @@ Widget shell({int tab = 0, Future<List<CapturedWord>> Function()? words}) =>
     );
 
 void main() {
-  testWidgets('login leads to the dashboard, not back to itself', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app(const LoginScreen()));
+  testWidgets('login offers Microsoft and guest access', (tester) async {
+    var continuedAsGuest = false;
+    await tester.pumpWidget(
+      app(LoginScreen(onContinueWithoutAccount: () => continuedAsGuest = true)),
+    );
 
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Continue with Microsoft'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Sign in'));
+    await tester.ensureVisible(find.text('Continue without an account'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sign in'));
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pump();
-
-    expect(find.text('Home'), findsWidgets);
-    expect(find.text('Sign in'), findsNothing);
+    await tester.tap(find.text('Continue without an account'));
+    expect(continuedAsGuest, isTrue);
   });
 
   testWidgets('bottom navigation reaches every section', (tester) async {

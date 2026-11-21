@@ -13,7 +13,6 @@ import '../widgets/home/dashboard_cards.dart';
 import '../widgets/playful.dart';
 import '../widgets/home/dashboard_header.dart';
 import '../widgets/home/activity_calendar.dart';
-import 'login_screen.dart';
 import 'reader_screen.dart';
 import 'typing_review_screen.dart';
 import 'profile_settings_screen.dart';
@@ -24,10 +23,12 @@ class DashboardTab extends StatefulWidget {
     this.onGoToTab,
     this.loadBooks,
     this.loadWords,
+    this.onSignOut,
   });
   final ValueChanged<int>? onGoToTab;
   final Future<List<LibraryBook>> Function()? loadBooks;
   final Future<List<CapturedWord>> Function()? loadWords;
+  final Future<void> Function()? onSignOut;
 
   @override
   State<DashboardTab> createState() => _DashboardTabState();
@@ -94,10 +95,14 @@ class _DashboardTabState extends State<DashboardTab> {
       ),
     );
     if (yes != true || !mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (_) => false,
-    );
+    try {
+      await widget.onSignOut?.call();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not sign out. Please try again.')),
+      );
+    }
   }
 
   @override

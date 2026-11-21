@@ -26,6 +26,25 @@ The status check is named **Analyze and test**. Making it mandatory before a
 merge is a separate repository ruleset/branch-protection setting; the workflow
 does not change repository protection rules.
 
+## Microsoft sign-in
+
+Linguo uses Microsoft Entra ID through Supabase Auth. Copy `.env.example` to
+`.env` and add the project's Supabase publishable key. The Azure provider must
+be enabled in Supabase and its redirect allow list must contain:
+
+```text
+com.linguo.linguo://login-callback/
+```
+
+The Azure application itself redirects to Supabase:
+
+```text
+https://zznzohagdugedmwekpcy.supabase.co/auth/v1/callback
+```
+
+Azure's client secret belongs in the Supabase provider configuration. Never add
+it to this repository or to the Flutter `.env` file.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
