@@ -23,6 +23,7 @@ class AppShell extends StatefulWidget {
     this.initialIndex = 0,
     this.loadBooks,
     this.loadWords,
+    this.onSignOut,
   });
 
   final int initialIndex;
@@ -30,6 +31,8 @@ class AppShell extends StatefulWidget {
   final Future<List<LibraryBook>> Function()? loadBooks;
 
   final Future<List<CapturedWord>> Function()? loadWords;
+
+  final Future<void> Function()? onSignOut;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -45,17 +48,18 @@ class _AppShellState extends State<AppShell> {
     final content = IndexedStack(
       index: _index,
       children: [
-        DashboardTab(onGoToTab: _goTo, loadBooks: widget.loadBooks),
+        DashboardTab(
+          onGoToTab: _goTo,
+          loadBooks: widget.loadBooks,
+          onSignOut: widget.onSignOut,
+        ),
         LibraryScreen(loadBooks: widget.loadBooks),
         FlashcardsTab(
           loadWords: widget.loadWords,
           loadBooks: widget.loadBooks,
           onOpenLibrary: () => _goTo(1),
         ),
-        SetsScreen(
-          loadWords: widget.loadWords,
-          loadBooks: widget.loadBooks,
-        ),
+        SetsScreen(loadWords: widget.loadWords, loadBooks: widget.loadBooks),
       ],
     );
     return LayoutBuilder(
