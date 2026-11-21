@@ -13,7 +13,7 @@ double tabletTextSize(
   double base, {
   double maxGrowth = .12,
 }) {
-  if (!isTabletSurface(context)) return base;
+  if (MediaQuery.sizeOf(context).shortestSide < 600) return base;
   final progress = ((MediaQuery.sizeOf(context).width - 800) / 480).clamp(
     0.0,
     1.0,

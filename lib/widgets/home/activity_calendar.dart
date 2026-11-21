@@ -91,11 +91,8 @@ class ActivityCalendar extends StatelessWidget {
     return Material(
       color: eink ? Colors.white : glassFill,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(eink ? 0 : 22),
-        side: BorderSide(
-          color: eink ? Colors.black : rule,
-          width: eink ? 1.5 : 1,
-        ),
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: eink ? Colors.black : rule),
       ),
       child: Padding(
         padding: EdgeInsets.all(compact ? 12 : 20),
@@ -195,7 +192,7 @@ class _WeekTrack extends StatelessWidget {
       padding: EdgeInsets.all(compact ? 2 : 3),
       decoration: BoxDecoration(
         color: eink ? Colors.white : const Color(0xFFF4EEDF),
-        borderRadius: BorderRadius.circular(eink ? 0 : 28),
+        borderRadius: BorderRadius.circular(28),
         border: Border.all(color: eink ? Colors.black : rule),
       ),
       child: Row(
@@ -241,13 +238,13 @@ class _TrackDay extends StatelessWidget {
         : day.learned
         ? coral
         : teal;
-    final radius = Radius.circular(eink ? 0 : 24);
+    const radius = Radius.circular(24);
 
     return Semantics(
       label:
           '${day.date.day}${isToday ? ', today' : ''}, ${day.read ? 'reading complete' : 'no reading'}, ${day.learned ? 'practice complete' : 'no practice'}',
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: eink ? Duration.zero : const Duration(milliseconds: 180),
         height: double.infinity,
         decoration: day.active
             ? BoxDecoration(
@@ -308,19 +305,10 @@ class _TodayRing extends StatelessWidget {
     return Container(
       width: compact ? 27 : 36,
       height: compact ? 27 : 36,
-      padding: EdgeInsets.all(eink && !active ? 3 : 0),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(color: color, width: active ? 1.5 : 2),
       ),
-      child: eink && !active
-          ? DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.black),
-              ),
-            )
-          : null,
     );
   }
 }
@@ -369,19 +357,19 @@ class _KeySwatch extends StatelessWidget {
         width: 14,
         height: 5,
         decoration: BoxDecoration(
-          color: color,
+          color: isEink(context) ? Colors.black : color,
           borderRadius: BorderRadius.circular(4),
         ),
       ),
       const SizedBox(width: 4),
       Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'IBMPlexMono',
           fontSize: 8,
           fontWeight: FontWeight.w700,
           letterSpacing: .6,
-          color: slate,
+          color: paperInk(context, slate),
         ),
       ),
     ],

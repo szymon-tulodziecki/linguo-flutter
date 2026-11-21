@@ -12,7 +12,6 @@ import '../widgets/home/tablet_dashboard.dart';
 import '../widgets/home/dashboard_cards.dart';
 import '../widgets/playful.dart';
 import '../widgets/home/dashboard_header.dart';
-import '../widgets/home/eink_dashboard.dart';
 import '../widgets/home/activity_calendar.dart';
 import 'login_screen.dart';
 import 'reader_screen.dart';
@@ -119,24 +118,7 @@ class _DashboardTabState extends State<DashboardTab> {
       backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
-        child: isEink(context)
-            ? EinkDashboard(
-                header: header,
-                book: recent.isEmpty ? null : recent.first,
-                loading: _books == null,
-                onRead: () {
-                  if (recent.isNotEmpty) _open(recent.first);
-                },
-                onLibrary: () => widget.onGoToTab?.call(1),
-                onLearn: () => widget.onGoToTab?.call(2),
-                onTyping: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const TypingReviewScreen()),
-                ),
-                onSets: () => widget.onGoToTab?.call(3),
-                activity: activity,
-              )
-            : isTabletSurface(context)
+        child: isEink(context) || isTabletSurface(context)
             ? TabletDashboard(
                 header: header,
                 loading: _books == null,

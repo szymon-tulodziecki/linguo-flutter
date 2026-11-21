@@ -17,7 +17,8 @@ class DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      if (isTabletSurface(context) && MediaQuery.sizeOf(context).width >= 900)
+      if (MediaQuery.sizeOf(context).shortestSide >= 600 &&
+          MediaQuery.sizeOf(context).width >= 900)
         Expanded(
           child: Text(
             'Your personal library',

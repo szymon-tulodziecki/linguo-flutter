@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
 import '../library/book_cover.dart';
 
@@ -18,11 +19,15 @@ class FeaturedReadingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = book;
+    final eink = isEink(context);
+    final panel = eink ? Colors.black : coral;
+    final primaryText = eink ? Colors.white : cream;
+    final secondaryText = eink ? Colors.white : const Color(0xFFCFD9CB);
     return Container(
       constraints: const BoxConstraints(minHeight: 300),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: coral,
+        color: panel,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -38,7 +43,7 @@ class FeaturedReadingCard extends StatelessWidget {
                   fontFamily: 'IBMPlexMono',
                   fontSize: tabletTextSize(context, 10),
                   letterSpacing: 1.6,
-                  color: Color(0xFFCFD9CB),
+                  color: secondaryText,
                 ),
               ),
               const SizedBox(height: 18),
@@ -49,14 +54,14 @@ class FeaturedReadingCard extends StatelessWidget {
                     fontFamily: bookFont,
                     fontSize: tabletTextSize(context, 27),
                     height: 1.2,
-                    color: cream,
+                    color: primaryText,
                   ),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   'Import an EPUB, settle in, and keep every useful word you meet.',
                   style: TextStyle(
-                    color: const Color(0xFFCFD9CB),
+                    color: secondaryText,
                     height: 1.5,
                     fontSize: tabletTextSize(context, 14),
                   ),
@@ -79,7 +84,7 @@ class FeaturedReadingCard extends StatelessWidget {
                               fontFamily: bookFont,
                               fontSize: tabletTextSize(context, 23),
                               height: 1.2,
-                              color: cream,
+                              color: primaryText,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -88,7 +93,7 @@ class FeaturedReadingCard extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: Color(0xFFCFD9CB),
+                              color: secondaryText,
                               fontSize: tabletTextSize(context, 13),
                             ),
                           ),
@@ -102,15 +107,15 @@ class FeaturedReadingCard extends StatelessWidget {
                   '${current.percentRead}% read · Chapter ${current.lastChapter + 1}',
                   style: TextStyle(
                     fontSize: tabletTextSize(context, 12),
-                    color: Color(0xFFCFD9CB),
+                    color: secondaryText,
                   ),
                 ),
                 const SizedBox(height: 8),
                 LinearProgressIndicator(
                   value: current.percentRead / 100,
                   minHeight: 3,
-                  color: sun,
-                  backgroundColor: Colors.white24,
+                  color: eink ? Colors.white : sun,
+                  backgroundColor: eink ? Colors.white38 : Colors.white24,
                 ),
               ],
             ],
@@ -120,8 +125,8 @@ class FeaturedReadingCard extends StatelessWidget {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: cream,
-                foregroundColor: ink,
+                backgroundColor: eink ? Colors.white : cream,
+                foregroundColor: eink ? Colors.black : ink,
               ),
               onPressed: current == null ? onLibrary : onRead,
               icon: Icon(

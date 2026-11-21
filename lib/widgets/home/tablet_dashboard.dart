@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../data/library_book.dart';
+import '../../theme/app_artwork.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
 import 'activity_calendar.dart';
 import 'featured_reading_card.dart';
@@ -29,11 +31,13 @@ class TabletDashboard extends StatelessWidget {
   final List<ActivityDay> activity;
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: onRefresh,
-    child: ListView(
+  Widget build(BuildContext context) {
+    final eink = isEink(context);
+    final dashboard = ListView(
       padding: const EdgeInsets.fromLTRB(28, 20, 28, 34),
-      physics: const AlwaysScrollableScrollPhysics(),
+      physics: eink
+          ? const ClampingScrollPhysics()
+          : const AlwaysScrollableScrollPhysics(),
       children: [
         header,
         const SizedBox(height: 24),
@@ -81,7 +85,7 @@ class TabletDashboard extends StatelessWidget {
         Text(
           'Fast actions for the words you want to keep.',
           style: TextStyle(
-            color: slate,
+            color: paperInk(context, slate),
             height: 1.4,
             fontSize: tabletTextSize(context, 14),
           ),
@@ -146,78 +150,87 @@ class TabletDashboard extends StatelessWidget {
           },
         ),
       ],
-    ),
-  );
+    );
+    return eink
+        ? dashboard
+        : RefreshIndicator(onRefresh: onRefresh, child: dashboard);
+  }
 }
 
 class _EditorialReadingCard extends StatelessWidget {
   const _EditorialReadingCard();
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: const Color(0xFFF1EDE4),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(22),
-      side: const BorderSide(color: rule),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(22, 20, 22, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'THE READING ROOM',
-                style: TextStyle(
-                  fontFamily: 'IBMPlexMono',
-                  fontSize: tabletTextSize(context, 9),
-                  letterSpacing: 1.8,
-                  color: slate,
+  Widget build(BuildContext context) {
+    final eink = isEink(context);
+    return Material(
+      color: eink ? Colors.white : const Color(0xFFF1EDE4),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: eink ? Colors.black : rule),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(22, 20, 22, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'THE READING ROOM',
+                  style: TextStyle(
+                    fontFamily: 'IBMPlexMono',
+                    fontSize: tabletTextSize(context, 9),
+                    letterSpacing: 1.8,
+                    color: paperInk(context, slate),
+                  ),
                 ),
-              ),
-              SizedBox(height: 10),
-              Text(
-                'A quiet place\nfor another world.',
-                style: TextStyle(
-                  fontFamily: bookFont,
-                  fontSize: tabletTextSize(context, 27),
-                  height: 1.15,
-                  letterSpacing: -.5,
+                SizedBox(height: 10),
+                Text(
+                  'A quiet place\nfor another world.',
+                  style: TextStyle(
+                    fontFamily: bookFont,
+                    fontSize: tabletTextSize(context, 27),
+                    height: 1.15,
+                    letterSpacing: -.5,
+                  ),
                 ),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Read a little. Keep what matters.',
-                style: TextStyle(
-                  color: slate,
-                  height: 1.4,
-                  fontSize: tabletTextSize(context, 14),
+                SizedBox(height: 8),
+                Text(
+                  'Read a little. Keep what matters.',
+                  style: TextStyle(
+                    color: paperInk(context, slate),
+                    height: 1.4,
+                    fontSize: tabletTextSize(context, 14),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: AspectRatio(
-              aspectRatio: 3 / 2,
-              child: Image.asset(
-                'assets/illustrations/home-reading-nook.png',
-                fit: BoxFit.contain,
-                alignment: Alignment.bottomCenter,
-                semanticLabel: 'A quiet reading chair beside an open book',
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: AspectRatio(
+                aspectRatio: 3 / 2,
+                child: Image.asset(
+                  appArtwork(
+                    context,
+                    'assets/illustrations/home-reading-nook.png',
+                  ),
+                  fit: BoxFit.contain,
+                  alignment: Alignment.bottomCenter,
+                  semanticLabel: 'A quiet reading chair beside an open book',
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _LoadingReadingCard extends StatelessWidget {
@@ -227,11 +240,11 @@ class _LoadingReadingCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minHeight: 300),
     decoration: BoxDecoration(
-      color: coral,
+      color: isEink(context) ? Colors.black : coral,
       borderRadius: BorderRadius.circular(22),
     ),
     alignment: Alignment.center,
-    child: const CircularProgressIndicator(color: cream),
+    child: const CircularProgressIndicator(color: Colors.white),
   );
 }
 
@@ -254,84 +267,92 @@ class _PracticeLink extends StatelessWidget {
   final bool featured;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: featured ? const Color(0xFFE7EDE4) : glassFill,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: rule),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.all(featured ? 22 : 15),
-        child: Row(
-          children: [
-            SizedBox(
-              width: featured ? 88 : 60,
-              child: Center(
-                child: _ActionArtwork(
-                  kind: kind,
-                  color: color,
-                  large: featured,
+  Widget build(BuildContext context) {
+    final eink = isEink(context);
+    final actionColor = eink ? Colors.black : color;
+    return Material(
+      color: eink
+          ? Colors.white
+          : featured
+          ? const Color(0xFFE7EDE4)
+          : glassFill,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: eink ? Colors.black : rule),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.all(featured ? 22 : 15),
+          child: Row(
+            children: [
+              SizedBox(
+                width: featured ? 88 : 60,
+                child: Center(
+                  child: _ActionArtwork(
+                    kind: kind,
+                    color: actionColor,
+                    large: featured,
+                  ),
                 ),
               ),
-            ),
-            SizedBox(width: featured ? 20 : 13),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontFamily: featured ? bookFont : null,
-                      fontSize: tabletTextSize(context, featured ? 22 : 15),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  SizedBox(height: featured ? 8 : 3),
-                  Text(
-                    subtitle,
-                    maxLines: featured ? 3 : 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: slate,
-                      fontSize: tabletTextSize(context, 11),
-                      height: 1.35,
-                    ),
-                  ),
-                  if (featured) ...[
-                    const SizedBox(height: 18),
+              SizedBox(width: featured ? 20 : 13),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      'START PRACTICE  →',
+                      title,
                       style: TextStyle(
-                        fontFamily: 'IBMPlexMono',
-                        fontSize: tabletTextSize(context, 9),
+                        fontFamily: featured ? bookFont : null,
+                        fontSize: tabletTextSize(context, featured ? 22 : 15),
                         fontWeight: FontWeight.w700,
-                        letterSpacing: .8,
-                        color: color,
                       ),
                     ),
+                    SizedBox(height: featured ? 8 : 3),
+                    Text(
+                      subtitle,
+                      maxLines: featured ? 3 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: paperInk(context, slate),
+                        fontSize: tabletTextSize(context, 11),
+                        height: 1.35,
+                      ),
+                    ),
+                    if (featured) ...[
+                      const SizedBox(height: 18),
+                      Text(
+                        'START PRACTICE  →',
+                        style: TextStyle(
+                          fontFamily: 'IBMPlexMono',
+                          fontSize: tabletTextSize(context, 9),
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: .8,
+                          color: actionColor,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            ),
-            if (!featured)
-              Text(
-                '→',
-                style: TextStyle(
-                  color: color,
-                  fontSize: tabletTextSize(context, 18),
-                  fontWeight: FontWeight.w700,
                 ),
               ),
-          ],
+              if (!featured)
+                Text(
+                  '→',
+                  style: TextStyle(
+                    color: actionColor,
+                    fontSize: tabletTextSize(context, 18),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _ActionArtwork extends StatelessWidget {
@@ -360,46 +381,54 @@ class _TypingArtwork extends StatelessWidget {
   final bool large;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: large ? 82 : 58,
-    height: large ? 64 : 46,
-    padding: EdgeInsets.all(large ? 9 : 6),
-    decoration: BoxDecoration(
-      color: cream,
-      border: Border.all(color: color, width: 2),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'word_',
-          style: TextStyle(
-            fontFamily: 'IBMPlexMono',
-            color: color,
-            fontSize: large ? 12 : 8,
-            fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final eink = isEink(context);
+    return Container(
+      width: large ? 82 : 58,
+      height: large ? 64 : 46,
+      padding: EdgeInsets.all(large ? 9 : 6),
+      decoration: BoxDecoration(
+        color: eink ? Colors.white : cream,
+        border: Border.all(color: color, width: 2),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'word_',
+            style: TextStyle(
+              fontFamily: 'IBMPlexMono',
+              color: color,
+              fontSize: large ? 12 : 8,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-        const Spacer(),
-        Row(
-          children: List.generate(
-            5,
-            (index) => Expanded(
-              child: Container(
-                height: large ? 7 : 5,
-                margin: const EdgeInsets.symmetric(horizontal: 1),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: index == 2 ? .3 : .13),
-                  borderRadius: BorderRadius.circular(2),
+          const Spacer(),
+          Row(
+            children: List.generate(
+              5,
+              (index) => Expanded(
+                child: Container(
+                  height: large ? 7 : 5,
+                  margin: const EdgeInsets.symmetric(horizontal: 1),
+                  decoration: BoxDecoration(
+                    color: eink
+                        ? index == 2
+                              ? Colors.black
+                              : Colors.white
+                        : color.withValues(alpha: index == 2 ? .3 : .13),
+                    border: eink ? Border.all(color: Colors.black) : null,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _CardsArtwork extends StatelessWidget {
@@ -416,7 +445,12 @@ class _CardsArtwork extends StatelessWidget {
         Positioned(
           left: 10,
           top: 2,
-          child: _LetterCard(letter: 'B', color: color.withValues(alpha: .55)),
+          child: _LetterCard(
+            letter: 'B',
+            color: isEink(context)
+                ? Colors.black
+                : color.withValues(alpha: .55),
+          ),
         ),
         Positioned(
           left: 2,
@@ -440,7 +474,7 @@ class _LetterCard extends StatelessWidget {
     height: 34,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: cream,
+      color: isEink(context) ? Colors.white : cream,
       border: Border.all(color: color, width: 2),
       borderRadius: BorderRadius.circular(6),
     ),
@@ -490,8 +524,15 @@ class _BookSpine extends StatelessWidget {
     width: 11,
     height: height,
     decoration: BoxDecoration(
-      color: color.withValues(alpha: .15),
-      border: Border.all(color: color, width: 1.5),
+      color: isEink(context)
+          ? height == 43
+                ? Colors.black
+                : Colors.white
+          : color.withValues(alpha: .15),
+      border: Border.all(
+        color: isEink(context) ? Colors.black : color,
+        width: 1.5,
+      ),
       borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
     ),
   );

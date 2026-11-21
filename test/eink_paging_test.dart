@@ -7,9 +7,9 @@ import 'package:linguo/data/library_book.dart';
 import 'package:linguo/screens/collection_screen.dart';
 import 'package:linguo/screens/dictionary_tab.dart';
 import 'package:linguo/theme/app_theme.dart';
-import 'package:linguo/widgets/home/eink_dashboard.dart';
 import 'package:linguo/widgets/home/activity_calendar.dart';
-import 'package:linguo/widgets/home/dashboard_cards.dart';
+import 'package:linguo/widgets/home/featured_reading_card.dart';
+import 'package:linguo/widgets/home/tablet_dashboard.dart';
 import 'package:linguo/widgets/library/library_book_card.dart';
 import 'package:linguo/widgets/paged_items.dart';
 import 'package:linguo/widgets/sets/collection_tile.dart';
@@ -155,15 +155,24 @@ void main() {
       tester,
     ) async {
       await shell(tester, scale: scale);
-      expect(find.byType(EinkDashboard), findsOneWidget);
-      expect(find.text('Resume').hitTestable(), findsOneWidget);
-      expect(find.text('Aa_'), findsOneWidget);
-      expect(find.text('Cards').hitTestable(), findsOneWidget);
-      expect(find.text('Sets').hitTestable(), findsWidgets);
-      noVerticalScrolling(tester);
+      expect(find.byType(TabletDashboard), findsOneWidget);
+      expect(find.text('A quiet place\nfor another world.'), findsOneWidget);
+      expect(find.text('November 2026'), findsOneWidget);
+      final homeScroll = find.descendant(
+        of: find.byType(TabletDashboard),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.text('From the page to memory'),
+        300,
+        scrollable: homeScroll,
+      );
+      expect(find.text('word_'), findsOneWidget);
+      expect(find.text('Flashcards'), findsOneWidget);
+      expect(find.text('Your collections'), findsOneWidget);
       final homeImages = tester.widgetList<Image>(
         find.descendant(
-          of: find.byType(EinkDashboard),
+          of: find.byType(TabletDashboard),
           matching: find.byType(Image),
         ),
       );
@@ -222,12 +231,20 @@ void main() {
     tester,
   ) async {
     await shell(tester, count: 0);
-    expect(find.text('Your next chapter'), findsOneWidget);
+    expect(find.text('Bring your first\nbook to the shelf.'), findsOneWidget);
+    final homeScroll = find.descendant(
+      of: find.byType(TabletDashboard),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Add EPUB'),
+      250,
+      scrollable: homeScroll,
+    );
     expect(find.text('Add EPUB').hitTestable(), findsOneWidget);
-    final startCard = tester.getRect(find.byType(StartCard));
+    final startCard = tester.getRect(find.byType(FeaturedReadingCard));
     final calendar = tester.getRect(find.byType(ActivityCalendar));
     expect(calendar.top - startCard.bottom, lessThan(32));
-    noVerticalScrolling(tester);
     await tester.tap(find.text('Learning').last);
     await tester.pumpAndSettle();
     final button = find.widgetWithText(FilledButton, 'Open library');
