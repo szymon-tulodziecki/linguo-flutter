@@ -54,7 +54,7 @@ void main() {
     );
 
     await tester.tap(find.text('Continue without an account'));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(auth.signInCalls, 0);
     expect(find.text('Home'), findsWidgets);
@@ -79,7 +79,7 @@ void main() {
     expect(find.text('Continue with Microsoft'), findsOneWidget);
 
     auth.completeSignIn();
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Continue with Microsoft'), findsNothing);
