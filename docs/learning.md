@@ -69,5 +69,12 @@ translation responses never recreate deleted words.
 Profile & preferences includes an independent Compact interface setting for
 smaller controls, headings and artwork, without reducing book text size.
 
+## Activity calendar fixtures
+
+The activity calendar always shows the latest 14 local calendar days. Reading
+activity comes from a book's `lastOpenedAt`; practice activity comes from a
+word's `lastReview`. Calendar tests intentionally use 19–20 November 2026 as
+fixed dates so their expected day positions do not depend on the current clock.
+
 See [interaction guidelines](interaction-guidelines.md) for the reader and UI
 decisions to preserve in future work.

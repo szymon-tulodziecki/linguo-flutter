@@ -19,11 +19,13 @@ class BookCover extends StatelessWidget {
     required this.book,
     required this.width,
     required this.height,
+    this.fit = BoxFit.cover,
   });
 
   final LibraryBook book;
   final double width;
   final double height;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +48,7 @@ class BookCover extends StatelessWidget {
         File(path),
         width: width,
         height: height,
-        fit: BoxFit.cover,
+        fit: fit,
       );
       if (eink) {
         image = ColorFiltered(colorFilter: einkGrayscale, child: image);

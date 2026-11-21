@@ -244,11 +244,14 @@ class _LoadingReadingCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minHeight: 300),
     decoration: BoxDecoration(
-      color: isEink(context) ? Colors.black : coral,
+      color: isEink(context) ? Colors.white : coral,
       borderRadius: BorderRadius.circular(22),
+      border: isEink(context) ? Border.all(color: Colors.black) : null,
     ),
     alignment: Alignment.center,
-    child: const CircularProgressIndicator(color: Colors.white),
+    child: CircularProgressIndicator(
+      color: isEink(context) ? Colors.black : Colors.white,
+    ),
   );
 }
 

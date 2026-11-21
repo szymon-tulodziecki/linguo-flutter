@@ -15,6 +15,5 @@ const _einkArtwork = {
       'assets/illustrations/home-reading-nook-eink.png',
 };
 
-/// Original ink drawings replace app illustrations only, never imported covers.
 String appArtwork(BuildContext context, String colourAsset) =>
     isEink(context) ? _einkArtwork[colourAsset] ?? colourAsset : colourAsset;

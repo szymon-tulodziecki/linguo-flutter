@@ -4,7 +4,6 @@ import '../theme/eink_theme.dart';
 import '../theme/surface_layout.dart';
 import 'paged_items.dart';
 
-/// Scrolling on LCD; a stationary header and whole-row pages on e-paper.
 class AdaptivePagedBody extends StatelessWidget {
   const AdaptivePagedBody({
     super.key,

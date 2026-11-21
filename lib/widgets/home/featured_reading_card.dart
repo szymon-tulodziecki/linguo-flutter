@@ -20,15 +20,16 @@ class FeaturedReadingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = book;
     final eink = isEink(context);
-    final panel = eink ? Colors.black : coral;
-    final primaryText = eink ? Colors.white : cream;
-    final secondaryText = eink ? Colors.white : const Color(0xFFCFD9CB);
+    final panel = eink ? Colors.white : coral;
+    final primaryText = eink ? Colors.black : cream;
+    final secondaryText = eink ? Colors.black87 : const Color(0xFFCFD9CB);
     return Container(
       constraints: const BoxConstraints(minHeight: 300),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: panel,
         borderRadius: BorderRadius.circular(22),
+        border: eink ? Border.all(color: Colors.black) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +71,12 @@ class FeaturedReadingCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    BookCover(book: current, width: 96, height: 144),
+                    BookCover(
+                      book: current,
+                      width: 96,
+                      height: 144,
+                      fit: eink ? BoxFit.contain : BoxFit.cover,
+                    ),
                     const SizedBox(width: 18),
                     Expanded(
                       child: Column(
@@ -114,8 +120,8 @@ class FeaturedReadingCard extends StatelessWidget {
                 LinearProgressIndicator(
                   value: current.percentRead / 100,
                   minHeight: 3,
-                  color: eink ? Colors.white : sun,
-                  backgroundColor: eink ? Colors.white38 : Colors.white24,
+                  color: eink ? Colors.black : sun,
+                  backgroundColor: eink ? Colors.black12 : Colors.white24,
                 ),
               ],
             ],
@@ -125,8 +131,8 @@ class FeaturedReadingCard extends StatelessWidget {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: eink ? Colors.white : cream,
-                foregroundColor: eink ? Colors.black : ink,
+                backgroundColor: eink ? Colors.black : cream,
+                foregroundColor: eink ? Colors.white : ink,
               ),
               onPressed: current == null ? onLibrary : onRead,
               icon: Icon(
