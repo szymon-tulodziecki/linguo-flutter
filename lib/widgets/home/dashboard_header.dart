@@ -17,11 +17,15 @@ class DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      if (isTabletSurface(context) && MediaQuery.sizeOf(context).width >= 900)
-        const Expanded(
+      if (MediaQuery.sizeOf(context).shortestSide >= 600 &&
+          MediaQuery.sizeOf(context).width >= 900)
+        Expanded(
           child: Text(
             'Your personal library',
-            style: TextStyle(color: slate, fontSize: 14),
+            style: TextStyle(
+              color: slate,
+              fontSize: tabletTextSize(context, 14, maxGrowth: .14),
+            ),
           ),
         )
       else ...[

@@ -9,6 +9,7 @@ import 'package:linguo/app/app_shell.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/library_book.dart';
 import 'package:linguo/theme/app_theme.dart';
+import 'package:linguo/widgets/home/activity_calendar.dart';
 import 'package:linguo/widgets/home/tablet_dashboard.dart';
 import 'package:linguo/widgets/library/shelf_book_card.dart';
 import 'package:linguo/widgets/sets/tablet_collection_card.dart';
@@ -33,6 +34,7 @@ final books = [
       directory: '/tmp',
       chapterCount: 20,
       lastChapter: i * 2,
+      lastOpenedAt: i == 0 ? DateTime(2026, 11, 20) : null,
     ),
 ];
 final words = [
@@ -45,6 +47,7 @@ final words = [
       bookTitle: books[i % 4].title,
       addedAt: DateTime(2026),
       due: DateTime(2026),
+      lastReview: i == 0 ? DateTime(2026, 11, 20) : null,
     ),
 ];
 
@@ -94,9 +97,32 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.byType(TabletDashboard), findsOneWidget);
+          expect(
+            find.image(
+              const AssetImage('assets/illustrations/home-reading-nook.png'),
+            ),
+            findsOneWidget,
+          );
           if (scale == 1) {
             expect(find.text('Resume').hitTestable(), findsOneWidget);
           }
+          final homeScroll = find.descendant(
+            of: find.byType(TabletDashboard),
+            matching: find.byType(Scrollable),
+          );
+          await tester.scrollUntilVisible(
+            find.byType(ActivityCalendar),
+            300,
+            scrollable: homeScroll,
+          );
+          expect(find.text('November 2026'), findsOneWidget);
+          await tester.scrollUntilVisible(
+            find.text('From the page to memory'),
+            300,
+            scrollable: homeScroll,
+          );
+          expect(find.text('From the page to memory'), findsOneWidget);
+          expect(find.text('Learn your way'), findsNothing);
           for (final tab in ['Home', 'Library', 'Learning', 'Sets']) {
             if (tab != 'Home') await tester.tap(find.text(tab).last);
             await tester.pumpAndSettle();
