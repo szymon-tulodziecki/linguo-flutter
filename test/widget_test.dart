@@ -60,7 +60,10 @@ void main() {
 
     await tester.tap(find.text('Sets').last);
     await tester.pumpAndSettle();
-    expect(find.text('No sets yet'), findsOneWidget);
+    expect(
+      find.text('Your first collection starts with a book.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an empty shelf asks for a book instead of showing nothing', (
@@ -76,7 +79,12 @@ void main() {
     await tester.pumpWidget(shell(tab: 3));
     await tester.pumpAndSettle();
 
-    expect(find.text('No sets yet'), findsOneWidget);
+    expect(
+      find.text('Your first collection starts with a book.'),
+      findsOneWidget,
+    );
+    expect(find.text('Open library'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('flashcards flip without asking for a grade', (tester) async {

@@ -40,16 +40,14 @@ void main() {
 
       final artwork = tester
           .widgetList<Image>(find.byType(Image))
-          .firstWhere((image) => nameOf(image).contains('reading-world'));
+          .firstWhere((image) => nameOf(image).contains('home-reading-nook'));
       expect(
         nameOf(artwork),
-        'assets/illustrations/reading-world${eink ? '-eink' : ''}.png',
+        'assets/illustrations/home-reading-nook${eink ? '-eink' : ''}.png',
       );
       await tester.runAsync(
-        () => precacheImage(
-          artwork.image,
-          tester.element(find.byType(AppShell)),
-        ),
+        () =>
+            precacheImage(artwork.image, tester.element(find.byType(AppShell))),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));

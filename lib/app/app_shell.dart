@@ -51,6 +51,7 @@ class _AppShellState extends State<AppShell> {
         DashboardTab(
           onGoToTab: _goTo,
           loadBooks: widget.loadBooks,
+          loadWords: widget.loadWords,
           onSignOut: widget.onSignOut,
         ),
         LibraryScreen(loadBooks: widget.loadBooks),

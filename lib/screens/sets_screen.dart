@@ -9,6 +9,9 @@ import '../services/library_service.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
+import '../theme/surface_layout.dart';
+import '../widgets/sets/collection_welcome.dart';
+import 'library_screen.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../widgets/language_picker.dart';
 import '../widgets/section_banner.dart';
@@ -73,6 +76,8 @@ class _SetsScreenState extends State<SetsScreen> {
       body: _words == null
           ? const Center(child: CircularProgressIndicator())
           : AdaptivePagedBody(
+              gridTileWidth: 295,
+              gridTileHeight: 260,
               onRefresh: _reload,
               padding: const EdgeInsets.all(20),
               itemExtent: isEink(context) ? 122 : 136,
@@ -83,35 +88,49 @@ class _SetsScreenState extends State<SetsScreen> {
                   subtitle: 'Open a collection to study, resize or duplicate its sets.',
                 ),
                 const SizedBox(height: 12),
-                TextField(
-                  onChanged: (value) => setState(() => _query = value),
-                  decoration: const InputDecoration(
-                    hintText: 'Find a book',
-                    prefixIcon: Icon(Icons.search),
+                if (_words!.isNotEmpty || !isTabletSurface(context)) ...[
+                  TextField(
+                    onChanged: (value) => setState(() => _query = value),
+                    decoration: const InputDecoration(
+                      hintText: 'Find a book',
+                      prefixIcon: Icon(Icons.search),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                DropdownButton<SetSort>(
-                  value: _sort,
-                  isExpanded: true,
-                  items: const [
-                    DropdownMenuItem(
-                      value: SetSort.recent,
-                      child: Text('Recently added'),
+                  const SizedBox(height: 12),
+                  DropdownButton<SetSort>(
+                    value: _sort,
+                    isExpanded: true,
+                    items: const [
+                      DropdownMenuItem(
+                        value: SetSort.recent,
+                        child: Text('Recently added'),
+                      ),
+                      DropdownMenuItem(
+                        value: SetSort.title,
+                        child: Text('Book title · A–Z'),
+                      ),
+                      DropdownMenuItem(
+                        value: SetSort.due,
+                        child: Text('Most words due'),
+                      ),
+                    ],
+                    onChanged: (value) => setState(() => _sort = value!),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (_words!.isEmpty && isTabletSurface(context))
+                  CollectionWelcome(
+                    title: 'Your first collection starts with a book.',
+                    onOpenLibrary: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            LibraryScreen(loadBooks: widget.loadBooks),
+                      ),
                     ),
-                    DropdownMenuItem(
-                      value: SetSort.title,
-                      child: Text('Book title · A–Z'),
-                    ),
-                    DropdownMenuItem(
-                      value: SetSort.due,
-                      child: Text('Most words due'),
-                    ),
-                  ],
-                  onChanged: (value) => setState(() => _sort = value!),
-                ),
-                const SizedBox(height: 16),
-                if (collections.isEmpty)
+                  ),
+                if (collections.isEmpty &&
+                    !(_words!.isEmpty && isTabletSurface(context)))
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Column(

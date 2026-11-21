@@ -8,6 +8,7 @@ import '../utils/word_text.dart';
 import 'language_settings.dart';
 import 'translation_service.dart';
 import 'word_service.dart';
+import 'reader_highlight.dart';
 
 class WordCapture extends ChangeNotifier {
   WordCapture({
@@ -15,11 +16,13 @@ class WordCapture extends ChangeNotifier {
     required this.onMessage,
     this.saveWord,
     this.removeWord,
+    this.loadWords,
   });
   final LibraryBook book;
   final ValueChanged<String> onMessage;
   final Future<void> Function(CapturedWord)? saveWord;
   final Future<void> Function(CapturedWord)? removeWord;
+  final Future<List<CapturedWord>> Function()? loadWords;
   final marked = <String>{};
   final _saved = <String>{};
   final _pending = <String>{};
@@ -28,10 +31,16 @@ class WordCapture extends ChangeNotifier {
   bool _disposed = false;
   String? _warnedLanguagePair;
 
-  Future<void> load() async {
-    if (saveWord != null) return;
-    final words = await WordService.load();
+  Future<void> load({List<String> chapters = const []}) async {
+    if (saveWord != null && loadWords == null) return;
+    final words = await (loadWords ?? WordService.load)();
+    if (_disposed) return;
     _saved.addAll(words.map((w) => w.identity));
+    for (final word in words.where((w) => w.bookId == book.id)) {
+      final occurrence = ReaderHighlight.resolve(word, chapters);
+      if (occurrence != null) marked.add(occurrence);
+    }
+    notifyListeners();
   }
 
   void _message(String message) {
@@ -103,6 +112,7 @@ class WordCapture extends ChangeNotifier {
       due: now,
       bookId: book.id,
       bookTitle: book.title,
+      readerOccurrence: occurrence,
       sourceLanguage: source,
       targetLanguage: target,
     );

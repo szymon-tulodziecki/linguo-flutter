@@ -75,8 +75,7 @@ class StartCard extends StatelessWidget {
             padding: EdgeInsets.all(roomy(context, 14.0, 24.0)),
             child: copy,
           );
-          if (constraints.maxWidth < 320 ||
-              !(eink || isCompact(context))) {
+          if (constraints.maxWidth < 320 || !(eink || isCompact(context))) {
             return padded;
           }
           return IntrinsicHeight(
@@ -89,7 +88,7 @@ class StartCard extends StatelessWidget {
                   child: Image.asset(
                     appArtwork(
                       context,
-                      'assets/illustrations/reading-world.png',
+                      'assets/illustrations/home-reading-nook.png',
                     ),
                     fit: BoxFit.cover,
                     excludeFromSemantics: true,

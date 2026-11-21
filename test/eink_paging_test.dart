@@ -7,7 +7,9 @@ import 'package:linguo/data/library_book.dart';
 import 'package:linguo/screens/collection_screen.dart';
 import 'package:linguo/screens/dictionary_tab.dart';
 import 'package:linguo/theme/app_theme.dart';
-import 'package:linguo/widgets/home/eink_dashboard.dart';
+import 'package:linguo/widgets/home/activity_calendar.dart';
+import 'package:linguo/widgets/home/featured_reading_card.dart';
+import 'package:linguo/widgets/home/tablet_dashboard.dart';
 import 'package:linguo/widgets/library/library_book_card.dart';
 import 'package:linguo/widgets/paged_items.dart';
 import 'package:linguo/widgets/sets/collection_tile.dart';
@@ -86,57 +88,78 @@ void main() {
     }
   }
 
-  testWidgets('sets inside a book and their word lists use whole pages on Onyx', (tester) async {
-    await shell(tester);
-    final vocabulary = List.generate(45, (i) => CapturedWord(
-      word: 'word$i', sentence: '', translation: 'słowo$i',
-      bookId: 'one', bookTitle: 'One book',
-      addedAt: DateTime(2026), due: DateTime(2026),
-    ));
-    Widget app(Widget child) => MaterialApp(
-      theme: buildAppTheme(eink: true, compact: true),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(.85)),
-        child: child!,
-      ),
-      home: child,
-    );
-    await tester.pumpWidget(app(CollectionScreen(
-      id: 'one|en|pl', title: 'One book', loadWords: () async => vocabulary,
-    )));
-    await tester.pumpAndSettle();
-    expect(find.text('Set 1'), findsOneWidget);
-    expect(find.text('Learn this set').hitTestable(), findsOneWidget);
-    noVerticalScrolling(tester, 'Collection');
-    await tester.tap(find.byTooltip('Next page'));
-    await tester.pumpAndSettle();
-    expect(find.text('Set 2'), findsOneWidget);
-    await tester.tap(find.text('Words in this set'));
-    await tester.pumpAndSettle();
-    final dialog = find.byType(AlertDialog);
-    expect(dialog, findsOneWidget);
-    expect(find.descendant(of: dialog, matching: find.byTooltip('Next page')), findsOneWidget);
-    noVerticalScrolling(tester, 'Words in set');
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(app(DictionaryTab(loadWords: () async => vocabulary)));
-    await tester.pumpAndSettle();
-    noVerticalScrolling(tester, 'Dictionary');
-    expect(find.byTooltip('Next page').hitTestable(), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'sets inside a book and their word lists use whole pages on Onyx',
+    (tester) async {
+      await shell(tester);
+      final vocabulary = List.generate(
+        45,
+        (i) => CapturedWord(
+          word: 'word$i',
+          sentence: '',
+          translation: 'słowo$i',
+          bookId: 'one',
+          bookTitle: 'One book',
+          addedAt: DateTime(2026),
+          due: DateTime(2026),
+        ),
+      );
+      Widget app(Widget child) => MaterialApp(
+        theme: buildAppTheme(eink: true, compact: true),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(.85)),
+          child: child!,
+        ),
+        home: child,
+      );
+      await tester.pumpWidget(
+        app(
+          CollectionScreen(
+            id: 'one|en|pl',
+            title: 'One book',
+            loadWords: () async => vocabulary,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Set 1'), findsOneWidget);
+      expect(find.text('Learn this set').hitTestable(), findsOneWidget);
+      noVerticalScrolling(tester, 'Collection');
+      await tester.tap(find.byTooltip('Next page'));
+      await tester.pumpAndSettle();
+      expect(find.text('Set 2'), findsOneWidget);
+      await tester.tap(find.text('Words in this set'));
+      await tester.pumpAndSettle();
+      final dialog = find.byType(AlertDialog);
+      expect(dialog, findsOneWidget);
+      expect(
+        find.descendant(of: dialog, matching: find.byTooltip('Next page')),
+        findsOneWidget,
+      );
+      noVerticalScrolling(tester, 'Words in set');
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        app(DictionaryTab(loadWords: () async => vocabulary)),
+      );
+      await tester.pumpAndSettle();
+      noVerticalScrolling(tester, 'Dictionary');
+      expect(find.byTooltip('Next page').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   for (final scale in [.85, 1.3]) {
     testWidgets('Onyx home and whole-row pages fit at text scale $scale', (
       tester,
     ) async {
       await shell(tester, scale: scale);
-      expect(find.byType(EinkDashboard), findsOneWidget);
-      expect(find.text('Resume').hitTestable(), findsOneWidget);
-      noVerticalScrolling(tester);
+      expect(find.byType(TabletDashboard), findsOneWidget);
+      expect(find.text('A quiet place\nfor another world.'), findsOneWidget);
       final homeImages = tester.widgetList<Image>(
         find.descendant(
-          of: find.byType(EinkDashboard),
+          of: find.byType(TabletDashboard),
           matching: find.byType(Image),
         ),
       );
@@ -144,6 +167,24 @@ void main() {
       for (final image in homeImages) {
         expect(image.fit, isNot(BoxFit.fill));
       }
+      final homeScroll = find.descendant(
+        of: find.byType(TabletDashboard),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.byType(ActivityCalendar),
+        300,
+        scrollable: homeScroll,
+      );
+      expect(find.text('November 2026'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('From the page to memory'),
+        300,
+        scrollable: homeScroll,
+      );
+      expect(find.text('word_'), findsOneWidget);
+      expect(find.text('Flashcards'), findsOneWidget);
+      expect(find.text('Your collections'), findsOneWidget);
 
       for (final tab in ['Library', 'Learning', 'Sets']) {
         await tester.tap(find.text(tab).last);
@@ -195,9 +236,26 @@ void main() {
     tester,
   ) async {
     await shell(tester, count: 0);
-    expect(find.text('Your next chapter'), findsOneWidget);
+    expect(find.text('Bring your first\nbook to the shelf.'), findsOneWidget);
+    final homeScroll = find.descendant(
+      of: find.byType(TabletDashboard),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Add EPUB'),
+      250,
+      scrollable: homeScroll,
+    );
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Add EPUB')),
+      alignment: .5,
+      duration: Duration.zero,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Add EPUB').hitTestable(), findsOneWidget);
-    noVerticalScrolling(tester);
+    final startCard = tester.getRect(find.byType(FeaturedReadingCard));
+    final calendar = tester.getRect(find.byType(ActivityCalendar));
+    expect(calendar.top - startCard.bottom, lessThan(32));
     await tester.tap(find.text('Learning').last);
     await tester.pumpAndSettle();
     final button = find.widgetWithText(FilledButton, 'Open library');
@@ -206,7 +264,6 @@ void main() {
     noVerticalScrolling(tester);
     expect(tester.takeException(), isNull);
   });
-
 
   testWidgets('filtering a later page resets to the first matching book', (
     tester,

@@ -36,6 +36,7 @@ Widget reader(List<CapturedWord> saved, {bool eink = false}) => MaterialApp(
   home: ReaderScreen(
     book: book,
     loadChapters: (_) async => chapters,
+    loadWords: () async => saved,
     saveWord: (w) async => saved.add(w),
     removeWord: (w) async =>
         saved.removeWhere((entry) => entry.identity == w.identity),
@@ -55,6 +56,57 @@ Future<void> tapWord(WidgetTester tester, {bool last = false}) async {
 }
 
 void main() {
+  testWidgets(
+    'saved marks survive reopening and reflow without marking repeats',
+    (tester) async {
+      final saved = <CapturedWord>[];
+      await tester.pumpWidget(reader(saved));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Catch words'));
+      await tester.pumpAndSettle();
+      await tapWord(tester);
+      expect(saved.single.readerOccurrence, isNotNull);
+      List<TextSpan> marked() {
+        final spans = <TextSpan>[];
+        void visit(InlineSpan span) {
+          if (span is TextSpan) {
+            if (span.text == 'skiff' && span.style?.backgroundColor != null) {
+              spans.add(span);
+            }
+            for (final child in span.children ?? <InlineSpan>[]) {
+              visit(child);
+            }
+          }
+        }
+
+        for (final text in tester.widgetList<RichText>(
+          find.descendant(
+            of: find.byType(PageView),
+            matching: find.byType(RichText),
+          ),
+        )) {
+          visit(text.text);
+        }
+        return spans;
+      }
+
+      expect(marked(), hasLength(1));
+      await tester.pumpWidget(const SizedBox());
+      tester.view.physicalSize = const Size(600, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(reader(saved, eink: true));
+      await tester.pumpAndSettle();
+      expect(marked(), hasLength(1));
+      expect(saved, hasLength(1));
+      saved.clear();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(reader(saved));
+      await tester.pumpAndSettle();
+      expect(marked(), isEmpty);
+    },
+  );
   testWidgets('triple-tap toggles a new word; options undo the last save', (
     tester,
   ) async {
