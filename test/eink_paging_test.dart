@@ -157,6 +157,16 @@ void main() {
       await shell(tester, scale: scale);
       expect(find.byType(TabletDashboard), findsOneWidget);
       expect(find.text('A quiet place\nfor another world.'), findsOneWidget);
+      final homeImages = tester.widgetList<Image>(
+        find.descendant(
+          of: find.byType(TabletDashboard),
+          matching: find.byType(Image),
+        ),
+      );
+      expect(homeImages, isNotEmpty);
+      for (final image in homeImages) {
+        expect(image.fit, isNot(BoxFit.fill));
+      }
       final homeScroll = find.descendant(
         of: find.byType(TabletDashboard),
         matching: find.byType(Scrollable),
@@ -175,16 +185,6 @@ void main() {
       expect(find.text('word_'), findsOneWidget);
       expect(find.text('Flashcards'), findsOneWidget);
       expect(find.text('Your collections'), findsOneWidget);
-      final homeImages = tester.widgetList<Image>(
-        find.descendant(
-          of: find.byType(TabletDashboard),
-          matching: find.byType(Image),
-        ),
-      );
-      expect(homeImages, isNotEmpty);
-      for (final image in homeImages) {
-        expect(image.fit, isNot(BoxFit.fill));
-      }
 
       for (final tab in ['Library', 'Learning', 'Sets']) {
         await tester.tap(find.text(tab).last);
@@ -246,7 +246,11 @@ void main() {
       250,
       scrollable: homeScroll,
     );
-    await tester.drag(homeScroll, const Offset(0, -100));
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Add EPUB')),
+      alignment: .5,
+      duration: Duration.zero,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Add EPUB').hitTestable(), findsOneWidget);
     final startCard = tester.getRect(find.byType(FeaturedReadingCard));
