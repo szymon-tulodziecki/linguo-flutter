@@ -93,6 +93,8 @@ class TabletDashboard extends StatelessWidget {
         const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) {
+            final enlargedText =
+                MediaQuery.textScalerOf(context).scale(14) > 16;
             final cards = [
               _PracticeLink(
                 kind: _PracticeKind.typing,
@@ -127,21 +129,23 @@ class TabletDashboard extends StatelessWidget {
                 ],
               );
             }
+            final actionHeight = enlargedText ? 280.0 : 210.0;
+            final secondaryHeight = (actionHeight - 12) / 2;
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   flex: 6,
-                  child: SizedBox(height: 210, child: cards[0]),
+                  child: SizedBox(height: actionHeight, child: cards[0]),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   flex: 5,
                   child: Column(
                     children: [
-                      SizedBox(height: 99, child: cards[1]),
+                      SizedBox(height: secondaryHeight, child: cards[1]),
                       const SizedBox(height: 12),
-                      SizedBox(height: 99, child: cards[2]),
+                      SizedBox(height: secondaryHeight, child: cards[2]),
                     ],
                   ),
                 ),
@@ -290,10 +294,14 @@ class _PracticeLink extends StatelessWidget {
               SizedBox(
                 width: featured ? 88 : 60,
                 child: Center(
-                  child: _ActionArtwork(
-                    kind: kind,
-                    color: actionColor,
-                    large: featured,
+                  child: MediaQuery(
+                    data: MediaQuery.of(context)
+                        .copyWith(textScaler: TextScaler.noScaling),
+                    child: _ActionArtwork(
+                      kind: kind,
+                      color: actionColor,
+                      large: featured,
+                    ),
                   ),
                 ),
               ),
@@ -305,6 +313,8 @@ class _PracticeLink extends StatelessWidget {
                   children: [
                     Text(
                       title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: featured ? bookFont : null,
                         fontSize: tabletTextSize(context, featured ? 22 : 15),

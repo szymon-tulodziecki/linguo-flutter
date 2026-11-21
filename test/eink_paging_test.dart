@@ -157,11 +157,16 @@ void main() {
       await shell(tester, scale: scale);
       expect(find.byType(TabletDashboard), findsOneWidget);
       expect(find.text('A quiet place\nfor another world.'), findsOneWidget);
-      expect(find.text('November 2026'), findsOneWidget);
       final homeScroll = find.descendant(
         of: find.byType(TabletDashboard),
         matching: find.byType(Scrollable),
       );
+      await tester.scrollUntilVisible(
+        find.byType(ActivityCalendar),
+        300,
+        scrollable: homeScroll,
+      );
+      expect(find.text('November 2026'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('From the page to memory'),
         300,
@@ -241,6 +246,8 @@ void main() {
       250,
       scrollable: homeScroll,
     );
+    await tester.drag(homeScroll, const Offset(0, -100));
+    await tester.pumpAndSettle();
     expect(find.text('Add EPUB').hitTestable(), findsOneWidget);
     final startCard = tester.getRect(find.byType(FeaturedReadingCard));
     final calendar = tester.getRect(find.byType(ActivityCalendar));
