@@ -1,60 +1,80 @@
-# linguo
+<p align="center">
+  <img src="assets/logo/philosopher-mark.svg" width="132" alt="Linguo logo">
+</p>
 
-Linguo — ebook reader z przechwytywaniem słów, tłumaczeniem w kontekście i nauką przez fiszki (spaced repetition)
+<h1 align="center">Linguo</h1>
 
-## Automated checks
+<p align="center">
+  Read EPUBs. Capture words in context. Remember them.
+</p>
 
-[Flutter CI](.github/workflows/flutter-ci.yml) runs `flutter analyze` and the full
-test suite on every push and pull request. It can also be started manually from
-the Actions tab once the workflow is on the default branch.
+<p align="center">
+  <a href="https://github.com/szymon-tulodziecki/linguo-flutter/actions/workflows/flutter-ci.yml">
+    <img src="https://github.com/szymon-tulodziecki/linguo-flutter/actions/workflows/flutter-ci.yml/badge.svg" alt="Flutter CI">
+  </a>
+</p>
 
-CI uses Flutter **3.47.2** (Dart 3.13.2), installs dependencies from
-`pubspec.lock`, and creates `.env` from the blank `.env.example`. No Supabase
-keys or repository secrets are needed; tests do not connect to Supabase.
-Keep the Flutter version in the workflow in sync with SDK upgrades.
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=flutter,dart,supabase,azure,githubactions" height="44" alt="Flutter, Dart, Supabase, Azure and GitHub Actions">
+</p>
 
-To run the same checks locally, ensure a local `.env` exists (copy
-`.env.example` only if you do not already have one), then run:
+## What it does
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="assets/icons/icons8-read-pulsar-gradient/icons8-read-48.svg" width="32" alt="">
+      <br><strong>Focused reading</strong><br>
+      Import EPUB books and read in a layout designed for long sessions.
+    </td>
+    <td width="50%">
+      <img src="assets/icons/icons8-translator-pulsar-gradient/icons8-translator-48.svg" width="32" alt="">
+      <br><strong>Words in context</strong><br>
+      Capture a word together with its sentence and translation.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="assets/icons/icons8-tarot-cards-pulsar-gradient/icons8-tarot-cards-48.svg" width="32" alt="">
+      <br><strong>Built-in practice</strong><br>
+      Review with typing, flashcards or a quick quiz.
+    </td>
+    <td width="50%">
+      <img src="assets/icons/icons8-dashboard-pulsar-gradient/icons8-dashboard-48.svg" width="32" alt="">
+      <br><strong>Tablet and e-ink ready</strong><br>
+      Responsive colour and native black-and-white interfaces.
+    </td>
+  </tr>
+</table>
+
+## Run locally
 
 ```sh
+cp .env.example .env
 flutter pub get --enforce-lockfile
-flutter analyze --no-pub
-flutter test --no-pub --reporter expanded
+flutter run
 ```
 
-The status check is named **Analyze and test**. Making it mandatory before a
-merge is a separate repository ruleset/branch-protection setting; the workflow
-does not change repository protection rules.
+Add the Supabase publishable key to `.env` to enable Microsoft sign-in. The
+reader can also be opened in guest mode.
 
 ## Microsoft sign-in
 
-Linguo uses Microsoft Entra ID through Supabase Auth. Copy `.env.example` to
-`.env` and add the project's Supabase publishable key. The Azure provider must
-be enabled in Supabase and its redirect allow list must contain:
+Authentication uses Microsoft Entra ID through Supabase Auth.
 
-```text
-com.linguo.linguo://login-callback/
+| Configuration | Value |
+| --- | --- |
+| Mobile redirect URL | `com.linguo.linguo://login-callback/` |
+| Azure redirect URL | `https://zznzohagdugedmwekpcy.supabase.co/auth/v1/callback` |
+
+Keep the Azure client secret in Supabase. Never add it to `.env` or the
+repository.
+
+## Checks
+
+```sh
+flutter analyze --no-pub
+flutter test --no-pub
 ```
 
-The Azure application itself redirects to Supabase:
-
-```text
-https://zznzohagdugedmwekpcy.supabase.co/auth/v1/callback
-```
-
-Azure's client secret belongs in the Supabase provider configuration. Never add
-it to this repository or to the Flutter `.env` file.
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+CI runs both commands for every push and pull request.
