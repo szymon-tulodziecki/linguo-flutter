@@ -60,40 +60,13 @@ class ProfileSettingsScreen extends StatelessWidget {
                   children: [
                     const _SettingsMasthead(),
                     const SizedBox(height: 20),
-                    if (wide)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              children: [
-                                reading,
-                                const SizedBox(height: 16),
-                                practice,
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                cards,
-                                const SizedBox(height: 16),
-                                language,
-                              ],
-                            ),
-                          ),
-                        ],
-                      )
-                    else ...[
-                      reading,
-                      const SizedBox(height: 14),
-                      practice,
-                      const SizedBox(height: 14),
-                      cards,
-                      const SizedBox(height: 14),
-                      language,
-                    ],
+                    _SettingsCluster(
+                      wide: wide,
+                      reading: reading,
+                      practice: practice,
+                      cards: cards,
+                      language: language,
+                    ),
                   ],
                 ),
               ),
@@ -102,6 +75,59 @@ class ProfileSettingsScreen extends StatelessWidget {
         },
       ),
     ),
+  );
+}
+
+class _SettingsCluster extends StatelessWidget {
+  const _SettingsCluster({
+    required this.wide,
+    required this.reading,
+    required this.practice,
+    required this.cards,
+    required this.language,
+  });
+
+  final bool wide;
+  final Widget reading;
+  final Widget practice;
+  final Widget cards;
+  final Widget language;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    key: const Key('settings-cluster'),
+    color: isEink(context) ? Colors.white : glassFill,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(color: isEink(context) ? Colors.black : rule),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: wide
+        ? Table(
+            border: TableBorder(
+              horizontalInside: BorderSide(
+                color: isEink(context) ? Colors.black : rule,
+              ),
+              verticalInside: BorderSide(
+                color: isEink(context) ? Colors.black : rule,
+              ),
+            ),
+            children: [
+              TableRow(children: [reading, cards]),
+              TableRow(children: [practice, language]),
+            ],
+          )
+        : Column(
+            children: [
+              reading,
+              const Divider(),
+              practice,
+              const Divider(),
+              cards,
+              const Divider(),
+              language,
+            ],
+          ),
   );
 }
 
@@ -158,14 +184,10 @@ class _SettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: isEink(context) ? Colors.white : glassFill,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
-      side: BorderSide(color: isEink(context) ? Colors.black : rule),
-    ),
-    clipBehavior: Clip.antiAlias,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(

@@ -7,6 +7,7 @@ import 'package:linguo/screens/collection_screen.dart';
 import 'package:linguo/screens/profile_settings_screen.dart';
 import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/theme/app_theme.dart';
+import 'package:linguo/widgets/home/dashboard_header.dart';
 import 'package:linguo/widgets/sets/batch_card.dart';
 
 void main() {
@@ -29,6 +30,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Make Linguo yours.'), findsOneWidget);
       expect(find.text('Display'), findsOneWidget);
+      expect(find.byKey(const Key('settings-cluster')), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Translation languages'),
         200,
@@ -39,6 +41,33 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('account menu matches the dashboard and exposes both actions', (
+    tester,
+  ) async {
+    var settings = false;
+    var logout = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: DashboardHeader(
+            onSettings: () => settings = true,
+            onLogout: () => logout = true,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('ACCOUNT'), findsOneWidget);
+    expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.logout_rounded), findsOneWidget);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(settings, isTrue);
+    expect(logout, isFalse);
+  });
 
   testWidgets('collection reacts to persisted size and copied-set membership', (
     tester,
