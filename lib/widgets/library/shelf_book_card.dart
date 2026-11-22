@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/eink_theme.dart';
 import 'book_cover.dart';
 
 class ShelfBookCard extends StatelessWidget {
@@ -16,8 +17,11 @@ class ShelfBookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: glassFill,
-    borderRadius: BorderRadius.circular(16),
+    color: isEink(context) ? Colors.white : glassFill,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: BorderSide(color: isEink(context) ? Colors.black : rule),
+    ),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onOpen,
@@ -30,7 +34,9 @@ class ShelfBookCard extends StatelessWidget {
               Container(
                 height: 192,
                 alignment: Alignment.center,
-                color: coverColour(book.title).withValues(alpha: .09),
+                color: isEink(context)
+                    ? Colors.white
+                    : coverColour(book.title).withValues(alpha: .09),
                 child: BookCover(book: book, width: 108, height: 156),
               ),
               Positioned(
