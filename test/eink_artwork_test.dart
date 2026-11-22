@@ -21,7 +21,6 @@ String assetName(Image image) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final name in [
-    'reading-world',
     'library-philosopher',
     'card-botanical',
     'card-celestial',

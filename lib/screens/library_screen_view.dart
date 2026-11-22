@@ -364,8 +364,6 @@ class _EmptyShelf extends StatelessWidget {
       padding: EdgeInsets.all(isEink(context) ? 10 : 18),
       child: Row(
         children: [
-          const _ShelfMark(),
-          const SizedBox(width: 12),
           const Expanded(child: Text('EPUB files stay on this device.')),
           const SizedBox(width: 12),
           FilledButton(
@@ -376,63 +374,4 @@ class _EmptyShelf extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _ShelfMark extends StatelessWidget {
-  const _ShelfMark();
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Bookshelf',
-    child: Container(
-      key: const Key('empty-shelf-mark'),
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: isEink(context) ? Colors.white : const Color(0xFFE7EDE4),
-        borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: isEink(context) ? Colors.black : rule),
-      ),
-      child: CustomPaint(painter: _ShelfMarkPainter(isEink(context))),
-    ),
-  );
-}
-
-class _ShelfMarkPainter extends CustomPainter {
-  const _ShelfMarkPainter(this.paper);
-
-  final bool paper;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final outline = Paint()
-      ..color = Colors.black
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.7;
-    final shelf = Paint()
-      ..color = paper ? Colors.black : coral
-      ..strokeWidth = 2.4
-      ..strokeCap = StrokeCap.round;
-    final books = [
-      (const Rect.fromLTWH(9, 13, 7, 19), coral),
-      (const Rect.fromLTWH(17.5, 9, 8, 23), teal),
-      (const Rect.fromLTWH(27, 15, 7, 17), sun),
-    ];
-    for (final (rect, colour) in books) {
-      final shape = RRect.fromRectAndRadius(rect, const Radius.circular(1.5));
-      canvas.drawRRect(shape, Paint()..color = paper ? Colors.white : colour);
-      canvas.drawRRect(shape, outline);
-      canvas.drawLine(
-        Offset(rect.left + 1.5, rect.top + 4),
-        Offset(rect.right - 1.5, rect.top + 4),
-        outline,
-      );
-    }
-    canvas.drawLine(const Offset(7, 34), const Offset(37, 34), shelf);
-    canvas.drawLine(const Offset(10, 37), const Offset(34, 37), shelf);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ShelfMarkPainter oldDelegate) =>
-      oldDelegate.paper != paper;
 }

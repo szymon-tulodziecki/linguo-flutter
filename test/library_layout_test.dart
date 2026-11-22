@@ -69,7 +69,7 @@ void main() {
     expect(find.text('Add your first EPUB.'), findsOneWidget);
     expect(find.text('Add EPUB'), findsOneWidget);
     expect(find.text('EPUB files stay on this device.'), findsOneWidget);
-    expect(find.byKey(const Key('empty-shelf-mark')), findsOneWidget);
+    expect(find.byKey(const Key('empty-shelf-mark')), findsNothing);
     expect(find.byIcon(Icons.menu_book_rounded), findsNothing);
     expect(tester.takeException(), isNull);
   });
