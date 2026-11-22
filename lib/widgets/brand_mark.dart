@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/eink_theme.dart';
 
@@ -9,34 +10,26 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mark = Image.asset(
-      'assets/logo/philosopher-mark.png',
+    final eink = isEink(context);
+    final mark = SvgPicture.asset(
+      'assets/logo/philosopher-mark.svg',
       width: size,
       height: size,
       fit: BoxFit.contain,
-      cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
-      excludeFromSemantics: true,
+      colorFilter: eink
+          ? const ColorFilter.mode(Colors.black, BlendMode.srcIn)
+          : null,
     );
     return Semantics(
       label: 'Linguo',
       image: true,
-      child: isEink(context)
-          ? ClipRRect(
-              borderRadius: BorderRadius.circular(size * .18),
-              child: ColorFiltered(
-                colorFilter: const ColorFilter.matrix([
-                  .638, 2.146, .217, 0, -450, //
-                  .638, 2.146, .217, 0, -450, //
-                  .638, 2.146, .217, 0, -450, //
-                  0, 0, 0, 1, 0, //
-                ]),
-                child: mark,
-              ),
-            )
-          : ClipRRect(
-              borderRadius: BorderRadius.circular(size * .18),
-              child: mark,
-            ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * .18),
+        child: ColoredBox(
+          color: eink ? Colors.white : const Color(0xFFF7F5EF),
+          child: mark,
+        ),
+      ),
     );
   }
 }
