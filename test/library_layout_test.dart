@@ -67,7 +67,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Add your first EPUB.'), findsOneWidget);
-    expect(find.text('Add EPUB'), findsWidgets);
+    expect(find.text('Add EPUB'), findsOneWidget);
     expect(find.text('EPUB files stay on this device.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

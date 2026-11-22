@@ -45,7 +45,7 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
       appBar: AppBar(
         title: const Text('Library'),
         actions: [
-          if (tablet)
+          if (tablet && (books?.isNotEmpty ?? false))
             Padding(
               padding: const EdgeInsets.only(right: 20),
               child: FilledButton.icon(
@@ -54,7 +54,7 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
                 label: Text(widget.importing ? 'Loading…' : 'Add EPUB'),
               ),
             ),
-          if (isEink(context))
+          if (isEink(context) && (books?.isNotEmpty ?? false))
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: TextButton.icon(
@@ -74,7 +74,8 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
             ),
         ],
       ),
-      floatingActionButton: isEink(context) || tablet
+      floatingActionButton:
+          isEink(context) || tablet || !(books?.isNotEmpty ?? false)
           ? null
           : FloatingActionButton.extended(
               onPressed: widget.importing ? null : widget.onImport,
