@@ -238,13 +238,11 @@ class PracticeCard extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.label,
     required this.onTap,
   });
   final IconData icon;
   final String title;
-  final String subtitle;
   final String label;
   final VoidCallback onTap;
   @override
@@ -260,15 +258,6 @@ class PracticeCard extends StatelessWidget {
           style: TextStyle(
             fontSize: roomy(context, 17.0, 21.0),
             fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          subtitle,
-          style: TextStyle(
-            fontSize: roomy(context, 13.0, 15.0),
-            color: slate,
-            height: 1.5,
           ),
         ),
         const SizedBox(height: 22),

@@ -105,11 +105,6 @@ class _FlashcardsView extends StatelessWidget {
                       'Build your first set',
                       style: TextStyle(fontFamily: bookFont, fontSize: 25),
                     ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Open a book and save a word. Each book becomes a collection; choose the size of its sets inside.',
-                      style: TextStyle(color: slate, height: 1.5),
-                    ),
                     const SizedBox(height: 20),
                     Align(
                       alignment: Alignment.centerLeft,

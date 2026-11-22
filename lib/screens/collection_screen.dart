@@ -137,9 +137,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   )
                 else
                   SectionBanner(
-                    title: 'One book. Your own collection.',
+                    title: 'Your collection',
                     subtitle:
-                        '${_collection?.words.length ?? 0} words, organised into sets of ${options.size}.',
+                        '${_collection?.words.length ?? 0} words · sets of ${options.size}',
                   ),
                 CollectionSettings(id: widget.id, preferences: _preferences),
                 SizedBox(height: isEink(context) ? 8 : 24),

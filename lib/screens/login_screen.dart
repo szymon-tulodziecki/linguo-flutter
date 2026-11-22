@@ -74,16 +74,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: isEink(context) ? Colors.black : coral,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Catch unfamiliar words as you read.\nThey come back until they stick.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      height: 1.5,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
                   const SizedBox(height: 36),
                   if (_error != null) ...[
                     Text(
@@ -106,7 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Microsoft verifies your identity. Your password is never shared with Linguo.',
+                    'Secure sign-in by Microsoft.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,

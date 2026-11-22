@@ -52,7 +52,7 @@ class _CollectionSettingsState extends State<CollectionSettings> {
       ),
       const SizedBox(height: 12),
       const Text(
-        'Changing the size regroups the automatic sets. Copies keep their chosen words. Copies share vocabulary and review history; they do not add duplicate dictionary entries.',
+        'Copies keep their words.',
         style: TextStyle(color: slate, height: 1.5),
       ),
     ],

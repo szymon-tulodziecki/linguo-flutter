@@ -42,7 +42,7 @@ class _PhoneDashboard extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'Discover a story. Make its words your own.',
+          'Read. Keep the words.',
           style: TextStyle(
             color: slate,
             fontSize: roomy(context, 15.0, 18.0),
@@ -89,11 +89,6 @@ class _PhoneDashboard extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        const Text(
-          'Small sessions. Words that stay with you.',
-          style: TextStyle(color: slate, height: 1.5),
-        ),
         const SizedBox(height: 18),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -101,14 +96,12 @@ class _PhoneDashboard extends StatelessWidget {
               PracticeCard(
                 icon: Icons.style_outlined,
                 title: 'Flashcards',
-                subtitle: 'Turn recognition into recall.',
                 label: 'Review words',
                 onTap: () => onGoToTab?.call(2),
               ),
               PracticeCard(
                 icon: Icons.keyboard_alt_outlined,
                 title: 'Type it out',
-                subtitle: 'Find the word from memory.',
                 label: 'Practise writing',
                 onTap: () => Navigator.push(
                   context,
@@ -145,11 +138,6 @@ class _PhoneDashboard extends StatelessWidget {
                     Text(
                       'Your word collections',
                       style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    SizedBox(height: 3),
-                    Text(
-                      'A little of every book, saved.',
-                      style: TextStyle(color: slate, fontSize: 13),
                     ),
                   ],
                 ),

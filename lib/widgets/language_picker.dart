@@ -45,11 +45,6 @@ class _LanguagePickerState extends State<_LanguagePicker> {
             'Your languages',
             style: TextStyle(fontFamily: bookFont, fontSize: 26),
           ),
-          const SizedBox(height: 12),
-          const Text(
-            'Choose the language you read and the language you understand.',
-            style: TextStyle(color: slate),
-          ),
           const SizedBox(height: 24),
           DropdownButtonFormField<String>(
             initialValue: _from,
@@ -85,8 +80,7 @@ class _LanguagePickerState extends State<_LanguagePicker> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Applies to new words. Existing sets keep their language pair. '
-            'Automatic translations use MyMemory and require internet; only the selected word is sent.',
+            'New words only. Existing sets stay unchanged.',
             style: TextStyle(fontSize: 12, height: 1.5, color: slate),
           ),
           if (_error != null)
@@ -154,9 +148,7 @@ class LanguageButton extends StatelessWidget {
           minimumSize: const Size(44, 40),
           padding: const EdgeInsets.symmetric(horizontal: 10),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          side: isEink(context)
-              ? const BorderSide(color: Colors.black)
-              : null,
+          side: isEink(context) ? const BorderSide(color: Colors.black) : null,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),

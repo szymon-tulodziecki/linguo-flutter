@@ -52,11 +52,7 @@ class ReaderOptions extends StatelessWidget {
         const PopupMenuDivider(),
         const PopupMenuItem(
           enabled: false,
-          child: Text(
-            'Capture mode: triple-tap a word to save it. '
-            'Triple-tap the highlight again to undo. '
-            'Undo removes words added during this reading session from the book’s sets.',
-          ),
+          child: Text('Capture: triple-tap a word.'),
         ),
       ],
     ),

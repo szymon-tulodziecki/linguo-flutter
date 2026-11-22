@@ -11,10 +11,7 @@ class CompactSetting extends StatelessWidget {
     contentPadding: EdgeInsets.zero,
     secondary: const Icon(Icons.density_small),
     title: const Text('Compact interface'),
-    subtitle: const Text(
-      'Smaller headings, controls and artwork. '
-      'Book text and system display settings stay unchanged.',
-    ),
+    subtitle: const Text('Tighter spacing and smaller controls.'),
     value: preferences.compactInterface,
     onChanged: (value) async {
       try {

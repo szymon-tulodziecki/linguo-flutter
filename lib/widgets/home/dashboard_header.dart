@@ -50,10 +50,7 @@ class DashboardHeader extends StatelessWidget {
         icon: const Icon(Icons.person_outline_rounded),
         onSelected: (value) => value == 'settings' ? onSettings() : onLogout(),
         itemBuilder: (_) => const [
-          PopupMenuItem(
-            value: 'settings',
-            child: Text('Profile & preferences'),
-          ),
+          PopupMenuItem(value: 'settings', child: Text('Settings')),
           PopupMenuItem(value: 'logout', child: Text('Sign out')),
         ],
       ),
