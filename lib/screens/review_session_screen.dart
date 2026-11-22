@@ -82,7 +82,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
           : words.isEmpty
           ? const SessionMessage(
               title: 'No cards yet',
-              message: 'Save a word and its translation while reading to start your deck.',
+              message: 'Save a translated word while reading.',
             )
           : CallbackShortcuts(
               bindings: {

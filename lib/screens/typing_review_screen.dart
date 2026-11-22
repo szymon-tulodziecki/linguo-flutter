@@ -133,8 +133,8 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
           ? SessionMessage(
               title: session.finished ? 'Set complete' : 'Nothing due',
               message: session.finished
-                  ? 'All ${session.total} words typed correctly. Your next reviews are scheduled on this device with FSRS.'
-                  : 'Catch new words while you read, or practise a full set.',
+                  ? 'All ${session.total} words correct.'
+                  : 'No words to practise.',
               completed: session.finished,
             )
           : SafeArea(

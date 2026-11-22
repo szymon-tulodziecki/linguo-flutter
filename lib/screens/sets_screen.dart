@@ -83,11 +83,13 @@ class _SetsScreenState extends State<SetsScreen> {
               itemExtent: isEink(context) ? 122 : 136,
               pageKey: ValueKey('$_query/$_sort'),
               header: [
-                const SectionBanner(
-                  title: 'Your books. Your vocabulary.',
-                  subtitle: 'Open a collection to study, resize or duplicate its sets.',
-                ),
-                const SizedBox(height: 12),
+                if (_words!.isNotEmpty || !isTabletSurface(context)) ...[
+                  const SectionBanner(
+                    title: 'Your collections',
+                    subtitle: 'Words grouped by book.',
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (_words!.isNotEmpty || !isTabletSurface(context)) ...[
                   TextField(
                     onChanged: (value) => setState(() => _query = value),
@@ -144,11 +146,6 @@ class _SetsScreenState extends State<SetsScreen> {
                         Text(
                           _words!.isEmpty ? 'No sets yet' : 'No matching books',
                           style: const TextStyle(fontSize: 20),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Save words while reading. We’ll organise them for you.',
-                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),

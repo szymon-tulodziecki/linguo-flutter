@@ -45,20 +45,11 @@ class LearningIntro extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    isEink(context)
-                        ? switch (mode) {
-                            StudyMode.typing =>
-                              'Type the translation. Missed words return.',
-                            StudyMode.flashcards =>
-                              'Tap to turn. Browse at your own pace.',
-                            StudyMode.quiz =>
-                              'Choose the matching translation.',
-                          }
-                        : switch (mode) {
-                            StudyMode.typing => 'See a word. Type its translation. Missed words return until every answer is right.',
-                            StudyMode.flashcards => 'Tap to turn a card. Swipe left or right through the whole set, at your own pace.',
-                            StudyMode.quiz => 'Pick the matching translation from words in the same book and language pair.',
-                          },
+                    switch (mode) {
+                      StudyMode.typing => 'Type the word from memory.',
+                      StudyMode.flashcards => 'Turn cards at your pace.',
+                      StudyMode.quiz => 'Choose the matching meaning.',
+                    },
                     style: TextStyle(
                       color: slate,
                       fontSize: isEink(context) ? 13 : null,

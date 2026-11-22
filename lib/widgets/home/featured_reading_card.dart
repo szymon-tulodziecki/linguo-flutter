@@ -60,7 +60,7 @@ class FeaturedReadingCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Import an EPUB, settle in, and keep every useful word you meet.',
+                  'Choose an EPUB.',
                   style: TextStyle(
                     color: secondaryText,
                     height: 1.5,

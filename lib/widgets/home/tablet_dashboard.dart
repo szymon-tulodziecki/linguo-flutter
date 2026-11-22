@@ -81,15 +81,6 @@ class TabletDashboard extends StatelessWidget {
             fontSize: tabletTextSize(context, 24),
           ),
         ),
-        const SizedBox(height: 5),
-        Text(
-          'Fast actions for the words you want to keep.',
-          style: TextStyle(
-            color: paperInk(context, slate),
-            height: 1.4,
-            fontSize: tabletTextSize(context, 14),
-          ),
-        ),
         const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -99,7 +90,6 @@ class TabletDashboard extends StatelessWidget {
               _PracticeLink(
                 kind: _PracticeKind.typing,
                 title: 'Type it out',
-                subtitle: 'Recall the word without a hint.',
                 color: coral,
                 onTap: onTyping,
                 featured: true,
@@ -107,14 +97,12 @@ class TabletDashboard extends StatelessWidget {
               _PracticeLink(
                 kind: _PracticeKind.flashcards,
                 title: 'Flashcards',
-                subtitle: 'Browse both sides at your pace.',
                 color: teal,
                 onTap: onLearn,
               ),
               _PracticeLink(
                 kind: _PracticeKind.collections,
                 title: 'Your collections',
-                subtitle: 'Return to words from each book.',
                 color: const Color(0xFF9C7448),
                 onTap: onSets,
               ),
@@ -261,14 +249,13 @@ class _PracticeLink extends StatelessWidget {
   const _PracticeLink({
     required this.kind,
     required this.title,
-    required this.subtitle,
     required this.color,
     required this.onTap,
     this.featured = false,
   });
 
   final _PracticeKind kind;
-  final String title, subtitle;
+  final String title;
   final Color color;
   final VoidCallback onTap;
   final bool featured;
@@ -322,17 +309,6 @@ class _PracticeLink extends StatelessWidget {
                         fontFamily: featured ? bookFont : null,
                         fontSize: tabletTextSize(context, featured ? 22 : 15),
                         fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    SizedBox(height: featured ? 8 : 3),
-                    Text(
-                      subtitle,
-                      maxLines: featured ? 3 : 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: paperInk(context, slate),
-                        fontSize: tabletTextSize(context, 11),
-                        height: 1.35,
                       ),
                     ),
                     if (featured) ...[

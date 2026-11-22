@@ -11,10 +11,7 @@ class EinkSetting extends StatelessWidget {
     contentPadding: EdgeInsets.zero,
     secondary: const Icon(Icons.chrome_reader_mode_outlined),
     title: const Text('E-ink reader mode'),
-    subtitle: const Text(
-      'Black-and-white artwork, page buttons instead of long lists, and reduced motion. '
-      'Saved on this device.',
-    ),
+    subtitle: const Text('Black and white, with reduced motion.'),
     value: preferences.einkMode,
     onChanged: (value) async {
       try {

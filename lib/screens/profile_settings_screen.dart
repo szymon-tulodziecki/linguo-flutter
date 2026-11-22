@@ -1,115 +1,380 @@
 import 'package:flutter/material.dart';
 
 import '../services/study_preferences.dart';
+import '../theme/app_artwork.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
-import '../theme/app_artwork.dart';
-import '../widgets/language_picker.dart';
-import '../widgets/eink_setting.dart';
 import '../widgets/compact_setting.dart';
+import '../widgets/eink_setting.dart';
+import '../widgets/language_picker.dart';
 import '../widgets/learning/card_design.dart';
 
 class ProfileSettingsScreen extends StatelessWidget {
   const ProfileSettingsScreen({super.key, this.preferences});
+
   final StudyPreferences? preferences;
+
   StudyPreferences get _preferences => preferences ?? studyPreferences;
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Profile & preferences')),
+    appBar: AppBar(title: const Text('Settings')),
     body: ListenableBuilder(
       listenable: _preferences,
-      builder: (context, _) => ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          const Text(
-            'Make it feel like yours.',
-            style: TextStyle(fontFamily: bookFont, fontSize: 28),
-          ),
-          const SizedBox(height: 24),
-          EinkSetting(preferences: _preferences),
-          CompactSetting(preferences: _preferences),
-          const Divider(height: 32),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Retype after a mistake'),
-            subtitle: const Text(
-              'Copy the correction before continuing. The word still returns later for a real recall check.',
+      builder: (context, _) => LayoutBuilder(
+        builder: (context, constraints) {
+          final reading = _SettingsSection(
+            label: 'READING',
+            title: 'Display',
+            child: Column(
+              children: [
+                EinkSetting(preferences: _preferences),
+                const Divider(),
+                CompactSetting(preferences: _preferences),
+              ],
             ),
-            value: _preferences.retypeMistakes,
-            onChanged: (value) async {
-              try {
-                await _preferences.setRetypeMistakes(value);
-              } catch (_) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Could not save preferences. Try again.'),
+          );
+          final practice = _SettingsSection(
+            label: 'PRACTICE',
+            title: 'Answers',
+            child: _RetypeSetting(preferences: _preferences),
+          );
+          final cards = _SettingsSection(
+            label: 'CARDS',
+            title: 'Card design',
+            child: _CardDesignPicker(preferences: _preferences),
+          );
+          final language = _SettingsSection(
+            label: 'LANGUAGE',
+            title: 'Translation',
+            child: _LanguageSetting(onTap: () => showLanguagePicker(context)),
+          );
+          final wide = constraints.maxWidth >= 760;
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(wide ? 32 : 20, 8, wide ? 32 : 20, 40),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 980),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _SettingsMasthead(),
+                    const SizedBox(height: 20),
+                    _SettingsCluster(
+                      wide: wide,
+                      reading: reading,
+                      practice: practice,
+                      cards: cards,
+                      language: language,
                     ),
-                  );
-                }
-              }
-            },
-          ),
-          const Text(
-            'Flashcard design',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Used for all your decks. Saved on this device.',
-            style: TextStyle(color: slate),
-          ),
-          const SizedBox(height: 20),
-          for (final design in CardDesign.values)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Card(
-                child: ListTile(
-                contentPadding: const EdgeInsets.all(16),
-                leading: ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: Image.asset(
-                    appArtwork(context, design.asset),
-                    width: 40,
-                    height: 60,
-                    fit: BoxFit.cover,
-                    cacheWidth: 160,
-                  ),
-                ),
-                title: Text(design.label),
-                trailing: Icon(
-                  _preferences.cardDesign == design.name
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
-                  color: paperInk(context, coral),
-                ),
-                onTap: () async {
-                  try {
-                    await _preferences.setDesign(design.name);
-                  } catch (_) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Could not save preferences. Try again.',
-                          ),
-                        ),
-                      );
-                    }
-                  }
-                },
+                  ],
                 ),
               ),
             ),
-          const SizedBox(height: 24),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.translate),
-            title: const Text('Translation languages'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => showLanguagePicker(context),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+class _SettingsCluster extends StatelessWidget {
+  const _SettingsCluster({
+    required this.wide,
+    required this.reading,
+    required this.practice,
+    required this.cards,
+    required this.language,
+  });
+
+  final bool wide;
+  final Widget reading;
+  final Widget practice;
+  final Widget cards;
+  final Widget language;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    key: const Key('settings-cluster'),
+    color: isEink(context) ? Colors.white : glassFill,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(color: isEink(context) ? Colors.black : rule),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: wide
+        ? Table(
+            border: TableBorder(
+              horizontalInside: BorderSide(
+                color: isEink(context) ? Colors.black : rule,
+              ),
+              verticalInside: BorderSide(
+                color: isEink(context) ? Colors.black : rule,
+              ),
+            ),
+            children: [
+              TableRow(children: [reading, cards]),
+              TableRow(children: [practice, language]),
+            ],
+          )
+        : Column(
+            children: [
+              reading,
+              const Divider(),
+              practice,
+              const Divider(),
+              cards,
+              const Divider(),
+              language,
+            ],
           ),
+  );
+}
+
+class _SettingsMasthead extends StatelessWidget {
+  const _SettingsMasthead();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+    decoration: BoxDecoration(
+      color: isEink(context) ? Colors.white : const Color(0xFFE7EDE4),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: isEink(context) ? Colors.black : rule),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'PERSONAL SPACE',
+          style: TextStyle(
+            fontFamily: 'IBMPlexMono',
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.8,
+            color: paperInk(context, teal),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'Make Linguo yours.',
+          style: TextStyle(
+            fontFamily: bookFont,
+            fontSize: 30,
+            height: 1.15,
+            color: paperInk(context, ink),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _SettingsSection extends StatelessWidget {
+  const _SettingsSection({
+    required this.label,
+    required this.title,
+    required this.child,
+  });
+
+  final String label;
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: isEink(context) ? Colors.white : glassFill,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'IBMPlexMono',
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.5,
+              color: paperInk(context, coral),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            title,
+            style: TextStyle(
+              fontFamily: bookFont,
+              fontSize: 22,
+              color: paperInk(context, ink),
+            ),
+          ),
+          const SizedBox(height: 10),
+          child,
         ],
+      ),
+    ),
+  );
+}
+
+class _RetypeSetting extends StatelessWidget {
+  const _RetypeSetting({required this.preferences});
+
+  final StudyPreferences preferences;
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile.adaptive(
+    contentPadding: EdgeInsets.zero,
+    secondary: const Icon(Icons.keyboard_alt_outlined),
+    title: const Text('Retype corrections'),
+    subtitle: const Text('After a wrong answer.'),
+    value: preferences.retypeMistakes,
+    onChanged: (value) async {
+      try {
+        await preferences.setRetypeMistakes(value);
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not save. Try again.')),
+          );
+        }
+      }
+    },
+  );
+}
+
+class _CardDesignPicker extends StatelessWidget {
+  const _CardDesignPicker({required this.preferences});
+
+  final StudyPreferences preferences;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (var index = 0; index < CardDesign.values.length; index++) ...[
+        if (index > 0) const SizedBox(width: 10),
+        Expanded(
+          child: _DesignChoice(
+            design: CardDesign.values[index],
+            selected: preferences.cardDesign == CardDesign.values[index].name,
+            onTap: () => _select(context, CardDesign.values[index]),
+          ),
+        ),
+      ],
+    ],
+  );
+
+  Future<void> _select(BuildContext context, CardDesign design) async {
+    try {
+      await preferences.setDesign(design.name);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save. Try again.')),
+        );
+      }
+    }
+  }
+}
+
+class _DesignChoice extends StatelessWidget {
+  const _DesignChoice({
+    required this.design,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final CardDesign design;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: selected && !isEink(context)
+        ? const Color(0xFFE7EDE4)
+        : Colors.transparent,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+      side: BorderSide(
+        color: isEink(context)
+            ? Colors.black
+            : selected
+            ? coral
+            : rule,
+        width: selected ? 1.5 : 1,
+      ),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(7),
+              child: Image.asset(
+                appArtwork(context, design.asset),
+                width: 54,
+                height: 78,
+                fit: BoxFit.cover,
+                cacheWidth: 162,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    design.label,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                if (selected) ...[
+                  const SizedBox(width: 5),
+                  Icon(
+                    Icons.check_circle,
+                    size: 17,
+                    color: paperInk(context, coral),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _LanguageSetting extends StatelessWidget {
+  const _LanguageSetting({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Icon(Icons.translate),
+            SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                'Translation languages',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            Icon(Icons.arrow_forward_rounded, size: 19),
+          ],
+        ),
       ),
     ),
   );
