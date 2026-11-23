@@ -390,13 +390,45 @@ class _EmptyLibraryArt extends StatelessWidget {
         children: [
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: paper ? 430 : 620),
-            child: AspectRatio(
-              aspectRatio: 1.5,
-              child: SvgPicture.asset(
-                'assets/illustrations/empty-library-theatre${paper ? '-eink' : ''}.svg',
-                key: const Key('empty-library-art'),
-                fit: BoxFit.contain,
-                semanticsLabel: 'An empty ancient Greek theatre',
+            child: Container(
+              key: const Key('empty-library-frame'),
+              padding: EdgeInsets.all(paper ? 4 : 6),
+              decoration: BoxDecoration(
+                color: paper ? Colors.white : const Color(0xFFECE4D0),
+                border: Border.all(
+                  color: paper ? Colors.black : sun,
+                  width: paper ? 1 : 2,
+                ),
+                borderRadius: BorderRadius.circular(paper ? 3 : 7),
+                boxShadow: paper
+                    ? null
+                    : const [
+                        BoxShadow(
+                          color: Color(0x1A263C34),
+                          blurRadius: 12,
+                          offset: Offset(0, 5),
+                        ),
+                      ],
+              ),
+              child: Container(
+                padding: EdgeInsets.all(paper ? 7 : 10),
+                decoration: BoxDecoration(
+                  color: paper ? Colors.white : cream,
+                  border: Border.all(
+                    color: paper ? Colors.black : coral,
+                    width: 1,
+                  ),
+                  borderRadius: BorderRadius.circular(paper ? 1 : 3),
+                ),
+                child: AspectRatio(
+                  aspectRatio: 1.5,
+                  child: SvgPicture.asset(
+                    'assets/illustrations/empty-library-theatre${paper ? '-eink' : ''}.svg',
+                    key: const Key('empty-library-art'),
+                    fit: BoxFit.contain,
+                    semanticsLabel: 'An empty ancient Greek theatre',
+                  ),
+                ),
               ),
             ),
           ),

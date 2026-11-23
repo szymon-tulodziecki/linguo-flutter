@@ -76,6 +76,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.byKey(const Key('empty-library-art')), findsOneWidget);
+    expect(find.byKey(const Key('empty-library-frame')), findsOneWidget);
     expect(
       find.text('A library without books is a stage without actors.'),
       findsOneWidget,
