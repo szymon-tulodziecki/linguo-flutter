@@ -9,8 +9,10 @@ class EditorialMasthead extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
+    this.action,
     this.asset = 'assets/illustrations/library-philosopher.png',
   });
+  final Widget? action;
   final String title, subtitle, asset;
 
   @override
@@ -79,6 +81,7 @@ class EditorialMasthead extends StatelessWidget {
               height: 1.35,
             ),
           ),
+          if (action != null) ...[SizedBox(height: paper ? 10 : 16), action!],
         ],
       );
       return Container(

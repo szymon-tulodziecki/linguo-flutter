@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/library_book.dart';
 import 'package:linguo/screens/library_screen.dart';
@@ -53,75 +52,27 @@ void main() {
     });
   }
 
-  testWidgets('empty phone library keeps its import action reachable', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 740);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: LibraryScreen(loadBooks: () async => []),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Add your first EPUB.'), findsOneWidget);
-    expect(find.text('Add EPUB'), findsOneWidget);
-    expect(find.text('EPUB files stay on this device.'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('empty-library-art')),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.byKey(const Key('empty-library-art')), findsOneWidget);
-    expect(find.byKey(const Key('empty-library-frame')), findsOneWidget);
-    expect(
-      find.image(
-        const AssetImage('assets/illustrations/empty-library-theatre.webp'),
-      ),
-      findsOneWidget,
-    );
-    final frame = tester.widget<SvgPicture>(
-      find.byKey(const Key('empty-library-frame')),
-    );
-    expect(
-      (frame.bytesLoader as SvgAssetLoader).assetName,
-      'assets/illustrations/empty-library-frame.svg',
-    );
-    expect(find.text('The stage is waiting.'), findsOneWidget);
-    expect(find.byKey(const Key('empty-shelf-mark')), findsNothing);
-    expect(find.byIcon(Icons.menu_book_rounded), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('empty e-ink library uses its monochrome theatre artwork', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(571.7, 772.3);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(eink: true),
-        home: LibraryScreen(loadBooks: () async => []),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('empty-library-art')),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
-    final art = tester.widget<SvgPicture>(
-      find.byKey(const Key('empty-library-art')),
-    );
-    expect(
-      (art.bytesLoader as SvgAssetLoader).assetName,
-      'assets/illustrations/empty-library-theatre-eink.svg',
-    );
-    expect(tester.takeException(), isNull);
-  });
+  for (final eink in [false, true]) {
+    testWidgets('empty shelf shows one reachable import action (e-ink $eink)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = eink
+          ? const Size(571.7, 772.3)
+          : const Size(320, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(eink: eink),
+          home: LibraryScreen(loadBooks: () async => []),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Your reading shelf.'), findsOneWidget);
+      expect(find.text('Add EPUB').hitTestable(), findsOneWidget);
+      expect(find.byKey(const Key('library-hero-art')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
