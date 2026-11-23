@@ -78,9 +78,19 @@ void main() {
     expect(find.byKey(const Key('empty-library-art')), findsOneWidget);
     expect(find.byKey(const Key('empty-library-frame')), findsOneWidget);
     expect(
-      find.text('A library without books is a stage without actors.'),
+      find.image(
+        const AssetImage('assets/illustrations/empty-library-theatre.webp'),
+      ),
       findsOneWidget,
     );
+    final frame = tester.widget<SvgPicture>(
+      find.byKey(const Key('empty-library-frame')),
+    );
+    expect(
+      (frame.bytesLoader as SvgAssetLoader).assetName,
+      'assets/illustrations/empty-library-frame.svg',
+    );
+    expect(find.text('The stage is waiting.'), findsOneWidget);
     expect(find.byKey(const Key('empty-shelf-mark')), findsNothing);
     expect(find.byIcon(Icons.menu_book_rounded), findsNothing);
     expect(tester.takeException(), isNull);

@@ -364,15 +364,31 @@ class _EmptyShelf extends StatelessWidget {
     ),
     child: Padding(
       padding: EdgeInsets.all(isEink(context) ? 10 : 18),
-      child: Row(
-        children: [
-          const Expanded(child: Text('EPUB files stay on this device.')),
-          const SizedBox(width: 12),
-          FilledButton(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stacked = constraints.maxWidth < 380;
+          final action = FilledButton(
             onPressed: importing ? null : onImport,
             child: Text(importing ? 'Loading…' : 'Add EPUB'),
-          ),
-        ],
+          );
+          if (stacked) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('EPUB files stay on this device.'),
+                const SizedBox(height: 12),
+                action,
+              ],
+            );
+          }
+          return Row(
+            children: [
+              const Expanded(child: Text('EPUB files stay on this device.')),
+              const SizedBox(width: 12),
+              action,
+            ],
+          );
+        },
       ),
     ),
   );
@@ -384,66 +400,106 @@ class _EmptyLibraryArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paper = isEink(context);
+    final compact = MediaQuery.sizeOf(context).width < 480;
     return Padding(
       padding: EdgeInsets.fromLTRB(0, paper ? 12 : 22, 0, paper ? 8 : 18),
-      child: Column(
-        children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: paper ? 430 : 620),
-            child: Container(
-              key: const Key('empty-library-frame'),
-              padding: EdgeInsets.all(paper ? 4 : 6),
-              decoration: BoxDecoration(
-                color: paper ? Colors.white : const Color(0xFFECE4D0),
-                border: Border.all(
-                  color: paper ? Colors.black : sun,
-                  width: paper ? 1 : 2,
-                ),
-                borderRadius: BorderRadius.circular(paper ? 3 : 7),
-                boxShadow: paper
-                    ? null
-                    : const [
-                        BoxShadow(
-                          color: Color(0x1A263C34),
-                          blurRadius: 12,
-                          offset: Offset(0, 5),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: paper ? 430 : 620),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(paper ? 3 : 8),
+              boxShadow: paper
+                  ? null
+                  : const [
+                      BoxShadow(
+                        color: Color(0x24263C34),
+                        blurRadius: 18,
+                        offset: Offset(0, 7),
+                      ),
+                    ],
+            ),
+            child: AspectRatio(
+              aspectRatio: 1.5,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(paper ? 3 : 8),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (paper)
+                      ColoredBox(
+                        color: Colors.white,
+                        child: SvgPicture.asset(
+                          'assets/illustrations/empty-library-theatre-eink.svg',
+                          key: const Key('empty-library-art'),
+                          fit: BoxFit.cover,
+                          semanticsLabel: 'An empty ancient Greek theatre',
                         ),
-                      ],
-              ),
-              child: Container(
-                padding: EdgeInsets.all(paper ? 7 : 10),
-                decoration: BoxDecoration(
-                  color: paper ? Colors.white : cream,
-                  border: Border.all(
-                    color: paper ? Colors.black : coral,
-                    width: 1,
-                  ),
-                  borderRadius: BorderRadius.circular(paper ? 1 : 3),
-                ),
-                child: AspectRatio(
-                  aspectRatio: 1.5,
-                  child: SvgPicture.asset(
-                    'assets/illustrations/empty-library-theatre${paper ? '-eink' : ''}.svg',
-                    key: const Key('empty-library-art'),
-                    fit: BoxFit.contain,
-                    semanticsLabel: 'An empty ancient Greek theatre',
-                  ),
+                      )
+                    else
+                      Image.asset(
+                        'assets/illustrations/empty-library-theatre.webp',
+                        key: const Key('empty-library-art'),
+                        fit: BoxFit.cover,
+                        semanticLabel: 'An empty ancient Greek theatre',
+                      ),
+                    IgnorePointer(
+                      child: SvgPicture.asset(
+                        'assets/illustrations/empty-library-frame.svg',
+                        key: const Key('empty-library-frame'),
+                        fit: BoxFit.fill,
+                        colorFilter: paper
+                            ? const ColorFilter.mode(
+                                Colors.black,
+                                BlendMode.srcIn,
+                              )
+                            : null,
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          paper ? 24 : 34,
+                          0,
+                          paper ? 24 : 34,
+                          paper ? 15 : 20,
+                        ),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: paper
+                                ? Colors.white
+                                : cream.withValues(alpha: 0.94),
+                            border: Border.all(
+                              color: paper ? Colors.black : coral,
+                            ),
+                            borderRadius: BorderRadius.circular(paper ? 1 : 4),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: paper ? 9 : 14,
+                              vertical: paper ? 5 : 7,
+                            ),
+                            child: Text(
+                              compact ? 'The stage is waiting.' : 'A library without books is a stage without actors.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: 'Literata',
+                                fontSize: paper ? 11 : 13,
+                                fontWeight: FontWeight.w700,
+                                color: paperInk(context, ink),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
-          SizedBox(height: paper ? 8 : 14),
-          Text(
-            'A library without books is a stage without actors.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'Literata',
-              fontSize: paper ? 15 : 18,
-              fontWeight: FontWeight.w600,
-              color: paperInk(context, ink),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
