@@ -118,7 +118,9 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
                   onFilterChanged: (value) => setState(() => _filter = value),
                 ),
                 SizedBox(height: isEink(context) ? 6 : 12),
-                if (visible.isEmpty && books.isNotEmpty)
+                if (books.isEmpty)
+                  const _EmptyLibraryArt()
+                else if (visible.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Text('No books in this view. Try another filter.'),
@@ -374,4 +376,43 @@ class _EmptyShelf extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _EmptyLibraryArt extends StatelessWidget {
+  const _EmptyLibraryArt();
+
+  @override
+  Widget build(BuildContext context) {
+    final paper = isEink(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(0, paper ? 12 : 22, 0, paper ? 8 : 18),
+      child: Column(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: paper ? 430 : 620),
+            child: AspectRatio(
+              aspectRatio: 1.5,
+              child: SvgPicture.asset(
+                'assets/illustrations/empty-library-theatre${paper ? '-eink' : ''}.svg',
+                key: const Key('empty-library-art'),
+                fit: BoxFit.contain,
+                semanticsLabel: 'An empty ancient Greek theatre',
+              ),
+            ),
+          ),
+          SizedBox(height: paper ? 8 : 14),
+          Text(
+            'A library without books is a stage without actors.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Literata',
+              fontSize: paper ? 15 : 18,
+              fontWeight: FontWeight.w600,
+              color: paperInk(context, ink),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
