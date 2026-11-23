@@ -45,7 +45,7 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
       appBar: AppBar(
         title: const Text('Library'),
         actions: [
-          if (tablet)
+          if (tablet && (books?.isNotEmpty ?? false))
             Padding(
               padding: const EdgeInsets.only(right: 20),
               child: FilledButton.icon(
@@ -54,7 +54,7 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
                 label: Text(widget.importing ? 'Loading…' : 'Add EPUB'),
               ),
             ),
-          if (isEink(context))
+          if (isEink(context) && (books?.isNotEmpty ?? false))
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: TextButton.icon(
@@ -74,7 +74,8 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
             ),
         ],
       ),
-      floatingActionButton: isEink(context) || tablet
+      floatingActionButton:
+          isEink(context) || tablet || !(books?.isNotEmpty ?? false)
           ? null
           : FloatingActionButton.extended(
               onPressed: widget.importing ? null : widget.onImport,
@@ -106,73 +107,22 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
               itemExtent: isEink(context) ? 112 : roomy(context, 144.0, 190.0),
               pageKey: ValueKey('$_query/$_filter'),
               header: [
-                if (tablet) ...[
-                  const EditorialMasthead(
-                    title: 'A place for every chapter.',
-                    subtitle: 'Your books, ready when you are.',
+                _LibraryOverview(
+                  books: books,
+                  resultCount: visible.length,
+                  tablet: tablet,
+                  importing: widget.importing,
+                  selectedFilter: _filter,
+                  onImport: widget.onImport,
+                  onQueryChanged: (value) => setState(() => _query = value),
+                  onFilterChanged: (value) => setState(() => _filter = value),
+                ),
+                SizedBox(height: isEink(context) ? 6 : 12),
+                if (books.isNotEmpty && visible.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Text('No books in this view. Try another filter.'),
                   ),
-                  const SizedBox(height: 20),
-                ] else if (!isEink(context)) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: SizedBox(
-                      height: roomy(context, 150.0, 200.0),
-                      width: double.infinity,
-                      child: Image.asset(
-                        'assets/illustrations/library-philosopher.png',
-                        fit: BoxFit.cover,
-                        semanticLabel:
-                            'A philosopher reading on a sunlit terrace',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                if (books.isEmpty) ...[
-                  const Text(
-                    'Your shelf is empty',
-                    style: TextStyle(fontFamily: bookFont, fontSize: 25),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Add an EPUB to start reading and collecting words.',
-                    style: TextStyle(
-                      color: paperInk(context, slate),
-                      height: 1.5,
-                    ),
-                  ),
-                ] else ...[
-                  TextField(
-                    onChanged: (value) => setState(() => _query = value),
-                    decoration: const InputDecoration(
-                      hintText: 'Find a title or author',
-                      prefixIcon: Icon(Icons.search),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final (index, label) in [
-                        'All',
-                        'New',
-                        'Reading',
-                        'Finished',
-                      ].indexed)
-                        ChoiceChip(
-                          label: Text(label),
-                          selected: _filter == index,
-                          onSelected: (_) => setState(() => _filter = index),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  if (visible.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text('No books in this view. Try another filter.'),
-                    ),
-                ],
               ],
               items: [
                 for (final book in visible)
@@ -192,6 +142,205 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
                   ),
               ],
             ),
+    );
+  }
+}
+
+class _LibraryOverview extends StatelessWidget {
+  const _LibraryOverview({
+    required this.books,
+    required this.resultCount,
+    required this.tablet,
+    required this.importing,
+    required this.selectedFilter,
+    required this.onImport,
+    required this.onQueryChanged,
+    required this.onFilterChanged,
+  });
+
+  final List<LibraryBook> books;
+  final int resultCount;
+  final bool tablet;
+  final bool importing;
+  final int selectedFilter;
+  final VoidCallback onImport;
+  final ValueChanged<String> onQueryChanged;
+  final ValueChanged<int> onFilterChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final hero = EditorialMasthead(
+      title: 'Your reading shelf.',
+      subtitle: books.isEmpty
+          ? 'Add your first book to start reading.'
+          : '${books.length} ${books.length == 1 ? 'book' : 'books'} ready to read.',
+      action: books.isEmpty
+          ? FilledButton.icon(
+              onPressed: importing ? null : onImport,
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(importing ? 'Loading…' : 'Add EPUB'),
+            )
+          : null,
+    );
+    if (books.isEmpty) return hero;
+    final controls = _LibraryControls(
+      resultCount: resultCount,
+      selectedFilter: selectedFilter,
+      onQueryChanged: onQueryChanged,
+      onFilterChanged: onFilterChanged,
+    );
+    if (tablet) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(flex: 6, child: hero),
+          const SizedBox(width: 14),
+          Expanded(flex: 5, child: controls),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        hero,
+        SizedBox(height: isEink(context) ? 8 : 18),
+        controls,
+      ],
+    );
+  }
+}
+
+class _LibraryControls extends StatelessWidget {
+  const _LibraryControls({
+    required this.resultCount,
+    required this.selectedFilter,
+    required this.onQueryChanged,
+    required this.onFilterChanged,
+  });
+
+  final int resultCount;
+  final int selectedFilter;
+  final ValueChanged<String> onQueryChanged;
+  final ValueChanged<int> onFilterChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final paper = isEink(context);
+    return Material(
+      color: paper ? Colors.white : glassFill,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(paper ? 12 : 18),
+        side: BorderSide(color: paper ? Colors.black : rule),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(paper ? 8 : 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Text(
+                  'SHELF',
+                  style: TextStyle(
+                    fontFamily: 'IBMPlexMono',
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                    color: paperInk(context, coral),
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  '$resultCount shown',
+                  style: TextStyle(
+                    fontFamily: 'IBMPlexMono',
+                    fontSize: 10,
+                    color: paperInk(context, slate),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: paper ? 6 : 10),
+            TextField(
+              onChanged: onQueryChanged,
+              decoration: InputDecoration(
+                hintText: 'Find a title or author',
+                prefixIcon: const Icon(Icons.search),
+                isDense: paper,
+              ),
+            ),
+            SizedBox(height: paper ? 7 : 10),
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: [
+                for (final (index, label) in [
+                  'All',
+                  'New',
+                  'Reading',
+                  'Finished',
+                ].indexed)
+                  _ShelfFilter(
+                    label: label,
+                    selected: selectedFilter == index,
+                    onTap: () => onFilterChanged(index),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShelfFilter extends StatelessWidget {
+  const _ShelfFilter({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final paper = isEink(context);
+    return Material(
+      color: selected
+          ? paper
+                ? Colors.black
+                : const Color(0xFFE7EDE4)
+          : Colors.transparent,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: paper
+              ? Colors.black
+              : selected
+              ? coral
+              : rule,
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: paper ? 10 : 13,
+            vertical: paper ? 6 : 8,
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: paper ? 12 : 13,
+              fontWeight: FontWeight.w700,
+              color: selected && paper ? Colors.white : paperInk(context, ink),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

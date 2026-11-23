@@ -29,9 +29,7 @@ class LibraryBookCard extends StatelessWidget {
         onLongPress: onRemove,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: EdgeInsets.all(
-            paper ? 10 : roomy(context, 16.0, 22.0),
-          ),
+          padding: EdgeInsets.all(paper ? 10 : roomy(context, 16.0, 22.0)),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -45,16 +43,35 @@ class LibraryBookCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      book.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: bookFont,
-                        fontSize: paper ? 18 : roomy(context, 18.0, 23.0),
-                        fontWeight: FontWeight.w400,
-                        height: 1.25,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            book.title,
+                            maxLines: paper ? 1 : 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: bookFont,
+                              fontSize: paper ? 18 : roomy(context, 18.0, 23.0),
+                              fontWeight: FontWeight.w400,
+                              height: 1.25,
+                            ),
+                          ),
+                        ),
+                        if (!paper)
+                          IconButton(
+                            tooltip: 'Remove ${book.title}',
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 32,
+                            ),
+                            onPressed: onRemove,
+                            icon: const Icon(Icons.more_horiz, size: 20),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(
