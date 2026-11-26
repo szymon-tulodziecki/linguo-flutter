@@ -1,60 +1,85 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/compact_theme.dart';
 import '../theme/eink_theme.dart';
 
-class AppPopupMenu extends StatelessWidget {
+class AppPopupMenu extends StatefulWidget {
   const AppPopupMenu({
     super.key,
     required this.tooltip,
     required this.heading,
     required this.icon,
-    required this.onSelected,
-    required this.itemBuilder,
-    this.constraints = const BoxConstraints(minWidth: 210, maxWidth: 230),
+    required this.actions,
+    this.note,
+    this.width = 230,
   });
 
   final String tooltip, heading;
   final IconData icon;
-  final PopupMenuItemSelected<String> onSelected;
-  final PopupMenuItemBuilder<String> itemBuilder;
-  final BoxConstraints constraints;
+  final List<AppMenuAction> actions;
+  final String? note;
+  final double width;
+
+  @override
+  State<AppPopupMenu> createState() => _AppPopupMenuState();
+}
+
+class _AppPopupMenuState extends State<AppPopupMenu> {
+  final _controller = MenuController();
+  LocalHistoryEntry? _history;
+
+  void _opened() {
+    final entry = LocalHistoryEntry(
+      impliesAppBarDismissal: false,
+      onRemove: () {
+        _history = null;
+        if (_controller.isOpen) _controller.close();
+      },
+    );
+    _history = entry;
+    ModalRoute.of(context)?.addLocalHistoryEntry(entry);
+  }
 
   @override
   Widget build(BuildContext context) {
     final paper = isEink(context);
-    return PopupMenuButton<String>(
-      tooltip: tooltip,
-      position: PopupMenuPosition.under,
-      offset: const Offset(0, 8),
-      padding: EdgeInsets.zero,
-      constraints: constraints,
-      color: paper ? Colors.white : glassFill,
-      surfaceTintColor: Colors.transparent,
-      elevation: paper ? 0 : 8,
-      shadowColor: ink.withValues(alpha: 0.12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: paper ? Colors.black : rule),
-      ),
-      icon: Container(
-        width: roomy(context, 40.0, 48.0),
-        height: roomy(context, 40.0, 48.0),
-        decoration: BoxDecoration(
-          color: paper ? Colors.white : const Color(0xFFE7EDE4),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: paper ? Colors.black : rule),
+    final border = paper ? Colors.black : rule;
+    final tint = paper ? Colors.white : const Color(0xFFE7EDE4);
+    final width = math.min(widget.width, MediaQuery.sizeOf(context).width - 24);
+    return MenuAnchor(
+      controller: _controller,
+      onOpen: _opened,
+      onClose: () => _history?.remove(),
+      consumeOutsideTap: true,
+      alignmentOffset: const Offset(0, 8),
+      style: MenuStyle(
+        alignment: AlignmentDirectional.bottomStart,
+        maximumSize: WidgetStatePropertyAll(Size(width, double.infinity)),
+        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+        backgroundColor: WidgetStatePropertyAll(
+          paper ? Colors.white : glassFill,
         ),
-        child: Icon(icon, color: paperInk(context, coral)),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        elevation: WidgetStatePropertyAll(paper ? 0 : 8),
+        shadowColor: WidgetStatePropertyAll(ink.withValues(alpha: .12)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: border),
+          ),
+        ),
       ),
-      onSelected: onSelected,
-      itemBuilder: (context) => [
-        PopupMenuItem<String>(
-          enabled: false,
-          height: 42,
+      clipBehavior: Clip.antiAlias,
+      menuChildren: [
+        Container(
+          width: width,
+          color: tint,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Text(
-            heading,
+            widget.heading,
             style: TextStyle(
               fontFamily: 'IBMPlexMono',
               fontSize: 10,
@@ -64,42 +89,88 @@ class AppPopupMenu extends StatelessWidget {
             ),
           ),
         ),
-        ...itemBuilder(context),
+        for (final action in widget.actions) ...[
+          Divider(height: 1, color: border),
+          action,
+        ],
+        if (widget.note case final note?) ...[
+          Divider(height: 1, color: border),
+          SizedBox(
+            width: width,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Text(
+                note,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: paperInk(context, slate)),
+              ),
+            ),
+          ),
+        ],
       ],
+      builder: (context, controller, _) => IconButton(
+        tooltip: widget.tooltip,
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+        padding: EdgeInsets.zero,
+        icon: Container(
+          width: roomy(context, 40.0, 48.0),
+          height: roomy(context, 40.0, 48.0),
+          decoration: BoxDecoration(
+            color: tint,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: border),
+          ),
+          child: Icon(widget.icon, color: paperInk(context, coral)),
+        ),
+      ),
     );
   }
 }
 
-class AppMenuRow extends StatelessWidget {
-  const AppMenuRow({
+class AppMenuAction extends StatelessWidget {
+  const AppMenuAction({
     super.key,
     required this.icon,
     required this.label,
-    this.trailing,
-    this.enabled = true,
+    required this.onPressed,
+    this.opensScreen = false,
   });
-
-  final bool enabled;
   final IconData icon;
   final String label;
-  final IconData? trailing;
+  final VoidCallback? onPressed;
+  final bool opensScreen;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Icon(
-        icon,
-        size: 20,
-        color: enabled
-            ? paperInk(context, coral)
-            : Theme.of(context).disabledColor,
+  Widget build(BuildContext context) => MenuItemButton(
+    onPressed: onPressed,
+    leadingIcon: Icon(icon, size: 20),
+    trailingIcon: opensScreen
+        ? const Icon(Icons.arrow_forward_rounded, size: 18)
+        : null,
+    style: ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(0, 54)),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+      foregroundColor: WidgetStatePropertyAll(
+        onPressed == null
+            ? Theme.of(context).disabledColor
+            : paperInk(context, ink),
       ),
-      if (trailing != null)
-        Icon(trailing, size: 18, color: paperInk(context, slate)),
-    ],
+      iconColor: WidgetStatePropertyAll(
+        onPressed == null
+            ? Theme.of(context).disabledColor
+            : paperInk(context, coral),
+      ),
+      textStyle: const WidgetStatePropertyAll(
+        TextStyle(
+          fontFamily: uiFont,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+    child: Text(label),
   );
 }

@@ -63,28 +63,17 @@ class _AccountMenuButton extends StatelessWidget {
       tooltip: 'Account',
       heading: 'ACCOUNT',
       icon: Icons.person_outline_rounded,
-      onSelected: (value) {
-        if (value == 'settings') {
-          onSettings();
-        } else if (value == 'logout') {
-          onLogout();
-        }
-      },
-      itemBuilder: (context) => [
-        const PopupMenuItem<String>(
-          value: 'settings',
-          height: 54,
-          child: AppMenuRow(
-            icon: Icons.tune_rounded,
-            label: 'Settings',
-            trailing: Icons.arrow_forward_rounded,
-          ),
+      actions: [
+        AppMenuAction(
+          icon: Icons.tune_rounded,
+          label: 'Settings',
+          opensScreen: true,
+          onPressed: onSettings,
         ),
-        const PopupMenuDivider(height: 1),
-        const PopupMenuItem<String>(
-          value: 'logout',
-          height: 54,
-          child: AppMenuRow(icon: Icons.logout_rounded, label: 'Sign out'),
+        AppMenuAction(
+          icon: Icons.logout_rounded,
+          label: 'Sign out',
+          onPressed: onLogout,
         ),
       ],
     );
