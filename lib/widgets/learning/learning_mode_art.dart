@@ -130,14 +130,7 @@ class LearningModeArt extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Choose a meaning',
-                    style: TextStyle(
-                      color: ink,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  Container(height: 5, width: 76, color: ink),
                   const SizedBox(height: 10),
                   for (var i = 0; i < 3; i++)
                     Padding(

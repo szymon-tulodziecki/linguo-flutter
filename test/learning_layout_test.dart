@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
+import 'package:linguo/screens/quiz_screen.dart';
 import 'package:linguo/screens/review_session_screen.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
 import 'package:linguo/widgets/sets/batch_card.dart';
@@ -21,8 +22,35 @@ final words = List.generate(
 );
 
 void main() {
+  for (final (label, screen) in [
+    ('Typing', TypingReviewScreen),
+    ('Quiz', QuizScreen),
+  ]) {
+    testWidgets('$label starts directly from a selected set', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(home: FlashcardsTab(loadWords: () async => words)),
+      );
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      if (label == 'Quiz') {
+        expect(
+          find.textContaining('Needs two different translations'),
+          findsOneWidget,
+        );
+        expect(
+          tester
+              .widget<ListTile>(find.widgetWithText(ListTile, 'Set 2'))
+              .enabled,
+          isFalse,
+        );
+      }
+      await tester.tap(find.text('Set 1'));
+      await tester.pumpAndSettle();
+      expect(find.byType(screen), findsOneWidget);
+    });
+  }
   for (final size in [const Size(320, 740), const Size(1000, 800)]) {
-    testWidgets('collection then sets and cards fit at ${size.width}', (
+    testWidgets('mode selection, sets and flashcards fit at ${size.width}', (
       tester,
     ) async {
       tester.view.physicalSize = size;
@@ -44,28 +72,10 @@ void main() {
       expect(find.text('Set 1'), findsNothing);
       await tester.tap(find.text('Flashcards'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('The Old Man and the Sea'),
-        200,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('The Old Man and the Sea'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Set 2'),
-        200,
-        scrollable: find.byType(Scrollable).last,
-      );
-      expect(find.text('Set 2'), findsOneWidget);
-      expect(find.text('Only words due'), findsNothing);
-      final learn = find.descendant(
-        of: find.byType(BatchCard).last,
-        matching: find.text('Learn this set'),
-      );
-      await tester.ensureVisible(learn);
-      await tester.pumpAndSettle();
-      await tester.tap(learn);
+      expect(find.text('Choose a set'), findsOneWidget);
+      expect(find.text('Learn this set'), findsNothing);
+      await tester.ensureVisible(find.text('Set 2'));
+      await tester.tap(find.text('Set 2'));
       await tester.pumpAndSettle();
       expect(find.text('1 of 1'), findsOneWidget);
       await tester.tap(find.text('Flip card'));

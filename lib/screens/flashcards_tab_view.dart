@@ -1,145 +1,144 @@
 part of 'flashcards_tab.dart';
 
-class _FlashcardsView extends StatelessWidget {
-  const _FlashcardsView({
-    required this.words,
-    required this.books,
+class _StudySetPicker extends StatefulWidget {
+  const _StudySetPicker({
     required this.mode,
-    required this.sort,
     required this.loadWords,
-    required this.loadBooks,
     required this.onOpenLibrary,
-    required this.onModeChanged,
-    required this.onSortChanged,
   });
 
-  final List<CapturedWord>? words;
-  final List<LibraryBook> books;
   final StudyMode mode;
-  final SetSort sort;
-  final Future<List<CapturedWord>> Function()? loadWords;
-  final Future<List<LibraryBook>> Function()? loadBooks;
-  final VoidCallback? onOpenLibrary;
-  final ValueChanged<StudyMode> onModeChanged;
-  final ValueChanged<SetSort> onSortChanged;
+  final Future<List<CapturedWord>> Function() loadWords;
+  final VoidCallback onOpenLibrary;
 
-  LibraryBook? _bookFor(WordCollection collection) {
-    final id = collection.id.split('|').first;
-    for (final book in books) {
-      if (book.id == id) return book;
-    }
-    return null;
+  @override
+  State<_StudySetPicker> createState() => _StudySetPickerState();
+}
+
+class _StudySetPickerState extends State<_StudySetPicker> {
+  late Future<List<CapturedWord>> _words;
+
+  @override
+  void initState() {
+    super.initState();
+    _words = widget.loadWords();
+    WordService.revision.addListener(_reload);
+  }
+
+  void _reload() => setState(() => _words = widget.loadWords());
+
+  @override
+  void dispose() {
+    WordService.revision.removeListener(_reload);
+    super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final collections = WordCollection.group(words ?? [], sort: sort);
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: const Text('Learning'),
-        actions: const [LanguageButton()],
-      ),
-      body: words == null
-          ? const Center(child: CircularProgressIndicator())
-          : AdaptivePagedBody(
-              gridTileWidth: 295,
-              gridTileHeight: 260,
-              padding: EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: isEink(context) ? 12 : 20,
-              ),
-              itemExtent: 136,
-              pageKey: ValueKey('$mode/$sort'),
-              header: [
-                if (collections.isNotEmpty) ...[
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      for (final (choice, label) in [
-                        (StudyMode.typing, 'Typing'),
-                        (StudyMode.flashcards, 'Flashcards'),
-                        (StudyMode.quiz, 'Quiz'),
-                      ])
-                        ChoiceChip(
-                          label: Text(label),
-                          selected: mode == choice,
-                          onSelected: (_) => onModeChanged(choice),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                LearningIntro(
-                  mode: mode,
-                  onOpenLibrary: collections.isEmpty
-                      ? onOpenLibrary ??
-                            () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    LibraryScreen(loadBooks: loadBooks),
-                              ),
-                            )
-                      : null,
-                ),
-                if (collections.isNotEmpty) ...[
-                  SizedBox(height: isEink(context) ? 8 : 16),
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'Your collections',
-                          style: TextStyle(fontFamily: bookFont, fontSize: 25),
-                        ),
-                      ),
-                      PopupMenuButton<SetSort>(
-                        tooltip: 'Sort collections',
-                        icon: const Icon(Icons.sort_rounded),
-                        initialValue: sort,
-                        onSelected: onSortChanged,
-                        itemBuilder: (_) => [
-                          for (final (value, label) in [
-                            (SetSort.due, 'Most words due'),
-                            (SetSort.recent, 'Recently added'),
-                            (SetSort.title, 'Book title · A–Z'),
-                          ])
-                            CheckedPopupMenuItem(
-                              value: value,
-                              checked: value == sort,
-                              child: Text(label),
-                            ),
-                        ],
-                      ),
-                      IconButton(
-                        tooltip: 'Your vocabulary',
-                        icon: const Icon(Icons.edit_note),
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => DictionaryTab(loadWords: loadWords),
-                          ),
-                        ),
-                      ),
-                    ],
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.mode.label)),
+    body: FutureBuilder<List<CapturedWord>>(
+      future: _words,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: TextButton(
+              onPressed: _reload,
+              child: const Text('Retry loading sets'),
+            ),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final collections = WordCollection.group(snapshot.data!);
+        if (collections.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Save words from a book to start practising.',
+                    textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
-                ],
-              ],
-              items: [
-                for (final collection in collections)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: CollectionTile(
-                      collection: collection,
-                      mode: mode,
-                      loadWords: loadWords,
-                      book: _bookFor(collection),
-                    ),
+                  FilledButton.icon(
+                    onPressed: widget.onOpenLibrary,
+                    icon: const Icon(Icons.auto_stories_outlined),
+                    label: const Text('Open library'),
                   ),
-              ],
+                ],
+              ),
             ),
-    );
+          );
+        }
+        return ListenableBuilder(
+          listenable: studyPreferences,
+          builder: (context, _) => AdaptivePagedBody(
+            header: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Choose a set',
+                  style: TextStyle(
+                    fontFamily: bookFont,
+                    fontSize: 24,
+                    color: paperInk(context, ink),
+                  ),
+                ),
+              ),
+            ],
+            itemExtent: 110,
+            items: [
+              for (final collection in collections)
+                ..._setRows(context, collection),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+
+  Iterable<Widget> _setRows(
+    BuildContext context,
+    WordCollection collection,
+  ) sync* {
+    final options = studyPreferences.collection(collection.id);
+    final batches = collection.batchesOf(options.size);
+    final byId = {for (final word in collection.words) word.identity: word};
+    final language = collection.words.first;
+    for (final (title, words) in [
+      for (final (index, words) in batches.indexed) ('Set ${index + 1}', words),
+      for (final copy in options.copies)
+        (
+          copy.title,
+          copy.words.map((id) => byId[id]).whereType<CapturedWord>().toList(),
+        ),
+    ]) {
+      final ready = words.where((word) => word.hasTranslation).toList();
+      final needsChoices =
+          widget.mode == StudyMode.quiz &&
+          ready.map((word) => word.translation!.trim()).toSet().length < 2;
+      final enabled = ready.isNotEmpty && !needsChoices;
+      final status = ready.isEmpty
+          ? 'Needs a translation'
+          : needsChoices
+          ? 'Needs two different translations'
+          : '${ready.length} ${ready.length == 1 ? 'word' : 'words'}';
+      yield ListTile(
+        enabled: enabled,
+        title: Text(title),
+        subtitle: Text(
+          '${collection.title} · ${language.sourceLanguage.toUpperCase()} → ${language.targetLanguage.toUpperCase()}\n$status',
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: enabled ? const Icon(Icons.play_arrow_outlined) : null,
+        onTap: enabled
+            ? () => launchStudy(context, ready, widget.mode, title: title)
+            : null,
+      );
+    }
   }
 }

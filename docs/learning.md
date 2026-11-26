@@ -3,7 +3,7 @@
 Typing shows the saved translation (target language) and asks for the original
 word (source language). It never displays the source sentence. Matching ignores
 outer whitespace and letter case, but requires correct spelling and accents.
-Edit an ambiguous translation in **Your vocabulary** before practising.
+Edit an ambiguous translation under **Sets → Vocabulary** before practising.
 
 `TypingSession` manages mastery within a session: a miss moves to the end of the
 remaining queue; a correct answer removes that word. The session finishes only
@@ -46,9 +46,9 @@ Collections group words by book identity and language pair, in stable batches of
 20 by default. Each collection can use 5, 10, 15, 20, 30 or 50 words per set.
 Duplicate sets are persisted snapshots of word identities; they share the
 underlying words and review history. Changing size does not change copies.
-Learning opens book collections first, then offers typing, flashcards and quiz
-for each batch, plus sorting
-by due count, recent additions or title. Flashcards include all translated words
+Learning opens with Typing, Flashcards and Quiz. Choose a mode and then a set
+to start practising. Sets contains the book collections, vocabulary editor and
+sorting by due count, recent additions or title. Flashcards include all translated words
 in the chosen set, regardless of due date. Tap/Space flips; swipe or arrow keys
 move in either direction. Each new page starts on the word face. Botanical and
 Celestial card backs are selectable in Profile & preferences and persisted on

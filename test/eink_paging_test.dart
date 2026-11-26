@@ -189,6 +189,12 @@ void main() {
       for (final tab in ['Library', 'Learning', 'Sets']) {
         await tester.tap(find.text(tab).last);
         await tester.pumpAndSettle();
+        if (tab == 'Learning') {
+          expect(find.text('Flashcards').hitTestable(), findsOneWidget);
+          expect(find.text('Quiz').hitTestable(), findsOneWidget);
+          noVerticalScrolling(tester, tab);
+          continue;
+        }
         final tile = tab == 'Library'
             ? find.byType(LibraryBookCard)
             : find.byType(CollectionTile);
@@ -257,6 +263,8 @@ void main() {
     final calendar = tester.getRect(find.byType(ActivityCalendar));
     expect(calendar.top - startCard.bottom, lessThan(32));
     await tester.tap(find.text('Learning').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Typing'));
     await tester.pumpAndSettle();
     final button = find.widgetWithText(FilledButton, 'Open library');
     expect(button.hitTestable(), findsOneWidget);

@@ -12,6 +12,7 @@ import '../theme/eink_theme.dart';
 import '../theme/surface_layout.dart';
 import '../widgets/sets/collection_welcome.dart';
 import 'library_screen.dart';
+import 'dictionary_tab.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../widgets/language_picker.dart';
 import '../widgets/section_banner.dart';
@@ -71,7 +72,19 @@ class _SetsScreenState extends State<SetsScreen> {
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Sets'),
-        actions: const [LanguageButton()],
+        actions: [
+          if (_words?.isNotEmpty ?? false)
+            TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DictionaryTab(loadWords: widget.loadWords),
+                ),
+              ),
+              child: const Text('Vocabulary'),
+            ),
+          const LanguageButton(),
+        ],
       ),
       body: _words == null
           ? const Center(child: CircularProgressIndicator())

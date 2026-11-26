@@ -135,7 +135,12 @@ void main() {
               expect(first.right, lessThan(second.left));
               expect(find.text(books.last.title).hitTestable(), findsOneWidget);
             }
-            if (tab == 'Learning' || tab == 'Sets') {
+            if (tab == 'Learning') {
+              expect(find.text('Typing').hitTestable(), findsOneWidget);
+              expect(find.text('Quiz').hitTestable(), findsOneWidget);
+              expect(find.byType(TabletCollectionCard), findsNothing);
+            }
+            if (tab == 'Sets') {
               final tiles = find.byType(TabletCollectionCard);
               expect(tiles, findsWidgets);
               expect(

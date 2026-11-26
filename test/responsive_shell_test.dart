@@ -67,11 +67,11 @@ void main() {
       await tester.tap(find.text('Learning').last);
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Build your first set'),
+        find.text('Typing'),
         200,
         scrollable: find.byType(Scrollable).last,
       );
-      expect(find.text('Build your first set'), findsOneWidget);
+      expect(find.text('Typing'), findsOneWidget);
     });
   }
 }
