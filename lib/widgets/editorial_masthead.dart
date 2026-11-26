@@ -19,7 +19,12 @@ class EditorialMasthead extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final paper = isEink(context);
-      final medium = constraints.maxWidth >= 360 && constraints.maxWidth < 620;
+      final shortLandscape =
+          constraints.maxWidth >= 620 &&
+          MediaQuery.sizeOf(context).height <= 650;
+      final medium =
+          constraints.maxWidth >= 360 &&
+          (constraints.maxWidth < 620 || shortLandscape);
       final horizontal = constraints.maxWidth >= 360 || paper;
       final art = ClipRRect(
         key: const Key('library-hero-art'),
@@ -81,7 +86,10 @@ class EditorialMasthead extends StatelessWidget {
               height: 1.35,
             ),
           ),
-          if (action != null) ...[SizedBox(height: paper ? 10 : 16), action!],
+          if (action != null && !shortLandscape) ...[
+            SizedBox(height: paper ? 10 : 16),
+            action!,
+          ],
         ],
       );
       return Container(
@@ -101,6 +109,10 @@ class EditorialMasthead extends StatelessWidget {
             ? Row(
                 children: [
                   Expanded(child: copy),
+                  if (shortLandscape && action != null) ...[
+                    const SizedBox(width: 12),
+                    action!,
+                  ],
                   SizedBox(
                     width: paper
                         ? 10

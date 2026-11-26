@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/word_capture.dart';
+import '../app_popup_menu.dart';
 import '../language_picker.dart';
 
 class ReaderOptions extends StatelessWidget {
@@ -17,42 +18,27 @@ class ReaderOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: capture,
-    builder: (context, _) => PopupMenuButton<String>(
+    builder: (context, _) => AppPopupMenu(
       tooltip: 'Reader options',
-      icon: const Icon(Icons.more_horiz, size: 22),
-      onSelected: (value) {
-        if (value == 'undo') {
-          capture.undoLast();
-        } else if (value == 'languages') {
-          showLanguagePicker(
+      heading: 'READER',
+      icon: Icons.more_horiz_rounded,
+      width: 280,
+      note: 'Capture: triple-tap a word.',
+      actions: [
+        AppMenuAction(
+          icon: Icons.undo_rounded,
+          label: 'Undo last saved word',
+          onPressed: capture.canUndo ? capture.undoLast : null,
+        ),
+        AppMenuAction(
+          icon: Icons.translate_rounded,
+          label: 'Translation languages',
+          opensScreen: true,
+          onPressed: () => showLanguagePicker(
             context,
             bookId: bookId,
             bookLanguage: bookLanguage,
-          );
-        }
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          value: 'undo',
-          enabled: capture.canUndo,
-          child: const ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.undo),
-            title: Text('Undo last saved word'),
           ),
-        ),
-        const PopupMenuItem(
-          value: 'languages',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.translate),
-            title: Text('Translation languages'),
-          ),
-        ),
-        const PopupMenuDivider(),
-        const PopupMenuItem(
-          enabled: false,
-          child: Text('Capture: triple-tap a word.'),
         ),
       ],
     ),

@@ -56,6 +56,40 @@ Future<void> tapWord(WidgetTester tester, {bool last = false}) async {
 }
 
 void main() {
+  for (final eink in [false, true]) {
+    testWidgets(
+      'reader options open below the button and lead to language settings (e-ink $eink)',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(360, 800);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        await tester.pumpWidget(reader([], eink: eink));
+        await tester.pumpAndSettle();
+        final trigger = find.byTooltip('Reader options');
+        final triggerBottom = tester.getBottomLeft(trigger).dy;
+        await tester.tap(trigger);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getTopLeft(find.text('READER')).dy,
+          greaterThan(triggerBottom),
+        );
+        final undo = tester.widget<MenuItemButton>(
+          find.widgetWithText(MenuItemButton, 'Undo last saved word'),
+        );
+        expect(undo.onPressed, isNull);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text('READER'), findsNothing);
+        await tester.tap(trigger);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Translation languages'));
+        await tester.pumpAndSettle();
+        expect(find.text('Your languages'), findsOneWidget);
+      },
+    );
+  }
+
   testWidgets(
     'saved marks survive reopening and reflow without marking repeats',
     (tester) async {
