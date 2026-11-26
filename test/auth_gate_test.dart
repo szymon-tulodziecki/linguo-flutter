@@ -53,7 +53,19 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Continue without an account'));
+    final guestButton = find.widgetWithText(
+      TextButton,
+      'Continue without an account',
+    );
+    final ink = tester.widget<InkWell>(
+      find.descendant(of: guestButton, matching: find.byType(InkWell)),
+    );
+    expect(
+      ink.overlayColor!.resolve({WidgetState.hovered}),
+      Colors.transparent,
+    );
+
+    await tester.tap(guestButton);
     await tester.pump();
 
     expect(auth.signInCalls, 0);
