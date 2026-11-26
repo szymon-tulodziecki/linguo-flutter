@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/word_capture.dart';
+import '../app_popup_menu.dart';
 import '../language_picker.dart';
 
 class ReaderOptions extends StatelessWidget {
@@ -17,9 +18,11 @@ class ReaderOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: capture,
-    builder: (context, _) => PopupMenuButton<String>(
+    builder: (context, _) => AppPopupMenu(
       tooltip: 'Reader options',
-      icon: const Icon(Icons.more_horiz, size: 22),
+      heading: 'READER',
+      icon: Icons.more_horiz_rounded,
+      constraints: const BoxConstraints(minWidth: 250, maxWidth: 280),
       onSelected: (value) {
         if (value == 'undo') {
           capture.undoLast();
@@ -31,28 +34,33 @@ class ReaderOptions extends StatelessWidget {
           );
         }
       },
-      itemBuilder: (_) => [
+      itemBuilder: (context) => [
         PopupMenuItem(
           value: 'undo',
           enabled: capture.canUndo,
-          child: const ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.undo),
-            title: Text('Undo last saved word'),
+          height: 54,
+          child: AppMenuRow(
+            enabled: capture.canUndo,
+            icon: Icons.undo_rounded,
+            label: 'Undo last saved word',
           ),
         ),
         const PopupMenuItem(
           value: 'languages',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.translate),
-            title: Text('Translation languages'),
+          height: 54,
+          child: AppMenuRow(
+            icon: Icons.translate_rounded,
+            label: 'Translation languages',
+            trailing: Icons.arrow_forward_rounded,
           ),
         ),
-        const PopupMenuDivider(),
-        const PopupMenuItem(
+        const PopupMenuDivider(height: 1),
+        PopupMenuItem(
           enabled: false,
-          child: Text('Capture: triple-tap a word.'),
+          child: Text(
+            'Capture: triple-tap a word.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ),
       ],
     ),
