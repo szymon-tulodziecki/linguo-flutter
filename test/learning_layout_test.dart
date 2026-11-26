@@ -22,6 +22,44 @@ final words = List.generate(
 );
 
 void main() {
+  testWidgets(
+    'tablet shows study modes side by side and counts translated words',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final vocabulary = [
+        words[0].copyWith(due: DateTime(2020)),
+        words[1].copyWith(stability: 30, reps: 2),
+        words[2].copyWith(translation: ''),
+      ];
+      await tester.pumpWidget(
+        MaterialApp(home: FlashcardsTab(loadWords: () async => vocabulary)),
+      );
+      await tester.pumpAndSettle();
+      final typing = tester.getTopLeft(find.text('Typing'));
+      final cards = tester.getTopLeft(find.text('Flashcards'));
+      final quiz = tester.getTopLeft(find.text('Quiz'));
+      expect([cards.dy, quiz.dy], everyElement(typing.dy));
+      expect(typing.dx, lessThan(cards.dx));
+      expect(cards.dx, lessThan(quiz.dx));
+      for (final (label, count) in [
+        ('Ready to practise', '2'),
+        ('Due now', '1'),
+        ('Known', '1'),
+      ]) {
+        final metric = find
+            .ancestor(of: find.text(label), matching: find.byType(Column))
+            .first;
+        expect(
+          find.descendant(of: metric, matching: find.text(count)),
+          findsOneWidget,
+        );
+      }
+    },
+  );
+
   for (final (label, screen) in [
     ('Typing', TypingReviewScreen),
     ('Quiz', QuizScreen),
