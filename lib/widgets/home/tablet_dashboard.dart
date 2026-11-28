@@ -11,7 +11,6 @@ import 'featured_reading_card.dart';
 class TabletDashboard extends StatelessWidget {
   const TabletDashboard({
     super.key,
-    required this.header,
     required this.loading,
     required this.book,
     required this.onRead,
@@ -23,7 +22,6 @@ class TabletDashboard extends StatelessWidget {
     required this.activity,
   });
 
-  final Widget header;
   final bool loading;
   final LibraryBook? book;
   final VoidCallback onRead, onLibrary, onLearn, onTyping, onSets;
@@ -34,13 +32,11 @@ class TabletDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     final eink = isEink(context);
     final dashboard = ListView(
-      padding: const EdgeInsets.fromLTRB(28, 20, 28, 34),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 34),
       physics: eink
           ? const ClampingScrollPhysics()
           : const AlwaysScrollableScrollPhysics(),
       children: [
-        header,
-        const SizedBox(height: 24),
         LayoutBuilder(
           builder: (context, constraints) {
             final reading = loading

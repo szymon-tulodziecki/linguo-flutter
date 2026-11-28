@@ -8,6 +8,9 @@ Keep these product decisions when changing the UI.
   row dividers, disabled actions and e-ink styling stay consistent across screens.
   Opening a menu anchors it to its trigger. Tapping outside or pressing Back
   dismisses the panel and keeps the user on the current screen.
+- Home, Library, Learning and Sets share the app shell header. Keep the same
+  title, language picker, account menu and safe-area spacing when switching
+  tabs. Align the first content block in every tab to the same top and side insets.
 - Reader pages turn through horizontal swipes or explicit footer arrows only.
   Single taps must never turn a page or toggle fullscreen: that conflicts with
   selecting words. Fullscreen has its own explicit toggle.

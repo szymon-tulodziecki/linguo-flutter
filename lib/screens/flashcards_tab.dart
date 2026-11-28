@@ -8,7 +8,6 @@ import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/adaptive_paged_body.dart';
-import '../widgets/language_picker.dart';
 import '../widgets/learning/study_mode_tile.dart';
 import 'library_screen.dart';
 import 'study_launcher.dart';
@@ -60,47 +59,40 @@ class FlashcardsTab extends StatelessWidget {
     );
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: const Text('Learning'),
-        actions: const [LanguageButton()],
-      ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         children: [
+          Text(
+            'Choose an activity',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: bookFont,
+              fontSize: 26,
+              fontWeight: FontWeight.w600,
+              color: paperInk(context, ink),
+            ),
+          ),
+          const SizedBox(height: 14),
           LayoutBuilder(
             builder: (context, constraints) {
+              final width = constraints.maxWidth;
               final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-              if (constraints.maxWidth >= 530 * scale.clamp(1, 1.4)) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final mode in StudyMode.values) ...[
-                      if (mode != StudyMode.typing) const SizedBox(width: 16),
-                      Expanded(child: tile(mode)),
-                    ],
-                  ],
-                );
-              }
-              if (constraints.maxWidth < 340 * scale || isEink(context)) {
-                return Column(
-                  children: [
-                    for (final mode in StudyMode.values)
-                      tile(mode, landscape: true),
-                  ],
-                );
-              }
-              return Column(
+              final minWidth = 190 * scale.clamp(1.0, 1.6);
+              final columns = width >= 850 && width >= 3 * minWidth + 32
+                  ? 3
+                  : width >= 2 * minWidth + 16
+                  ? 2
+                  : 1;
+              const gap = 14.0;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
                 children: [
-                  tile(StudyMode.typing, landscape: true),
-                  const SizedBox(height: 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: tile(StudyMode.flashcards)),
-                      const SizedBox(width: 12),
-                      Expanded(child: tile(StudyMode.quiz)),
-                    ],
-                  ),
+                  for (final mode in StudyMode.values)
+                    SizedBox(
+                      width: (width - gap * (columns - 1)) / columns,
+                      child: tile(mode, landscape: columns == 1),
+                    ),
                 ],
               );
             },

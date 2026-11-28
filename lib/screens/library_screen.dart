@@ -16,7 +16,8 @@ import 'reader_screen.dart';
 part 'library_screen_view.dart';
 
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({super.key, this.loadBooks});
+  const LibraryScreen({super.key, this.loadBooks, this.embedded = false});
+  final bool embedded;
 
   final Future<List<LibraryBook>> Function()? loadBooks;
 
@@ -96,6 +97,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) => _LibraryBrowser(
+    embedded: widget.embedded,
     books: _books,
     importing: _importing,
     onImport: _import,

@@ -2,7 +2,6 @@ part of 'dashboard_tab.dart';
 
 class _PhoneDashboard extends StatelessWidget {
   const _PhoneDashboard({
-    required this.header,
     required this.books,
     required this.recent,
     required this.activity,
@@ -11,7 +10,6 @@ class _PhoneDashboard extends StatelessWidget {
     required this.onOpen,
   });
 
-  final Widget header;
   final List<LibraryBook>? books;
   final List<LibraryBook> recent;
   final List<ActivityDay> activity;
@@ -24,10 +22,8 @@ class _PhoneDashboard extends StatelessWidget {
     onRefresh: onRefresh,
     child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 36),
       children: [
-        header,
-        const SizedBox(height: 32),
         const Eyebrow('YOUR DAILY CHAPTER'),
         const SizedBox(height: 10),
         Text(

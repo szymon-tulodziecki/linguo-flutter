@@ -21,10 +21,12 @@ class StudyModeTile extends StatelessWidget {
     final art = Container(
       alignment: Alignment.center,
       height: landscape
-          ? 82
+          ? 68
           : isEink(context)
-          ? 104
-          : 150,
+          ? 60
+          : MediaQuery.sizeOf(context).height < 680
+          ? 108
+          : 156,
       width: landscape ? 88 : double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
@@ -53,32 +55,39 @@ class StudyModeTile extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(switch (mode) {
-          StudyMode.typing => 'Recall the original word.',
-          StudyMode.flashcards => 'Flip to see the meaning.',
-          StudyMode.quiz => 'Pick the right translation.',
+          StudyMode.typing => 'Type the original word from memory.',
+          StudyMode.flashcards => 'Flip each card to check its meaning.',
+          StudyMode.quiz => 'Choose the matching translation.',
         }, style: TextStyle(color: paperInk(context, slate), height: 1.3)),
       ],
     );
     return Semantics(
       button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: landscape
-            ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    art,
-                    const SizedBox(width: 14),
-                    Expanded(child: copy),
-                  ],
-                ),
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [art, const SizedBox(height: 12), copy],
-              ),
+      child: Material(
+        color: isEink(context) ? Colors.white : glassFill,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: isEink(context) ? Colors.black : rule),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.all(isEink(context) ? 10 : 16),
+            child: landscape
+                ? Row(
+                    children: [
+                      Expanded(child: copy),
+                      const SizedBox(width: 12),
+                      art,
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [copy, const SizedBox(height: 14), art],
+                  ),
+          ),
+        ),
       ),
     );
   }
