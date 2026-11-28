@@ -22,6 +22,26 @@ final words = List.generate(
 );
 
 void main() {
+  testWidgets('the empty learning overview links directly to the library', (
+    tester,
+  ) async {
+    var opened = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FlashcardsTab(
+          loadWords: () async => [],
+          onOpenLibrary: () => opened = true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Practice overview'), findsNothing);
+    final entry = find.text('Start with a book');
+    await tester.ensureVisible(entry);
+    await tester.tap(entry);
+    expect(opened, isTrue);
+  });
+
   testWidgets(
     'tablet shows study modes side by side and counts translated words',
     (tester) async {

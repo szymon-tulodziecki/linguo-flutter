@@ -39,6 +39,27 @@ class _LearningProgressState extends State<_LearningProgress> {
       }
       if (!snapshot.hasData) return const SizedBox.shrink();
       final words = snapshot.requireData;
+      if (words.isEmpty) {
+        return ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+          title: Text(
+            'Start with a book',
+            style: TextStyle(
+              fontFamily: bookFont,
+              fontSize: 22,
+              color: paperInk(context, ink),
+            ),
+          ),
+          subtitle: const Text(
+            'Save a word as you read to build your first practice set.',
+          ),
+          trailing: Icon(
+            Icons.arrow_forward_rounded,
+            color: paperInk(context, coral),
+          ),
+          onTap: widget.onOpenLibrary,
+        );
+      }
       final ready = words.where((word) => word.hasTranslation);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,48 +73,37 @@ class _LearningProgressState extends State<_LearningProgress> {
             ),
           ),
           const SizedBox(height: 12),
-          if (words.isEmpty) ...[
-            const Text(
-              'Save a word while reading to start your first practice set.',
-            ),
-            const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: widget.onOpenLibrary,
-              icon: const Icon(Icons.auto_stories_outlined),
-              label: const Text('Open library'),
-            ),
-          ] else
-            Wrap(
-              spacing: 28,
-              runSpacing: 12,
-              children: [
-                for (final (value, label) in [
-                  (ready.length, 'Ready to practise'),
-                  (ready.where((word) => word.isDue).length, 'Due now'),
-                  (
-                    ready.where((word) => word.state == WordState.known).length,
-                    'Known',
-                  ),
-                ])
-                  Semantics(
-                    container: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$value',
-                          style: TextStyle(
-                            fontFamily: bookFont,
-                            fontSize: 28,
-                            color: paperInk(context, coral),
-                          ),
+          Wrap(
+            spacing: 28,
+            runSpacing: 12,
+            children: [
+              for (final (value, label) in [
+                (ready.length, 'Ready to practise'),
+                (ready.where((word) => word.isDue).length, 'Due now'),
+                (
+                  ready.where((word) => word.state == WordState.known).length,
+                  'Known',
+                ),
+              ])
+                Semantics(
+                  container: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$value',
+                        style: TextStyle(
+                          fontFamily: bookFont,
+                          fontSize: 28,
+                          color: paperInk(context, coral),
                         ),
-                        Text(label),
-                      ],
-                    ),
+                      ),
+                      Text(label),
+                    ],
                   ),
-              ],
-            ),
+                ),
+            ],
+          ),
         ],
       );
     },
