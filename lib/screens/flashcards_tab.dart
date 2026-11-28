@@ -4,6 +4,8 @@ import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../data/word_collection.dart';
 import '../services/study_preferences.dart';
+import '../services/library_service.dart';
+import '../widgets/sets/collection_cover.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
@@ -112,6 +114,7 @@ class FlashcardsTab extends StatelessWidget {
           const SizedBox(height: 16),
           _RecentStudySets(
             load: loadWords ?? WordService.load,
+            loadBooks: loadBooks ?? LibraryService.load,
             onOpenLibrary: () => _openLibrary(context),
           ),
         ],

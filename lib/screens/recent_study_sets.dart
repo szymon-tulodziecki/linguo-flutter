@@ -1,8 +1,13 @@
 part of 'flashcards_tab.dart';
 
 class _RecentStudySets extends StatefulWidget {
-  const _RecentStudySets({required this.load, required this.onOpenLibrary});
+  const _RecentStudySets({
+    required this.load,
+    required this.loadBooks,
+    required this.onOpenLibrary,
+  });
   final Future<List<CapturedWord>> Function() load;
+  final Future<List<LibraryBook>> Function() loadBooks;
   final VoidCallback onOpenLibrary;
 
   @override
@@ -11,12 +16,16 @@ class _RecentStudySets extends StatefulWidget {
 
 class _RecentStudySetsState extends State<_RecentStudySets> {
   late Future<List<CapturedWord>> _words;
+  Future<List<LibraryBook>>? _books;
+
+  void _refreshCovers() => setState(() => _books = null);
 
   @override
   void initState() {
     super.initState();
     _words = widget.load();
     WordService.revision.addListener(_reload);
+    LibraryService.revision.addListener(_refreshCovers);
   }
 
   void _reload() => setState(() => _words = widget.load());
@@ -24,6 +33,7 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
   @override
   void dispose() {
     WordService.revision.removeListener(_reload);
+    LibraryService.revision.removeListener(_refreshCovers);
     super.dispose();
   }
 
@@ -75,58 +85,27 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
                 ),
               ),
               const SizedBox(height: 8),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final wide = constraints.maxWidth >= 480;
-                  return Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      for (final set in sets)
-                        SizedBox(
-                          width: wide
-                              ? (constraints.maxWidth - 16) / 3
-                              : constraints.maxWidth,
-                          child: Tooltip(
-                            message:
-                                'Open ${set.book} · ${set.title} in flashcards',
-                            child: OutlinedButton(
-                              onPressed: () => launchStudy(
-                                context,
-                                set.words,
-                                StudyMode.flashcards,
-                                title: set.title,
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                alignment: Alignment.centerLeft,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    set.book,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    '${set.title} · ${set.words.length} ${set.words.length == 1 ? 'word' : 'words'}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall,
-                                  ),
-                                ],
-                              ),
+              FutureBuilder<List<LibraryBook>>(
+                future: _books ??= widget.loadBooks(),
+                builder: (context, snapshot) {
+                  final books = snapshot.data ?? const <LibraryBook>[];
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      final wide = constraints.maxWidth >= 480;
+                      return Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          for (final set in sets)
+                            SizedBox(
+                              width: wide
+                                  ? (constraints.maxWidth - 16) / 3
+                                  : constraints.maxWidth,
+                              child: _recentSetButton(context, set, books),
                             ),
-                          ),
-                        ),
-                    ],
+                        ],
+                      );
+                    },
                   );
                 },
               ),
@@ -135,6 +114,57 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
         },
       );
     },
+  );
+}
+
+Widget _recentSetButton(
+  BuildContext context,
+  _RecentSet set,
+  List<LibraryBook> books,
+) {
+  final source = set.words.first;
+  final book = books
+      .where(
+        (book) => source.bookId != null
+            ? book.id == source.bookId
+            : book.title == source.bookTitle,
+      )
+      .singleOrNull;
+  return Tooltip(
+    message: 'Open ${set.book} · ${set.title} in flashcards',
+    child: OutlinedButton(
+      onPressed: () => launchStudy(
+        context,
+        set.words,
+        StudyMode.flashcards,
+        title: set.title,
+      ),
+      style: OutlinedButton.styleFrom(
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      ),
+      child: Row(
+        children: [
+          CollectionCover(title: set.book, book: book, width: 32, height: 46),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(set.book, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  '${set.title} · ${set.words.length} ${set.words.length == 1 ? 'word' : 'words'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
   );
 }
 

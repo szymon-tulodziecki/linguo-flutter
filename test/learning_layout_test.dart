@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
+import 'package:linguo/data/library_book.dart';
+import 'package:linguo/widgets/library/book_cover.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
 import 'package:linguo/screens/quiz_screen.dart';
 import 'package:linguo/screens/review_session_screen.dart';
@@ -54,10 +56,25 @@ void main() {
         ..[0] = words[0].copyWith(lastReview: DateTime(2026, 2));
       vocabulary[2] = words[2].copyWith(translation: '');
 
+      const sourceBook = LibraryBook(
+        id: 'book',
+        title: 'The Old Man and the Sea',
+        author: 'Ernest Hemingway',
+        directory: '/tmp',
+        fileName: 'book.epub',
+        chapterCount: 1,
+      );
       await tester.pumpWidget(
-        MaterialApp(home: FlashcardsTab(loadWords: () async => vocabulary)),
+        MaterialApp(
+          home: FlashcardsTab(
+            loadWords: () async => vocabulary,
+            loadBooks: () async => [sourceBook],
+          ),
+        ),
       );
       await tester.pumpAndSettle();
+      final covers = tester.widgetList<BookCover>(find.byType(BookCover));
+      expect(covers.map((cover) => cover.book), [sourceBook, sourceBook]);
       final typing = tester.getTopLeft(find.text('Typing'));
       final cards = tester.getTopLeft(find.text('Flashcards'));
       final quiz = tester.getTopLeft(find.text('Quiz'));
