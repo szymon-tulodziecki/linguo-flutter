@@ -44,17 +44,16 @@ void main() {
   });
 
   testWidgets(
-    'tablet shows study modes side by side and counts translated words',
+    'tablet shows modes and opens the most recently reviewed set first',
     (tester) async {
       tester.view.physicalSize = const Size(1000, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final vocabulary = [
-        words[0].copyWith(due: DateTime(2020)),
-        words[1].copyWith(stability: 30, reps: 2),
-        words[2].copyWith(translation: ''),
-      ];
+      final vocabulary = [...words]
+        ..[0] = words[0].copyWith(lastReview: DateTime(2026, 2));
+      vocabulary[2] = words[2].copyWith(translation: '');
+
       await tester.pumpWidget(
         MaterialApp(home: FlashcardsTab(loadWords: () async => vocabulary)),
       );
@@ -65,19 +64,22 @@ void main() {
       expect([cards.dy, quiz.dy], everyElement(typing.dy));
       expect(typing.dx, lessThan(cards.dx));
       expect(cards.dx, lessThan(quiz.dx));
-      for (final (label, count) in [
-        ('Ready to practise', '2'),
-        ('Due now', '1'),
-        ('Known', '1'),
-      ]) {
-        final metric = find
-            .ancestor(of: find.text(label), matching: find.byType(Column))
-            .first;
-        expect(
-          find.descendant(of: metric, matching: find.text(count)),
-          findsOneWidget,
-        );
-      }
+      expect(find.text('Recent sets'), findsOneWidget);
+      final recent = find.byType(OutlinedButton);
+      expect(
+        tester.getTopLeft(recent.first).dx,
+        lessThan(tester.getTopLeft(recent.last).dx),
+      );
+      expect(
+        find.descendant(
+          of: recent.first,
+          matching: find.text('Set 1 · 19 words'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(recent.first);
+      await tester.pumpAndSettle();
+      expect(find.text('1 of 19'), findsOneWidget);
     },
   );
 

@@ -1,0 +1,177 @@
+part of 'flashcards_tab.dart';
+
+class _RecentStudySets extends StatefulWidget {
+  const _RecentStudySets({required this.load, required this.onOpenLibrary});
+  final Future<List<CapturedWord>> Function() load;
+  final VoidCallback onOpenLibrary;
+
+  @override
+  State<_RecentStudySets> createState() => _RecentStudySetsState();
+}
+
+class _RecentStudySetsState extends State<_RecentStudySets> {
+  late Future<List<CapturedWord>> _words;
+
+  @override
+  void initState() {
+    super.initState();
+    _words = widget.load();
+    WordService.revision.addListener(_reload);
+  }
+
+  void _reload() => setState(() => _words = widget.load());
+
+  @override
+  void dispose() {
+    WordService.revision.removeListener(_reload);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<CapturedWord>>(
+    future: _words,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return TextButton(
+          onPressed: _reload,
+          child: const Text('Reload recent sets'),
+        );
+      }
+      if (!snapshot.hasData) return const SizedBox.shrink();
+      final words = snapshot.requireData;
+      if (words.isEmpty) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Save a word while reading to build your first practice set.',
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: widget.onOpenLibrary,
+              child: const Text('Open library'),
+            ),
+          ],
+        );
+      }
+      return ListenableBuilder(
+        listenable: studyPreferences,
+        builder: (context, _) {
+          final sets = _recentSets(words);
+          if (sets.isEmpty) {
+            return const Text(
+              'Add translations in Sets to practise your saved words.',
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Recent sets',
+                style: TextStyle(
+                  fontFamily: bookFont,
+                  fontSize: 22,
+                  color: paperInk(context, ink),
+                ),
+              ),
+              const SizedBox(height: 8),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final wide = constraints.maxWidth >= 480;
+                  return Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final set in sets)
+                        SizedBox(
+                          width: wide
+                              ? (constraints.maxWidth - 16) / 3
+                              : constraints.maxWidth,
+                          child: Tooltip(
+                            message:
+                                'Open ${set.book} · ${set.title} in flashcards',
+                            child: OutlinedButton(
+                              onPressed: () => launchStudy(
+                                context,
+                                set.words,
+                                StudyMode.flashcards,
+                                title: set.title,
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                alignment: Alignment.centerLeft,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    set.book,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    '${set.title} · ${set.words.length} ${set.words.length == 1 ? 'word' : 'words'}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+}
+
+typedef _RecentSet = ({
+  String book,
+  String title,
+  List<CapturedWord> words,
+  DateTime updated,
+});
+
+List<_RecentSet> _recentSets(List<CapturedWord> words) {
+  final sets = <_RecentSet>[];
+  for (final collection in WordCollection.group(words)) {
+    for (final (title, batch) in _studySets(collection)) {
+      final ready = batch.where((w) => w.hasTranslation).toList();
+      if (ready.isEmpty) continue;
+      final updated = batch
+          .expand(
+            (word) => [
+              word.addedAt,
+              if (word.lastReview != null) word.lastReview!,
+            ],
+          )
+          .reduce((a, b) => a.isAfter(b) ? a : b);
+      sets.add((
+        book: collection.title,
+        title: title,
+        words: ready,
+        updated: updated,
+      ));
+    }
+  }
+  sets.sort((a, b) {
+    final date = b.updated.compareTo(a.updated);
+    if (date != 0) return date;
+    final book = a.book.compareTo(b.book);
+    return book != 0 ? book : a.title.compareTo(b.title);
+  });
+  return sets.take(3).toList();
+}

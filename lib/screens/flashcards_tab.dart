@@ -13,7 +13,7 @@ import 'library_screen.dart';
 import 'study_launcher.dart';
 
 part 'flashcards_tab_view.dart';
-part 'learning_progress.dart';
+part 'recent_study_sets.dart';
 
 class FlashcardsTab extends StatelessWidget {
   const FlashcardsTab({
@@ -110,7 +110,7 @@ class FlashcardsTab extends StatelessWidget {
           const SizedBox(height: 20),
           const Divider(height: 1),
           const SizedBox(height: 16),
-          _LearningProgress(
+          _RecentStudySets(
             load: loadWords ?? WordService.load,
             onOpenLibrary: () => _openLibrary(context),
           ),

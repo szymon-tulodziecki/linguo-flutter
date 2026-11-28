@@ -103,18 +103,8 @@ class _StudySetPickerState extends State<_StudySetPicker> {
     BuildContext context,
     WordCollection collection,
   ) sync* {
-    final options = studyPreferences.collection(collection.id);
-    final batches = collection.batchesOf(options.size);
-    final byId = {for (final word in collection.words) word.identity: word};
     final language = collection.words.first;
-    for (final (title, words) in [
-      for (final (index, words) in batches.indexed) ('Set ${index + 1}', words),
-      for (final copy in options.copies)
-        (
-          copy.title,
-          copy.words.map((id) => byId[id]).whereType<CapturedWord>().toList(),
-        ),
-    ]) {
+    for (final (title, words) in _studySets(collection)) {
       final ready = words.where((word) => word.hasTranslation).toList();
       final needsChoices =
           widget.mode == StudyMode.quiz &&
@@ -139,5 +129,22 @@ class _StudySetPickerState extends State<_StudySetPicker> {
             : null,
       );
     }
+  }
+}
+
+Iterable<(String, List<CapturedWord>)> _studySets(
+  WordCollection collection,
+) sync* {
+  final options = studyPreferences.collection(collection.id);
+  final batches = collection.batchesOf(options.size);
+  final byId = {for (final word in collection.words) word.identity: word};
+  for (final (index, words) in batches.indexed) {
+    yield ('Set ${index + 1}', words);
+  }
+  for (final copy in options.copies) {
+    yield (
+      copy.title,
+      copy.words.map((id) => byId[id]).whereType<CapturedWord>().toList(),
+    );
   }
 }
