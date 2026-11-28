@@ -47,10 +47,9 @@ class _LearningProgressState extends State<_LearningProgress> {
               'Save a word while reading to build your first practice set.',
             ),
             const SizedBox(height: 12),
-            FilledButton.icon(
+            FilledButton(
               onPressed: widget.onOpenLibrary,
-              icon: const Icon(Icons.auto_stories_outlined),
-              label: const Text('Open library'),
+              child: const Text('Open library'),
             ),
           ],
         );

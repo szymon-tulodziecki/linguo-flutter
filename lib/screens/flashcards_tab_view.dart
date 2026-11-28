@@ -63,10 +63,9 @@ class _StudySetPickerState extends State<_StudySetPicker> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
-                  FilledButton.icon(
+                  FilledButton(
                     onPressed: widget.onOpenLibrary,
-                    icon: const Icon(Icons.auto_stories_outlined),
-                    label: const Text('Open library'),
+                    child: const Text('Open library'),
                   ),
                 ],
               ),
