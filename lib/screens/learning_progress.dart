@@ -47,15 +47,13 @@ class _LearningProgressState extends State<_LearningProgress> {
             style: TextStyle(
               fontFamily: bookFont,
               fontSize: 22,
-              color: paperInk(context, ink),
+              color: paperInk(context, coral),
+              decoration: TextDecoration.underline,
+              decorationThickness: 1,
             ),
           ),
           subtitle: const Text(
             'Save a word as you read to build your first practice set.',
-          ),
-          trailing: Icon(
-            Icons.arrow_forward_rounded,
-            color: paperInk(context, coral),
           ),
           onTap: widget.onOpenLibrary,
         );
