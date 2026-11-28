@@ -40,22 +40,19 @@ class _LearningProgressState extends State<_LearningProgress> {
       if (!snapshot.hasData) return const SizedBox.shrink();
       final words = snapshot.requireData;
       if (words.isEmpty) {
-        return ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-          title: Text(
-            'Start with a book',
-            style: TextStyle(
-              fontFamily: bookFont,
-              fontSize: 22,
-              color: paperInk(context, coral),
-              decoration: TextDecoration.underline,
-              decorationThickness: 1,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Save a word while reading to build your first practice set.',
             ),
-          ),
-          subtitle: const Text(
-            'Save a word as you read to build your first practice set.',
-          ),
-          onTap: widget.onOpenLibrary,
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: widget.onOpenLibrary,
+              icon: const Icon(Icons.auto_stories_outlined),
+              label: const Text('Open library'),
+            ),
+          ],
         );
       }
       final ready = words.where((word) => word.hasTranslation);

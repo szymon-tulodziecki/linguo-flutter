@@ -36,8 +36,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Practice overview'), findsNothing);
-    final entry = find.text('Start with a book');
+    final entry = find.widgetWithText(FilledButton, 'Open library');
     await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
     await tester.tap(entry);
     expect(opened, isTrue);
   });
