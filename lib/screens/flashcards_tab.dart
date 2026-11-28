@@ -83,15 +83,25 @@ class FlashcardsTab extends StatelessWidget {
                   : width >= 2 * minWidth + 16
                   ? 2
                   : 1;
-              const gap = 14.0;
+              final paper = isEink(context);
+              final gap = paper ? 8.0 : 14.0;
+              final tileWidth = (width - gap * (columns - 1)) / columns;
+              final fullLastRow = paper && columns == 2;
               return Wrap(
                 spacing: gap,
                 runSpacing: gap,
                 children: [
                   for (final mode in StudyMode.values)
                     SizedBox(
-                      width: (width - gap * (columns - 1)) / columns,
-                      child: tile(mode, landscape: columns == 1),
+                      width: fullLastRow && mode == StudyMode.values.last
+                          ? width
+                          : tileWidth,
+                      child: tile(
+                        mode,
+                        landscape:
+                            columns == 1 ||
+                            (fullLastRow && mode == StudyMode.values.last),
+                      ),
                     ),
                 ],
               );

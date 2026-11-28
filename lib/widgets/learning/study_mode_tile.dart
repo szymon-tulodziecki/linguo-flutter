@@ -18,16 +18,17 @@ class StudyModeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final paper = isEink(context);
     final art = Container(
       alignment: Alignment.center,
-      height: landscape
+      height: paper
+          ? 112
+          : landscape
           ? 68
-          : isEink(context)
-          ? 60
           : MediaQuery.sizeOf(context).height < 680
           ? 108
           : 156,
-      width: landscape ? 88 : double.infinity,
+      width: landscape ? (paper ? 124 : 88) : double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: isEink(context) ? Colors.black : rule),
@@ -39,7 +40,13 @@ class StudyModeTile extends StatelessWidget {
                 StudyMode.quiz => const Color(0xFFE3EBEF),
               },
       ),
-      padding: EdgeInsets.all(landscape ? 12 : 18),
+      padding: EdgeInsets.all(
+        paper
+            ? 5
+            : landscape
+            ? 12
+            : 18,
+      ),
       child: FittedBox(child: LearningModeArt(mode: mode)),
     );
     final copy = Column(
