@@ -60,6 +60,10 @@ void main() {
     testWidgets(
       'reader options open below the button and lead to language settings (e-ink $eink)',
       (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(360, 800);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
         await tester.pumpWidget(reader([], eink: eink));
         await tester.pumpAndSettle();
         final trigger = find.byTooltip('Reader options');
@@ -70,10 +74,15 @@ void main() {
           tester.getTopLeft(find.text('READER')).dy,
           greaterThan(triggerBottom),
         );
-        final undo = tester.widget<PopupMenuItem<String>>(
-          find.widgetWithText(PopupMenuItem<String>, 'Undo last saved word'),
+        final undo = tester.widget<MenuItemButton>(
+          find.widgetWithText(MenuItemButton, 'Undo last saved word'),
         );
-        expect(undo.enabled, isFalse);
+        expect(undo.onPressed, isNull);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text('READER'), findsNothing);
+        await tester.tap(trigger);
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Translation languages'));
         await tester.pumpAndSettle();
         expect(find.text('Your languages'), findsOneWidget);

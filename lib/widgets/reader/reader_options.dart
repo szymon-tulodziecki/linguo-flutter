@@ -22,44 +22,22 @@ class ReaderOptions extends StatelessWidget {
       tooltip: 'Reader options',
       heading: 'READER',
       icon: Icons.more_horiz_rounded,
-      constraints: const BoxConstraints(minWidth: 250, maxWidth: 280),
-      onSelected: (value) {
-        if (value == 'undo') {
-          capture.undoLast();
-        } else if (value == 'languages') {
-          showLanguagePicker(
+      width: 280,
+      note: 'Capture: triple-tap a word.',
+      actions: [
+        AppMenuAction(
+          icon: Icons.undo_rounded,
+          label: 'Undo last saved word',
+          onPressed: capture.canUndo ? capture.undoLast : null,
+        ),
+        AppMenuAction(
+          icon: Icons.translate_rounded,
+          label: 'Translation languages',
+          opensScreen: true,
+          onPressed: () => showLanguagePicker(
             context,
             bookId: bookId,
             bookLanguage: bookLanguage,
-          );
-        }
-      },
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: 'undo',
-          enabled: capture.canUndo,
-          height: 54,
-          child: AppMenuRow(
-            enabled: capture.canUndo,
-            icon: Icons.undo_rounded,
-            label: 'Undo last saved word',
-          ),
-        ),
-        const PopupMenuItem(
-          value: 'languages',
-          height: 54,
-          child: AppMenuRow(
-            icon: Icons.translate_rounded,
-            label: 'Translation languages',
-            trailing: Icons.arrow_forward_rounded,
-          ),
-        ),
-        const PopupMenuDivider(height: 1),
-        PopupMenuItem(
-          enabled: false,
-          child: Text(
-            'Capture: triple-tap a word.',
-            style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
       ],
