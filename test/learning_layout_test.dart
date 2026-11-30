@@ -101,6 +101,48 @@ void main() {
     },
   );
 
+  testWidgets('the book catalog keeps batches inside their source book', (
+    tester,
+  ) async {
+    const source = LibraryBook(
+      id: 'book',
+      title: 'The Old Man and the Sea',
+      author: '',
+      directory: '/tmp',
+      fileName: 'book.epub',
+      chapterCount: 1,
+    );
+    final other = CapturedWord(
+      word: 'whale',
+      translation: 'wieloryb',
+      sentence: '',
+      bookId: 'other',
+      bookTitle: 'Moby Dick',
+      addedAt: DateTime(2026),
+      due: DateTime(2026),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FlashcardsTab(
+          loadBooks: () async => [source],
+          loadWords: () async => [...words, other],
+        ),
+      ),
+    );
+    await tester.tap(find.text('Typing'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<BookCover>(find.byType(BookCover)).book, source);
+    await tester.tap(find.text('Moby Dick'));
+    await tester.pumpAndSettle();
+    expect(find.text('Set 2'), findsNothing);
+    expect(find.textContaining('1 word'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(source.title));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('20 words'), findsOneWidget);
+    expect(find.text('Set 2'), findsOneWidget);
+  });
   for (final (label, screen) in [
     ('Typing', TypingReviewScreen),
     ('Quiz', QuizScreen),
@@ -110,6 +152,10 @@ void main() {
         MaterialApp(home: FlashcardsTab(loadWords: () async => words)),
       );
       await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a book'), findsOneWidget);
+      expect(find.text('Set 1'), findsNothing);
+      await tester.tap(find.text('The Old Man and the Sea'));
       await tester.pumpAndSettle();
       if (label == 'Quiz') {
         expect(
@@ -151,7 +197,10 @@ void main() {
       expect(find.text('Set 1'), findsNothing);
       await tester.tap(find.text('Flashcards'));
       await tester.pumpAndSettle();
-      expect(find.text('Choose a set'), findsOneWidget);
+      expect(find.text('Choose a book'), findsOneWidget);
+      await tester.tap(find.text('The Old Man and the Sea'));
+      await tester.pumpAndSettle();
+      expect(find.text('Set 1'), findsOneWidget);
       expect(find.text('Learn this set'), findsNothing);
       await tester.ensureVisible(find.text('Set 2'));
       await tester.tap(find.text('Set 2'));

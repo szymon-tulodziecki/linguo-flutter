@@ -46,7 +46,7 @@ Collections group words by book identity and language pair, in stable batches of
 20 by default. Each collection can use 5, 10, 15, 20, 30 or 50 words per set.
 Duplicate sets are persisted snapshots of word identities; they share the
 underlying words and review history. Changing size does not change copies.
-Learning opens with Typing, Flashcards and Quiz. Choose a mode and then a set
+Learning opens with Typing, Flashcards and Quiz. Choose a mode, open a book in the cover catalog and select a set
 to start practising. Sets contains the book collections, vocabulary editor and
 sorting by due count, recent additions or title. Flashcards include all translated words
 in the chosen set, regardless of due date. Tap/Space flips; swipe or arrow keys

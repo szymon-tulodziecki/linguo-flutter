@@ -141,14 +141,7 @@ Widget _recentSetButton(
   _RecentSet set,
   List<LibraryBook> books,
 ) {
-  final source = set.words.first;
-  final book = books
-      .where(
-        (book) => source.bookId != null
-            ? book.id == source.bookId
-            : book.title == source.bookTitle,
-      )
-      .singleOrNull;
+  final book = _sourceBook(set.words.first, books);
   return Tooltip(
     message: 'Open ${set.book} · ${set.title} in flashcards',
     child: OutlinedButton(

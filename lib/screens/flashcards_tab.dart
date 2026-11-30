@@ -51,6 +51,7 @@ class FlashcardsTab extends StatelessWidget {
           builder: (pickerContext) => _StudySetPicker(
             mode: mode,
             loadWords: loadWords ?? WordService.load,
+            loadBooks: loadBooks ?? LibraryService.load,
             onOpenLibrary: () {
               if (onOpenLibrary != null) Navigator.pop(pickerContext);
               _openLibrary(context);
@@ -122,3 +123,11 @@ class FlashcardsTab extends StatelessWidget {
     );
   }
 }
+
+LibraryBook? _sourceBook(CapturedWord source, List<LibraryBook> books) => books
+    .where(
+      (book) => source.bookId != null
+          ? book.id == source.bookId
+          : book.title == source.bookTitle,
+    )
+    .singleOrNull;
