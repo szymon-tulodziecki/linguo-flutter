@@ -109,9 +109,9 @@ class FlashcardsTab extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: isEink(context) ? 8 : 20),
           const Divider(height: 1),
-          const SizedBox(height: 16),
+          SizedBox(height: isEink(context) ? 8 : 16),
           _RecentStudySets(
             load: loadWords ?? WordService.load,
             loadBooks: loadBooks ?? LibraryService.load,

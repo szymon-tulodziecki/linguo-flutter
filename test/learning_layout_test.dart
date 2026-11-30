@@ -75,6 +75,7 @@ void main() {
       await tester.pumpAndSettle();
       final covers = tester.widgetList<BookCover>(find.byType(BookCover));
       expect(covers.map((cover) => cover.book), [sourceBook, sourceBook]);
+      expect(tester.getSize(find.byType(BookCover).first), const Size(64, 96));
       final typing = tester.getTopLeft(find.text('Typing'));
       final cards = tester.getTopLeft(find.text('Flashcards'));
       final quiz = tester.getTopLeft(find.text('Quiz'));

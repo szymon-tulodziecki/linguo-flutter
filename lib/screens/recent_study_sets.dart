@@ -91,16 +91,35 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
                   final books = snapshot.data ?? const <LibraryBook>[];
                   return LayoutBuilder(
                     builder: (context, constraints) {
-                      final wide = constraints.maxWidth >= 480;
+                      final width = constraints.maxWidth;
+                      final columns = (width / 240).floor().clamp(
+                        1,
+                        sets.length,
+                      );
+                      final tileWidth = (width - (columns - 1) * 8) / columns;
+                      if (width >= 480 && sets.length > columns) {
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (final set in sets) ...[
+                                if (set != sets.first) const SizedBox(width: 8),
+                                SizedBox(
+                                  width: tileWidth - 12,
+                                  child: _recentSetButton(context, set, books),
+                                ),
+                              ],
+                            ],
+                          ),
+                        );
+                      }
                       return Wrap(
                         spacing: 8,
                         runSpacing: 6,
                         children: [
                           for (final set in sets)
                             SizedBox(
-                              width: wide
-                                  ? (constraints.maxWidth - 16) / 3
-                                  : constraints.maxWidth,
+                              width: tileWidth,
                               child: _recentSetButton(context, set, books),
                             ),
                         ],
@@ -145,14 +164,14 @@ Widget _recentSetButton(
       ),
       child: Row(
         children: [
-          CollectionCover(title: set.book, book: book, width: 32, height: 46),
+          CollectionCover(title: set.book, book: book, width: 64, height: 96),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(set.book, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(set.book, maxLines: 2, overflow: TextOverflow.ellipsis),
                 Text(
                   '${set.title} · ${set.words.length} ${set.words.length == 1 ? 'word' : 'words'}',
                   maxLines: 1,
