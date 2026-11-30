@@ -92,7 +92,7 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
                   return LayoutBuilder(
                     builder: (context, constraints) {
                       final width = constraints.maxWidth;
-                      final columns = (width / 240).floor().clamp(
+                      final columns = (width / 270).floor().clamp(
                         1,
                         sets.length,
                       );
@@ -142,34 +142,75 @@ Widget _recentSetButton(
   List<LibraryBook> books,
 ) {
   final book = _sourceBook(set.words.first, books);
-  return Tooltip(
-    message: 'Open ${set.book} · ${set.title} in flashcards',
-    child: OutlinedButton(
-      onPressed: () => launchStudy(
-        context,
-        set.words,
-        StudyMode.flashcards,
-        title: set.title,
-      ),
-      style: OutlinedButton.styleFrom(
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      ),
+  final quizReady =
+      set.words.map((word) => word.translation!.trim()).toSet().length >= 2;
+  void open(StudyMode mode) =>
+      launchStudy(context, set.words, mode, title: set.title);
+  return Material(
+    color: isEink(context) ? Colors.white : glassFill,
+    shape: RoundedRectangleBorder(
+      side: BorderSide(color: paperInk(context, rule)),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Padding(
+      padding: const EdgeInsets.all(6),
       child: Row(
         children: [
-          CollectionCover(title: set.book, book: book, width: 64, height: 96),
-          const SizedBox(width: 8),
+          InkWell(
+            onTap: () => open(StudyMode.flashcards),
+            child: CollectionCover(
+              title: set.book,
+              book: book,
+              width: 64,
+              height: 96,
+            ),
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(set.book, maxLines: 2, overflow: TextOverflow.ellipsis),
-                Text(
-                  '${set.title} · ${set.words.length} ${set.words.length == 1 ? 'word' : 'words'}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
+                InkWell(
+                  onTap: () => open(StudyMode.flashcards),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        set.book,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        '${set.title} · ${set.words.length} ${set.words.length == 1 ? 'word' : 'words'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  children: [
+                    for (final mode in StudyMode.values)
+                      IconButton(
+                        tooltip: mode == StudyMode.quiz && !quizReady
+                            ? 'Quiz needs two different translations'
+                            : mode.label,
+                        iconSize: 18,
+                        onPressed: mode == StudyMode.quiz && !quizReady
+                            ? null
+                            : () => open(mode),
+                        icon: Icon(switch (mode) {
+                          StudyMode.typing => Icons.keyboard_outlined,
+                          StudyMode.flashcards => Icons.style_outlined,
+                          StudyMode.quiz => Icons.fact_check_outlined,
+                        }),
+                      ),
+                  ],
                 ),
               ],
             ),

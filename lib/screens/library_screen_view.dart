@@ -124,15 +124,6 @@ class _LibraryControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final paper = isEink(context);
-    final search = TextField(
-      onChanged: onQueryChanged,
-      decoration: InputDecoration(
-        hintText: 'Find a title or author',
-        prefixIcon: const Icon(Icons.search),
-        isDense: paper,
-      ),
-    );
     final filters = Wrap(
       spacing: 7,
       runSpacing: 7,
@@ -150,66 +141,12 @@ class _LibraryControls extends StatelessWidget {
           ),
       ],
     );
-    return Material(
-      color: paper ? Colors.white : glassFill,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(paper ? 12 : 18),
-        side: BorderSide(color: paper ? Colors.black : rule),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(paper ? 8 : 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Text(
-                  'SHELF',
-                  style: TextStyle(
-                    fontFamily: 'IBMPlexMono',
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
-                    color: paperInk(context, coral),
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  '$resultCount shown',
-                  style: TextStyle(
-                    fontFamily: 'IBMPlexMono',
-                    fontSize: 10,
-                    color: paperInk(context, slate),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: paper ? 6 : 10),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                if (constraints.maxWidth >=
-                    MediaQuery.textScalerOf(context).scale(320) + 240) {
-                  return Row(
-                    children: [
-                      Expanded(child: search),
-                      const SizedBox(width: 16),
-                      filters,
-                    ],
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    search,
-                    SizedBox(height: paper ? 7 : 10),
-                    filters,
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ),
+    return CatalogSearch(
+      label: 'SHELF',
+      hint: 'Find a title or author',
+      resultCount: resultCount,
+      onQueryChanged: onQueryChanged,
+      filters: filters,
     );
   }
 }

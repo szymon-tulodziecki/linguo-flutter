@@ -100,6 +100,7 @@ class _StudySetPickerState extends State<_StudySetPicker> {
             builder: (context, _) {
               final query = _search.text.trim().toLowerCase();
               final rows = <Widget>[];
+              var matchingSets = 0;
               for (final entry in catalog.entries) {
                 final groups = entry.value;
                 final book = _sourceBook(
@@ -127,6 +128,7 @@ class _StudySetPickerState extends State<_StudySetPicker> {
                         (group, name, words),
                 ];
                 if (sets.isEmpty) continue;
+                matchingSets += sets.length;
                 rows.add(
                   _bookTile(
                     context,
@@ -146,23 +148,12 @@ class _StudySetPickerState extends State<_StudySetPicker> {
               }
               return AdaptivePagedBody(
                 header: [
-                  TextField(
+                  CatalogSearch(
+                    label: 'SETS',
+                    hint: 'Search books or sets',
+                    resultCount: matchingSets,
                     controller: _search,
-                    onChanged: _searchChanged,
-                    decoration: InputDecoration(
-                      hintText: 'Search books or sets',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: _search.text.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: 'Clear search',
-                              icon: const Icon(Icons.close),
-                              onPressed: () {
-                                _search.clear();
-                                _searchChanged('');
-                              },
-                            ),
-                    ),
+                    onQueryChanged: _searchChanged,
                   ),
                   const SizedBox(height: 12),
                   if (rows.isEmpty) const Text('No matching books or sets.'),

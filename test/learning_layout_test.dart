@@ -83,18 +83,34 @@ void main() {
       expect(typing.dx, lessThan(cards.dx));
       expect(cards.dx, lessThan(quiz.dx));
       expect(find.text('Recent sets'), findsOneWidget);
-      final recent = find.byType(OutlinedButton);
+      final recent = find.byTooltip('Flashcards');
       expect(
         tester.getTopLeft(recent.first).dx,
         lessThan(tester.getTopLeft(recent.last).dx),
       );
+      expect(find.text('Set 1 · 19 words'), findsOneWidget);
       expect(
-        find.descendant(
-          of: recent.first,
-          matching: find.text('Set 1 · 19 words'),
-        ),
-        findsOneWidget,
+        tester
+            .widget<IconButton>(
+              find.byWidgetPredicate(
+                (widget) =>
+                    widget is IconButton &&
+                    widget.tooltip == 'Quiz needs two different translations',
+              ),
+            )
+            .onPressed,
+        isNull,
       );
+      for (final (label, screen) in [
+        ('Typing', TypingReviewScreen),
+        ('Quiz', QuizScreen),
+      ]) {
+        await tester.tap(find.byTooltip(label).first);
+        await tester.pumpAndSettle();
+        expect(find.byType(screen), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
       await tester.tap(recent.first);
       await tester.pumpAndSettle();
       expect(find.text('1 of 19'), findsOneWidget);

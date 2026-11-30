@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/catalog_search.dart';
 import '../theme/compact_theme.dart';
 import '../theme/eink_theme.dart';
 import '../theme/surface_layout.dart';

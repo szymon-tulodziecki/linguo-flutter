@@ -8,6 +8,7 @@ import '../services/library_service.dart';
 import '../widgets/sets/collection_cover.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/catalog_search.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../widgets/learning/study_mode_tile.dart';
