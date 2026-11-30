@@ -129,7 +129,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Correct answer'), findsOneWidget);
+    expect(find.text('Incorrect answer'), findsOneWidget);
     expect(find.text('apple'), findsOneWidget);
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
     final attempt = tester.widget<Text>(find.text('pineapple'));

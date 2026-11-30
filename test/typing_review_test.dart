@@ -26,6 +26,12 @@ void main() {
   testWidgets(
     'unknown requires a visible correction and retyping when enabled',
     (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetViewInsets);
       final saved = <CapturedWord>[];
       await tester.pumpWidget(
         MaterialApp(
@@ -48,12 +54,16 @@ void main() {
       await tester.pump();
       await tester.tap(find.text("I don't know"));
       await tester.pumpAndSettle();
-      expect(find.text('Correct answer'), findsOneWidget);
+      expect(find.text('Word to remember'), findsOneWidget);
+      expect(find.text('Confirm correction').hitTestable(), findsOneWidget);
+      expect(find.byType(TextField).hitTestable(), findsOneWidget);
       expect(find.text('skiff'), findsOneWidget);
       await tester.tap(find.text('Confirm correction'));
       await tester.pumpAndSettle();
       expect(find.text('Copy the spelling shown above.'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'skiff');
+      await tester.pump();
+      expect(find.text('Copy the spelling shown above.'), findsNothing);
       await tester.tap(find.text('Confirm correction'));
       await tester.pumpAndSettle();
       expect(find.text('Set complete'), findsNothing);
@@ -109,7 +119,8 @@ void main() {
     await tester.tap(find.text('Check'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Correct answer'), findsNothing);
+    expect(find.text('Correct'), findsOneWidget);
+    expect(find.text('Incorrect answer'), findsNothing);
     expect(find.text('Next'), findsOneWidget);
   });
 

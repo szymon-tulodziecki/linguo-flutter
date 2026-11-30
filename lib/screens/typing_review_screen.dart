@@ -156,7 +156,12 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                               Text(
                                 '${session.completed} / ${session.total} words learned',
                               ),
-                              const SizedBox(height: 28),
+                              SizedBox(
+                                height:
+                                    MediaQuery.viewInsetsOf(context).bottom > 0
+                                    ? 8
+                                    : 20,
+                              ),
                               TypingPrompt(
                                 word: session.current!,
                                 input: _input,
@@ -169,6 +174,11 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                                     session.correct == false &&
                                     session.requireCorrection,
                                 correctionError: _correctionError,
+                                onEdit: _correctionError
+                                    ? (_) => setState(
+                                        () => _correctionError = false,
+                                      )
+                                    : null,
                               ),
                             ],
                           ),

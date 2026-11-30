@@ -20,6 +20,7 @@ class TypingPrompt extends StatelessWidget {
     this.lastAttempt = '',
     this.copying = false,
     this.correctionError = false,
+    this.onEdit,
   });
   final CapturedWord word;
   final TextEditingController input;
@@ -27,79 +28,117 @@ class TypingPrompt extends StatelessWidget {
   final bool? correct;
   final bool busy;
   final VoidCallback onSubmit;
+  final ValueChanged<String>? onEdit;
   final String lastAttempt;
   final bool copying, correctionError;
 
   @override
   Widget build(BuildContext context) {
     final paper = isEink(context);
+    final compact = paper || MediaQuery.viewInsetsOf(context).bottom > 0;
+    final accent = paper
+        ? Colors.black
+        : correct == false
+        ? Theme.of(context).colorScheme.error
+        : coral;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LanguagePair(source: word.targetLanguage, target: word.sourceLanguage),
-        SizedBox(height: paper ? 14 : 28),
+        SizedBox(height: compact ? 8 : 16),
         Text(
           word.translation!.trim(),
           style: TextStyle(
             fontFamily: bookFont,
-            fontSize: paper ? 28 : 38,
+            fontSize: compact ? 28 : 38,
             height: 1.2,
           ),
         ),
-        SizedBox(height: paper ? 18 : 32),
-        if (correct != null) ...[
-          TypingFeedback(
-            correct: correct!,
-            answer: word.word,
-            attempt: lastAttempt,
-            copying: copying,
+        SizedBox(height: compact ? 12 : 22),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: paper ? Colors.white : glassFill,
+            border: Border.all(
+              color: paper || correct == false ? accent : rule,
+            ),
+            borderRadius: BorderRadius.circular(16),
           ),
-          SizedBox(height: paper ? 12 : 20),
-        ],
-        Offstage(
-          key: const ValueKey('typing-answer'),
-          offstage: correct == false && !copying,
-          child: TextField(
-            controller: input,
-            focusNode: focus,
-            autofocus: true,
-            // Keep the keyboard connected while feedback is shown, so Enter can
-            // advance without hiding and reopening the keyboard on every answer.
-            inputFormatters: [
-              if ((correct != null && !copying) || busy)
-                TextInputFormatter.withFunction((oldValue, _) => oldValue),
-            ],
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.done,
-            onEditingComplete: () {},
-            onSubmitted: (_) => onSubmit(),
-            style: TextStyle(fontSize: paper ? 18 : 22),
-            decoration: InputDecoration(
-              labelText: copying
-                  ? 'Retype the correct word'
-                  : 'Write in ${languageLabel(word.sourceLanguage)}',
-              errorText: correctionError
-                  ? 'Copy the spelling shown above.'
-                  : null,
-              filled: !paper,
-              fillColor: paper ? null : Colors.white,
-              border: const OutlineInputBorder(),
-              suffixIcon: correct == true
-                  ? Icon(
-                      Icons.check_circle_outline,
-                      color: paper ? Colors.black : teal,
-                    )
-                  : null,
+          child: Padding(
+            padding: EdgeInsets.all(compact ? 14 : 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (correct != null)
+                  TypingFeedback(
+                    correct: correct!,
+                    answer: word.word,
+                    attempt: lastAttempt,
+                    copying: copying,
+                  ),
+                if (copying) const Divider(height: 20),
+                Offstage(
+                  key: const ValueKey('typing-answer'),
+                  offstage: correct != null && !copying,
+                  child: TextField(
+                    controller: input,
+                    focusNode: focus,
+                    autofocus: true,
+                    inputFormatters: [
+                      if ((correct != null && !copying) || busy)
+                        TextInputFormatter.withFunction(
+                          (oldValue, _) => oldValue,
+                        ),
+                    ],
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    textInputAction: TextInputAction.done,
+                    onEditingComplete: () {},
+                    onSubmitted: (_) => onSubmit(),
+                    onChanged: onEdit,
+                    cursorColor: paperInk(context, coral),
+                    style: TextStyle(
+                      fontFamily: bookFont,
+                      fontSize: paper ? 20 : 24,
+                      color: paperInk(context, ink),
+                    ),
+                    decoration: InputDecoration(
+                      labelText: copying
+                          ? 'Retype the correct word'
+                          : 'Write in ${languageLabel(word.sourceLanguage)}',
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      floatingLabelStyle: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: paperInk(context, coral),
+                      ),
+                      errorText: correctionError
+                          ? 'Copy the spelling shown above.'
+                          : null,
+                      errorMaxLines: 2,
+                      filled: false,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: paperInk(context, rule)),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(
+                          color: paperInk(context, coral),
+                          width: 2,
+                        ),
+                      ),
+                      errorBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: accent),
+                      ),
+                      focusedErrorBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: accent, width: 2),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-        SizedBox(height: paper ? 10 : 16),
-        if (correct == null)
-          Text(
-            'Just the word. No hints, no sentences.',
-            style: TextStyle(color: slate, fontSize: paper ? 12 : null),
-          ),
       ],
     );
   }
