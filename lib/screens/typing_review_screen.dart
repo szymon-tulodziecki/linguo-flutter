@@ -63,7 +63,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     super.dispose();
   }
 
-  Future<void> _submit({bool unknown = false}) async {
+  Future<void> _submit() async {
     final session = _session!;
     if (session.saving) return;
     if (session.correct != null) {
@@ -85,7 +85,10 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
       }
       return;
     }
-    final saving = session.submit(_input.text, unknown: unknown);
+    final saving = session.submit(
+      _input.text,
+      unknown: _input.text.trim().isEmpty,
+    );
     setState(() {});
     try {
       await saving;
@@ -171,27 +174,25 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                           ),
                         ),
                       ),
-                      if (session.correct == null)
-                        TextButton(
-                          onPressed: session.saving
-                              ? null
-                              : () => _submit(unknown: true),
-                          child: const Text("I don't know"),
-                        ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-                        child: FilledButton(
-                          onPressed: session.saving ? null : _submit,
-                          child: Text(
-                            session.saving
-                                ? 'Saving…'
-                                : session.correct == null
-                                ? 'Check'
-                                : session.correct == false
-                                ? session.requireCorrection
-                                      ? 'Confirm correction'
-                                      : 'Got it · repeat later'
-                                : 'Next',
+                        child: ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _input,
+                          builder: (context, input, _) => FilledButton(
+                            onPressed: session.saving ? null : _submit,
+                            child: Text(
+                              session.saving
+                                  ? 'Saving…'
+                                  : session.correct == null
+                                  ? (input.text.trim().isEmpty
+                                        ? "I don't know"
+                                        : 'Check')
+                                  : session.correct == false
+                                  ? session.requireCorrection
+                                        ? 'Confirm correction'
+                                        : 'Continue'
+                                  : 'Next',
+                            ),
                           ),
                         ),
                       ),

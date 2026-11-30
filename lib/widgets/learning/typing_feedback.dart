@@ -30,9 +30,20 @@ class TypingFeedback extends StatelessWidget {
           vertical: paper ? 12 : 14,
         ),
         decoration: BoxDecoration(
-          color: paper ? Colors.white : glassFill,
+          color: paper
+              ? Colors.white
+              : correct
+              ? glassFill
+              : Color.alphaBlend(
+                  scheme.error.withValues(alpha: .045),
+                  Colors.white,
+                ),
           border: Border.all(
-            color: paper ? Colors.black : rule,
+            color: paper
+                ? Colors.black
+                : correct
+                ? rule
+                : scheme.error.withValues(alpha: .25),
             width: paper ? 1.5 : 1,
           ),
           borderRadius: BorderRadius.circular(12),
@@ -50,7 +61,7 @@ class TypingFeedback extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    correct ? 'Correct. One word closer.' : 'Not quite',
+                    correct ? 'Correct. One word closer.' : 'Correct answer',
                     style: TextStyle(
                       color: accent,
                       fontSize: 12,
@@ -64,11 +75,11 @@ class TypingFeedback extends StatelessWidget {
             if (!correct) ...[
               SizedBox(height: paper ? 10 : 12),
               Text(
-                'It was: $answer',
+                answer,
                 style: TextStyle(
                   fontFamily: bookFont,
                   color: body,
-                  fontSize: paper ? 24 : 26,
+                  fontSize: paper ? 26 : 32,
                   height: 1.2,
                 ),
               ),
@@ -84,11 +95,13 @@ class TypingFeedback extends StatelessWidget {
                   ),
                 ),
               ],
-              SizedBox(height: paper ? 8 : 10),
-              Text(
-                copying ? 'Type it again to continue.' : 'It returns later.',
-                style: TextStyle(color: muted, fontSize: 13, height: 1.4),
-              ),
+              if (!copying) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'You’ll practise this word again.',
+                  style: TextStyle(color: muted, fontSize: 13),
+                ),
+              ],
             ],
           ],
         ),

@@ -56,61 +56,42 @@ class TypingPrompt extends StatelessWidget {
           ),
           SizedBox(height: paper ? 12 : 20),
         ],
-        TextField(
+        Offstage(
           key: const ValueKey('typing-answer'),
-          controller: input,
-          focusNode: focus,
-          autofocus: true,
-          // Keep the keyboard connected while feedback is shown, so Enter can
-          // advance without hiding and reopening the keyboard on every answer.
-          inputFormatters: [
-            if ((correct != null && !copying) || busy)
-              TextInputFormatter.withFunction((oldValue, _) => oldValue),
-          ],
-          autocorrect: false,
-          enableSuggestions: false,
-          textInputAction: TextInputAction.done,
-          onEditingComplete: () {},
-          onSubmitted: (_) => onSubmit(),
-          style: TextStyle(
-            fontSize: paper ? 18 : 22,
-            color: paper || correct != false
-                ? null
-                : Theme.of(context).colorScheme.error,
-          ),
-          decoration: InputDecoration(
-            labelText: copying
-                ? 'Retype the correct word'
-                : 'Write in ${languageLabel(word.sourceLanguage)}',
-            errorText: correctionError
-                ? 'Copy the spelling shown above.'
-                : correct == false && !copying
-                ? 'Incorrect answer'
-                : null,
-            filled: !paper,
-            fillColor: paper ? null : Colors.white,
-            focusedBorder: correct == false
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(
-                      color: paper
-                          ? Colors.black
-                          : Theme.of(context).colorScheme.error,
-                      width: 2,
-                    ),
-                  )
-                : null,
-            border: const OutlineInputBorder(),
-            suffixIcon: correct == null
-                ? null
-                : Icon(
-                    correct! ? Icons.check_circle_outline : Icons.replay,
-                    color: paper
-                        ? Colors.black
-                        : (correct!
-                              ? teal
-                              : Theme.of(context).colorScheme.error),
-                  ),
+          offstage: correct == false && !copying,
+          child: TextField(
+            controller: input,
+            focusNode: focus,
+            autofocus: true,
+            // Keep the keyboard connected while feedback is shown, so Enter can
+            // advance without hiding and reopening the keyboard on every answer.
+            inputFormatters: [
+              if ((correct != null && !copying) || busy)
+                TextInputFormatter.withFunction((oldValue, _) => oldValue),
+            ],
+            autocorrect: false,
+            enableSuggestions: false,
+            textInputAction: TextInputAction.done,
+            onEditingComplete: () {},
+            onSubmitted: (_) => onSubmit(),
+            style: TextStyle(fontSize: paper ? 18 : 22),
+            decoration: InputDecoration(
+              labelText: copying
+                  ? 'Retype the correct word'
+                  : 'Write in ${languageLabel(word.sourceLanguage)}',
+              errorText: correctionError
+                  ? 'Copy the spelling shown above.'
+                  : null,
+              filled: !paper,
+              fillColor: paper ? null : Colors.white,
+              border: const OutlineInputBorder(),
+              suffixIcon: correct == true
+                  ? Icon(
+                      Icons.check_circle_outline,
+                      color: paper ? Colors.black : teal,
+                    )
+                  : null,
+            ),
           ),
         ),
         SizedBox(height: paper ? 10 : 16),
