@@ -5,14 +5,11 @@ class _StudySetPicker extends StatefulWidget {
     required this.mode,
     required this.loadWords,
     required this.loadBooks,
-    this.bookKey,
-    this.bookTitle,
     required this.onOpenLibrary,
   });
 
   final StudyMode mode;
   final Future<List<LibraryBook>> Function() loadBooks;
-  final String? bookKey, bookTitle;
   final Future<List<CapturedWord>> Function() loadWords;
   final VoidCallback onOpenLibrary;
 
@@ -23,6 +20,11 @@ class _StudySetPicker extends StatefulWidget {
 class _StudySetPickerState extends State<_StudySetPicker> {
   late Future<List<CapturedWord>> _words;
   Future<List<LibraryBook>>? _books;
+  final _search = TextEditingController();
+  final _expanded = <String>{};
+  final _collapsedMatches = <String>{};
+
+  void _searchChanged(String _) => setState(_collapsedMatches.clear);
 
   void _refreshBooks() => setState(() => _books = null);
 
@@ -40,6 +42,7 @@ class _StudySetPickerState extends State<_StudySetPicker> {
   void dispose() {
     WordService.revision.removeListener(_reload);
     LibraryService.revision.removeListener(_refreshBooks);
+    _search.dispose();
     super.dispose();
   }
 
@@ -69,24 +72,6 @@ class _StudySetPickerState extends State<_StudySetPicker> {
               : 'id:${word.bookId}';
           catalog.putIfAbsent(key, () => []).add(collection);
         }
-        if (widget.bookKey != null) {
-          final selected = catalog[widget.bookKey] ?? [];
-          return ListenableBuilder(
-            listenable: studyPreferences,
-            builder: (context, _) => AdaptivePagedBody(
-              header: [
-                _pickerHeading(context, widget.bookTitle!),
-                const SizedBox(height: 8),
-              ],
-              itemExtent: 92,
-              items: [
-                if (selected.isEmpty) const Text('No sets left in this book.'),
-                for (final collection in selected)
-                  ..._setRows(context, collection),
-              ],
-            ),
-          );
-        }
         if (collections.isEmpty) {
           return Center(
             child: Padding(
@@ -110,102 +95,151 @@ class _StudySetPickerState extends State<_StudySetPicker> {
         }
         return FutureBuilder<List<LibraryBook>>(
           future: _books ??= widget.loadBooks(),
-          builder: (context, books) => AdaptivePagedBody(
-            header: [
-              _pickerHeading(context, 'Choose a book'),
-              const SizedBox(height: 12),
-            ],
-            gridTileWidth: 310,
-            gridTileHeight: 140,
-            itemExtent: 140,
-            items: [
-              for (final entry in catalog.entries)
-                _bookTile(
-                  context,
-                  entry.key,
-                  entry.value,
+          builder: (context, books) => ListenableBuilder(
+            listenable: studyPreferences,
+            builder: (context, _) {
+              final query = _search.text.trim().toLowerCase();
+              final rows = <Widget>[];
+              for (final entry in catalog.entries) {
+                final groups = entry.value;
+                final book = _sourceBook(
+                  groups.first.words.first,
                   books.data ?? const [],
-                ),
-            ],
+                );
+                final title = book?.title ?? groups.first.title;
+                final matchesBook = title.toLowerCase().contains(query);
+                final expanded = query.isEmpty
+                    ? _expanded.contains(entry.key)
+                    : !_collapsedMatches.contains(entry.key);
+                final sets = [
+                  for (final group in groups)
+                    for (final (name, words) in _studySets(group))
+                      if (matchesBook ||
+                          name.toLowerCase().contains(query) ||
+                          words.any(
+                            (word) =>
+                                word.word.contains(query) ||
+                                (word.translation?.toLowerCase().contains(
+                                      query,
+                                    ) ??
+                                    false),
+                          ))
+                        (group, name, words),
+                ];
+                if (sets.isEmpty) continue;
+                rows.add(
+                  _bookTile(
+                    context,
+                    entry.key,
+                    title,
+                    book,
+                    sets.length,
+                    expanded,
+                    query.isNotEmpty,
+                  ),
+                );
+                if (expanded) {
+                  for (final (group, name, words) in sets) {
+                    rows.add(_setRow(context, group, name, words));
+                  }
+                }
+              }
+              return AdaptivePagedBody(
+                header: [
+                  TextField(
+                    controller: _search,
+                    onChanged: _searchChanged,
+                    decoration: InputDecoration(
+                      hintText: 'Search books or sets',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: _search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear search',
+                              icon: const Icon(Icons.close),
+                              onPressed: () {
+                                _search.clear();
+                                _searchChanged('');
+                              },
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (rows.isEmpty) const Text('No matching books or sets.'),
+                ],
+                pageKey: ValueKey(query),
+                itemExtent: 140,
+                items: rows,
+              );
+            },
           ),
         );
       },
     ),
   );
 
-  Widget _pickerHeading(BuildContext context, String title) => Text(
-    title,
-    style: TextStyle(
-      fontFamily: bookFont,
-      fontSize: 24,
-      color: paperInk(context, ink),
-    ),
-  );
-
   Widget _bookTile(
     BuildContext context,
     String key,
-    List<WordCollection> collections,
-    List<LibraryBook> books,
+    String title,
+    LibraryBook? book,
+    int count,
+    bool expanded,
+    bool searching,
   ) {
-    final source = collections.first.words.first;
-    final book = _sourceBook(source, books);
-    final title = book?.title ?? collections.first.title;
-    final count = collections.fold(0, (sum, c) => sum + c.words.length);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: isEink(context) ? Colors.white : glassFill,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: paperInk(context, rule)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => _StudySetPicker(
-                mode: widget.mode,
-                loadWords: widget.loadWords,
-                loadBooks: widget.loadBooks,
-                onOpenLibrary: widget.onOpenLibrary,
-                bookKey: key,
-                bookTitle: title,
-              ),
-            ),
+    return Semantics(
+      button: true,
+      expanded: expanded,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: expanded ? 4 : 10),
+        child: Material(
+          color: isEink(context) ? Colors.white : glassFill,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: paperInk(context, rule)),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Row(
-              children: [
-                CollectionCover(
-                  title: title,
-                  book: book,
-                  width: 68,
-                  height: 102,
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: bookFont,
-                          fontSize: 20,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text('$count ${count == 1 ? 'word' : 'words'}'),
-                    ],
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              FocusScope.of(context).unfocus();
+              setState(() {
+                final toggled = searching ? _collapsedMatches : _expanded;
+                if (!toggled.remove(key)) toggled.add(key);
+              });
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                children: [
+                  CollectionCover(
+                    title: title,
+                    book: book,
+                    width: 68,
+                    height: 102,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: bookFont,
+                            fontSize: 20,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text('$count ${count == 1 ? 'set' : 'sets'}'),
+                      ],
+                    ),
+                  ),
+                  Icon(expanded ? Icons.expand_less : Icons.expand_more),
+                ],
+              ),
             ),
           ),
         ),
@@ -213,36 +247,47 @@ class _StudySetPickerState extends State<_StudySetPicker> {
     );
   }
 
-  Iterable<Widget> _setRows(
+  Widget _setRow(
     BuildContext context,
     WordCollection collection,
-  ) sync* {
+    String title,
+    List<CapturedWord> words,
+  ) {
     final language = collection.words.first;
-    for (final (title, words) in _studySets(collection)) {
-      final ready = words.where((word) => word.hasTranslation).toList();
-      final needsChoices =
-          widget.mode == StudyMode.quiz &&
-          ready.map((word) => word.translation!.trim()).toSet().length < 2;
-      final enabled = ready.isNotEmpty && !needsChoices;
-      final status = ready.isEmpty
-          ? 'Needs a translation'
-          : needsChoices
-          ? 'Needs two different translations'
-          : '${ready.length} ${ready.length == 1 ? 'word' : 'words'}';
-      yield ListTile(
-        enabled: enabled,
-        title: Text(title),
-        subtitle: Text(
-          '${language.sourceLanguage.toUpperCase()} → ${language.targetLanguage.toUpperCase()}\n$status',
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
+    final ready = words.where((word) => word.hasTranslation).toList();
+    final needsChoices =
+        widget.mode == StudyMode.quiz &&
+        ready.map((word) => word.translation!.trim()).toSet().length < 2;
+    final enabled = ready.isNotEmpty && !needsChoices;
+    final status = ready.isEmpty
+        ? 'Needs a translation'
+        : needsChoices
+        ? 'Needs two different translations'
+        : '${ready.length} ${ready.length == 1 ? 'word' : 'words'}';
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 20),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: BorderDirectional(
+            start: BorderSide(color: paperInk(context, rule), width: 2),
+          ),
         ),
-        trailing: enabled ? const Icon(Icons.play_arrow_outlined) : null,
-        onTap: enabled
-            ? () => launchStudy(context, ready, widget.mode, title: title)
-            : null,
-      );
-    }
+        child: ListTile(
+          leading: const Icon(Icons.style_outlined),
+          enabled: enabled,
+          title: Text(title),
+          subtitle: Text(
+            '${language.sourceLanguage.toUpperCase()} → ${language.targetLanguage.toUpperCase()}\n$status',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: enabled ? const Icon(Icons.play_arrow_outlined) : null,
+          onTap: enabled
+              ? () => launchStudy(context, ready, widget.mode, title: title)
+              : null,
+        ),
+      ),
+    );
   }
 }
 
