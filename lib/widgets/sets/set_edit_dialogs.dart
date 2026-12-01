@@ -1,34 +1,28 @@
 import 'package:flutter/material.dart';
 
-import '../../data/captured_word.dart';
 import '../../data/collection_options.dart';
 import '../../utils/word_text.dart';
 
-Future<(String, String)?> showWordEditor(
-  BuildContext context,
-  CapturedWord? existing,
-) {
-  var word = existing?.word ?? '';
-  var translation = existing?.translation ?? '';
+Future<(String, String)?> showAddWordDialog(BuildContext context) {
+  var word = '';
+  var translation = '';
   return showDialog<(String, String)>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, refresh) => AlertDialog(
-        title: Text(existing == null ? 'Add word' : 'Edit translation'),
+        title: const Text('Add word'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextFormField(
                 initialValue: word,
-                readOnly: existing != null,
-                autofocus: existing == null,
+                autofocus: true,
                 decoration: const InputDecoration(labelText: 'Word'),
                 onChanged: (v) => refresh(() => word = v),
               ),
               TextFormField(
                 initialValue: translation,
-                autofocus: existing != null,
                 decoration: const InputDecoration(labelText: 'Translation'),
                 onChanged: (v) => refresh(() => translation = v),
               ),

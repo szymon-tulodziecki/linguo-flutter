@@ -8,6 +8,7 @@ import '../services/word_service.dart';
 import '../utils/word_text.dart';
 import '../widgets/app_popup_menu.dart';
 import '../widgets/sets/set_edit_dialogs.dart';
+import '../widgets/sets/set_word_row.dart';
 
 class SetEditorScreen extends StatefulWidget {
   const SetEditorScreen({
@@ -43,44 +44,40 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     }
   }
 
-  Future<void> editWord([CapturedWord? existing]) async {
-    final entry = await showWordEditor(context, existing);
+  Future<void> addWord() async {
+    final entry = await showAddWordDialog(context);
     if (entry == null || !mounted) return;
     await save(() async {
       final source = collection.words.first;
       final now = DateTime.now();
-      final word =
-          existing ??
-          CapturedWord(
-            word: WordText.normalize(entry.$1),
-            translation: entry.$2,
-            sentence: '',
-            bookId: source.bookId,
-            bookTitle: source.bookTitle,
-            sourceLanguage: source.sourceLanguage,
-            targetLanguage: source.targetLanguage,
-            addedAt: now,
-            due: now,
-          );
+      final word = CapturedWord(
+        word: WordText.normalize(entry.$1),
+        translation: entry.$2,
+        sentence: '',
+        bookId: source.bookId,
+        bookTitle: source.bookTitle,
+        sourceLanguage: source.sourceLanguage,
+        targetLanguage: source.targetLanguage,
+        addedAt: now,
+        due: now,
+      );
       final previous = collection.words
           .where((w) => w.identity == word.identity)
           .firstOrNull;
-      if (existing == null) {
-        await studyPreferences.editSets(
-          collection,
-          (sets) => [
-            for (final set in sets)
-              if (set.id == widget.setId)
-                SetCopy(
-                  id: set.id,
-                  title: set.title,
-                  words: {...set.words, word.identity}.toList(),
-                )
-              else
-                set,
-          ],
-        );
-      }
+      await studyPreferences.editSets(
+        collection,
+        (sets) => [
+          for (final set in sets)
+            if (set.id == widget.setId)
+              SetCopy(
+                id: set.id,
+                title: set.title,
+                words: {...set.words, word.identity}.toList(),
+              )
+            else
+              set,
+        ],
+      );
       final added = previous == null && await WordService.add(word);
       if (!added) await WordService.setTranslation(word, entry.$2);
       collection = WordCollection(
@@ -185,36 +182,34 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
                   child: Text('${collection.title} · ${words.length} words'),
                 ),
                 TextButton.icon(
-                  onPressed: editWord,
+                  onPressed: addWord,
                   icon: const Icon(Icons.add),
                   label: const Text('Add word'),
                 ),
               ],
             ),
             for (final word in words)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(word.word),
-                subtitle: Text(word.translation ?? 'Add translation'),
-                onTap: () => editWord(word),
-                trailing: AppPopupMenu(
-                  tooltip: 'Options for ${word.word}',
-                  heading: 'WORD',
-                  icon: Icons.more_horiz,
-                  actions: [
-                    AppMenuAction(
-                      icon: Icons.edit_outlined,
-                      label: 'Edit translation',
-                      onPressed: () => editWord(word),
-                    ),
-                    AppMenuAction(
-                      icon: Icons.remove_circle_outline,
-                      label: 'Remove from set',
-                      onPressed: () => remove(word),
-                    ),
-                  ],
-                ),
+              SetWordRow(
+                key: ValueKey(word.identity),
+                word: word,
+                onRemove: () => remove(word),
+                onSave: (translation) async {
+                  await WordService.setTranslation(word, translation);
+                  if (!mounted) return;
+                  setState(() {
+                    collection = WordCollection(
+                      id: collection.id,
+                      title: collection.title,
+                      words: [
+                        for (final item in collection.words)
+                          if (item.identity == word.identity)
+                            item.copyWith(translation: translation)
+                          else
+                            item,
+                      ],
+                    );
+                  });
+                },
               ),
           ],
         ),

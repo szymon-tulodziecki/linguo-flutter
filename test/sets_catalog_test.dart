@@ -4,8 +4,47 @@ import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/sets_screen.dart';
 import 'package:linguo/widgets/catalog_search.dart';
 import 'package:linguo/widgets/sets/collection_tile.dart';
+import 'package:linguo/widgets/sets/set_word_row.dart';
 
 void main() {
+  testWidgets(
+    'translation is edited beside the word and saved on Done or leaving',
+    (tester) async {
+      final saved = <String>[];
+      final word = CapturedWord(
+        word: 'read',
+        translation: 'czytać',
+        sentence: '',
+        addedAt: DateTime(2026),
+        due: DateTime(2026),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SetWordRow(
+              word: word,
+              onSave: (value) async {
+                saved.add(value);
+              },
+              onRemove: () {},
+            ),
+          ),
+        ),
+      );
+      final field = find.byType(TextField);
+      expect(
+        tester.getRect(find.text('read')).right,
+        lessThan(tester.getRect(field).left),
+      );
+      await tester.enterText(field, 'odczytać');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(saved, ['odczytać']);
+      await tester.enterText(field, 'przeczytać');
+      await tester.pumpWidget(const SizedBox());
+      expect(saved, ['odczytać', 'przeczytać']);
+    },
+  );
   testWidgets(
     'a compact book row opens its sets inline and edits the selected batch',
     (tester) async {
