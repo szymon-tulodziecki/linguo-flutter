@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/catalog_search.dart';
 import '../theme/compact_theme.dart';
 import '../theme/eink_theme.dart';
 import '../theme/surface_layout.dart';
@@ -16,7 +17,8 @@ import 'reader_screen.dart';
 part 'library_screen_view.dart';
 
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({super.key, this.loadBooks});
+  const LibraryScreen({super.key, this.loadBooks, this.embedded = false});
+  final bool embedded;
 
   final Future<List<LibraryBook>> Function()? loadBooks;
 
@@ -96,6 +98,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) => _LibraryBrowser(
+    embedded: widget.embedded,
     books: _books,
     importing: _importing,
     onImport: _import,

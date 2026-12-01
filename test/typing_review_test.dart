@@ -26,6 +26,12 @@ void main() {
   testWidgets(
     'unknown requires a visible correction and retyping when enabled',
     (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetViewInsets);
       final saved = <CapturedWord>[];
       await tester.pumpWidget(
         MaterialApp(
@@ -38,14 +44,26 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.text('Check'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'abc');
+      await tester.pump();
+      expect(find.text("I don't know"), findsNothing);
+      expect(find.text('Check'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '   ');
+      await tester.pump();
       await tester.tap(find.text("I don't know"));
       await tester.pumpAndSettle();
-      expect(find.text('Not quite'), findsOneWidget);
-      expect(find.text('It was: skiff'), findsOneWidget);
+      expect(find.text('Word to remember'), findsOneWidget);
+      expect(find.text('Confirm correction').hitTestable(), findsOneWidget);
+      expect(find.byType(TextField).hitTestable(), findsOneWidget);
+      expect(find.text('skiff'), findsOneWidget);
       await tester.tap(find.text('Confirm correction'));
       await tester.pumpAndSettle();
       expect(find.text('Copy the spelling shown above.'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'skiff');
+      await tester.pump();
+      expect(find.text('Copy the spelling shown above.'), findsNothing);
       await tester.tap(find.text('Confirm correction'));
       await tester.pumpAndSettle();
       expect(find.text('Set complete'), findsNothing);
@@ -53,6 +71,7 @@ void main() {
       expect(saved, hasLength(1));
       expect(saved.single.lapses, 1);
       await tester.enterText(find.byType(TextField), 'skiff');
+      await tester.pump();
       await tester.tap(find.text('Check'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Next'));
@@ -83,11 +102,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'boat');
+    await tester.pump();
     await tester.tap(find.text('Check'));
     await tester.pumpAndSettle();
 
-    expect(find.text('It was: skiff'), findsOneWidget);
-    expect(find.text('Got it · repeat later'), findsOneWidget);
+    expect(find.text('skiff'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
   });
 
   testWidgets('a correct answer does not reveal a correction', (tester) async {
@@ -95,10 +115,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), '  SKIFF ');
+    await tester.pump();
     await tester.tap(find.text('Check'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('It was:'), findsNothing);
+    expect(find.text('Correct'), findsOneWidget);
+    expect(find.text('Incorrect answer'), findsNothing);
     expect(find.text('Next'), findsOneWidget);
   });
 
@@ -124,11 +146,12 @@ void main() {
       await tester.enterText(find.byType(TextField), 'boat');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
-      expect(find.text('It was: skiff'), findsOneWidget);
+      expect(find.text('skiff'), findsOneWidget);
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(find.text('żagiel'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'sail');
+      await tester.pump();
       await tester.tap(find.text('Check'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Next'));
@@ -137,6 +160,7 @@ void main() {
       expect(find.text('1 / 2 words learned'), findsOneWidget);
       expect(find.text('Set complete'), findsNothing);
       await tester.enterText(find.byType(TextField), 'skiff');
+      await tester.pump();
       await tester.tap(find.text('Check'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Next'));

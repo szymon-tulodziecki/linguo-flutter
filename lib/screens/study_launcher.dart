@@ -5,7 +5,14 @@ import 'quiz_screen.dart';
 import 'review_session_screen.dart';
 import 'typing_review_screen.dart';
 
-enum StudyMode { typing, flashcards, quiz }
+enum StudyMode {
+  typing('Typing'),
+  flashcards('Flashcards'),
+  quiz('Quiz');
+
+  const StudyMode(this.label);
+  final String label;
+}
 
 Future<void> launchStudy(
   BuildContext context,

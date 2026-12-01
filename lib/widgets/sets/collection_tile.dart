@@ -10,7 +10,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
 import 'tablet_collection_card.dart';
-import '../library/book_cover.dart';
+import 'collection_cover.dart';
 import '../language_pair.dart';
 import '../playful.dart';
 
@@ -71,7 +71,7 @@ class CollectionTile extends StatelessWidget {
             if (isEink(context)) ...[
               Row(
                 children: [
-                  _Cover(title: collection.title, book: book),
+                  CollectionCover(title: collection.title, book: book),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -146,39 +146,4 @@ class CollectionTile extends StatelessWidget {
       );
     },
   );
-}
-
-class _Cover extends StatelessWidget {
-  const _Cover({required this.title, this.book});
-  final String title;
-  final LibraryBook? book;
-
-  @override
-  Widget build(BuildContext context) {
-    final source = book;
-    if (source != null) {
-      return BookCover(book: source, width: 26, height: 38);
-    }
-    final letter = title.trim().isEmpty
-        ? '?'
-        : title.trim().characters.first.toUpperCase();
-    return Container(
-      width: 26,
-      height: 38,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: isEink(context) ? Colors.black : coverColour(title),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        letter,
-        style: const TextStyle(
-          fontFamily: bookFont,
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-          color: page,
-        ),
-      ),
-    );
-  }
 }

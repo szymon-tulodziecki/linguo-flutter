@@ -12,8 +12,8 @@ import '../theme/eink_theme.dart';
 import '../theme/surface_layout.dart';
 import '../widgets/sets/collection_welcome.dart';
 import 'library_screen.dart';
+import 'dictionary_tab.dart';
 import '../widgets/adaptive_paged_body.dart';
-import '../widgets/language_picker.dart';
 import '../widgets/section_banner.dart';
 import '../widgets/sets/collection_tile.dart';
 
@@ -69,17 +69,13 @@ class _SetsScreenState extends State<SetsScreen> {
         .toList();
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: const Text('Sets'),
-        actions: const [LanguageButton()],
-      ),
       body: _words == null
           ? const Center(child: CircularProgressIndicator())
           : AdaptivePagedBody(
               gridTileWidth: 295,
               gridTileHeight: 260,
               onRefresh: _reload,
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
               itemExtent: isEink(context) ? 122 : 136,
               pageKey: ValueKey('$_query/$_sort'),
               header: [
@@ -99,6 +95,20 @@ class _SetsScreenState extends State<SetsScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  if (_words!.isNotEmpty)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                DictionaryTab(loadWords: widget.loadWords),
+                          ),
+                        ),
+                        child: const Text('Vocabulary'),
+                      ),
+                    ),
                   DropdownButton<SetSort>(
                     value: _sort,
                     isExpanded: true,

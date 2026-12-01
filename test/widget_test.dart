@@ -56,7 +56,7 @@ void main() {
 
     await tester.tap(find.text('Learning').last);
     await tester.pumpAndSettle();
-    expect(find.text('Build your first set'), findsOneWidget);
+    expect(find.text('Typing'), findsOneWidget);
 
     await tester.tap(find.text('Sets').last);
     await tester.pumpAndSettle();

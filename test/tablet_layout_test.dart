@@ -115,7 +115,14 @@ void main() {
             300,
             scrollable: homeScroll,
           );
-          expect(find.text('November 2026'), findsOneWidget);
+          expect(
+            find.text(
+              const DefaultMaterialLocalizations().formatMonthYear(
+                DateTime.now(),
+              ),
+            ),
+            findsOneWidget,
+          );
           await tester.scrollUntilVisible(
             find.text('From the page to memory'),
             300,
@@ -135,7 +142,12 @@ void main() {
               expect(first.right, lessThan(second.left));
               expect(find.text(books.last.title).hitTestable(), findsOneWidget);
             }
-            if (tab == 'Learning' || tab == 'Sets') {
+            if (tab == 'Learning') {
+              expect(find.text('Typing').hitTestable(), findsOneWidget);
+              expect(find.text('Quiz').hitTestable(), findsOneWidget);
+              expect(find.byType(TabletCollectionCard), findsNothing);
+            }
+            if (tab == 'Sets') {
               final tiles = find.byType(TabletCollectionCard);
               expect(tiles, findsWidgets);
               expect(
