@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/library_book.dart';
 import 'package:linguo/widgets/library/book_cover.dart';
+import 'package:linguo/widgets/learning/study_mode_tile.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
 import 'package:linguo/screens/quiz_screen.dart';
 import 'package:linguo/screens/review_session_screen.dart';
@@ -183,11 +184,22 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final tiles = find.byType(StudyModeTile);
+    final firstTile = tester.getRect(tiles.first);
+    for (final tile in tiles.evaluate().skip(1)) {
+      final rect = tester.getRect(find.byWidget(tile.widget));
+      expect(rect.top, firstTile.top);
+      expect(rect.size, firstTile.size);
+    }
+    final firstButton = tester.getSize(
+      find.widgetWithText(OutlinedButton, 'Typing'),
+    );
     for (final label in ['Typing', 'Flashcards', 'Quiz']) {
       final button = find.widgetWithText(OutlinedButton, label);
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       expect(button.hitTestable(), findsOneWidget);
+      expect(tester.getSize(button), firstButton);
       expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
     }
   });

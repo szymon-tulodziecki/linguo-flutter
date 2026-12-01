@@ -35,7 +35,9 @@ Widget _recentSetButton(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-                final showLabels = constraints.maxWidth >= 420 * scale;
+                final showLabels =
+                    constraints.maxWidth >=
+                    420 * scale.clamp(1.0, double.infinity);
                 final title = InkWell(
                   onTap: () => open(StudyMode.flashcards),
                   child: Column(
@@ -59,6 +61,7 @@ Widget _recentSetButton(
                 final paper = isEink(context);
                 final style = OutlinedButton.styleFrom(
                   minimumSize: const Size(48, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   foregroundColor: paperInk(context, coral),
                   backgroundColor: paper
                       ? Colors.white
@@ -86,13 +89,16 @@ Widget _recentSetButton(
                               ? mode.label
                               : 'Quiz needs two different translations';
                           if (showLabels) {
-                            return Tooltip(
-                              message: tooltip,
-                              child: OutlinedButton.icon(
-                                onPressed: enabled ? () => open(mode) : null,
-                                style: style,
-                                icon: icon,
-                                label: Text(mode.label),
+                            return SizedBox(
+                              width: 130 * scale.clamp(1.0, double.infinity),
+                              child: Tooltip(
+                                message: tooltip,
+                                child: OutlinedButton.icon(
+                                  onPressed: enabled ? () => open(mode) : null,
+                                  style: style,
+                                  icon: icon,
+                                  label: Text(mode.label),
+                                ),
                               ),
                             );
                           }
@@ -106,7 +112,8 @@ Widget _recentSetButton(
                       ),
                   ],
                 );
-                if (constraints.maxWidth >= 560 * scale) {
+                if (constraints.maxWidth >=
+                    560 * scale.clamp(1.0, double.infinity)) {
                   return Row(
                     spacing: 12,
                     children: [

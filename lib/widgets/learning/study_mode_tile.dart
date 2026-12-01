@@ -91,7 +91,14 @@ class StudyModeTile extends StatelessWidget {
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [copy, const SizedBox(height: 14), art],
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      copy,
+                      Padding(
+                        padding: const EdgeInsets.only(top: 14),
+                        child: art,
+                      ),
+                    ],
                   ),
           ),
         ),

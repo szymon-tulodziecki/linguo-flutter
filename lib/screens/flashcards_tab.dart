@@ -84,13 +84,21 @@ class FlashcardsTab extends StatelessWidget {
               final width = constraints.maxWidth;
               final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
               final minWidth = 190 * scale.clamp(1.0, 1.6);
-              final columns = width >= 850 && width >= 3 * minWidth + 32
-                  ? 3
-                  : width >= 2 * minWidth + 16
-                  ? 2
-                  : 1;
               final paper = isEink(context);
               final gap = paper ? 8.0 : 14.0;
+              if (width >= 3 * minWidth + 2 * gap) {
+                return IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: gap,
+                    children: [
+                      for (final mode in StudyMode.values)
+                        Expanded(child: tile(mode)),
+                    ],
+                  ),
+                );
+              }
+              final columns = width >= 2 * minWidth + gap ? 2 : 1;
               final tileWidth = (width - gap * (columns - 1)) / columns;
               final fullLastRow = paper && columns == 2;
               return Wrap(
