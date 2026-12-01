@@ -69,6 +69,34 @@ void main() {
     },
   );
 
+  test(
+    'renaming and deleting a set survives reload without regrouping its words',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'linguo-set-options-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final file = File('${directory.path}/prefs.json');
+      final preferences = StudyPreferences(file: file);
+      final words = List.generate(21, word);
+      final collection = WordCollection.group(words).single;
+      await preferences.renameSet(collection, 'batch-2', 'Last chapter');
+      await preferences.deleteSet(collection, 'batch-1');
+      final restored = StudyPreferences(file: file);
+      await restored.load();
+      final remaining = restored
+          .collection(collection.id)
+          .setsFor(collection)
+          .single;
+      expect(remaining.title, 'Last chapter');
+      expect(remaining.words, [words.last.identity]);
+      await restored.deleteSet(collection, remaining.id);
+      expect(restored.collection(collection.id).setsFor(collection), isEmpty);
+      preferences.dispose();
+      restored.dispose();
+    },
+  );
+
   test('same titles and words stay separate by book and language pair', () {
     final groups = WordCollection.group([
       word(0),

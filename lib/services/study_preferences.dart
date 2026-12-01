@@ -117,6 +117,37 @@ class StudyPreferences extends ChangeNotifier {
     ),
   );
 
+  Future<void> renameSet(WordCollection collection, String id, String title) =>
+      editSets(
+        collection,
+        (sets) => [
+          for (final set in sets)
+            if (set.id == id)
+              SetCopy(id: id, title: title.trim(), words: set.words)
+            else
+              set,
+        ],
+      );
+
+  Future<void> deleteSet(WordCollection collection, String id) => _change(
+    id: collection.id,
+    update: (old) {
+      final sets = old.setsFor(collection);
+      return CollectionOptions(
+        size: old.size,
+        layout: [
+          for (final set in sets)
+            if (set.id != id) set,
+        ],
+        detached: {
+          ...old.detached,
+          for (final set in sets)
+            if (set.id == id) ...set.words,
+        }.toList(),
+      );
+    },
+  );
+
   Future<void> mergeSets(
     WordCollection collection,
     String base,

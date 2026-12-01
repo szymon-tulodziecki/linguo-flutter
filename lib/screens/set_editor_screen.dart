@@ -6,7 +6,7 @@ import '../data/word_collection.dart';
 import '../services/study_preferences.dart';
 import '../services/word_service.dart';
 import '../utils/word_text.dart';
-import '../widgets/app_popup_menu.dart';
+import '../widgets/sets/set_options_menu.dart';
 import '../widgets/sets/set_edit_dialogs.dart';
 import '../widgets/sets/set_word_row.dart';
 
@@ -129,7 +129,8 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final set = sets.firstWhere((s) => s.id == widget.setId);
+    final set = sets.where((s) => s.id == widget.setId).firstOrNull;
+    if (set == null) return const SizedBox.shrink();
     final byId = {for (final word in collection.words) word.identity: word};
     final words = set.words
         .map((id) => byId[id])
@@ -150,35 +151,12 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            AppPopupMenu(
-              tooltip: 'Set options',
-              heading: 'SET OPTIONS',
-              icon: Icons.more_horiz_rounded,
-              actions: [
-                AppMenuAction(
-                  icon: Icons.copy_outlined,
-                  label: 'Duplicate set',
-                  onPressed: () => save(
-                    () => studyPreferences.editSets(
-                      collection,
-                      (current) => [
-                        ...current,
-                        SetCopy(
-                          id: DateTime.now().microsecondsSinceEpoch.toString(),
-                          title: '${set.title} · copy',
-                          words: [...set.words],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (sets.length > 1)
-                  AppMenuAction(
-                    icon: Icons.merge_rounded,
-                    label: 'Merge sets',
-                    onPressed: merge,
-                  ),
-              ],
+            SetOptionsMenu(
+              set: set,
+              collection: collection,
+              save: save,
+              onMerge: sets.length > 1 ? merge : null,
+              onDeleted: () => Navigator.pop(context),
             ),
           ],
         ),

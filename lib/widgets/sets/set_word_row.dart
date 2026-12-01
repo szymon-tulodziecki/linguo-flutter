@@ -1,7 +1,9 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/captured_word.dart';
-import '../app_popup_menu.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/eink_theme.dart';
 
 class SetWordRow extends StatefulWidget {
   const SetWordRow({
@@ -13,7 +15,7 @@ class SetWordRow extends StatefulWidget {
 
   final CapturedWord word;
   final Future<void> Function(String) onSave;
-  final VoidCallback onRemove;
+  final Future<void> Function() onRemove;
 
   @override
   State<SetWordRow> createState() => _SetWordRowState();
@@ -73,43 +75,65 @@ class _SetWordRowState extends State<SetWordRow> {
   }
 
   @override
-  Widget build(BuildContext context) => Row(
-    spacing: 12,
-    children: [
-      Expanded(child: Text(widget.word.word)),
-      Expanded(
-        child: Semantics(
-          label: 'Translation for ${widget.word.word}',
-          child: TextField(
-            controller: _controller,
-            focusNode: _focus,
-            maxLines: null,
-            textInputAction: TextInputAction.done,
-            onEditingComplete: () {
-              _commit();
-              _focus.unfocus();
-            },
-            onTapOutside: (_) => _focus.unfocus(),
-            decoration: const InputDecoration(
-              hintText: 'Add translation',
-              border: UnderlineInputBorder(),
-              isDense: true,
-            ),
+  Widget build(BuildContext context) => Semantics(
+    customSemanticsActions: {
+      const CustomSemanticsAction(label: 'Remove from set'): widget.onRemove,
+    },
+    child: Dismissible(
+      key: ValueKey(widget.word.identity),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 16),
+        child: const Icon(
+          Icons.remove_circle_outline,
+          semanticLabel: 'Remove from set',
+        ),
+      ),
+      confirmDismiss: (_) async {
+        await widget.onRemove();
+        // Membership changes only after storage succeeds; the parent removes the row.
+        return false;
+      },
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: paperInk(context, rule))),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            spacing: 16,
+            children: [
+              Expanded(child: Text(widget.word.word)),
+              Expanded(
+                child: Semantics(
+                  label: 'Translation for ${widget.word.word}',
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _focus,
+                    maxLines: null,
+                    textInputAction: TextInputAction.done,
+                    onEditingComplete: () {
+                      _commit();
+                      _focus.unfocus();
+                    },
+                    onTapOutside: (_) => _focus.unfocus(),
+                    decoration: const InputDecoration(
+                      hintText: 'Add translation',
+                      isCollapsed: true,
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: UnderlineInputBorder(),
+                      contentPadding: EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
-      AppPopupMenu(
-        tooltip: 'Options for ${widget.word.word}',
-        heading: 'WORD',
-        icon: Icons.more_horiz,
-        actions: [
-          AppMenuAction(
-            icon: Icons.remove_circle_outline,
-            label: 'Remove from set',
-            onPressed: widget.onRemove,
-          ),
-        ],
-      ),
-    ],
+    ),
   );
 }

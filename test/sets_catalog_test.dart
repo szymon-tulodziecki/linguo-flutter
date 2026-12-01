@@ -26,7 +26,7 @@ void main() {
               onSave: (value) async {
                 saved.add(value);
               },
-              onRemove: () {},
+              onRemove: () async {},
             ),
           ),
         ),
@@ -45,6 +45,51 @@ void main() {
       expect(saved, ['odczytać', 'przeczytać']);
     },
   );
+  testWidgets('a swipe removes only the chosen row', (tester) async {
+    final words = ['read', 'write'];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, refresh) => Column(
+              children: [
+                for (final name in words)
+                  SetWordRow(
+                    key: ValueKey(name),
+                    word: CapturedWord(
+                      word: name,
+                      translation: 'translation',
+                      sentence: '',
+                      addedAt: DateTime(2026),
+                      due: DateTime(2026),
+                    ),
+                    onSave: (_) async {},
+                    onRemove: () async {
+                      refresh(() => words.remove(name));
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final rows = find.byType(SetWordRow);
+    expect(
+      tester.getRect(rows.first).bottom,
+      lessThanOrEqualTo(tester.getRect(rows.last).top),
+    );
+    expect(
+      find.descendant(of: rows, matching: find.byType(IconButton)),
+      findsNothing,
+    );
+    await tester.dragFrom(
+      tester.getCenter(find.text('write')),
+      const Offset(-650, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(words, ['read']);
+  });
   testWidgets(
     'a compact book row opens its sets inline and edits the selected batch',
     (tester) async {
