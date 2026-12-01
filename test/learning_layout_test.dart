@@ -191,6 +191,9 @@ void main() {
       expect(rect.top, firstTile.top);
       expect(rect.size, firstTile.size);
     }
+    final quiz = find.widgetWithText(OutlinedButton, 'Quiz');
+    final card = find.ancestor(of: quiz, matching: find.byType(Material)).first;
+    expect(tester.getRect(card).right - tester.getRect(quiz).right, 16);
     final firstButton = tester.getSize(
       find.widgetWithText(OutlinedButton, 'Typing'),
     );
