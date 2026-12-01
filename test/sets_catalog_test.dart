@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/sets_screen.dart';
+import 'package:linguo/widgets/catalog_search.dart';
+import 'package:linguo/widgets/sets/collection_tile.dart';
 
 void main() {
   testWidgets(
@@ -29,6 +31,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      final header = tester.getRect(find.byType(CatalogSearch));
+      final book = tester.getRect(find.byType(CollectionTile));
+      final sort = tester.getRect(find.byTooltip('Sort collections'));
+      expect(header.contains(sort.center), isTrue);
+      expect(book.top - header.bottom, greaterThanOrEqualTo(12));
       expect(find.text('Set 2'), findsNothing);
       await tester.tap(find.text('The Forerunner'));
       await tester.pumpAndSettle();

@@ -90,7 +90,7 @@ class _SetsScreenState extends State<SetsScreen> {
           : _expanded.contains(collection.id);
       rows.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsets.only(bottom: 6),
           child: CollectionTile(
             collection: collection,
             book: _bookFor(collection),
@@ -152,38 +152,43 @@ class _SetsScreenState extends State<SetsScreen> {
             resultCount: count,
             controller: _query,
             onQueryChanged: (_) => setState(_expanded.clear),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => DictionaryTab(loadWords: widget.loadWords),
-                  ),
-                ),
-                child: const Text('Vocabulary'),
-              ),
-              AppPopupMenu(
-                tooltip: 'Sort collections',
-                heading: 'SORT BY',
-                icon: Icons.sort,
-                actions: [
-                  for (final (sort, label) in [
-                    (SetSort.recent, 'Recently added'),
-                    (SetSort.title, 'Book title · A–Z'),
-                    (SetSort.due, 'Most words due'),
-                  ])
-                    AppMenuAction(
-                      icon: sort == _sort ? Icons.check : Icons.sort,
-                      label: label,
-                      onPressed: () => setState(() => _sort = sort),
+            filters: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          DictionaryTab(loadWords: widget.loadWords),
                     ),
-                ],
-              ),
-            ],
+                  ),
+                  child: const Text('Vocabulary'),
+                ),
+                AppPopupMenu(
+                  tooltip: 'Sort collections',
+                  heading: 'SORT BY',
+                  icon: Icons.sort,
+                  actions: [
+                    for (final (sort, label) in [
+                      (SetSort.recent, 'Recently added'),
+                      (SetSort.title, 'Book title · A–Z'),
+                      (SetSort.due, 'Most words due'),
+                    ])
+                      AppMenuAction(
+                        icon: sort == _sort ? Icons.check : Icons.sort,
+                        label: label,
+                        onPressed: () => setState(() => _sort = sort),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
+          const SizedBox(height: 12),
           if (rows.isEmpty)
             Text(_words!.isEmpty ? 'No sets yet' : 'No matching books or sets'),
         ],
