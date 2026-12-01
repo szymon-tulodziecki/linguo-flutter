@@ -135,9 +135,11 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
         .map((id) => byId[id])
         .whereType<CapturedWord>()
         .toList();
+    const horizontalInset = 16.0;
     return Scaffold(
       appBar: AppBar(
         title: Text(set.title),
+        actionsPadding: const EdgeInsetsDirectional.only(end: horizontalInset),
         actions: [
           AppPopupMenu(
             tooltip: 'Set settings',
@@ -174,7 +176,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
       body: AbsorbPointer(
         absorbing: saving,
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: horizontalInset),
           children: [
             Row(
               children: [

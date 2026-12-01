@@ -87,7 +87,10 @@ void main() {
       expect(find.widgetWithText(TextFormField, 'Translation'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Set settings'));
+      final settings = find.byTooltip('Set settings');
+      final bar = tester.getRect(find.byType(AppBar));
+      expect(bar.right - tester.getRect(settings).right, 16);
+      await tester.tap(settings);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Merge sets'));
       await tester.pumpAndSettle();
