@@ -138,40 +138,50 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     const horizontalInset = 16.0;
     return Scaffold(
       appBar: AppBar(
-        title: Text(set.title),
-        actionsPadding: const EdgeInsetsDirectional.only(end: horizontalInset),
-        actions: [
-          AppPopupMenu(
-            tooltip: 'Set settings',
-            heading: 'SET SETTINGS',
-            icon: Icons.tune_rounded,
-            actions: [
-              AppMenuAction(
-                icon: Icons.copy_outlined,
-                label: 'Duplicate set',
-                onPressed: () => save(
-                  () => studyPreferences.editSets(
-                    collection,
-                    (current) => [
-                      ...current,
-                      SetCopy(
-                        id: DateTime.now().microsecondsSinceEpoch.toString(),
-                        title: '${set.title} · copy',
-                        words: [...set.words],
-                      ),
-                    ],
+        centerTitle: false,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            Flexible(
+              child: Text(
+                set.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            AppPopupMenu(
+              tooltip: 'Set options',
+              heading: 'SET OPTIONS',
+              icon: Icons.more_horiz_rounded,
+              actions: [
+                AppMenuAction(
+                  icon: Icons.copy_outlined,
+                  label: 'Duplicate set',
+                  onPressed: () => save(
+                    () => studyPreferences.editSets(
+                      collection,
+                      (current) => [
+                        ...current,
+                        SetCopy(
+                          id: DateTime.now().microsecondsSinceEpoch.toString(),
+                          title: '${set.title} · copy',
+                          words: [...set.words],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              if (sets.length > 1)
-                AppMenuAction(
-                  icon: Icons.merge_rounded,
-                  label: 'Merge sets',
-                  onPressed: merge,
-                ),
-            ],
-          ),
-        ],
+                if (sets.length > 1)
+                  AppMenuAction(
+                    icon: Icons.merge_rounded,
+                    label: 'Merge sets',
+                    onPressed: merge,
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
       body: AbsorbPointer(
         absorbing: saving,
