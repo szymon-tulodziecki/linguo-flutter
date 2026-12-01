@@ -11,6 +11,7 @@ import 'package:linguo/widgets/home/activity_calendar.dart';
 import 'package:linguo/widgets/home/featured_reading_card.dart';
 import 'package:linguo/widgets/home/tablet_dashboard.dart';
 import 'package:linguo/widgets/library/library_book_card.dart';
+import 'package:linguo/widgets/learning/study_mode_tile.dart';
 import 'package:linguo/widgets/paged_items.dart';
 import 'package:linguo/widgets/sets/collection_tile.dart';
 
@@ -176,7 +177,12 @@ void main() {
         300,
         scrollable: homeScroll,
       );
-      expect(find.text('November 2026'), findsOneWidget);
+      expect(
+        find.text(
+          const DefaultMaterialLocalizations().formatMonthYear(DateTime.now()),
+        ),
+        findsOneWidget,
+      );
       await tester.scrollUntilVisible(
         find.text('From the page to memory'),
         300,
@@ -190,8 +196,14 @@ void main() {
         await tester.tap(find.text(tab).last);
         await tester.pumpAndSettle();
         if (tab == 'Learning') {
-          expect(find.text('Flashcards').hitTestable(), findsOneWidget);
-          expect(find.text('Quiz').hitTestable(), findsOneWidget);
+          expect(
+            find.widgetWithText(StudyModeTile, 'Flashcards').hitTestable(),
+            findsOneWidget,
+          );
+          expect(
+            find.widgetWithText(StudyModeTile, 'Quiz').hitTestable(),
+            findsOneWidget,
+          );
           noVerticalScrolling(tester, tab);
           continue;
         }

@@ -115,7 +115,14 @@ void main() {
             300,
             scrollable: homeScroll,
           );
-          expect(find.text('November 2026'), findsOneWidget);
+          expect(
+            find.text(
+              const DefaultMaterialLocalizations().formatMonthYear(
+                DateTime.now(),
+              ),
+            ),
+            findsOneWidget,
+          );
           await tester.scrollUntilVisible(
             find.text('From the page to memory'),
             300,

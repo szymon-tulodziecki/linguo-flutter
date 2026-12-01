@@ -174,6 +174,23 @@ void main() {
     expect(find.textContaining('20 words'), findsOneWidget);
     expect(find.text('Set 2'), findsOneWidget);
   });
+  testWidgets('a single wide recent set shows three labelled touch targets', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FlashcardsTab(loadWords: () async => words.take(6).toList()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final label in ['Typing', 'Flashcards', 'Quiz']) {
+      final button = find.widgetWithText(OutlinedButton, label);
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      expect(button.hitTestable(), findsOneWidget);
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+    }
+  });
   for (final (label, screen) in [
     ('Typing', TypingReviewScreen),
     ('Quiz', QuizScreen),

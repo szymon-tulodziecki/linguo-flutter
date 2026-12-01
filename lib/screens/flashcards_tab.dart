@@ -17,6 +17,8 @@ import 'study_launcher.dart';
 
 part 'flashcards_tab_view.dart';
 part 'recent_study_sets.dart';
+part 'recent_study_set_card.dart';
+part 'study_set_picker_rows.dart';
 
 class FlashcardsTab extends StatelessWidget {
   const FlashcardsTab({

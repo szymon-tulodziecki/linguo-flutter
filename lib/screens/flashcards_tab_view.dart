@@ -130,19 +130,19 @@ class _StudySetPickerState extends State<_StudySetPicker> {
                 if (sets.isEmpty) continue;
                 matchingSets += sets.length;
                 rows.add(
-                  _bookTile(
-                    context,
-                    entry.key,
-                    title,
-                    book,
-                    sets.length,
-                    expanded,
-                    query.isNotEmpty,
-                  ),
+                  _bookTile(context, title, book, sets.length, expanded, () {
+                    FocusScope.of(context).unfocus();
+                    setState(() {
+                      final toggled = query.isEmpty
+                          ? _expanded
+                          : _collapsedMatches;
+                      if (!toggled.remove(entry.key)) toggled.add(entry.key);
+                    });
+                  }),
                 );
                 if (expanded) {
                   for (final (group, name, words) in sets) {
-                    rows.add(_setRow(context, group, name, words));
+                    rows.add(_setRow(context, widget.mode, group, name, words));
                   }
                 }
               }
@@ -168,118 +168,6 @@ class _StudySetPickerState extends State<_StudySetPicker> {
       },
     ),
   );
-
-  Widget _bookTile(
-    BuildContext context,
-    String key,
-    String title,
-    LibraryBook? book,
-    int count,
-    bool expanded,
-    bool searching,
-  ) {
-    return Semantics(
-      button: true,
-      expanded: expanded,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: expanded ? 4 : 10),
-        child: Material(
-          color: isEink(context) ? Colors.white : glassFill,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: paperInk(context, rule)),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () {
-              FocusScope.of(context).unfocus();
-              setState(() {
-                final toggled = searching ? _collapsedMatches : _expanded;
-                if (!toggled.remove(key)) toggled.add(key);
-              });
-            },
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Row(
-                children: [
-                  CollectionCover(
-                    title: title,
-                    book: book,
-                    width: 68,
-                    height: 102,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: bookFont,
-                            fontSize: 20,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text('$count ${count == 1 ? 'set' : 'sets'}'),
-                      ],
-                    ),
-                  ),
-                  Icon(expanded ? Icons.expand_less : Icons.expand_more),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _setRow(
-    BuildContext context,
-    WordCollection collection,
-    String title,
-    List<CapturedWord> words,
-  ) {
-    final language = collection.words.first;
-    final ready = words.where((word) => word.hasTranslation).toList();
-    final needsChoices =
-        widget.mode == StudyMode.quiz &&
-        ready.map((word) => word.translation!.trim()).toSet().length < 2;
-    final enabled = ready.isNotEmpty && !needsChoices;
-    final status = ready.isEmpty
-        ? 'Needs a translation'
-        : needsChoices
-        ? 'Needs two different translations'
-        : '${ready.length} ${ready.length == 1 ? 'word' : 'words'}';
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 20),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: BorderDirectional(
-            start: BorderSide(color: paperInk(context, rule), width: 2),
-          ),
-        ),
-        child: ListTile(
-          leading: const Icon(Icons.style_outlined),
-          enabled: enabled,
-          title: Text(title),
-          subtitle: Text(
-            '${language.sourceLanguage.toUpperCase()} → ${language.targetLanguage.toUpperCase()}\n$status',
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: enabled ? const Icon(Icons.play_arrow_outlined) : null,
-          onTap: enabled
-              ? () => launchStudy(context, ready, widget.mode, title: title)
-              : null,
-        ),
-      ),
-    );
-  }
 }
 
 Iterable<(String, List<CapturedWord>)> _studySets(

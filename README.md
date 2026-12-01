@@ -47,6 +47,10 @@
   </tr>
 </table>
 
+## Code style
+
+Keep Dart source files focused on one responsibility. Split them when a widget or another responsibility can stand on its own. Use the full 250-line limit only when the file has no natural split.
+
 ## Run locally
 
 ```sh
