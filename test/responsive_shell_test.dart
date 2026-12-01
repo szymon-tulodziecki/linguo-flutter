@@ -6,7 +6,7 @@ import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/editorial_masthead.dart';
 import 'package:linguo/widgets/language_picker.dart';
 import 'package:linguo/widgets/sets/collection_welcome.dart';
-import 'package:linguo/widgets/section_banner.dart';
+import 'package:linguo/widgets/catalog_search.dart';
 
 const book = LibraryBook(
   id: 'preview',
@@ -54,7 +54,7 @@ void main() {
           'Sets',
           size.width >= 900
               ? find.byType(CollectionWelcome)
-              : find.byType(SectionBanner),
+              : find.byType(CatalogSearch),
         ),
       ]) {
         await tester.tap(find.text(label).last);

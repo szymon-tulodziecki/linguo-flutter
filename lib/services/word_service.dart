@@ -5,6 +5,8 @@ import 'package:path_provider/path_provider.dart';
 
 import '../data/captured_word.dart';
 import 'word_store.dart';
+import 'study_preferences.dart';
+import '../data/word_collection.dart';
 
 class WordService {
   static final revision = ValueNotifier<int>(0);
@@ -43,7 +45,15 @@ class WordService {
   }
 
   static Future<void> remove(CapturedWord word) async {
-    await (await _store()).remove(word);
+    final store = await _store();
+    final collection = WordCollection.group(await store.load())
+        .where((c) => c.id == word.collectionKey)
+        .firstOrNull;
+    if (collection != null) {
+      // Freeze current batches before deleting a word can shift their boundaries.
+      await studyPreferences.editSets(collection, (sets) => sets);
+    }
+    await store.remove(word);
     revision.value++;
   }
 

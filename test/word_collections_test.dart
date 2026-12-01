@@ -5,6 +5,7 @@ import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/word_collection.dart';
 import 'package:linguo/services/translation_service.dart';
 import 'package:linguo/services/word_store.dart';
+import 'package:linguo/services/study_preferences.dart';
 
 CapturedWord word(
   int i, {
@@ -37,6 +38,36 @@ void main() {
       groups.single.batches.first.map((w) => w.identity),
     );
   });
+
+  test(
+    'merging selected sets persists membership and preserves legacy copies',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('linguo-merge-');
+      addTearDown(() => directory.delete(recursive: true));
+      final file = File('${directory.path}/prefs.json');
+      final preferences = StudyPreferences(file: file);
+      final words = List.generate(45, word);
+      final collection = WordCollection.group(words).single;
+      await preferences.duplicate(collection.id, 'Set 1', [
+        words.first.identity,
+      ]);
+      await preferences.mergeSets(collection, 'batch-1', {
+        'batch-1',
+        'batch-3',
+      });
+      final restored = StudyPreferences(file: file);
+      await restored.load();
+      final options = restored.collection(collection.id);
+      final sets = options.setsFor(collection);
+      expect(sets.map((set) => set.words.length), [25, 20, 1]);
+      expect(sets[1].words, words.skip(20).take(20).map((w) => w.identity));
+      expect(sets.last.words, [words.first.identity]);
+      final updated = WordCollection.group([...words, word(45)]).single;
+      expect(options.setsFor(updated).last.words, [word(45).identity]);
+      preferences.dispose();
+      restored.dispose();
+    },
+  );
 
   test('same titles and words stay separate by book and language pair', () {
     final groups = WordCollection.group([

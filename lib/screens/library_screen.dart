@@ -63,10 +63,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
 
     await _reload();
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('Added "${result.book!.title}".')));
   }
 
   Future<void> _confirmRemove(LibraryBook book) async {

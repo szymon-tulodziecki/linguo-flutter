@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+
+import '../../data/captured_word.dart';
+import '../../data/collection_options.dart';
+import '../../utils/word_text.dart';
+
+Future<(String, String)?> showWordEditor(
+  BuildContext context,
+  CapturedWord? existing,
+) {
+  var word = existing?.word ?? '';
+  var translation = existing?.translation ?? '';
+  return showDialog<(String, String)>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, refresh) => AlertDialog(
+        title: Text(existing == null ? 'Add word' : 'Edit translation'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                initialValue: word,
+                readOnly: existing != null,
+                autofocus: existing == null,
+                decoration: const InputDecoration(labelText: 'Word'),
+                onChanged: (v) => refresh(() => word = v),
+              ),
+              TextFormField(
+                initialValue: translation,
+                autofocus: existing != null,
+                decoration: const InputDecoration(labelText: 'Translation'),
+                onChanged: (v) => refresh(() => translation = v),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: WordText.isValid(word) && translation.trim().isNotEmpty
+                ? () => Navigator.pop(context, (word, translation.trim()))
+                : null,
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Future<Set<String>?> chooseSetsToMerge(
+  BuildContext context,
+  List<SetCopy> sets,
+  String base,
+  Set<String> currentIds,
+) {
+  final selected = {base};
+  return showDialog<Set<String>>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, refresh) {
+        final words = {
+          for (final set in sets)
+            if (selected.contains(set.id))
+              ...set.words.where(currentIds.contains),
+        };
+        return AlertDialog(
+          title: const Text('Merge sets'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final set in sets)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(set.title),
+                    value: selected.contains(set.id),
+                    onChanged: set.id == base
+                        ? null
+                        : (v) => refresh(() {
+                            if (v == true) {
+                              selected.add(set.id);
+                            } else {
+                              selected.remove(set.id);
+                            }
+                          }),
+                  ),
+                Text('${words.length} unique words'),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: selected.length > 1
+                  ? () => Navigator.pop(context, selected)
+                  : null,
+              child: const Text('Merge'),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}

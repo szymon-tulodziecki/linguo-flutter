@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../data/collection_options.dart';
+import '../data/word_collection.dart';
 
 final studyPreferences = StudyPreferences();
 
@@ -102,6 +103,37 @@ class StudyPreferences extends ChangeNotifier {
   Future<void> setEinkMode(bool value) => _change(eink: value);
 
   Future<void> setCompactInterface(bool value) => _change(compact: value);
+
+  Future<void> editSets(
+    WordCollection collection,
+    List<SetCopy> Function(List<SetCopy>) edit, {
+    String? detach,
+  }) => _change(
+    id: collection.id,
+    update: (old) => CollectionOptions(
+      size: old.size,
+      layout: edit(old.setsFor(collection)),
+      detached: {...old.detached, ?detach}.toList(),
+    ),
+  );
+
+  Future<void> mergeSets(
+    WordCollection collection,
+    String base,
+    Set<String> selected,
+  ) => editSets(collection, (current) {
+    final combined = {
+      for (final set in current)
+        if (selected.contains(set.id)) ...set.words,
+    };
+    return [
+      for (final set in current)
+        if (set.id == base)
+          SetCopy(id: set.id, title: set.title, words: combined.toList())
+        else if (!selected.contains(set.id))
+          set,
+    ];
+  });
 
   Future<void> setSize(String id, int size) {
     if (!CollectionOptions.sizes.contains(size)) {

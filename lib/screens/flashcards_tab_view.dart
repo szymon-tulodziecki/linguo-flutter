@@ -174,12 +174,8 @@ Iterable<(String, List<CapturedWord>)> _studySets(
   WordCollection collection,
 ) sync* {
   final options = studyPreferences.collection(collection.id);
-  final batches = collection.batchesOf(options.size);
   final byId = {for (final word in collection.words) word.identity: word};
-  for (final (index, words) in batches.indexed) {
-    yield ('Set ${index + 1}', words);
-  }
-  for (final copy in options.copies) {
+  for (final copy in options.setsFor(collection)) {
     yield (
       copy.title,
       copy.words.map((id) => byId[id]).whereType<CapturedWord>().toList(),
