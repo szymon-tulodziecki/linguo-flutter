@@ -32,11 +32,11 @@ Widget _recentSetButton(
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                InkWell(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                final showLabels = constraints.maxWidth >= 420 * scale;
+                final title = InkWell(
                   onTap: () => open(StudyMode.flashcards),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,69 +55,73 @@ Widget _recentSetButton(
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 4),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final showLabels =
-                        constraints.maxWidth >=
-                        420 * MediaQuery.textScalerOf(context).scale(14) / 14;
-                    final paper = isEink(context);
-                    final style = OutlinedButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                      foregroundColor: paperInk(context, coral),
-                      backgroundColor: paper
-                          ? Colors.white
-                          : const Color(0xFFEDF2EA),
-                      side: BorderSide(color: paperInk(context, rule)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    );
-                    return Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        for (final mode in StudyMode.values)
-                          Builder(
-                            builder: (context) {
-                              final enabled =
-                                  mode != StudyMode.quiz || quizReady;
-                              final icon = Icon(switch (mode) {
-                                StudyMode.typing => Icons.keyboard_outlined,
-                                StudyMode.flashcards => Icons.style_outlined,
-                                StudyMode.quiz => Icons.fact_check_outlined,
-                              }, size: 26);
-                              final tooltip = enabled
-                                  ? mode.label
-                                  : 'Quiz needs two different translations';
-                              if (showLabels) {
-                                return Tooltip(
-                                  message: tooltip,
-                                  child: OutlinedButton.icon(
-                                    onPressed: enabled
-                                        ? () => open(mode)
-                                        : null,
-                                    style: style,
-                                    icon: icon,
-                                    label: Text(mode.label),
-                                  ),
-                                );
-                              }
-                              return IconButton.outlined(
-                                tooltip: tooltip,
+                );
+                final paper = isEink(context);
+                final style = OutlinedButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  foregroundColor: paperInk(context, coral),
+                  backgroundColor: paper
+                      ? Colors.white
+                      : const Color(0xFFEDF2EA),
+                  side: BorderSide(color: paperInk(context, rule)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                );
+                final actions = Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  spacing: 6,
+                  children: [
+                    for (final mode in StudyMode.values)
+                      Builder(
+                        builder: (context) {
+                          final enabled = mode != StudyMode.quiz || quizReady;
+                          final icon = Icon(switch (mode) {
+                            StudyMode.typing => Icons.edit_note_rounded,
+                            StudyMode.flashcards => Icons.filter_none_rounded,
+                            StudyMode.quiz => Icons.checklist_rounded,
+                          }, size: 26);
+                          final tooltip = enabled
+                              ? mode.label
+                              : 'Quiz needs two different translations';
+                          if (showLabels) {
+                            return Tooltip(
+                              message: tooltip,
+                              child: OutlinedButton.icon(
+                                onPressed: enabled ? () => open(mode) : null,
                                 style: style,
                                 icon: icon,
-                                onPressed: enabled ? () => open(mode) : null,
-                              );
-                            },
-                          ),
-                      ],
-                    );
-                  },
-                ),
-              ],
+                                label: Text(mode.label),
+                              ),
+                            );
+                          }
+                          return IconButton.outlined(
+                            tooltip: tooltip,
+                            style: style,
+                            icon: icon,
+                            onPressed: enabled ? () => open(mode) : null,
+                          );
+                        },
+                      ),
+                  ],
+                );
+                if (constraints.maxWidth >= 560 * scale) {
+                  return Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(child: title),
+                      actions,
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [title, actions],
+                );
+              },
             ),
           ),
         ],
