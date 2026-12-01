@@ -5,6 +5,8 @@ Widget _recentSetButton(
   _RecentSet set,
   List<LibraryBook> books,
 ) {
+  const sideInset = 16.0;
+  const buttonGap = 6.0;
   final book = _sourceBook(set.words.first, books);
   final quizReady =
       set.words.map((word) => word.translation!.trim()).toSet().length >= 2;
@@ -18,7 +20,7 @@ Widget _recentSetButton(
     ),
     clipBehavior: Clip.antiAlias,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: sideInset, vertical: 6),
       child: Row(
         children: [
           InkWell(
@@ -35,6 +37,7 @@ Widget _recentSetButton(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                final buttonWidth = 130 * scale.clamp(1.0, double.infinity);
                 final showLabels =
                     constraints.maxWidth >=
                     420 * scale.clamp(1.0, double.infinity);
@@ -74,7 +77,7 @@ Widget _recentSetButton(
                 final actions = Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.end,
-                  spacing: 6,
+                  spacing: buttonGap,
                   children: [
                     for (final mode in StudyMode.values)
                       Builder(
@@ -90,7 +93,7 @@ Widget _recentSetButton(
                               : 'Quiz needs two different translations';
                           if (showLabels) {
                             return SizedBox(
-                              width: 130 * scale.clamp(1.0, double.infinity),
+                              width: buttonWidth,
                               child: Tooltip(
                                 message: tooltip,
                                 child: OutlinedButton.icon(
@@ -114,11 +117,20 @@ Widget _recentSetButton(
                 );
                 if (constraints.maxWidth >=
                     560 * scale.clamp(1.0, double.infinity)) {
+                  final count = StudyMode.values.length;
+                  final actionsWidth =
+                      count * buttonWidth + (count - 1) * buttonGap;
                   return Row(
-                    spacing: 12,
+                    spacing: sideInset,
                     children: [
-                      Expanded(child: title),
-                      actions,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth:
+                              constraints.maxWidth - actionsWidth - sideInset,
+                        ),
+                        child: title,
+                      ),
+                      Expanded(child: Center(child: actions)),
                     ],
                   );
                 }
