@@ -85,7 +85,8 @@ class SetOptionsMenu extends StatelessWidget {
   Widget build(BuildContext context) => AppPopupMenu(
     tooltip: 'Set options',
     heading: 'SET OPTIONS',
-    icon: Icons.more_horiz_rounded,
+    icon: Icons.tune_rounded,
+    showLabel: true,
     actions: [
       AppMenuAction(
         icon: Icons.edit_outlined,

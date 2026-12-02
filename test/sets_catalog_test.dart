@@ -132,7 +132,7 @@ void main() {
       expect(find.widgetWithText(TextFormField, 'Translation'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
-      final settings = find.byTooltip('Set options');
+      final settings = find.widgetWithText(OutlinedButton, 'Set options');
       final title = tester.getRect(
         find.descendant(of: find.byType(AppBar), matching: find.text('Set 2')),
       );
@@ -140,7 +140,7 @@ void main() {
       expect(
         find.descendant(
           of: settings,
-          matching: find.byIcon(Icons.more_horiz_rounded),
+          matching: find.byIcon(Icons.tune_rounded),
         ),
         findsOneWidget,
       );
