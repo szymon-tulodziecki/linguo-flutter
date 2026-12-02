@@ -97,6 +97,33 @@ void main() {
     },
   );
 
+  test(
+    'undo restores the removed word at its original position after reload',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('linguo-undo-');
+      addTearDown(() => directory.delete(recursive: true));
+      final file = File('${directory.path}/prefs.json');
+      final prefs = StudyPreferences(file: file);
+      final words = List.generate(21, word);
+      final collection = WordCollection.group(words).single;
+      final id = words[3].identity;
+      await prefs.removeSetWord(collection, 'batch-1', id);
+      expect(
+        prefs.collection(collection.id).setsFor(collection).first.words,
+        isNot(contains(id)),
+      );
+      await prefs.restoreSetWord(collection, 'batch-1', id, 3);
+      final reopened = StudyPreferences(file: file);
+      await reopened.load();
+      expect(
+        reopened.collection(collection.id).setsFor(collection).first.words,
+        words.take(20).map((w) => w.identity),
+      );
+      reopened.dispose();
+      prefs.dispose();
+    },
+  );
+
   test('same titles and words stay separate by book and language pair', () {
     final groups = WordCollection.group([
       word(0),

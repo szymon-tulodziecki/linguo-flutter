@@ -5,6 +5,28 @@ import '../../data/captured_word.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 
+class SetWordColumns extends StatelessWidget {
+  const SetWordColumns({
+    super.key,
+    required this.source,
+    required this.translation,
+  });
+  final Widget source, translation;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Row(
+      spacing: 16,
+      children: [
+        SizedBox(
+          width: ((constraints.maxWidth - 16) / 2).clamp(0, 200).toDouble(),
+          child: source,
+        ),
+        Expanded(child: translation),
+      ],
+    ),
+  );
+}
+
 class SetWordRow extends StatefulWidget {
   const SetWordRow({
     super.key,
@@ -101,36 +123,33 @@ class _SetWordRowState extends State<SetWordRow> {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            spacing: 16,
-            children: [
-              Expanded(child: Text(widget.word.word)),
-              Expanded(
-                child: Semantics(
-                  label: 'Translation for ${widget.word.word}',
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _focus,
-                    maxLines: null,
-                    textInputAction: TextInputAction.done,
-                    onEditingComplete: () {
-                      _commit();
-                      _focus.unfocus();
-                    },
-                    onTapOutside: (_) => _focus.unfocus(),
-                    decoration: const InputDecoration(
-                      hintText: 'Add translation',
-                      isCollapsed: true,
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: UnderlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(vertical: 12),
-                    ),
+          child: SetWordColumns(
+            source: Text(widget.word.word),
+            translation: Semantics(
+              label: 'Translation for ${widget.word.word}',
+              child: TextField(
+                controller: _controller,
+                focusNode: _focus,
+                maxLines: null,
+                textInputAction: TextInputAction.done,
+                onEditingComplete: () {
+                  _commit();
+                  _focus.unfocus();
+                },
+                onTapOutside: (_) => _focus.unfocus(),
+                decoration: InputDecoration(
+                  hintText: 'Add translation',
+                  isCollapsed: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: paperInk(context, rule)),
                   ),
+                  focusedBorder: const UnderlineInputBorder(),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

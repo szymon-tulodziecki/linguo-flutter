@@ -5,6 +5,7 @@ import '../data/collection_options.dart';
 import '../data/word_collection.dart';
 import '../services/study_preferences.dart';
 import '../services/word_service.dart';
+import '../services/language_settings.dart';
 import '../utils/word_text.dart';
 import '../widgets/sets/set_options_menu.dart';
 import '../widgets/sets/set_edit_dialogs.dart';
@@ -109,23 +110,42 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     );
   }
 
-  Future<void> remove(CapturedWord word) => save(
-    () => studyPreferences.editSets(
-      collection,
-      (sets) => [
-        for (final set in sets)
-          if (set.id == widget.setId)
-            SetCopy(
-              id: set.id,
-              title: set.title,
-              words: set.words.where((id) => id != word.identity).toList(),
-            )
-          else
-            set,
-      ],
-      detach: word.identity,
-    ),
-  );
+  Future<void> remove(CapturedWord word) => save(() async {
+    final id = widget.setId;
+    final index = sets
+        .firstWhere((s) => s.id == id)
+        .words
+        .indexOf(word.identity);
+    await studyPreferences.removeSetWord(collection, id, word.identity);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.removeCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('Removed “${word.word}” from set'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () async {
+            try {
+              await studyPreferences.restoreSetWord(
+                collection,
+                id,
+                word.identity,
+                index,
+              );
+              if (mounted) setState(() {});
+            } catch (_) {
+              if (messenger.mounted) {
+                messenger.showSnackBar(
+                  const SnackBar(content: Text('Could not restore word.')),
+                );
+              }
+            }
+          },
+        ),
+      ),
+    );
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -178,6 +198,19 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
                 ),
               ],
             ),
+            if (words.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: DefaultTextStyle(
+                  style: Theme.of(context).textTheme.labelMedium!,
+                  child: SetWordColumns(
+                    source: Text(languageLabel(words.first.sourceLanguage)),
+                    translation: Text(
+                      languageLabel(words.first.targetLanguage),
+                    ),
+                  ),
+                ),
+              ),
             for (final word in words)
               SetWordRow(
                 key: ValueKey(word.identity),

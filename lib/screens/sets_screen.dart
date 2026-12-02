@@ -84,7 +84,7 @@ class _SetsScreenState extends State<SetsScreen> {
         (s) => matchesBook || s.title.toLowerCase().contains(query),
       );
       if (matches.isEmpty) continue;
-      count++;
+      count += matches.length;
       final expanded = query.isNotEmpty
           ? !_expanded.contains(collection.id)
           : _expanded.contains(collection.id);
@@ -150,41 +150,33 @@ class _SetsScreenState extends State<SetsScreen> {
             label: 'SETS',
             hint: 'Search books or sets',
             resultCount: count,
+            resultLabel: '$count ${count == 1 ? 'set' : 'sets'}',
             controller: _query,
             onQueryChanged: (_) => setState(_expanded.clear),
-            filters: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              alignment: WrapAlignment.end,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          DictionaryTab(loadWords: widget.loadWords),
-                    ),
+            headerAction: TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DictionaryTab(loadWords: widget.loadWords),
+                ),
+              ),
+              child: const Text('Vocabulary'),
+            ),
+            searchAction: AppPopupMenu(
+              tooltip: 'Sort collections',
+              heading: 'SORT BY',
+              icon: Icons.sort,
+              actions: [
+                for (final (sort, label) in [
+                  (SetSort.recent, 'Recently added'),
+                  (SetSort.title, 'Book title · A–Z'),
+                  (SetSort.due, 'Most words due'),
+                ])
+                  AppMenuAction(
+                    icon: sort == _sort ? Icons.check : Icons.sort,
+                    label: label,
+                    onPressed: () => setState(() => _sort = sort),
                   ),
-                  child: const Text('Vocabulary'),
-                ),
-                AppPopupMenu(
-                  tooltip: 'Sort collections',
-                  heading: 'SORT BY',
-                  icon: Icons.sort,
-                  actions: [
-                    for (final (sort, label) in [
-                      (SetSort.recent, 'Recently added'),
-                      (SetSort.title, 'Book title · A–Z'),
-                      (SetSort.due, 'Most words due'),
-                    ])
-                      AppMenuAction(
-                        icon: sort == _sort ? Icons.check : Icons.sort,
-                        label: label,
-                        onPressed: () => setState(() => _sort = sort),
-                      ),
-                  ],
-                ),
               ],
             ),
           ),
