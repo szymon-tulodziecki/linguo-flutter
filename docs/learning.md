@@ -1,80 +1,39 @@
-# Local learning
+# Learning guidelines
 
-Typing shows the saved translation (target language) and asks for the original
-word (source language). It never displays the source sentence. Matching ignores
-outer whitespace and letter case, but requires correct spelling and accents.
-Edit an ambiguous translation under **Sets → Vocabulary** before practising.
+These are product behavior rules for learning flows. Data persistence follows
+[`CODING_STANDARDS.md`](../CODING_STANDARDS.md); reader interactions are in
+[`interaction-guidelines.md`](interaction-guidelines.md).
 
-`TypingSession` manages mastery within a session: a miss moves to the end of the
-remaining queue; a correct answer removes that word. The session finishes only
-when all included words have been typed correctly. Missing translations are
-excluded and duplicate identities are collapsed. A failed save leaves the
-question retryable. Results are saved when checked, including if the user leaves
-before confirming. **I don't know** records Again and reveals the correction.
-Wrong answers have red feedback. By default the correction must be retyped;
-Profile & preferences can switch this to a simple acknowledgment. Copying a
-shown answer never grades Good or removes it from the retry queue.
+## Practice
 
-## FSRS, without an API
+- Typing shows the translation and asks for the source word, never its source
+  sentence. Match case-insensitively after trimming whitespace, but require
+  correct spelling and accents. Edit ambiguous translations under
+  **Sets → Vocabulary**.
+- A correct answer leaves the session queue; a miss returns to its end.
+  Continue until every included word has been recalled correctly. Exclude words
+  without translations and collapse duplicate identities.
+- Incorrect answers show a readable correction and require acknowledgment
+  (optionally after retyping it). Copying a shown answer is not a successful
+  recall. A failed save leaves the question retryable.
+- Correct typing and quiz answers grade **Good**; incorrect answers grade
+  **Again**. Flashcard browsing is ungraded. The in-session retry queue is
+  independent of review due dates; FSRS targets 0.90 desired retention, not a
+  guarantee of recall.
 
-The existing `fsrs` Dart dependency runs entirely on the device. Anki also
-supports the FSRS algorithm; Linguo uses the Dart implementation, not copied
-Anki application code or an Anki web service.
+## Collections, sets and cards
 
-- Correct typed answers and correct quiz answers map to **Good**.
-- Incorrect answers map to **Again**.
-- Flashcard flips/swipes are ungraded browsing and never change review dates.
-- The scheduler uses the package's default parameters and learning/relearning
-  steps, with desired retention explicitly set to 0.90. This is a model target,
-  not a guarantee of remembering 90%.
-- Stability, difficulty, state, step, due date and last review are stored with
-  each word locally. Scheduling uses UTC, with dates converted for local storage.
-- The in-session retry queue does not wait for the next FSRS due date. Future
-  sessions can use **Only words due**, or practise a full book set early.
-
-This is not the full Anki scheduler/product: no per-user parameter optimisation,
-complete review-log history, Anki sync or deck import is implemented. Current
-card state adapts to answers; the shared model weights are not personalised.
-Typing and quiz currently share a word's scheduling state.
-
-Sources: [Anki FSRS documentation](https://docs.ankiweb.net/deck-options.html#fsrs)
-and [Dart-FSRS implementation (MIT)](https://github.com/open-spaced-repetition/dart-fsrs).
-
-## Sets and cards
-
-Collections group words by book identity and language pair, in stable batches of
-20 by default. Each collection can use 5, 10, 15, 20, 30 or 50 words per set.
-Duplicate sets are persisted snapshots of word identities; they share the
-underlying words and review history. Changing size does not change copies.
-Learning opens with Typing, Flashcards and Quiz. Choose a mode, expand a book in the searchable cover catalog and select a set
-to start practising. Sets contains the book collections, vocabulary editor and
-sorting by due count, recent additions or title. Flashcards include all translated words
-in the chosen set, regardless of due date. Tap/Space flips; swipe or arrow keys
-move in either direction. Each new page starts on the word face. Botanical and
-Celestial card backs are selectable in Profile & preferences and persisted on
-the device, not switched from the browsing screen.
-
-Source words use a shared normalisation policy (lowercase, strip surrounding
-punctuation; preserve accents and compound spelling). Same-language pairs are
-not eligible for practice. EPUB language resolution recognises common ISO
-three-letter aliases and region tags. An unchanged automatic translation is
-left for manual review, not silently accepted as a ready flashcard.
-
-Reader capture uses three taps on the same occurrence while capture mode is on.
-Triple-tap its highlight again, or use Reader options → Undo last saved word,
-to remove a word added during this reading session from the book's sets.
-Words saved before this session are not removed by this shortcut. Late
-translation responses never recreate deleted words.
-
-Profile & preferences includes an independent Compact interface setting for
-smaller controls, headings and artwork, without reducing book text size.
-
-## Activity calendar fixtures
-
-The activity calendar always shows the latest 14 local calendar days. Reading
-activity comes from a book's `lastOpenedAt`; practice activity comes from a
-word's `lastReview`. Calendar tests intentionally use 19–20 November 2026 as
-fixed dates so their expected day positions do not depend on the current clock.
-
-See [interaction guidelines](interaction-guidelines.md) for the reader and UI
-decisions to preserve in future work.
+- Learning starts with a mode choice. Expand a book in the searchable cover
+  catalog and select a set to practise. Sets contains book collections and the
+  vocabulary editor, with sorting by due count, recent additions or title.
+- A collection represents a book and source/target language pair. Sets group
+  word references; duplicates share the words and review history. Changing
+  automatic set size does not alter duplicates.
+- Normalize source words to lowercase and strip surrounding punctuation while
+  preserving accents, combining marks, apostrophes and compound-word hyphens.
+  Same-language pairs cannot be practised.
+- Keep missing or unchanged machine translations open for manual editing;
+  do not treat them as ready translations.
+- Flashcards include every translated word in the selected set, whether due or
+  not. Flip with tap/Space and move between cards with swipe or arrow keys;
+  each new page starts on the word face.
