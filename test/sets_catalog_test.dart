@@ -26,6 +26,7 @@ void main() {
               onSave: (value) async {
                 saved.add(value);
               },
+              onDuplicate: () {},
               onRemove: () async {},
             ),
           ),
@@ -64,6 +65,7 @@ void main() {
                       due: DateTime(2026),
                     ),
                     onSave: (_) async {},
+                    onDuplicate: () {},
                     onRemove: () async {
                       refresh(() => words.remove(name));
                     },
@@ -80,8 +82,8 @@ void main() {
       lessThanOrEqualTo(tester.getRect(rows.last).top),
     );
     expect(
-      find.descendant(of: rows, matching: find.byType(IconButton)),
-      findsNothing,
+      find.descendant(of: rows, matching: find.byTooltip('Duplicate word')),
+      findsNWidgets(2),
     );
     await tester.dragFrom(
       tester.getCenter(find.text('write')),

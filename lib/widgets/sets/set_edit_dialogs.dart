@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../data/collection_options.dart';
+import '../../data/captured_word.dart';
 import '../../utils/word_text.dart';
 
-Future<(String, String)?> showAddWordDialog(BuildContext context) {
-  var word = '';
-  var translation = '';
+Future<(String, String)?> showAddWordDialog(
+  BuildContext context, {
+  CapturedWord? template,
+}) {
+  var word = template?.word ?? '';
+  var translation = template?.translation ?? '';
   return showDialog<(String, String)>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, refresh) => AlertDialog(
-        title: const Text('Add word'),
+        title: Text(template == null ? 'Add word' : 'Duplicate word'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -35,7 +39,10 @@ Future<(String, String)?> showAddWordDialog(BuildContext context) {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: WordText.isValid(word) && translation.trim().isNotEmpty
+            onPressed:
+                WordText.normalize(word) != template?.word &&
+                    WordText.isValid(word) &&
+                    translation.trim().isNotEmpty
                 ? () => Navigator.pop(context, (word, translation.trim()))
                 : null,
             child: const Text('Save'),

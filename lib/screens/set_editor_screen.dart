@@ -45,8 +45,8 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     }
   }
 
-  Future<void> addWord() async {
-    final entry = await showAddWordDialog(context);
+  Future<void> addWord([CapturedWord? template]) async {
+    final entry = await showAddWordDialog(context, template: template);
     if (entry == null || !mounted) return;
     await save(() async {
       final source = collection.words.first;
@@ -215,6 +215,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
               SetWordRow(
                 key: ValueKey(word.identity),
                 word: word,
+                onDuplicate: () => addWord(word),
                 onRemove: () => remove(word),
                 onSave: (translation) async {
                   await WordService.setTranslation(word, translation);
