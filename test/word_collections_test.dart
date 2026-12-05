@@ -111,7 +111,7 @@ void main() {
     expect(
       TranslationService.parseResponse({
         'responseStatus': 200,
-        'responseData': {'translatedText': 'chleb &amp; masło'},
+        'responseData': {'translatedText': '{Chleb &amp; masło.;}'},
       }),
       'chleb & masło',
     );
