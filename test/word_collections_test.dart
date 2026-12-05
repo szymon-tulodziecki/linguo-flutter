@@ -23,6 +23,28 @@ CapturedWord word(
 );
 
 void main() {
+  test(
+    'deleting a collection keeps captures from other language pairs and books',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'delete-collection-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final store = WordStore(File('${directory.path}/words.json'));
+      final bookWord = word(1);
+      final translated = word(1, target: 'de');
+      final otherBook = word(1, book: 'other');
+      for (final capture in [bookWord, translated, otherBook]) {
+        await store.add(capture);
+      }
+      await store.removeCollection(bookWord.collectionKey);
+      expect((await store.load()).map((entry) => entry.identity), [
+        translated.identity,
+        otherBook.identity,
+      ]);
+    },
+  );
+
   test('45 words form 20, 20 and 5; duplicates do not occupy slots', () {
     final words = List.generate(45, word);
     final groups = WordCollection.group([...words, words.first]);
