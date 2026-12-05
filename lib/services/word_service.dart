@@ -5,6 +5,9 @@ import 'package:path_provider/path_provider.dart';
 
 import '../data/captured_word.dart';
 import 'word_store.dart';
+import '../data/collection_options.dart';
+import 'translated_study_set.dart';
+import 'translation_service.dart';
 import 'study_preferences.dart';
 import '../data/word_collection.dart';
 
@@ -54,6 +57,24 @@ class WordService {
       await studyPreferences.editSets(collection, (sets) => sets);
     }
     await store.remove(word);
+    revision.value++;
+  }
+
+  static Future<void> translateSet(
+    WordCollection collection,
+    SetCopy set,
+    String target, {
+    required bool duplicate,
+  }) async {
+    await saveTranslatedStudySet(
+      collection,
+      set,
+      target,
+      duplicate: duplicate,
+      store: await _store(),
+      preferences: studyPreferences,
+      translate: TranslationService.translate,
+    );
     revision.value++;
   }
 

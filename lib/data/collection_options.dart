@@ -28,8 +28,13 @@ class CollectionOptions {
   List<SetCopy> setsFor(WordCollection collection) {
     final stored = layout;
     if (stored == null) {
+      final automatic = WordCollection(
+        id: collection.id,
+        title: collection.title,
+        words: collection.words.where((word) => word.autoBatch).toList(),
+      );
       return [
-        for (final (index, batch) in collection.batchesOf(size).indexed)
+        for (final (index, batch) in automatic.batchesOf(size).indexed)
           SetCopy(
             id: 'batch-${index + 1}',
             title: 'Set ${index + 1}',
@@ -41,7 +46,7 @@ class CollectionOptions {
     final sets = [...stored];
     final assigned = {...detached, for (final set in sets) ...set.words};
     final incoming = collection.words.where(
-      (w) => !assigned.contains(w.identity),
+      (w) => w.autoBatch && !assigned.contains(w.identity),
     );
     var index = sets.fold(0, (max, set) {
       final number = int.tryParse(set.id.replaceFirst('batch-', '')) ?? 0;
