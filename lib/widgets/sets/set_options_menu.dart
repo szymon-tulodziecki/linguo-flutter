@@ -4,6 +4,7 @@ import '../../data/collection_options.dart';
 import '../../data/word_collection.dart';
 import '../../services/study_preferences.dart';
 import '../app_popup_menu.dart';
+import '../../theme/eink_theme.dart';
 
 class SetOptionsMenu extends StatelessWidget {
   const SetOptionsMenu({
@@ -86,7 +87,7 @@ class SetOptionsMenu extends StatelessWidget {
     tooltip: 'Set options',
     heading: 'SET OPTIONS',
     icon: Icons.tune_rounded,
-    showLabel: true,
+    showLabel: !isEink(context),
     actions: [
       AppMenuAction(
         icon: Icons.edit_outlined,
