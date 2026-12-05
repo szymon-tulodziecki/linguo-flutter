@@ -1,71 +1,42 @@
-# Interaction decisions
+# Interaction guidelines
 
-Keep these product decisions when changing the UI (user feedback, September 2026).
+Preserve these product decisions when changing the UI. Architecture and data
+ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
 
-- Reader pages turn through horizontal swipes or explicit footer arrows only.
-  Single taps must never turn a page or toggle fullscreen: that conflicts with
-  selecting words. Fullscreen has its own explicit toggle.
-- Capture requires three completed taps on the same word occurrence while
-  capture mode is ON (at most 450 ms between taps). Single/double taps are inert.
-  Changing words, cancelling a tap with a swipe, or changing mode/page resets
-  the sequence. Triple-tapping a newly saved highlight undoes that capture;
-  Reader options also offers Undo last saved word. Undo removes only words
-  newly added during this reader session, not previously saved vocabulary.
-- Measure and render book text with the same explicit typography, independent
-  of inherited UI letter spacing. Verify page slices against available height,
-  preserve all source offsets, and leave clearance above the footer.
-- Capture and fullscreen share the same toggle component: matching hover/focus
-  styling, a clearly filled ON state, and an unfilled OFF state. No extra
-  selection-status banner or footer message.
-- Successful word captures use an occurrence highlight, not repeated snackbars.
-  Already-saved words are quiet. Real persistence/configuration errors remain
-  visible; missing translations are handled in the collection/editor.
-- Source words are normalised to lowercase, without surrounding punctuation.
-  Keep accents, combining marks, apostrophes and compound-word hyphens. A capture
-  contains one lexical word, not a sentence or punctuation-only token.
-- Study is word-to-word, without sentence clues. Unknown/incorrect words return
-  later until independently recalled. Wrong answers are visibly red and have a
-  readable correction. Continue requires acknowledgment; optionally require
-  copying the correction first. Copying a shown answer is not a successful
-  recall and must not produce another FSRS grade.
-- A book/language pair is a collection containing sets. Changing set size
-  regroups automatic sets; a duplicated set is a snapshot of word references,
-  not duplicated dictionary records or independent review history.
-- Card artwork selection belongs in Profile & preferences, not on the cards.
-- Use actual icons, never emoji. Learning illustrations are mode-specific:
-  keyboard, flashcards, quiz. No photographic backgrounds with green overlays.
-- Library illustrations use the warm gouache/paper-collage style of Home, with
-  their natural colours preserved. Library and collection banners show the
-  complete illustration at its original aspect ratio. Compact/e-ink headers
-  place a short title beside a small, uncropped illustration; full editorial
-  banners put text below on phones and beside it on wider screens. Do not crop the artwork or obscure
-  the book/figure with a text gradient. Freshly imported books start at 0%, without
-  a filled progress bar.
-- Reject identical source/target language pairs before capture and practice.
-  Do not silently accept an unchanged machine-translation response. Valid
-  cognates can be confirmed manually; machine translation is not infallible.
-- E-ink reader mode is an opt-in, device-local setting in Profile & preferences.
-  Use a white surface, black text/controls, explicit borders and dedicated
-  black-ink app illustrations. Use grayscale for imported EPUB covers and
-  artwork without a dedicated e-ink variant.
-  Preserve original colour assets and the user's card design when toggling.
-  Reduce motion (route transitions, card flips and button-driven page turns),
-  while keeping swipe navigation and word selection available. Incorrect
-  answers must remain recognisable by text/icons, not colour alone.
-  This is an app display preference, not a hardware refresh/ghosting control.
-- On e-ink, Home is a single page. Library, Learning, Sets, collection batches
-  and vocabulary lists use explicit previous/next buttons and whole-row pages,
-  not continuous scrolling. Search/sort changes reset the relevant page.
-  Reserve room for page controls and honour system text size. Keep a scrolling
-  accessibility fallback when a keyboard, landscape viewport or very large
-  type makes a complete row impossible; never hide controls to force a fit.
-  Keep library books above the fold, with a brief masthead and no marketing
-  paragraph. Artwork uses contain, not cover, including the colour Home hero.
-  The e-ink in-app emblem is black ink with a thin outline frame and transparent
-  negative space; it must not carry an opaque ivory/white background plate.
-- Compact interface is an independent, saved preference. Reduce navigation,
-  heading and decorative artwork space without changing book typography,
-  system density or accessibility text scaling. Keep usable touch targets.
+## Reader
 
-Keep screens modular: shared controls, artwork, persistence and study queues
-belong in their own focused files.
+- Turn pages by horizontal swipe or explicit footer arrows only. A tap selects
+  text; it never turns a page or toggles fullscreen.
+- Capture a word with three taps on the same occurrence within 450 ms while
+  capture mode is on. Single and double taps do nothing; changing the word,
+  page or mode resets the sequence. Triple-tap a word captured during this
+  reading session to undo it; Reader options also offers **Undo last saved word**.
+- Keep word selection, capture and fullscreen controls distinct and clear.
+  Show successful captures as occurrence highlights, not repeated snackbars;
+  keep real errors visible.
+- Measure and render book text with the same typography. Preserve source
+  offsets and ensure page content fits above the footer.
+
+## Responsive and accessible UI
+
+- Adapt layouts to available space. Do not crop or obscure illustrations;
+  preserve their aspect ratio. On phones, place editorial banner text below
+  artwork; on wider screens, it may sit beside it.
+- E-ink mode is an opt-in display preference: use white surfaces, black
+  controls, explicit borders and reduced motion. Preserve colour assets and
+  card design when toggling; use grayscale for artwork without an e-ink variant.
+  Keep wrong answers distinguishable without relying on colour alone.
+- In e-ink mode, Home is one page; other long lists use explicit previous/next
+  paging where practical. Keep a scrolling fallback when the viewport, keyboard
+  or text scaling makes paging unusable. Never hide controls to force a fit.
+- Compact mode reduces navigation and decoration, not book text size, system
+  text scaling or touch-target usability.
+
+## Shared interaction details
+
+- Use real icons, never emoji. Learning illustrations are specific to typing,
+  flashcards or quiz. Card artwork is selected in Profile & preferences.
+- Reject identical source and target languages before capture or practice.
+  An unchanged automatic translation requires manual review.
+- For word normalization, study feedback, collections and card behavior, see
+  [`learning.md`](learning.md).
