@@ -3,32 +3,40 @@
 Preserve these product decisions when changing the UI. Architecture and data
 ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
 
+## App shell and menus
+
+- Home, Library, Learning and Sets share a header. Keep the title, language
+  picker, account menu and safe-area spacing consistent; align their content.
+- Use the Home account menu and Reader overflow menu as the pattern for action
+  menus. Use [AppPopupMenu and AppMenuAction](../lib/widgets/app_popup_menu.dart);
+  anchor menus to their trigger and dismiss on outside tap or Back.
+
 ## Reader
 
 - Turn pages by horizontal swipe or explicit footer arrows only. A tap selects
   text; it never turns a page or toggles fullscreen.
 - Capture a word with three taps on the same occurrence within 450 ms while
   capture mode is on. Single and double taps do nothing; changing the word,
-  page or mode resets the sequence. Triple-tap a word captured during this
-  reading session to undo it; Reader options also offers **Undo last saved word**.
-- Keep word selection, capture and fullscreen controls distinct and clear.
-  Show successful captures as occurrence highlights, not repeated snackbars;
-  keep real errors visible.
+  page or mode resets the sequence. Triple-tap a word captured in this session
+  to undo it; Reader options also offers **Undo last saved word**.
+- Keep word selection, capture and fullscreen controls distinct. Show successful
+  captures as occurrence highlights, not repeated snackbars; keep real errors
+  visible.
 - Measure and render book text with the same typography. Preserve source
   offsets and ensure page content fits above the footer.
 
 ## Responsive and accessible UI
 
 - Adapt layouts to available space. Do not crop or obscure illustrations;
-  preserve their aspect ratio. On phones, place editorial banner text below
-  artwork; on wider screens, it may sit beside it.
-- E-ink mode is an opt-in display preference: use white surfaces, black
-  controls, explicit borders and reduced motion. Preserve colour assets and
-  card design when toggling; use grayscale for artwork without an e-ink variant.
-  Keep wrong answers distinguishable without relying on colour alone.
-- In e-ink mode, Home is one page; other long lists use explicit previous/next
-  paging where practical. Keep a scrolling fallback when the viewport, keyboard
-  or text scaling makes paging unusable. Never hide controls to force a fit.
+  preserve their aspect ratio. Put editorial banner text below artwork on
+  phones and beside it on wider screens.
+- E-ink mode uses white surfaces, black controls, explicit borders and reduced
+  motion. Use grayscale for artwork without an e-ink variant; preserve colour
+  assets and card design when toggling. Wrong answers must not rely on colour
+  alone.
+- Home is one page in e-ink mode. Use previous/next paging for other long lists
+  where practical, with a scrolling fallback for constrained viewports or
+  larger text. Keep library books visible without a marketing paragraph.
 - Compact mode reduces navigation and decoration, not book text size, system
   text scaling or touch-target usability.
 
@@ -36,7 +44,5 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
 
 - Use real icons, never emoji. Learning illustrations are specific to typing,
   flashcards or quiz. Card artwork is selected in Profile & preferences.
-- Reject identical source and target languages before capture or practice.
-  An unchanged automatic translation requires manual review.
 - For word normalization, study feedback, collections and card behavior, see
   [`learning.md`](learning.md).

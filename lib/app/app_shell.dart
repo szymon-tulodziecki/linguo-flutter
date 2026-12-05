@@ -9,6 +9,8 @@ import '../screens/library_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/brand_mark.dart';
+import '../widgets/home/dashboard_header.dart';
+import '../screens/profile_settings_screen.dart';
 
 const _destinations = [
   (Icons.space_dashboard_outlined, 'Home'),
@@ -41,6 +43,35 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   late int _index = widget.initialIndex;
 
+  Future<void> _logout() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text('Books and words stay on this device.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    try {
+      await widget.onSignOut?.call();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not sign out. Please try again.')),
+      );
+    }
+  }
+
   void _goTo(int index) => setState(() => _index = index);
 
   @override
@@ -52,9 +83,8 @@ class _AppShellState extends State<AppShell> {
           onGoToTab: _goTo,
           loadBooks: widget.loadBooks,
           loadWords: widget.loadWords,
-          onSignOut: widget.onSignOut,
         ),
-        LibraryScreen(loadBooks: widget.loadBooks),
+        LibraryScreen(loadBooks: widget.loadBooks, embedded: true),
         FlashcardsTab(
           loadWords: widget.loadWords,
           loadBooks: widget.loadBooks,
@@ -110,7 +140,26 @@ class _AppShellState extends State<AppShell> {
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1000),
-                    child: content,
+                    child: SafeArea(
+                      bottom: false,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                            child: DashboardHeader(
+                              onSettings: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const ProfileSettingsScreen(),
+                                ),
+                              ),
+                              onLogout: _logout,
+                            ),
+                          ),
+                          Expanded(child: content),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),

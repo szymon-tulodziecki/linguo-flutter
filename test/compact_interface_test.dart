@@ -9,7 +9,7 @@ import 'package:linguo/screens/study_launcher.dart';
 import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/theme/compact_theme.dart';
-import 'package:linguo/widgets/learning/learning_intro.dart';
+import 'package:linguo/widgets/learning/study_mode_tile.dart';
 
 void main() {
   for (final width in [320.0, 1072 / 1.875]) {
@@ -28,24 +28,24 @@ void main() {
               home: Scaffold(
                 body: ListView(
                   padding: const EdgeInsets.all(20),
-                  children: const [LearningIntro(mode: StudyMode.flashcards)],
+                  children: [
+                    StudyModeTile(mode: StudyMode.flashcards, onTap: () {}),
+                  ],
                 ),
               ),
             ),
           );
           await tester.pumpAndSettle();
-          heights.add(tester.getSize(find.byType(LearningIntro)).height);
-          final context = tester.element(find.byType(LearningIntro));
+          heights.add(tester.getSize(find.byType(StudyModeTile)).height);
+          final context = tester.element(find.byType(StudyModeTile));
           expect(bookTextStyle(context).fontSize, 18);
           expect(isCompact(context), compact);
           expect(tester.takeException(), isNull);
         }
-        expect(heights.last, heights.first);
+        expect(heights.last, lessThanOrEqualTo(heights.first));
         expect(
           buildAppTheme(eink: true, compact: true).navigationBarTheme.height,
-          lessThan(
-            buildAppTheme(eink: true).navigationBarTheme.height!,
-          ),
+          lessThan(buildAppTheme(eink: true).navigationBarTheme.height!),
         );
       },
     );

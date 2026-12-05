@@ -1,79 +1,144 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../data/captured_word.dart';
-import '../data/word_collection.dart';
 import '../data/library_book.dart';
+import '../data/word_collection.dart';
+import '../services/study_preferences.dart';
 import '../services/library_service.dart';
+import '../widgets/sets/collection_cover.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/catalog_search.dart';
 import '../theme/eink_theme.dart';
-import '../theme/surface_layout.dart';
-import '../widgets/sets/collection_welcome.dart';
 import '../widgets/adaptive_paged_body.dart';
-import '../widgets/language_picker.dart';
-import '../widgets/learning/learning_intro.dart';
-import '../widgets/sets/collection_tile.dart';
-import 'dictionary_tab.dart';
+import '../widgets/learning/study_mode_tile.dart';
 import 'library_screen.dart';
 import 'study_launcher.dart';
 
 part 'flashcards_tab_view.dart';
+part 'recent_study_sets.dart';
+part 'recent_study_set_card.dart';
+part 'study_set_picker_rows.dart';
 
-class FlashcardsTab extends StatefulWidget {
+class FlashcardsTab extends StatelessWidget {
   const FlashcardsTab({
     super.key,
     this.loadWords,
     this.loadBooks,
     this.onOpenLibrary,
   });
+
   final Future<List<CapturedWord>> Function()? loadWords;
   final Future<List<LibraryBook>> Function()? loadBooks;
   final VoidCallback? onOpenLibrary;
+
+  void _openLibrary(BuildContext context) {
+    if (onOpenLibrary != null) {
+      onOpenLibrary!();
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => LibraryScreen(loadBooks: loadBooks)),
+      );
+    }
+  }
+
   @override
-  State<FlashcardsTab> createState() => _FlashcardsTabState();
+  Widget build(BuildContext context) {
+    Widget tile(StudyMode mode, {bool landscape = false}) => StudyModeTile(
+      mode: mode,
+      landscape: landscape,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (pickerContext) => _StudySetPicker(
+            mode: mode,
+            loadWords: loadWords ?? WordService.load,
+            loadBooks: loadBooks ?? LibraryService.load,
+            onOpenLibrary: () {
+              if (onOpenLibrary != null) Navigator.pop(pickerContext);
+              _openLibrary(context);
+            },
+          ),
+        ),
+      ),
+    );
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        children: [
+          Text(
+            'Choose an activity',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: bookFont,
+              fontSize: 26,
+              fontWeight: FontWeight.w600,
+              color: paperInk(context, ink),
+            ),
+          ),
+          const SizedBox(height: 14),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+              final minWidth = 190 * scale.clamp(1.0, 1.6);
+              final paper = isEink(context);
+              final gap = paper ? 8.0 : 14.0;
+              if (width >= 3 * minWidth + 2 * gap) {
+                return IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: gap,
+                    children: [
+                      for (final mode in StudyMode.values)
+                        Expanded(child: tile(mode)),
+                    ],
+                  ),
+                );
+              }
+              final columns = width >= 2 * minWidth + gap ? 2 : 1;
+              final tileWidth = (width - gap * (columns - 1)) / columns;
+              final fullLastRow = paper && columns == 2;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final mode in StudyMode.values)
+                    SizedBox(
+                      width: fullLastRow && mode == StudyMode.values.last
+                          ? width
+                          : tileWidth,
+                      child: tile(
+                        mode,
+                        landscape:
+                            columns == 1 ||
+                            (fullLastRow && mode == StudyMode.values.last),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          SizedBox(height: isEink(context) ? 8 : 20),
+          const Divider(height: 1),
+          SizedBox(height: isEink(context) ? 8 : 16),
+          _RecentStudySets(
+            load: loadWords ?? WordService.load,
+            loadBooks: loadBooks ?? LibraryService.load,
+            onOpenLibrary: () => _openLibrary(context),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _FlashcardsTabState extends State<FlashcardsTab> {
-  List<CapturedWord>? _words;
-  List<LibraryBook> _books = const [];
-  StudyMode _mode = StudyMode.typing;
-  SetSort _sort = SetSort.due;
-  @override
-  void initState() {
-    super.initState();
-    _reload();
-    WordService.revision.addListener(_reload);
-  }
-
-  @override
-  void dispose() {
-    WordService.revision.removeListener(_reload);
-    super.dispose();
-  }
-
-  Future<void> _reload() async {
-    final words = await (widget.loadWords ?? WordService.load)();
-    if (mounted) setState(() => _words = words);
-    unawaited(_reloadCovers());
-  }
-
-  Future<void> _reloadCovers() async {
-    final books = await (widget.loadBooks ?? LibraryService.load)();
-    if (mounted) setState(() => _books = books);
-  }
-
-  @override
-  Widget build(BuildContext context) => _FlashcardsView(
-    words: _words,
-    books: _books,
-    mode: _mode,
-    sort: _sort,
-    loadWords: widget.loadWords,
-    loadBooks: widget.loadBooks,
-    onOpenLibrary: widget.onOpenLibrary,
-    onModeChanged: (mode) => setState(() => _mode = mode),
-    onSortChanged: (sort) => setState(() => _sort = sort),
-  );
-}
+LibraryBook? _sourceBook(CapturedWord source, List<LibraryBook> books) => books
+    .where(
+      (book) => source.bookId != null
+          ? book.id == source.bookId
+          : book.title == source.bookTitle,
+    )
+    .singleOrNull;

@@ -3,6 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/app/app_shell.dart';
 import 'package:linguo/data/library_book.dart';
 import 'package:linguo/theme/app_theme.dart';
+import 'package:linguo/widgets/editorial_masthead.dart';
+import 'package:linguo/widgets/language_picker.dart';
+import 'package:linguo/widgets/sets/collection_welcome.dart';
+import 'package:linguo/widgets/section_banner.dart';
 
 const book = LibraryBook(
   id: 'preview',
@@ -37,6 +41,30 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      final language = tester.getRect(find.byType(LanguageButton));
+      final account = tester.getRect(find.byTooltip('Account'));
+      final homeList = tester.widget<ListView>(find.byType(ListView).first);
+      final homeFirst =
+          (homeList.childrenDelegate as SliverChildListDelegate).children.first;
+      final contentTop = tester.getTopLeft(find.byWidget(homeFirst)).dy;
+      for (final (label, start) in [
+        ('Library', find.byType(EditorialMasthead)),
+        ('Learning', find.text('Choose an activity')),
+        (
+          'Sets',
+          size.width >= 900
+              ? find.byType(CollectionWelcome)
+              : find.byType(SectionBanner),
+        ),
+      ]) {
+        await tester.tap(find.text(label).last);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(find.byType(LanguageButton)), language);
+        expect(tester.getRect(find.byTooltip('Account')), account);
+        expect(tester.getTopLeft(start).dy, contentTop);
+      }
+      await tester.tap(find.text('Home').last);
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Resume'),
         200,
@@ -67,11 +95,11 @@ void main() {
       await tester.tap(find.text('Learning').last);
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Build your first set'),
+        find.text('Typing'),
         200,
         scrollable: find.byType(Scrollable).last,
       );
-      expect(find.text('Build your first set'), findsOneWidget);
+      expect(find.text('Typing'), findsOneWidget);
     });
   }
 }

@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/screens/profile_settings_screen.dart';
 import 'package:linguo/screens/study_launcher.dart';
@@ -11,6 +12,7 @@ import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/learning/card_design.dart';
 import 'package:linguo/widgets/learning/card_face.dart';
 import 'package:linguo/widgets/learning/learning_mode_art.dart';
+import 'package:linguo/widgets/learning/study_mode_tile.dart';
 
 String assetName(Image image) {
   final provider = image.image;
@@ -40,6 +42,60 @@ void main() {
       codec.dispose();
     });
   }
+
+  testWidgets('e-ink study tiles render large monochrome illustrations', (
+    tester,
+  ) async {
+    for (final mode in StudyMode.values) {
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(eink: true),
+          home: Scaffold(
+            body: Center(
+              child: RepaintBoundary(
+                key: key,
+                child: SizedBox(
+                  width: 300,
+                  child: StudyModeTile(
+                    mode: mode,
+                    landscape: mode == StudyMode.quiz,
+                    onTap: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final art = find.descendant(
+        of: find.byType(StudyModeTile),
+        matching: find.byType(FittedBox),
+      );
+      expect(tester.getSize(art).height, greaterThanOrEqualTo(96));
+      await tester.runAsync(() async {
+        final image =
+            await (key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary)
+                .toImage();
+        try {
+          final pixels = (await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          ))!;
+          for (var i = 0; i < pixels.lengthInBytes; i += 4) {
+            final red = pixels.getUint8(i);
+            if (pixels.getUint8(i + 1) != red ||
+                pixels.getUint8(i + 2) != red) {
+              fail('Found a coloured pixel in the ${mode.label} e-ink tile.');
+            }
+          }
+        } finally {
+          image.dispose();
+        }
+      });
+    }
+  });
 
   testWidgets('banners, learning cards and settings switch to dedicated art', (
     tester,

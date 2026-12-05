@@ -91,6 +91,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 8),
                   TextButton(
+                    style: ButtonStyle(
+                      overlayColor: WidgetStateProperty.fromMap({
+                        WidgetState.focused | WidgetState.pressed: null,
+                        WidgetState.hovered: Colors.transparent,
+                      }),
+                    ),
                     onPressed: _busy ? null : widget.onContinueWithoutAccount,
                     child: const Text('Continue without an account'),
                   ),
