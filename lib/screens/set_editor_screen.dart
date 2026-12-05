@@ -171,13 +171,19 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            SetOptionsMenu(
-              set: set,
-              collection: collection,
-              save: save,
-              onMerge: sets.length > 1 ? merge : null,
-              onDeleted: () => Navigator.pop(context),
-            ),
+            if (saving)
+              const SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else
+              SetOptionsMenu(
+                set: set,
+                collection: collection,
+                save: save,
+                onMerge: sets.length > 1 ? merge : null,
+                onDeleted: () => Navigator.pop(context),
+              ),
           ],
         ),
       ),
