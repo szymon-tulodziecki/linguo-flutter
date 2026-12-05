@@ -57,6 +57,12 @@ class WordService {
     revision.value++;
   }
 
+  static Future<void> removeCollection(String id) async {
+    await (await _store()).removeCollection(id);
+    revision.value++;
+    await studyPreferences.forgetCollection(id);
+  }
+
   static Future<Set<String>> savedKeys() async =>
       (await load()).map((w) => w.key).toSet();
   static Future<List<CapturedWord>> due() async =>

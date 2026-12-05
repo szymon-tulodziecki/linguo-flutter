@@ -58,11 +58,12 @@ class StudyPreferences extends ChangeNotifier {
     bool? eink,
     bool? compact,
     String? id,
+    String? removeId,
     CollectionOptions Function(CollectionOptions)? update,
   }) {
     final result = _pending.then((_) async {
       await load();
-      final next = {..._collections};
+      final next = {..._collections}..remove(removeId);
       if (id != null) next[id] = update!(collection(id));
       final file = await _file();
       await file.parent.create(recursive: true);
@@ -187,6 +188,8 @@ class StudyPreferences extends ChangeNotifier {
       );
     },
   );
+
+  Future<void> forgetCollection(String id) => _change(removeId: id);
 
   Future<void> mergeSets(
     WordCollection collection,

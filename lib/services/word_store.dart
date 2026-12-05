@@ -56,6 +56,12 @@ class WordStore {
         await _save(words);
       });
 
+  Future<void> removeCollection(String collectionKey) => _exclusive(() async {
+    final words = await load();
+    words.removeWhere((word) => word.collectionKey == collectionKey);
+    await _save(words);
+  });
+
   Future<void> remove(CapturedWord word) => _exclusive(() async {
     final words = await load();
     words.removeWhere((w) => w.identity == word.identity);
