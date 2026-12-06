@@ -7,6 +7,7 @@ import '../../utils/word_text.dart';
 Future<(String, String)?> showAddWordDialog(
   BuildContext context, {
   CapturedWord? template,
+  Set<String> existing = const {},
 }) {
   var word = template?.word ?? '';
   var translation = template?.translation ?? '';
@@ -22,7 +23,14 @@ Future<(String, String)?> showAddWordDialog(
               TextFormField(
                 initialValue: word,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'Word'),
+                decoration: InputDecoration(
+                  labelText: 'Word',
+                  errorText:
+                      template != null &&
+                          existing.contains(WordText.normalize(word))
+                      ? 'Choose a word that is not already in this collection.'
+                      : null,
+                ),
                 onChanged: (v) => refresh(() => word = v),
               ),
               TextFormField(
@@ -40,7 +48,9 @@ Future<(String, String)?> showAddWordDialog(
           ),
           FilledButton(
             onPressed:
-                WordText.normalize(word) != template?.word &&
+                (template == null ||
+                        !existing.contains(WordText.normalize(word))) &&
+                    WordText.normalize(word) != template?.word &&
                     WordText.isValid(word) &&
                     translation.trim().isNotEmpty
                 ? () => Navigator.pop(context, (word, translation.trim()))

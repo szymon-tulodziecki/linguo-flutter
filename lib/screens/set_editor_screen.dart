@@ -46,7 +46,11 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
   }
 
   Future<void> addWord([CapturedWord? template]) async {
-    final entry = await showAddWordDialog(context, template: template);
+    final entry = await showAddWordDialog(
+      context,
+      template: template,
+      existing: collection.words.map((word) => word.word).toSet(),
+    );
     if (entry == null || !mounted) return;
     await save(() async {
       final source = collection.words.first;
@@ -81,7 +85,10 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
           ],
         );
         final added = previous == null && await store.add(word);
-        if (!added) await store.update(word, translation: entry.$2);
+        if (!added) {
+          if (template != null) throw StateError('This word already exists.');
+          await store.update(word, translation: entry.$2);
+        }
       });
       collection = WordCollection(
         id: collection.id,
