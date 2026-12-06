@@ -3,6 +3,7 @@ import '../data/collection_options.dart';
 import '../data/word_collection.dart';
 import 'study_preferences.dart';
 import 'word_store.dart';
+import 'translation_service.dart';
 
 Future<void> saveTranslatedStudySet(
   WordCollection source,
@@ -33,17 +34,17 @@ Future<void> saveTranslatedStudySet(
       autoBatch: false,
     );
     final existing = saved[word.identity];
-    translated.add(
-      existing != null && existing.hasTranslation
-          ? existing
-          : word.copyWith(
-              translation: await translate(
-                word.word,
-                word.sourceLanguage,
-                target,
-              ),
-            ),
-    );
+    if (existing != null && existing.hasTranslation) {
+      translated.add(existing);
+      continue;
+    }
+    try {
+      final result = await translate(word.word, word.sourceLanguage, target);
+      TranslationService.validateTranslation(word.word, result);
+      translated.add(word.copyWith(translation: result.trim().isEmpty ? null : result.trim()));
+    } on MissingTranslation {
+      translated.add(word);
+    }
   }
   final words = await store.saveTranslations(translated);
   final destination = WordCollection.group(

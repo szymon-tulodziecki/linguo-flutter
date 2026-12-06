@@ -6,6 +6,10 @@ import 'package:html/parser.dart' show parseFragment;
 import '../data/captured_word.dart';
 import 'word_service.dart';
 
+class MissingTranslation extends FormatException {
+  const MissingTranslation(super.message);
+}
+
 class TranslationService {
   static Future<String> translate(
     String word,
@@ -57,7 +61,7 @@ class TranslationService {
     }
     final text = (json['responseData'] as Map?)?['translatedText'];
     if (text is! String || text.trim().isEmpty) {
-      throw const FormatException('No translation found.');
+      throw const MissingTranslation('No translation found.');
     }
     return parseFragment(text).text!.trim();
   }
@@ -66,7 +70,7 @@ class TranslationService {
     if (original.trim().toLowerCase() == translated.trim().toLowerCase()) {
       // Some cognates genuinely match, but require a manual confirmation rather
       // than silently turning an unchanged machine response into a study card.
-      throw const FormatException(
+      throw const MissingTranslation(
         'The translation matches the original. Check the languages or confirm it manually.',
       );
     }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../app_popup_menu.dart';
 import '../../data/collection_options.dart';
 import '../../data/word_collection.dart';
 import '../../services/study_preferences.dart';
-import '../app_popup_menu.dart';
 import '../../services/word_service.dart';
 import 'set_language_dialog.dart';
 

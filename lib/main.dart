@@ -4,16 +4,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/linguo_app.dart';
 import 'services/language_settings.dart';
-import 'services/study_preferences.dart';
+import 'app/study_session.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LanguageSettings.load();
-  try {
-    await studyPreferences.load();
-  } catch (_) {
-    /* Keep defaults; failed preferences are not overwritten. */
-  }
   await dotenv.load(fileName: '.env');
 
   await Supabase.initialize(
@@ -21,5 +16,18 @@ Future<void> main() async {
     publishableKey: dotenv.env['SUPABASE_PUBLISHABLE_KEY']!,
   );
 
-  runApp(const LinguoApp());
+  final auth = Supabase.instance.client.auth;
+  runApp(
+    StreamBuilder<String?>(
+      stream: auth.onAuthStateChange
+          .map((event) => event.session?.user.id)
+          .distinct(),
+      initialData: auth.currentUser?.id,
+      builder: (context, snapshot) => StudySession(
+        key: ValueKey(snapshot.data),
+        userId: snapshot.data,
+        child: const LinguoApp(),
+      ),
+    ),
+  );
 }
