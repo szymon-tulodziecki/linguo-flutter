@@ -15,6 +15,7 @@ class StudyAccount {
   StudyAccount(this.client, this.userId);
   final SupabaseClient? client;
   final String? userId;
+  bool _loaded = false;
   int _revision = 0;
   bool get isNew => _revision == 0;
   List<CapturedWord> _words = [];
@@ -39,10 +40,14 @@ class StudyAccount {
     ];
     _options = row?['preferences'] as Map<String, dynamic>? ?? {};
     preferences.restore(_options);
+    _loaded = true;
   }
 
   Future<T> edit<T>(StudyEdit<T> operation) {
     final result = _pending.then((_) async {
+      if (client != null && !_loaded) {
+        throw StateError('Connect to load your study data before editing.');
+      }
       final store = WordStore.draft(_words);
       final settings = StudyPreferences()..restore(_options);
       try {
