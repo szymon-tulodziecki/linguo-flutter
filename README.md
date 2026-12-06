@@ -86,9 +86,9 @@ CI runs both commands for every push and pull request.
 ### Study data
 
 Apply `supabase/migrations/202612060001_study_accounts.sql` before releasing
-the client and enable anonymous sign-ins in Supabase Auth for guest access.
-Authenticated and anonymous sessions use the same per-user row and RLS
-policies. The revision prevents a stale device from overwriting newer edits.
+the client. Signed-in users have a per-user row protected by RLS. The revision
+prevents a stale device from overwriting newer edits. Guests can enter directly
+and keep study data in memory until the app closes or the account changes.
 On first opening an empty account, an existing installation offers to move
 its local vocabulary and set preferences into that account. The import
 removes the old files only after the account write succeeds.
