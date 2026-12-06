@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/study_account.dart';
+import '../screens/library_screen.dart';
 import '../services/legacy_study_import.dart';
 
 class StudySession extends StatefulWidget {
@@ -20,12 +21,12 @@ class _StudySessionState extends State<StudySession> {
     final account = widget.userId == null
         ? StudyAccount.guest()
         : StudyAccount(Supabase.instance.client, widget.userId);
+    activeStudy = account;
     await account.load();
     final previous = account.isNew && widget.userId != null
         ? await LegacyStudyImport.find()
         : null;
     if (mounted) {
-      activeStudy = account;
       legacy = previous;
     }
   }
@@ -38,9 +39,26 @@ class _StudySessionState extends State<StudySession> {
         return MaterialApp(
           home: Scaffold(
             body: Center(
-              child: TextButton(
-                onPressed: () => setState(() => ready = open()),
-                child: const Text('Could not load study data. Retry'),
+              child: Builder(
+                builder: (context) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Could not load study data.'),
+                    FilledButton(
+                      onPressed: () => setState(() => ready = open()),
+                      child: const Text('Retry'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LibraryScreen(),
+                        ),
+                      ),
+                      child: const Text('Read downloaded books'),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

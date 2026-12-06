@@ -1,14 +1,13 @@
-import 'study_preferences.dart';
-import 'study_account.dart';
-import 'translated_study_set.dart';
-import 'translation_service.dart';
-import '../data/collection_options.dart';
-
 import 'package:flutter/foundation.dart';
 
 import '../data/captured_word.dart';
-
+import '../data/collection_options.dart';
 import '../data/word_collection.dart';
+import 'study_account.dart';
+import 'study_preferences.dart';
+
+import 'translated_study_set.dart';
+import 'translation_service.dart';
 
 class WordService {
   static final revision = ValueNotifier<int>(0);
