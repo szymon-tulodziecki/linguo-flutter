@@ -25,9 +25,6 @@ class FakeAuth implements AppAuth {
   }
 
   @override
-  Future<void> signInAsGuest() async => completeSignIn();
-
-  @override
   Future<void> signOut() async {
     signOutCalls++;
     signedIn = false;

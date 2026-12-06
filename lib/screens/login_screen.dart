@@ -20,25 +20,16 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
   String? _error;
 
-  Future<void> _enter({bool guest = false}) async {
+  Future<void> _enter() async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final auth = widget.auth ?? appAuth;
-      if (guest) {
-        await auth.signInAsGuest();
-      } else {
-        await auth.signInWithMicrosoft();
-      }
+      await (widget.auth ?? appAuth).signInWithMicrosoft();
     } catch (_) {
       if (mounted) {
-        setState(
-          () => _error = guest
-              ? 'Guest sign-in failed. Please try again.'
-              : 'Microsoft sign-in failed. Please try again.',
-        );
+        setState(() => _error = 'Microsoft sign-in failed. Please try again.');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -93,7 +84,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 16),
                   ],
                   ChunkyButton(
-                    label: _busy ? 'Signing in…' : 'Continue with Microsoft',
+                    label: _busy
+                        ? 'Opening Microsoft…'
+                        : 'Continue with Microsoft',
                     onPressed: _busy ? null : _enter,
                   ),
                   const SizedBox(height: 8),
@@ -104,10 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         WidgetState.hovered: Colors.transparent,
                       }),
                     ),
-                    onPressed: _busy
-                        ? null
-                        : widget.onContinueWithoutAccount ??
-                              () => _enter(guest: true),
+                    onPressed: _busy ? null : widget.onContinueWithoutAccount,
                     child: const Text('Continue without an account'),
                   ),
                   const SizedBox(height: 12),
