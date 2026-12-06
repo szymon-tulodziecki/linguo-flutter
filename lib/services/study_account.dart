@@ -71,9 +71,8 @@ class StudyAccount {
                   .update(data)
                   .eq('user_id', userId!)
                   .eq('revision', _revision)
-                  .select('revision')
-                  .maybeSingle();
-              if (updated == null) {
+                  .select('revision');
+              if (updated.isEmpty) {
                 throw StateError('Study data changed. Try again.');
               }
             }
