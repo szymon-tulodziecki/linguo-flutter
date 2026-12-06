@@ -14,28 +14,15 @@ class AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<AuthGate> {
-  bool _guest = false;
-
-  Future<void> _signOut() async {
-    if (_guest) {
-      setState(() => _guest = false);
-      return;
-    }
-    await widget.auth.signOut();
-  }
-
   @override
   Widget build(BuildContext context) => StreamBuilder<bool>(
     stream: widget.auth.signedInChanges,
     initialData: widget.auth.isSignedIn,
     builder: (context, snapshot) {
-      if (_guest || snapshot.data == true) {
-        return AppShell(onSignOut: _signOut);
+      if (snapshot.data == true) {
+        return AppShell(onSignOut: widget.auth.signOut);
       }
-      return LoginScreen(
-        auth: widget.auth,
-        onContinueWithoutAccount: () => setState(() => _guest = true),
-      );
+      return LoginScreen(auth: widget.auth);
     },
   );
 }
