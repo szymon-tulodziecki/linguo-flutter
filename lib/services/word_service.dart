@@ -25,11 +25,21 @@ class WordService {
   static Future<void> update(CapturedWord word) =>
       edit((store, _) => store.update(word));
   static Future<void> translateSet(
-    WordCollection collection, SetCopy set, String target, {required bool duplicate}
-  ) => edit((store, preferences) => saveTranslatedStudySet(
-    collection, set, target, duplicate: duplicate,
-    store: store, preferences: preferences, translate: TranslationService.translate,
-  ));
+    WordCollection collection,
+    SetCopy set,
+    String target, {
+    required bool duplicate,
+  }) => edit(
+    (store, preferences) => saveTranslatedStudySet(
+      collection,
+      set,
+      target,
+      duplicate: duplicate,
+      store: store,
+      preferences: preferences,
+      translate: TranslationService.translate,
+    ),
+  );
 
   static Future<void> setTranslation(CapturedWord word, String translation) =>
       edit((store, _) => store.update(word, translation: translation));

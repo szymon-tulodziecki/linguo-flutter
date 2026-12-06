@@ -41,7 +41,11 @@ Future<void> saveTranslatedStudySet(
     try {
       final result = await translate(word.word, word.sourceLanguage, target);
       TranslationService.validateTranslation(word.word, result);
-      translated.add(word.copyWith(translation: result.trim().isEmpty ? null : result.trim()));
+      translated.add(
+        word.copyWith(
+          translation: result.trim().isEmpty ? null : result.trim(),
+        ),
+      );
     } on MissingTranslation {
       translated.add(word);
     }
