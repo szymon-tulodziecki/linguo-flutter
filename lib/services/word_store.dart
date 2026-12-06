@@ -6,8 +6,11 @@ import '../utils/word_text.dart';
 
 /// Serialises writes so simultaneous captures never overwrite each other.
 class WordStore {
-  WordStore(this.file);
-  final File file;
+  WordStore(File file) : _file = file;
+  WordStore.draft(List<CapturedWord> words) : _file = null, _draft = [...words];
+  final File? _file;
+  File get file => _file!;
+  List<CapturedWord>? _draft;
   Future<void> _pending = Future.value();
 
   Future<T> _exclusive<T>(Future<T> Function() operation) {
@@ -17,6 +20,7 @@ class WordStore {
   }
 
   Future<List<CapturedWord>> load() async {
+    if (_draft != null) return [..._draft!];
     if (!await file.exists()) return [];
     final raw = jsonDecode(await file.readAsString()) as List<dynamic>;
     return raw
@@ -25,6 +29,10 @@ class WordStore {
   }
 
   Future<void> _save(List<CapturedWord> words) async {
+    if (_file == null) {
+      _draft = words;
+      return;
+    }
     await file.parent.create(recursive: true);
     final temporary = File('${file.path}.tmp');
     await temporary.writeAsString(

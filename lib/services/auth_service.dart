@@ -9,6 +9,8 @@ abstract interface class AppAuth {
 
   Future<void> signInWithMicrosoft();
 
+  Future<void> signInAsGuest();
+
   Future<void> signOut();
 }
 
@@ -35,6 +37,11 @@ class SupabaseAppAuth implements AppAuth {
     if (!launched) {
       throw const AuthException('Could not open Microsoft sign-in.');
     }
+  }
+
+  @override
+  Future<void> signInAsGuest() async {
+    await _client.auth.signInAnonymously();
   }
 
   @override

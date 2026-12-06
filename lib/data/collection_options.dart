@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'word_collection.dart';
 
 class SetCopy {
@@ -64,6 +66,57 @@ class CollectionOptions {
       );
     }
     return sets;
+  }
+
+  CollectionOptions resized(int newSize, WordCollection? collection) {
+    final stored = layout;
+    if (stored == null || collection == null) {
+      return CollectionOptions(
+        size: newSize,
+        layout: stored,
+        copies: copies,
+        detached: detached,
+      );
+    }
+    final defaults = {
+      for (final set in CollectionOptions(size: size).setsFor(collection))
+        set.id: set,
+    };
+    final preserved = <SetCopy>[];
+    final regroup = <String>[];
+    for (final set in setsFor(collection)) {
+      final original = defaults[set.id];
+      if (original != null &&
+          set.title == original.title &&
+          listEquals(set.words, original.words)) {
+        regroup.addAll(set.words);
+      } else {
+        preserved.add(set);
+      }
+    }
+    final used = preserved.map((set) => set.id).toSet();
+    final batches = <SetCopy>[];
+    var number = 0;
+    for (var start = 0; start < regroup.length; start += newSize) {
+      do {
+        number++;
+      } while (used.contains('batch-$number'));
+      batches.add(
+        SetCopy(
+          id: 'batch-$number',
+          title: 'Set $number',
+          words: regroup.sublist(
+            start,
+            (start + newSize).clamp(0, regroup.length),
+          ),
+        ),
+      );
+    }
+    return CollectionOptions(
+      size: newSize,
+      layout: [...batches, ...preserved],
+      detached: detached,
+    );
   }
 
   static const sizes = [5, 10, 15, 20, 30, 50];

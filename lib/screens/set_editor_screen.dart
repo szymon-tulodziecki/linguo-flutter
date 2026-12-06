@@ -65,22 +65,24 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
       final previous = collection.words
           .where((w) => w.identity == word.identity)
           .firstOrNull;
-      await studyPreferences.editSets(
-        collection,
-        (sets) => [
-          for (final set in sets)
-            if (set.id == widget.setId)
-              SetCopy(
-                id: set.id,
-                title: set.title,
-                words: {...set.words, word.identity}.toList(),
-              )
-            else
-              set,
-        ],
-      );
-      final added = previous == null && await WordService.add(word);
-      if (!added) await WordService.setTranslation(word, entry.$2);
+      await WordService.edit((store, preferences) async {
+        await preferences.editSets(
+          collection,
+          (sets) => [
+            for (final set in sets)
+              if (set.id == widget.setId)
+                SetCopy(
+                  id: set.id,
+                  title: set.title,
+                  words: {...set.words, word.identity}.toList(),
+                )
+              else
+                set,
+          ],
+        );
+        final added = previous == null && await store.add(word);
+        if (!added) await store.update(word, translation: entry.$2);
+      });
       collection = WordCollection(
         id: collection.id,
         title: collection.title,
