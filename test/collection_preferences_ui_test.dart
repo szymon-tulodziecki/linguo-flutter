@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/screens/profile_settings_screen.dart';
+import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/home/dashboard_header.dart';
@@ -14,9 +13,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final dir = Directory.systemTemp.createTempSync('linguo-settings-ui-');
-      addTearDown(() => dir.delete(recursive: true));
-      final prefs = StudyPreferences(file: File('${dir.path}/prefs.json'));
+      final prefs = StudyPreferences();
       addTearDown(prefs.dispose);
       await tester.pumpWidget(
         MaterialApp(
@@ -69,10 +66,8 @@ void main() {
   testWidgets('profile displays and updates persisted study preferences', (
     tester,
   ) async {
-    final dir = Directory.systemTemp.createTempSync('linguo-profile-ui-');
-    addTearDown(() => dir.delete(recursive: true));
     final prefs = (await tester.runAsync(
-      () async => StudyPreferences(file: File('${dir.path}/prefs.json')),
+      () async => StudyAccount.inMemory().preferences,
     ))!;
     await tester.runAsync(() => prefs.setDesign('celestial'));
     await tester.pumpWidget(

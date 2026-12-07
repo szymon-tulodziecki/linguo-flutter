@@ -6,7 +6,7 @@ import 'package:linguo/services/study_preferences.dart';
 
 void main() {
   test('a failed edit publishes neither words nor preferences', () async {
-    final account = StudyAccount.guest();
+    final account = StudyAccount.inMemory();
     final word = CapturedWord(
       word: 'read',
       sentence: '',

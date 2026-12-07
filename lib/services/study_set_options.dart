@@ -2,16 +2,16 @@ part of 'study_preferences.dart';
 
 extension StudySetOptions on StudyPreferences {
   Future<void> forgetCollection(String id) =>
-      _change(updateCollections: (collections) => collections.remove(id));
+      _change((draft) => draft._collections.remove(id));
 
   Future<void> editSets(
     WordCollection collection,
     List<SetCopy> Function(List<SetCopy>) edit, {
     String? detach,
     String? attach,
-  }) => _change(
-    id: collection.id,
-    update: (old) => CollectionOptions(
+  }) => _changeCollection(
+    collection.id,
+    (old) => CollectionOptions(
       size: old.size,
       layout: edit(old.setsFor(collection)),
       detached: ({...old.detached, ?detach}..remove(attach)).toList(),
@@ -68,9 +68,8 @@ extension StudySetOptions on StudyPreferences {
         ],
       );
 
-  Future<void> deleteSet(WordCollection collection, String id) => _change(
-    id: collection.id,
-    update: (old) {
+  Future<void> deleteSet(WordCollection collection, String id) =>
+      _changeCollection(collection.id, (old) {
       final sets = old.setsFor(collection);
       return CollectionOptions(
         size: old.size,
@@ -84,8 +83,7 @@ extension StudySetOptions on StudyPreferences {
             if (set.id == id) ...set.words,
         }.toList(),
       );
-    },
-  );
+    });
 
   Future<void> mergeSets(
     WordCollection collection,
@@ -121,9 +119,9 @@ extension StudySetOptions on StudyPreferences {
     if (!CollectionOptions.sizes.contains(size)) {
       throw ArgumentError.value(size);
     }
-    return _change(
-      id: collection.id,
-      update: (old) => old.resized(size, collection),
+    return _changeCollection(
+      collection.id,
+      (old) => old.resized(size, collection),
     );
   }
 }

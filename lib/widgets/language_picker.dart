@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/language_settings.dart';
+import '../services/study_preferences.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 
@@ -23,8 +24,8 @@ class _LanguagePicker extends StatefulWidget {
 }
 
 class _LanguagePickerState extends State<_LanguagePicker> {
-  late String _from = LanguageSettings.selectionFor(widget.bookId);
-  String _to = LanguageSettings.target;
+  late String _from = studyPreferences.selectionFor(widget.bookId);
+  String _to = studyPreferences.targetLanguage;
   bool _busy = false;
   String? _error;
 
@@ -93,16 +94,13 @@ class _LanguagePickerState extends State<_LanguagePicker> {
             onPressed: _busy
                 ? null
                 : () async {
-                    if (_from == _to ||
-                        (widget.bookId != null &&
-                            LanguageSettings.resolveSource(
-                                  _from,
-                                  widget.bookLanguage,
-                                ) ==
-                                _to)) {
-                      setState(
-                        () => _error = 'Choose two different languages.',
-                      );
+                    final refusal = LanguageSettings.refusal(
+                      _from,
+                      _to,
+                      bookLanguage: widget.bookLanguage,
+                    );
+                    if (refusal != null) {
+                      setState(() => _error = refusal);
                       return;
                     }
                     setState(() {
@@ -110,7 +108,7 @@ class _LanguagePickerState extends State<_LanguagePicker> {
                       _error = null;
                     });
                     try {
-                      await LanguageSettings.save(
+                      await studyPreferences.setLanguages(
                         from: _from,
                         to: _to,
                         bookId: widget.bookId,
@@ -138,9 +136,9 @@ class LanguageButton extends StatelessWidget {
   const LanguageButton({super.key, this.bookId});
   final String? bookId;
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: LanguageSettings.revision,
-    builder: (context, _, _) => Padding(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: studyPreferences,
+    builder: (context, _) => Padding(
       padding: EdgeInsets.only(right: isEink(context) ? 12 : 4),
       child: TextButton(
         onPressed: () => showLanguagePicker(context, bookId: bookId),
@@ -154,8 +152,8 @@ class LanguageButton extends StatelessWidget {
           ),
         ),
         child: Semantics(
-          label: 'Translate into ${languageLabel(LanguageSettings.target)}',
-          child: Text(LanguageSettings.target.toUpperCase()),
+          label: 'Translate into ${languageLabel(studyPreferences.targetLanguage)}',
+          child: Text(studyPreferences.targetLanguage.toUpperCase()),
         ),
       ),
     ),

@@ -1,16 +1,11 @@
-import 'dart:convert';
-import 'dart:io';
-
 import '../data/captured_word.dart';
 import '../utils/word_text.dart';
 
-/// Serialises writes so simultaneous captures never overwrite each other.
+/// The words of one account edit. Serialises changes so simultaneous
+/// captures never overwrite each other.
 class WordStore {
-  WordStore(File file) : _file = file;
-  WordStore.draft(List<CapturedWord> words) : _file = null, _draft = [...words];
-  final File? _file;
-  File get file => _file!;
-  List<CapturedWord>? _draft;
+  WordStore(List<CapturedWord> words) : _words = [...words];
+  List<CapturedWord> _words;
   Future<void> _pending = Future.value();
 
   Future<T> _exclusive<T>(Future<T> Function() operation) {
@@ -19,28 +14,9 @@ class WordStore {
     return result;
   }
 
-  Future<List<CapturedWord>> load() async {
-    if (_draft != null) return [..._draft!];
-    if (!await file.exists()) return [];
-    final raw = jsonDecode(await file.readAsString()) as List<dynamic>;
-    return raw
-        .map((e) => CapturedWord.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
+  Future<List<CapturedWord>> load() async => [..._words];
 
-  Future<void> _save(List<CapturedWord> words) async {
-    if (_file == null) {
-      _draft = words;
-      return;
-    }
-    await file.parent.create(recursive: true);
-    final temporary = File('${file.path}.tmp');
-    await temporary.writeAsString(
-      jsonEncode(words.map((w) => w.toJson()).toList()),
-      flush: true,
-    );
-    await temporary.rename(file.path);
-  }
+  Future<void> _save(List<CapturedWord> words) async => _words = words;
 
   Future<bool> add(CapturedWord word) => _exclusive(() async {
     if (!WordText.isValid(word.word)) {

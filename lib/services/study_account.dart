@@ -11,7 +11,7 @@ typedef StudyEdit<T> = Future<T> Function(
 
 /// Each session owns its queue, snapshot and authenticated row.
 class StudyAccount {
-  StudyAccount.guest() : client = null, userId = null;
+  StudyAccount.inMemory() : client = null, userId = null;
   StudyAccount(this.client, this.userId);
   final SupabaseClient? client;
   final String? userId;
@@ -48,7 +48,7 @@ class StudyAccount {
       if (client != null && !_loaded) {
         throw StateError('Connect to load your study data before editing.');
       }
-      final store = WordStore.draft(_words);
+      final store = WordStore(_words);
       final settings = StudyPreferences()..restore(_options);
       try {
         final value = await operation(store, settings);
@@ -95,4 +95,4 @@ class StudyAccount {
   }
 }
 
-StudyAccount activeStudy = StudyAccount.guest();
+StudyAccount activeStudy = StudyAccount.inMemory();

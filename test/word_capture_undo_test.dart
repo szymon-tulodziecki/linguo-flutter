@@ -110,9 +110,7 @@ void main() {
   test(
     'late translation does not resurrect a word removed from storage',
     () async {
-      final dir = await Directory.systemTemp.createTemp('linguo-undo-');
-      addTearDown(() => dir.delete(recursive: true));
-      final store = WordStore(File('${dir.path}/words.json'));
+      final store = WordStore([]);
       final word = CapturedWord(
         word: 'word',
         sentence: '',

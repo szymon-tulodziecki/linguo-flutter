@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../services/study_account.dart';
 import '../screens/library_screen.dart';
 import '../services/legacy_study_import.dart';
+import '../services/study_account.dart';
+import '../utils/supabase/client.dart';
 
 class StudySession extends StatefulWidget {
   const StudySession({super.key, required this.userId, required this.child});
@@ -16,84 +16,105 @@ class StudySession extends StatefulWidget {
 
 class _StudySessionState extends State<StudySession> {
   LegacyStudyImport? legacy;
+  int? skippedWords;
   late Future<void> ready = open();
+
   Future<void> open() async {
-    final account = widget.userId == null
-        ? StudyAccount.guest()
-        : StudyAccount(Supabase.instance.client, widget.userId);
+    final userId = widget.userId;
+    final account = userId == null
+        ? StudyAccount.inMemory()
+        : StudyAccount(supabase, userId);
     activeStudy = account;
     await account.load();
-    final previous = account.isNew && widget.userId != null
+    final previous = account.isNew && userId != null
         ? await LegacyStudyImport.find()
         : null;
-    if (mounted) {
-      legacy = previous;
-    }
+    if (mounted) legacy = previous;
   }
+
+  Future<void> importLegacy(LegacyStudyImport source) async {
+    final skipped = await source.importInto(activeStudy);
+    if (mounted && skipped > 0) setState(() => skippedWords = skipped);
+  }
+
+  Widget page(Widget child) => MaterialApp(
+    home: Scaffold(body: Center(child: child)),
+  );
 
   @override
   Widget build(BuildContext context) => FutureBuilder<void>(
     future: ready,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
-        return MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: Builder(
-                builder: (context) => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Could not load study data.'),
-                    FilledButton(
-                      onPressed: () => setState(() => ready = open()),
-                      child: const Text('Retry'),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LibraryScreen(),
-                        ),
-                      ),
-                      child: const Text('Read downloaded books'),
-                    ),
-                  ],
+        return page(
+          Builder(
+            builder: (context) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Could not load study data.'),
+                FilledButton(
+                  onPressed: () => setState(() => ready = open()),
+                  child: const Text('Retry'),
                 ),
-              ),
+                TextButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const LibraryScreen()),
+                  ),
+                  child: const Text('Read downloaded books'),
+                ),
+              ],
             ),
           ),
         );
       }
       if (snapshot.connectionState != ConnectionState.done) {
-        return const MaterialApp(
-          home: Scaffold(body: Center(child: CircularProgressIndicator())),
-        );
+        return page(const CircularProgressIndicator());
       }
       final source = legacy;
       if (source != null) {
-        return MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: AlertDialog(
-                title: const Text('Import study data from this device?'),
-                content: const Text(
-                  'Move the vocabulary, sets and study preferences saved by the previous version to your current account.',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => setState(() => legacy = null),
-                    child: const Text('Skip'),
-                  ),
-                  FilledButton(
-                    onPressed: () => setState(() {
-                      ready = source.importInto(activeStudy);
-                      legacy = null;
-                    }),
-                    child: const Text('Import'),
-                  ),
-                ],
-              ),
+        return page(
+          AlertDialog(
+            title: const Text('Import study data from this device?'),
+            content: const Text(
+              'An earlier version saved vocabulary, sets and study settings on '
+              'this device. They may belong to someone else who used it. '
+              'Import moves them into your account; Discard deletes them.',
             ),
+            actions: [
+              TextButton(
+                onPressed: () => setState(() {
+                  ready = source.discard();
+                  legacy = null;
+                }),
+                child: const Text('Discard'),
+              ),
+              FilledButton(
+                onPressed: () => setState(() {
+                  ready = importLegacy(source);
+                  legacy = null;
+                }),
+                child: const Text('Import'),
+              ),
+            ],
+          ),
+        );
+      }
+      final skipped = skippedWords;
+      if (skipped != null) {
+        return page(
+          AlertDialog(
+            title: const Text('Import finished'),
+            content: Text(
+              '$skipped saved ${skipped == 1 ? 'entry was' : 'entries were'} '
+              'not a single word and stayed out of your vocabulary.',
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () => setState(() => skippedWords = null),
+                child: const Text('Continue'),
+              ),
+            ],
           ),
         );
       }

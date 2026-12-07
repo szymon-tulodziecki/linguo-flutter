@@ -13,7 +13,7 @@ void main() {
   test(
     'unresolved words stay editable and a service failure rolls back the move',
     () async {
-      final account = StudyAccount.guest();
+      final account = StudyAccount.inMemory();
       await account.edit((store, _) async {
         for (final term in ['hotel', 'read', 'missing']) {
           await store.add(
@@ -75,7 +75,7 @@ void main() {
     test(
       'a translated ${duplicate ? "copy" : "set"} retains the collection language pair after reopening',
       () async {
-        final account = StudyAccount.guest();
+        final account = StudyAccount.inMemory();
         final original = CapturedWord(
           word: 'read',
           sentence: 'I read.',

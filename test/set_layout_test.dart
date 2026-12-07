@@ -59,7 +59,7 @@ void main() {
   });
 
   test('a review keeps a translation edited on another device', () async {
-    final store = WordStore.draft([word(0, translation: 'nowe')]);
+    final store = WordStore([word(0, translation: 'nowe')]);
     final stale = word(0, translation: 'stare');
     await store.saveReview(ReviewScheduler.grade(stale, true));
     final saved = (await store.load()).single;
