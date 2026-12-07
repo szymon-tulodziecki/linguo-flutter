@@ -1,6 +1,9 @@
 part of 'study_preferences.dart';
 
 extension StudySetOptions on StudyPreferences {
+  Future<void> forgetCollection(String id) =>
+      _change(updateCollections: (collections) => collections.remove(id));
+
   Future<void> editSets(
     WordCollection collection,
     List<SetCopy> Function(List<SetCopy>) edit, {
