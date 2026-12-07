@@ -6,6 +6,8 @@ import '../data/captured_word.dart';
 import '../services/review_scheduler.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
+import '../widgets/language_pair.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key, required this.words});
@@ -97,21 +99,38 @@ class _QuizScreenState extends State<QuizScreen> {
               padding: const EdgeInsets.all(24),
               children: [
                 LinearProgressIndicator(value: _index / _words.length),
-                const SizedBox(height: 36),
-                const Text(
-                  'CHOOSE THE TRANSLATION',
-                  style: TextStyle(
-                    color: slate,
-                    letterSpacing: 1.2,
-                    fontSize: 12,
+                const SizedBox(height: 16),
+                Material(
+                  color: isEink(context) ? Colors.white : glassFill,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: paperInk(context, rule)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LanguagePair(
+                          source: _words[_index].sourceLanguage,
+                          target: _words[_index].targetLanguage,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          _words[_index].word,
+                          style: TextStyle(
+                            fontFamily: bookFont,
+                            fontSize: 32,
+                            color: paperInk(context, ink),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 20),
-                Text(
-                  _words[_index].word,
-                  style: const TextStyle(fontFamily: bookFont, fontSize: 34),
-                ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 18),
+                const Text('Choose the translation'),
+                const SizedBox(height: 8),
                 if (_options.length < 2)
                   const Text(
                     'Add another translated word in this language pair to unlock the quiz.',
@@ -120,14 +139,29 @@ class _QuizScreenState extends State<QuizScreen> {
                   for (final option in _options)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: OutlinedButton(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          alignment: AlignmentDirectional.centerStart,
+                          disabledForegroundColor: paperInk(context, ink),
+                          backgroundColor: isEink(context)
+                              ? Colors.white
+                              : glassFill,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                         onPressed: _answer != null
                             ? null
                             : () => setState(() => _answer = option),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(option),
+                        icon: Icon(
+                          _answer != null &&
+                                  option == _words[_index].translation!.trim()
+                              ? Icons.check_circle_outline
+                              : option == _answer
+                              ? Icons.cancel_outlined
+                              : Icons.radio_button_unchecked,
                         ),
+                        label: Text(option),
                       ),
                     ),
                   if (_answer != null) ...[
