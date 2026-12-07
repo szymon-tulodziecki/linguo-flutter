@@ -144,6 +144,17 @@ class CollectionOptions {
     );
   }
 
+  CollectionOptions withIdentities(String Function(String) rename) {
+    SetCopy renamed(SetCopy set) =>
+        set.copyWith(words: set.words.map(rename).toList());
+    return CollectionOptions(
+      size: size,
+      copies: copies.map(renamed).toList(),
+      layout: layout?.map(renamed).toList(),
+      detached: detached.map(rename).toList(),
+    );
+  }
+
   static const sizes = [5, 10, 15, 20, 30, 50];
   Map<String, dynamic> toJson() => {
     'size': size,

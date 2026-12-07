@@ -114,6 +114,18 @@ class StudyPreferences extends ChangeNotifier {
   Future<void> setCompactInterface(bool value) =>
       _change((draft) => draft.compactInterface = value);
 
+  /// Collection ids and word identities start with the book id.
+  Future<void> renameBook(String from, String to) => _change((draft) {
+    String rename(String key) =>
+        key.startsWith('$from|') ? '$to|${key.substring(from.length + 1)}' : key;
+    draft._collections = {
+      for (final entry in draft._collections.entries)
+        rename(entry.key): entry.value.withIdentities(rename),
+    };
+    final source = draft._bookSources.remove(from);
+    if (source != null) draft._bookSources[to] = source;
+  });
+
   /// With [bookId], [from] applies to that book only.
   Future<void> setLanguages({
     required String from,

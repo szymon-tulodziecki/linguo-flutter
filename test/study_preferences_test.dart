@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/collection_options.dart';
 import 'package:linguo/data/library_book.dart';
+import 'package:linguo/data/reading_progress.dart';
 import 'package:linguo/data/word_collection.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/study_preferences.dart';
@@ -99,10 +100,13 @@ void main() {
     expect(book.copyWith(lastOpenedAt: DateTime.now()).percentRead, 0);
     expect(book.copyWith(readProgress: .42).percentRead, 42);
     expect(
-      LibraryBook.fromJson(
-        book.copyWith(readProgress: .42).toJson(),
-        '/tmp',
-      ).percentRead,
+      book
+          .withProgress(
+            ReadingProgress.fromRow(
+              book.copyWith(readProgress: .42).progress.toRow(),
+            ),
+          )
+          .percentRead,
       42,
     );
     expect(book.copyWith(chapterCount: 10, lastChapter: 3).percentRead, 30);

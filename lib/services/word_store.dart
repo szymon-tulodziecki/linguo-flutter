@@ -67,6 +67,14 @@ class WordStore {
     await _save(words);
   });
 
+  Future<void> renameBook(String from, String to) => _exclusive(() async {
+    final words = await load();
+    await _save([
+      for (final word in words)
+        word.bookId == from ? word.copyWith(bookId: to) : word,
+    ]);
+  });
+
   Future<void> removeCollection(String collectionKey) => _exclusive(() async {
     final words = await load();
     words.removeWhere((word) => word.collectionKey == collectionKey);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../screens/library_screen.dart';
 import '../services/legacy_study_import.dart';
+import '../services/library_service.dart';
 import '../services/study_account.dart';
 import '../utils/supabase/client.dart';
 
@@ -26,6 +27,11 @@ class _StudySessionState extends State<StudySession> {
         : StudyAccount(supabase, userId);
     activeStudy = account;
     await account.load();
+    try {
+      await LibraryService.adoptDeviceLibrary(account);
+    } on LibraryUnavailable {
+      // The library screen reports an unreadable index; study data still opens.
+    }
     final previous = account.isNew && userId != null
         ? await LegacyStudyImport.find()
         : null;

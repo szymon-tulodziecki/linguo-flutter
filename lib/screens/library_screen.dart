@@ -44,9 +44,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _reload() async {
-    final books = await (widget.loadBooks ?? LibraryService.load)();
-    if (mounted) setState(() => _books = books);
+    try {
+      final books = await (widget.loadBooks ?? LibraryService.load)();
+      if (mounted) setState(() => _books = books);
+    } on LibraryUnavailable {
+      if (!mounted) return;
+      setState(() => _books = const []);
+      _tell('Could not read the library on this device.');
+    }
   }
+
+  void _tell(String message) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _import() async {
     setState(() => _importing = true);
@@ -57,11 +67,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (result.cancelled) return;
 
     if (result.error != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(result.error!)));
+      _tell(result.error!);
       return;
     }
 
+    _tell('Added “${result.book!.title}”.');
     await _reload();
   }
 
@@ -71,8 +81,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Remove this book?'),
         content: Text(
-          '"${book.title}" leaves the shelf with its reading progress. '
-          'Saved words stay.',
+          '"${book.title}" leaves this device. Reading progress and saved '
+          'words stay in your account.',
         ),
         actions: [
           TextButton(
@@ -104,7 +114,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
   );
 
   Future<void> _openBook(LibraryBook book) async {
-    if (widget.loadBooks == null) await LibraryService.markOpened(book);
+    if (widget.loadBooks == null) {
+      try {
+        await LibraryService.markOpened(book);
+      } on Object {
+        if (mounted) _tell('Reading offline: progress is not being saved.');
+      }
+    }
     if (!mounted) return;
     await Navigator.push(
       context,
