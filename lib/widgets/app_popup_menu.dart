@@ -14,6 +14,7 @@ class AppPopupMenu extends StatefulWidget {
     required this.icon,
     required this.actions,
     this.note,
+    this.showLabel = false,
     this.width = 230,
   });
 
@@ -21,6 +22,7 @@ class AppPopupMenu extends StatefulWidget {
   final IconData icon;
   final List<AppMenuAction> actions;
   final String? note;
+  final bool showLabel;
   final double width;
 
   @override
@@ -108,22 +110,32 @@ class _AppPopupMenuState extends State<AppPopupMenu> {
           ),
         ],
       ],
-      builder: (context, controller, _) => IconButton(
-        tooltip: widget.tooltip,
-        onPressed: () =>
-            controller.isOpen ? controller.close() : controller.open(),
-        padding: EdgeInsets.zero,
-        icon: Container(
-          width: roomy(context, 40.0, 48.0),
-          height: roomy(context, 40.0, 48.0),
-          decoration: BoxDecoration(
-            color: tint,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: border),
+      builder: (context, controller, _) {
+        void toggle() =>
+            controller.isOpen ? controller.close() : controller.open();
+        if (widget.showLabel) {
+          return OutlinedButton.icon(
+            onPressed: toggle,
+            icon: Icon(widget.icon, size: 18),
+            label: Text(widget.tooltip),
+          );
+        }
+        return IconButton(
+          tooltip: widget.tooltip,
+          onPressed: toggle,
+          padding: EdgeInsets.zero,
+          icon: Container(
+            width: roomy(context, 40.0, 48.0),
+            height: roomy(context, 40.0, 48.0),
+            decoration: BoxDecoration(
+              color: tint,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: border),
+            ),
+            child: Icon(widget.icon, color: paperInk(context, coral)),
           ),
-          child: Icon(widget.icon, color: paperInk(context, coral)),
-        ),
-      ),
+        );
+      },
     );
   }
 }

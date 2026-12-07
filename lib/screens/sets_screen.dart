@@ -2,20 +2,25 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/sets/study_set_icon.dart';
+
 import '../data/captured_word.dart';
 import '../data/word_collection.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
 import '../services/word_service.dart';
-import '../theme/app_theme.dart';
-import '../theme/eink_theme.dart';
+
 import '../theme/surface_layout.dart';
 import '../widgets/sets/collection_welcome.dart';
 import 'library_screen.dart';
 import 'dictionary_tab.dart';
 import '../widgets/adaptive_paged_body.dart';
-import '../widgets/section_banner.dart';
+import '../services/study_preferences.dart';
+import '../widgets/catalog_search.dart';
+import '../widgets/app_popup_menu.dart';
+import 'set_editor_screen.dart';
 import '../widgets/sets/collection_tile.dart';
+import '../widgets/sets/collection_settings.dart';
 
 class SetsScreen extends StatefulWidget {
   const SetsScreen({super.key, this.loadWords, this.loadBooks});
@@ -29,10 +34,13 @@ class _SetsScreenState extends State<SetsScreen> {
   List<CapturedWord>? _words;
   List<LibraryBook> _books = const [];
   SetSort _sort = SetSort.recent;
-  String _query = '';
+  final _query = TextEditingController();
+  final _expanded = <String>{};
+  void _changed() => setState(() {});
   @override
   void initState() {
     super.initState();
+    studyPreferences.addListener(_changed);
     _reload();
     WordService.revision.addListener(_reload);
   }
@@ -40,6 +48,8 @@ class _SetsScreenState extends State<SetsScreen> {
   @override
   void dispose() {
     WordService.revision.removeListener(_reload);
+    studyPreferences.removeListener(_changed);
+    _query.dispose();
     super.dispose();
   }
 
@@ -64,115 +74,129 @@ class _SetsScreenState extends State<SetsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final collections = WordCollection.group(_words ?? [], sort: _sort)
-        .where((c) => c.title.toLowerCase().contains(_query.toLowerCase()))
-        .toList();
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: _words == null
-          ? const Center(child: CircularProgressIndicator())
-          : AdaptivePagedBody(
-              gridTileWidth: 295,
-              gridTileHeight: 260,
-              onRefresh: _reload,
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              itemExtent: isEink(context) ? 122 : 136,
-              pageKey: ValueKey('$_query/$_sort'),
-              header: [
-                if (_words!.isNotEmpty || !isTabletSurface(context)) ...[
-                  const SectionBanner(
-                    title: 'Your collections',
-                    subtitle: 'Words grouped by book.',
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (_words!.isNotEmpty || !isTabletSurface(context)) ...[
-                  TextField(
-                    onChanged: (value) => setState(() => _query = value),
-                    decoration: const InputDecoration(
-                      hintText: 'Find a book',
-                      prefixIcon: Icon(Icons.search),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_words!.isNotEmpty)
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                DictionaryTab(loadWords: widget.loadWords),
-                          ),
-                        ),
-                        child: const Text('Vocabulary'),
-                      ),
-                    ),
-                  DropdownButton<SetSort>(
-                    value: _sort,
-                    isExpanded: true,
-                    items: const [
-                      DropdownMenuItem(
-                        value: SetSort.recent,
-                        child: Text('Recently added'),
-                      ),
-                      DropdownMenuItem(
-                        value: SetSort.title,
-                        child: Text('Book title · A–Z'),
-                      ),
-                      DropdownMenuItem(
-                        value: SetSort.due,
-                        child: Text('Most words due'),
-                      ),
-                    ],
-                    onChanged: (value) => setState(() => _sort = value!),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                if (_words!.isEmpty && isTabletSurface(context))
-                  CollectionWelcome(
-                    title: 'Your first collection starts with a book.',
-                    onOpenLibrary: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            LibraryScreen(loadBooks: widget.loadBooks),
-                      ),
-                    ),
-                  ),
-                if (collections.isEmpty &&
-                    !(_words!.isEmpty && isTabletSurface(context)))
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.collections_bookmark_outlined,
-                          size: 40,
-                          color: paperInk(context, teal),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          _words!.isEmpty ? 'No sets yet' : 'No matching books',
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-              items: [
-                for (final collection in collections)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: CollectionTile(
-                      collection: collection,
-                      loadWords: widget.loadWords,
-                      book: _bookFor(collection),
-                    ),
+    if (_words == null) return const Center(child: CircularProgressIndicator());
+    final query = _query.text.trim().toLowerCase();
+    final rows = <Widget>[];
+    var count = 0;
+    for (final collection in WordCollection.group(_words!, sort: _sort)) {
+      final sets = studyPreferences
+          .collection(collection.id)
+          .setsFor(collection);
+      final matchesBook = collection.title.toLowerCase().contains(query);
+      final matches = sets.where(
+        (s) => matchesBook || s.title.toLowerCase().contains(query),
+      );
+      if (matches.isEmpty) continue;
+      count += matches.length;
+      final expanded = query.isNotEmpty
+          ? !_expanded.contains(collection.id)
+          : _expanded.contains(collection.id);
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: CollectionTile(
+            collection: collection,
+            book: _bookFor(collection),
+            count: sets.length,
+            expanded: expanded,
+            onTap: () => setState(() {
+              if (!_expanded.remove(collection.id)) {
+                _expanded.add(collection.id);
+              }
+            }),
+          ),
+        ),
+      );
+      if (expanded) {
+        rows.add(
+          TextButton.icon(
+            icon: const Icon(Icons.tune),
+            label: const Text('Words per set'),
+            onPressed: () => chooseCollectionSize(context, collection),
+          ),
+        );
+        final words = collection.words.map((w) => w.identity).toSet();
+        for (final set in matches) {
+          rows.add(
+            ListTile(
+              dense: true,
+              contentPadding: const EdgeInsetsDirectional.only(
+                start: 28,
+                end: 12,
+              ),
+              leading: const StudySetIcon(),
+              title: Text(set.title),
+              trailing: const Icon(Icons.chevron_right),
+              subtitle: Text('${set.words.where(words.contains).length} words'),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      SetEditorScreen(collection: collection, setId: set.id),
+                ),
+              ),
+            ),
+          );
+        }
+      }
+    }
+    return AdaptivePagedBody(
+      onRefresh: _reload,
+      itemExtent: 76,
+      pageKey: ValueKey('${_query.text}/$_sort'),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      header: [
+        if (_words!.isEmpty && isTabletSurface(context))
+          CollectionWelcome(
+            title: 'Your first collection starts with a book.',
+            onOpenLibrary: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => LibraryScreen(loadBooks: widget.loadBooks),
+              ),
+            ),
+          )
+        else ...[
+          CatalogSearch(
+            label: 'SETS',
+            hint: 'Search books or sets',
+            resultCount: count,
+            resultLabel: '$count ${count == 1 ? 'set' : 'sets'}',
+            controller: _query,
+            onQueryChanged: (_) => setState(_expanded.clear),
+            headerAction: TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DictionaryTab(loadWords: widget.loadWords),
+                ),
+              ),
+              child: const Text('Vocabulary'),
+            ),
+            searchAction: AppPopupMenu(
+              tooltip: 'Sort collections',
+              heading: 'SORT BY',
+              icon: Icons.sort,
+              actions: [
+                for (final (sort, label) in [
+                  (SetSort.recent, 'Recently added'),
+                  (SetSort.title, 'Book title · A–Z'),
+                  (SetSort.due, 'Most words due'),
+                ])
+                  AppMenuAction(
+                    icon: sort == _sort ? Icons.check : Icons.sort,
+                    label: label,
+                    onPressed: () => setState(() => _sort = sort),
                   ),
               ],
             ),
+          ),
+          const SizedBox(height: 12),
+          if (rows.isEmpty)
+            Text(_words!.isEmpty ? 'No sets yet' : 'No matching books or sets'),
+        ],
+      ],
+      items: rows,
     );
   }
 }

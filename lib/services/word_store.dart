@@ -6,8 +6,11 @@ import '../utils/word_text.dart';
 
 /// Serialises writes so simultaneous captures never overwrite each other.
 class WordStore {
-  WordStore(this.file);
-  final File file;
+  WordStore(File file) : _file = file;
+  WordStore.draft(List<CapturedWord> words) : _file = null, _draft = [...words];
+  final File? _file;
+  File get file => _file!;
+  List<CapturedWord>? _draft;
   Future<void> _pending = Future.value();
 
   Future<T> _exclusive<T>(Future<T> Function() operation) {
@@ -17,6 +20,7 @@ class WordStore {
   }
 
   Future<List<CapturedWord>> load() async {
+    if (_draft != null) return [..._draft!];
     if (!await file.exists()) return [];
     final raw = jsonDecode(await file.readAsString()) as List<dynamic>;
     return raw
@@ -25,6 +29,10 @@ class WordStore {
   }
 
   Future<void> _save(List<CapturedWord> words) async {
+    if (_file == null) {
+      _draft = words;
+      return;
+    }
     await file.parent.create(recursive: true);
     final temporary = File('${file.path}.tmp');
     await temporary.writeAsString(
@@ -45,6 +53,25 @@ class WordStore {
     return true;
   });
 
+  Future<List<CapturedWord>> saveTranslations(
+    List<CapturedWord> translations,
+  ) => _exclusive(() async {
+    final words = {for (final word in await load()) word.identity: word};
+    for (final translation in translations) {
+      final existing = words[translation.identity];
+      if (existing == null) {
+        words[translation.identity] = translation;
+      } else if (!existing.hasTranslation) {
+        words[translation.identity] = existing.copyWith(
+          translation: translation.translation,
+        );
+      }
+    }
+    final result = words.values.toList();
+    await _save(result);
+    return result;
+  });
+
   Future<void> update(CapturedWord word, {String? translation}) =>
       _exclusive(() async {
         final words = await load();
@@ -55,6 +82,12 @@ class WordStore {
             : words[i].copyWith(translation: translation.trim());
         await _save(words);
       });
+
+  Future<void> removeCollection(String collectionKey) => _exclusive(() async {
+    final words = await load();
+    words.removeWhere((word) => word.collectionKey == collectionKey);
+    await _save(words);
+  });
 
   Future<void> remove(CapturedWord word) => _exclusive(() async {
     final words = await load();

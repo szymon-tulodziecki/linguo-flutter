@@ -12,12 +12,16 @@ class CatalogSearch extends StatelessWidget {
     required this.onQueryChanged,
     this.controller,
     this.filters,
+    this.headerAction,
+    this.searchAction,
+    this.resultLabel,
   });
   final String label, hint;
   final int resultCount;
   final ValueChanged<String> onQueryChanged;
   final TextEditingController? controller;
-  final Widget? filters;
+  final Widget? filters, headerAction, searchAction;
+  final String? resultLabel;
   @override
   Widget build(BuildContext context) {
     final paper = isEink(context);
@@ -48,59 +52,84 @@ class CatalogSearch extends StatelessWidget {
       ),
       child: Padding(
         padding: EdgeInsets.all(paper ? 8 : 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+        child: LayoutBuilder(
+          builder: (context, bounds) {
+            final wide =
+                bounds.maxWidth >=
+                MediaQuery.textScalerOf(context).scale(320) + 240;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: 'IBMPlexMono',
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
-                    color: paperInk(context, coral),
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontFamily: 'IBMPlexMono',
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.5,
+                        color: paperInk(context, coral),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Align(
+                        alignment: headerAction == null
+                            ? AlignmentDirectional.centerEnd
+                            : AlignmentDirectional.centerStart,
+                        child: Text(
+                          resultLabel ?? '$resultCount shown',
+                          style: TextStyle(
+                            fontFamily: 'IBMPlexMono',
+                            fontSize: 10,
+                            color: paperInk(context, slate),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (!wide && headerAction != null)
+                      Flexible(
+                        flex: 2,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: headerAction!,
+                        ),
+                      ),
+                  ],
                 ),
-                const Spacer(),
-                Text(
-                  '$resultCount shown',
-                  style: TextStyle(
-                    fontFamily: 'IBMPlexMono',
-                    fontSize: 10,
-                    color: paperInk(context, slate),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: paper ? 6 : 10),
-            if (filters == null)
-              search
-            else
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  if (constraints.maxWidth >=
-                      MediaQuery.textScalerOf(context).scale(320) + 240) {
-                    return Row(
-                      children: [
-                        Expanded(child: search),
-                        const SizedBox(width: 16),
-                        filters!,
-                      ],
-                    );
-                  }
-                  return Column(
+                SizedBox(height: paper ? 6 : 10),
+                if (searchAction != null)
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(child: search),
+                      if (wide) ?headerAction,
+                      searchAction!,
+                    ],
+                  )
+                else if (filters == null)
+                  search
+                else if (wide)
+                  Row(
+                    children: [
+                      Expanded(child: search),
+                      const SizedBox(width: 16),
+                      filters!,
+                    ],
+                  )
+                else
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       search,
                       SizedBox(height: paper ? 7 : 10),
                       filters!,
                     ],
-                  );
-                },
-              ),
-          ],
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );

@@ -12,7 +12,7 @@ import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/home/activity_calendar.dart';
 import 'package:linguo/widgets/home/tablet_dashboard.dart';
 import 'package:linguo/widgets/library/shelf_book_card.dart';
-import 'package:linguo/widgets/sets/tablet_collection_card.dart';
+import 'package:linguo/widgets/sets/collection_tile.dart';
 
 final books = [
   for (final (i, title) in [
@@ -145,14 +145,14 @@ void main() {
             if (tab == 'Learning') {
               expect(find.text('Typing').hitTestable(), findsOneWidget);
               expect(find.text('Quiz').hitTestable(), findsOneWidget);
-              expect(find.byType(TabletCollectionCard), findsNothing);
+              expect(find.byType(CollectionTile), findsNothing);
             }
             if (tab == 'Sets') {
-              final tiles = find.byType(TabletCollectionCard);
+              final tiles = find.byType(CollectionTile);
               expect(tiles, findsWidgets);
               expect(
                 tester.getRect(tiles.first).top,
-                tester.getRect(tiles.at(1)).top,
+                lessThan(tester.getRect(tiles.at(1)).top),
               );
             }
             if (const bool.fromEnvironment('WRITE_TABLET_PREVIEWS') &&

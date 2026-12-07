@@ -89,7 +89,7 @@ Widget _setRow(
         ),
       ),
       child: ListTile(
-        leading: const Icon(Icons.style_outlined),
+        leading: const StudySetIcon(),
         enabled: enabled,
         title: Text(title),
         subtitle: Text(
