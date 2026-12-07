@@ -5,6 +5,7 @@ import '../../data/word_collection.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import 'collection_cover.dart';
+import 'collection_settings.dart';
 import '../app_popup_menu.dart';
 import '../../services/word_service.dart';
 
@@ -89,23 +90,32 @@ class CollectionTile extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(expanded ? Icons.expand_less : Icons.expand_more),
-            AppPopupMenu(
-              tooltip: 'Collection options',
-              heading: 'COLLECTION',
-              icon: Icons.tune_rounded,
-              actions: [
-                AppMenuAction(
-                  icon: expanded ? Icons.expand_less : Icons.expand_more,
-                  label: expanded ? 'Collapse sets' : 'Show sets',
-                  onPressed: onTap,
-                ),
-                AppMenuAction(
-                  icon: Icons.delete_outline,
-                  label: 'Delete collection',
-                  onPressed: () => _delete(context),
-                ),
-              ],
+            if (expanded)
+              AppPopupMenu(
+                tooltip: 'Collection options',
+                heading: 'COLLECTION',
+                icon: Icons.settings_outlined,
+                actions: [
+                  AppMenuAction(
+                    icon: Icons.view_list_outlined,
+                    label: 'Words per set',
+                    onPressed: () => chooseCollectionSize(context, collection),
+                  ),
+                  AppMenuAction(
+                    icon: Icons.delete_outline,
+                    label: 'Delete collection',
+                    onPressed: () => _delete(context),
+                  ),
+                ],
+              ),
+            SizedBox(
+              width: 40,
+              child: Icon(
+                expanded
+                    ? Icons.expand_less_rounded
+                    : Icons.expand_more_rounded,
+                color: paperInk(context, coral),
+              ),
             ),
           ],
         ),

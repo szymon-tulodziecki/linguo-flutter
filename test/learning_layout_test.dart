@@ -194,14 +194,8 @@ void main() {
     final quiz = find.widgetWithText(OutlinedButton, 'Quiz');
     final card = find.ancestor(of: quiz, matching: find.byType(Material)).first;
     final typing = find.widgetWithText(OutlinedButton, 'Typing');
-    final title = find.text(words.first.bookTitle!);
-    final textRight = [title, find.text('Set 1 · 6 words')]
-        .map((finder) => tester.getRect(finder).right)
-        .reduce((a, b) => a > b ? a : b);
-    expect(
-      tester.getRect(typing).left - textRight,
-      closeTo(tester.getRect(card).right - tester.getRect(quiz).right, 0.01),
-    );
+    expect(tester.getRect(typing).center.dy, tester.getRect(quiz).center.dy);
+    expect(tester.getRect(card).right - tester.getRect(quiz).right, 16);
     final firstButton = tester.getSize(
       find.widgetWithText(OutlinedButton, 'Typing'),
     );

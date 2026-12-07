@@ -5,8 +5,9 @@ import '../data/collection_options.dart';
 import '../data/word_collection.dart';
 import '../services/study_preferences.dart';
 import '../services/word_service.dart';
-import '../services/language_settings.dart';
 import '../utils/word_text.dart';
+import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
 import '../widgets/sets/set_options_menu.dart';
 import '../widgets/sets/set_edit_dialogs.dart';
 import '../widgets/sets/set_word_row.dart';
@@ -169,32 +170,23 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            Flexible(
-              child: Text(
-                set.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+        title: Text(set.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actionsPadding: const EdgeInsetsDirectional.only(end: horizontalInset),
+        actions: [
+          if (saving)
+            const SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else
+            SetOptionsMenu(
+              set: set,
+              collection: collection,
+              save: save,
+              onMerge: sets.length > 1 ? merge : null,
+              onDeleted: () => Navigator.pop(context),
             ),
-            if (saving)
-              const SizedBox.square(
-                dimension: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            else
-              SetOptionsMenu(
-                set: set,
-                collection: collection,
-                save: save,
-                onMerge: sets.length > 1 ? merge : null,
-                onDeleted: () => Navigator.pop(context),
-              ),
-          ],
-        ),
+        ],
       ),
       body: AbsorbPointer(
         absorbing: saving,
@@ -206,7 +198,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
                 Expanded(
                   child: Text('${collection.title} · ${words.length} words'),
                 ),
-                TextButton.icon(
+                FilledButton.tonalIcon(
                   onPressed: addWord,
                   icon: const Icon(Icons.add),
                   label: const Text('Add word'),
@@ -215,13 +207,32 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
             ),
             if (words.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: DefaultTextStyle(
-                  style: Theme.of(context).textTheme.labelMedium!,
-                  child: SetWordColumns(
-                    source: Text(languageLabel(words.first.sourceLanguage)),
-                    translation: Text(
-                      languageLabel(words.first.targetLanguage),
+                padding: const EdgeInsets.only(top: 10),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isEink(context)
+                        ? Colors.white
+                        : const Color(0xFFE3EBDF),
+                    border: Border.all(color: paperInk(context, rule)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(10),
+                    ),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  child: DefaultTextStyle(
+                    style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: paperInk(context, coral),
+                    ),
+                    child: SetWordColumns(
+                      source: Text(
+                        'Word · ${words.first.sourceLanguage.toUpperCase()}',
+                        textAlign: TextAlign.center,
+                      ),
+                      translation: Text(
+                        'Translation · ${words.first.targetLanguage.toUpperCase()}',
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ),

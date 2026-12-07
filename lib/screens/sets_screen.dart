@@ -20,7 +20,6 @@ import '../widgets/catalog_search.dart';
 import '../widgets/app_popup_menu.dart';
 import 'set_editor_screen.dart';
 import '../widgets/sets/collection_tile.dart';
-import '../widgets/sets/collection_settings.dart';
 
 class SetsScreen extends StatefulWidget {
   const SetsScreen({super.key, this.loadWords, this.loadBooks});
@@ -108,13 +107,6 @@ class _SetsScreenState extends State<SetsScreen> {
         ),
       );
       if (expanded) {
-        rows.add(
-          TextButton.icon(
-            icon: const Icon(Icons.tune),
-            label: const Text('Words per set'),
-            onPressed: () => chooseCollectionSize(context, collection),
-          ),
-        );
         final words = collection.words.map((w) => w.identity).toSet();
         for (final set in matches) {
           rows.add(
