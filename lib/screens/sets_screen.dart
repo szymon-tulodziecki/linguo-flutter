@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/sets/study_set_icon.dart';
+
 import '../data/captured_word.dart';
 import '../data/word_collection.dart';
 import '../data/library_book.dart';
@@ -122,6 +124,7 @@ class _SetsScreenState extends State<SetsScreen> {
                 start: 28,
                 end: 12,
               ),
+              leading: const StudySetIcon(),
               title: Text(set.title),
               trailing: const Icon(Icons.chevron_right),
               subtitle: Text('${set.words.where(words.contains).length} words'),

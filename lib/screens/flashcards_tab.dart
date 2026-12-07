@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/sets/study_set_icon.dart';
+
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../data/word_collection.dart';
