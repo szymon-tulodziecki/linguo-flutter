@@ -47,13 +47,13 @@ Widget _recentSetButton(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        set.book,
-                        maxLines: 2,
+                        '${set.title} · ${set.words.length} ${set.words.length == 1 ? 'word' : 'words'}',
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       Text(
-                        '${set.title} · ${set.words.length} ${set.words.length == 1 ? 'word' : 'words'}',
+                        set.book,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,
