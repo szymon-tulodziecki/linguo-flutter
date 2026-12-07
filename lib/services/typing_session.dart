@@ -1,4 +1,5 @@
 import '../data/captured_word.dart';
+import '../utils/word_text.dart';
 import 'review_scheduler.dart';
 
 /// Misses go behind the remaining words; only correct answers leave the queue.
@@ -39,7 +40,7 @@ class TypingSession {
     }
     saving = true;
     try {
-      final matches = !unknown && input.trim().toLowerCase() == current!.key;
+      final matches = !unknown && WordText.normalize(input) == current!.key;
       final graded = ReviewScheduler.grade(current!, matches, at: _clock());
       // Keep the current question intact if persistence fails.
       await save(graded);
@@ -67,7 +68,7 @@ class TypingSession {
 
   bool copyCorrection(String input) {
     if (correct != false) return false;
-    correctionCopied = input.trim().toLowerCase() == current!.key;
+    correctionCopied = WordText.normalize(input) == current!.key;
     return correctionCopied;
   }
 }

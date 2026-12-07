@@ -29,8 +29,9 @@ These are product behavior rules for learning flows. Data persistence follows
 - A collection represents a book and source/target language pair. Sets group
   word references; duplicates share the words and review history. Changing
   automatic set size does not alter duplicates.
-- Normalize source words to lowercase and strip surrounding punctuation while
-  preserving accents, combining marks, apostrophes and compound-word hyphens.
+- Normalize source words, translations and typed answers to lowercase and
+  strip surrounding punctuation while preserving accents, combining marks,
+  apostrophes and compound-word hyphens.
   Same-language pairs cannot be practised.
 - Keep missing or unchanged machine translations open for manual editing;
   do not treat them as ready translations.
