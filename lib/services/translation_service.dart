@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:html/parser.dart' show parseFragment;
 
 import '../data/captured_word.dart';
+import '../utils/word_text.dart';
 import 'word_service.dart';
 
 class MissingTranslation extends FormatException {
@@ -63,7 +64,11 @@ class TranslationService {
     if (text is! String || text.trim().isEmpty) {
       throw const MissingTranslation('No translation found.');
     }
-    return parseFragment(text).text!.trim();
+    final translation = WordText.normalize(parseFragment(text).text ?? '');
+    if (translation.isEmpty) {
+      throw const FormatException('No translation found.');
+    }
+    return translation;
   }
 
   static void validateTranslation(String original, String translated) {
