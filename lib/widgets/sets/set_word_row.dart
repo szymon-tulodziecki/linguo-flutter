@@ -10,20 +10,17 @@ class SetWordColumns extends StatelessWidget {
     super.key,
     required this.source,
     required this.translation,
+    this.actions,
   });
   final Widget source, translation;
+  final Widget? actions;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => Row(
-      spacing: 16,
-      children: [
-        SizedBox(
-          width: ((constraints.maxWidth - 16) / 2).clamp(0, 200).toDouble(),
-          child: source,
-        ),
-        Expanded(child: translation),
-      ],
-    ),
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: Center(child: source)),
+      Expanded(child: Center(child: translation)),
+      SizedBox(width: 96, child: actions),
+    ],
   );
 }
 
@@ -33,11 +30,13 @@ class SetWordRow extends StatefulWidget {
     required this.word,
     required this.onSave,
     required this.onRemove,
+    required this.onDuplicate,
   });
 
   final CapturedWord word;
   final Future<void> Function(String) onSave;
   final Future<void> Function() onRemove;
+  final VoidCallback onDuplicate;
 
   @override
   State<SetWordRow> createState() => _SetWordRowState();
@@ -119,15 +118,31 @@ class _SetWordRowState extends State<SetWordRow> {
       },
       child: DecoratedBox(
         decoration: BoxDecoration(
+          color: isEink(context) ? Colors.white : glassFill,
           border: Border(bottom: BorderSide(color: paperInk(context, rule))),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: SetWordColumns(
-            source: Text(widget.word.word),
+            source: Text(widget.word.word, textAlign: TextAlign.center),
+            actions: Row(
+              children: [
+                IconButton(
+                  tooltip: 'Duplicate word',
+                  icon: const Icon(Icons.copy_outlined),
+                  onPressed: widget.onDuplicate,
+                ),
+                IconButton(
+                  tooltip: 'Remove from set',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: widget.onRemove,
+                ),
+              ],
+            ),
             translation: Semantics(
               label: 'Translation for ${widget.word.word}',
               child: TextField(
+                textAlign: TextAlign.center,
                 controller: _controller,
                 focusNode: _focus,
                 maxLines: null,
