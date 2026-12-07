@@ -24,6 +24,10 @@ T roomy<T>(BuildContext context, T small, T large) =>
 /// Reduce chrome and decorative spacing, without scaling the book or OS UI.
 ThemeData buildCompactTheme(ThemeData base) => base.copyWith(
   extensions: [...base.extensions.values, const CompactTheme()],
+  inputDecorationTheme: base.inputDecorationTheme.copyWith(
+    isDense: true,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+  ),
   appBarTheme: base.appBarTheme.copyWith(
     toolbarHeight: 48,
     titleTextStyle: base.appBarTheme.titleTextStyle?.copyWith(fontSize: 24),
@@ -41,6 +45,7 @@ ThemeData buildCompactTheme(ThemeData base) => base.copyWith(
   ),
   listTileTheme: base.listTileTheme.copyWith(
     contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-    minVerticalPadding: 4,
+    dense: true,
+    minVerticalPadding: 2,
   ),
 );

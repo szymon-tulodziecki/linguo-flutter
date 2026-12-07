@@ -42,7 +42,7 @@ void main() {
           expect(isCompact(context), compact);
           expect(tester.takeException(), isNull);
         }
-        expect(heights.last, lessThanOrEqualTo(heights.first));
+        expect(heights.last, lessThan(heights.first));
         expect(
           buildAppTheme(eink: true, compact: true).navigationBarTheme.height,
           lessThan(buildAppTheme(eink: true).navigationBarTheme.height!),

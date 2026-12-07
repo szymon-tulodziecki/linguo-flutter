@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../screens/study_launcher.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import '../../theme/compact_theme.dart';
 import 'learning_mode_art.dart';
 
 class StudyModeTile extends StatelessWidget {
@@ -19,9 +20,12 @@ class StudyModeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paper = isEink(context);
+    final compact = isCompact(context);
     final art = Container(
       alignment: Alignment.center,
-      height: paper
+      height: compact
+          ? (landscape ? 54 : 76)
+          : paper
           ? 112
           : landscape
           ? 68
@@ -80,7 +84,13 @@ class StudyModeTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: EdgeInsets.all(isEink(context) ? 10 : 16),
+            padding: EdgeInsets.all(
+              compact
+                  ? 8
+                  : paper
+                  ? 10
+                  : 16,
+            ),
             child: landscape
                 ? Row(
                     children: [
@@ -95,7 +105,7 @@ class StudyModeTile extends StatelessWidget {
                     children: [
                       copy,
                       Padding(
-                        padding: const EdgeInsets.only(top: 14),
+                        padding: EdgeInsets.only(top: compact ? 6 : 14),
                         child: art,
                       ),
                     ],
