@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/word_collection.dart';
 import 'package:linguo/services/translation_service.dart';
 import 'package:linguo/services/word_store.dart';
+import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/study_preferences.dart';
 
 CapturedWord word(
@@ -26,11 +25,7 @@ void main() {
   test(
     'deleting a collection keeps captures from other language pairs and books',
     () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'delete-collection-',
-      );
-      addTearDown(() => directory.delete(recursive: true));
-      final store = WordStore(File('${directory.path}/words.json'));
+      final store = WordStore([]);
       final bookWord = word(1);
       final translated = word(1, target: 'de');
       final otherBook = word(1, book: 'other');
@@ -64,21 +59,30 @@ void main() {
   test(
     'merging selected sets persists membership and preserves legacy copies',
     () async {
-      final directory = await Directory.systemTemp.createTemp('linguo-merge-');
-      addTearDown(() => directory.delete(recursive: true));
-      final file = File('${directory.path}/prefs.json');
-      final preferences = StudyPreferences(file: file);
+      final preferences = StudyAccount.inMemory().preferences;
       final words = List.generate(45, word);
       final collection = WordCollection.group(words).single;
-      await preferences.duplicate(collection.id, 'Set 1', [
-        words.first.identity,
-      ]);
+      await preferences.account!.edit(
+        (_, settings) async => settings.restore({
+          'collections': {
+            collection.id: {
+              'size': 20,
+              'copies': [
+                {
+                  'id': 'legacy-copy',
+                  'title': 'Set 1 · copy 1',
+                  'words': [words.first.identity],
+                },
+              ],
+            },
+          },
+        }),
+      );
       await preferences.mergeSets(collection, 'batch-1', {
         'batch-1',
         'batch-3',
       });
-      final restored = StudyPreferences(file: file);
-      await restored.load();
+      final restored = StudyPreferences()..restore(preferences.toJson());
       final options = restored.collection(collection.id);
       final sets = options.setsFor(collection);
       expect(sets.map((set) => set.words.length), [25, 20, 1]);
@@ -94,18 +98,12 @@ void main() {
   test(
     'renaming and deleting a set survives reload without regrouping its words',
     () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'linguo-set-options-',
-      );
-      addTearDown(() => directory.delete(recursive: true));
-      final file = File('${directory.path}/prefs.json');
-      final preferences = StudyPreferences(file: file);
+      final preferences = StudyAccount.inMemory().preferences;
       final words = List.generate(21, word);
       final collection = WordCollection.group(words).single;
       await preferences.renameSet(collection, 'batch-2', 'Last chapter');
       await preferences.deleteSet(collection, 'batch-1');
-      final restored = StudyPreferences(file: file);
-      await restored.load();
+      final restored = StudyPreferences()..restore(preferences.toJson());
       final remaining = restored
           .collection(collection.id)
           .setsFor(collection)
@@ -122,10 +120,7 @@ void main() {
   test(
     'undo restores the removed word at its original position after reload',
     () async {
-      final directory = await Directory.systemTemp.createTemp('linguo-undo-');
-      addTearDown(() => directory.delete(recursive: true));
-      final file = File('${directory.path}/prefs.json');
-      final prefs = StudyPreferences(file: file);
+      final prefs = StudyAccount.inMemory().preferences;
       final words = List.generate(21, word);
       final collection = WordCollection.group(words).single;
       final id = words[3].identity;
@@ -135,8 +130,7 @@ void main() {
         isNot(contains(id)),
       );
       await prefs.restoreSetWord(collection, 'batch-1', id, 3);
-      final reopened = StudyPreferences(file: file);
-      await reopened.load();
+      final reopened = StudyPreferences()..restore(prefs.toJson());
       expect(
         reopened.collection(collection.id).setsFor(collection).first.words,
         words.take(20).map((w) => w.identity),
@@ -175,9 +169,7 @@ void main() {
   test(
     'parallel saves deduplicate and translation preserves review state',
     () async {
-      final dir = await Directory.systemTemp.createTemp('linguo-word-store-');
-      addTearDown(() => dir.delete(recursive: true));
-      final store = WordStore(File('${dir.path}/words.json'));
+      final store = WordStore([]);
       final first = word(0);
       final results = await Future.wait([
         store.add(first),
@@ -187,22 +179,13 @@ void main() {
       expect(results, [true, false, true]);
       await store.update(first.copyWith(reps: 3, lapses: 1));
       await store.update(first, translation: ' słowo ');
-      final restored = await WordStore(store.file).load();
+      final restored = await store.load();
       expect(restored, hasLength(2));
       expect(restored.first.translation, 'słowo');
       expect(restored.first.reps, 3);
       expect(restored.first.lapses, 1);
     },
   );
-
-  test('a corrupt store is never overwritten by a capture', () async {
-    final dir = await Directory.systemTemp.createTemp('linguo-corrupt-store-');
-    addTearDown(() => dir.delete(recursive: true));
-    final file = File('${dir.path}/words.json');
-    await file.writeAsString('invalid');
-    await expectLater(WordStore(file).add(word(0)), throwsFormatException);
-    expect(await file.readAsString(), 'invalid');
-  });
 
   test('translation errors and quota responses cannot become flashcards', () {
     expect(

@@ -2,137 +2,80 @@ part of 'study_preferences.dart';
 
 extension StudySetOptions on StudyPreferences {
   Future<void> forgetCollection(String id) =>
-      _change(updateCollections: (collections) => collections.remove(id));
-
-  Future<void> editSets(
-    WordCollection collection,
-    List<SetCopy> Function(List<SetCopy>) edit, {
-    String? detach,
-  }) => _change(
-    id: collection.id,
-    update: (old) => CollectionOptions(
-      size: old.size,
-      layout: edit(old.setsFor(collection)),
-      detached: {...old.detached, ?detach}.toList(),
-    ),
-  );
+      _change((draft) => draft._collections.remove(id));
 
   Future<void> removeSetWord(
     WordCollection collection,
-    String id,
-    String word,
-  ) => editSets(
-    collection,
-    (sets) => [
-      for (final set in sets)
-        if (set.id == id)
-          SetCopy(
-            id: set.id,
-            title: set.title,
-            words: set.words.where((member) => member != word).toList(),
-          )
-        else
-          set,
-    ],
-    detach: word,
+    String setId,
+    String identity,
+  ) => _changeCollection(
+    collection.id,
+    (options) => options.withoutSetWord(collection, setId, identity),
   );
+
   Future<void> restoreSetWord(
     WordCollection collection,
-    String id,
-    String word,
+    String setId,
+    String identity,
     int index,
-  ) => editSets(
-    collection,
-    (sets) => [
-      for (final set in sets)
-        if (set.id == id && !set.words.contains(word))
-          SetCopy(
-            id: id,
-            title: set.title,
-            words: [...set.words]
-              ..insert(index.clamp(0, set.words.length), word),
-          )
-        else
-          set,
-    ],
+  ) => _changeCollection(
+    collection.id,
+    (options) =>
+        options.withRestoredSetWord(collection, setId, identity, index),
   );
 
-  Future<void> renameSet(WordCollection collection, String id, String title) =>
-      editSets(
-        collection,
-        (sets) => [
-          for (final set in sets)
-            if (set.id == id)
-              SetCopy(id: id, title: title.trim(), words: set.words)
-            else
-              set,
-        ],
+  Future<void> addSetWord(
+    WordCollection collection,
+    String setId,
+    String identity,
+  ) => _changeCollection(
+    collection.id,
+    (options) => options.withSetWord(collection, setId, identity),
+  );
+
+  Future<void> removeWord(WordCollection collection, String identity) =>
+      _changeCollection(
+        collection.id,
+        (options) => options.withoutWord(collection, identity),
       );
 
-  Future<void> deleteSet(WordCollection collection, String id) => _change(
-    id: collection.id,
-    update: (old) {
-      final sets = old.setsFor(collection);
-      return CollectionOptions(
-        size: old.size,
-        layout: [
-          for (final set in sets)
-            if (set.id != id) set,
-        ],
-        detached: {
-          ...old.detached,
-          for (final set in sets)
-            if (set.id == id) ...set.words,
-        }.toList(),
-      );
-    },
+  Future<void> renameSet(
+    WordCollection collection,
+    String setId,
+    String title,
+  ) => _changeCollection(
+    collection.id,
+    (options) => options.withRenamedSet(collection, setId, title),
   );
+
+  Future<void> deleteSet(WordCollection collection, String setId) =>
+      _changeCollection(
+        collection.id,
+        (options) => options.withoutSet(collection, setId),
+      );
 
   Future<void> mergeSets(
     WordCollection collection,
-    String base,
+    String baseId,
     Set<String> selected,
-  ) => editSets(collection, (current) {
-    final combined = {
-      for (final set in current)
-        if (selected.contains(set.id)) ...set.words,
-    };
-    return [
-      for (final set in current)
-        if (set.id == base)
-          SetCopy(id: set.id, title: set.title, words: combined.toList())
-        else if (!selected.contains(set.id))
-          set,
-    ];
-  });
+  ) => _changeCollection(
+    collection.id,
+    (options) => options.withMergedSets(collection, baseId, selected),
+  );
 
-  Future<void> setSize(String id, int size, {WordCollection? collection}) {
+  Future<void> duplicateSet(WordCollection collection, SetCopy set) =>
+      _changeCollection(
+        collection.id,
+        (options) => options.withAddedSet(collection, set.duplicate()),
+      );
+
+  Future<void> setSize(WordCollection collection, int size) {
     if (!CollectionOptions.sizes.contains(size)) {
       throw ArgumentError.value(size);
     }
-    return _change(id: id, update: (old) => old.resized(size, collection));
+    return _changeCollection(
+      collection.id,
+      (options) => options.resized(size, collection),
+    );
   }
-
-  Future<void> duplicate(String id, String title, Iterable<String> words) =>
-      _change(
-        id: id,
-        update: (old) => CollectionOptions(
-          size: old.size,
-          copies: [
-            ...old.copies,
-            SetCopy(
-              id: DateTime.now().microsecondsSinceEpoch.toString(),
-              title: '$title · copy ${old.copies.length + 1}',
-              words: words.toSet().toList(),
-            ),
-          ],
-        ),
-      );
-  Future<void> removeCopy(String id, String copyId) => _change(
-    id: id,
-    update: (old) => CollectionOptions(
-      size: old.size,
-      copies: old.copies.where((c) => c.id != copyId).toList(),
-    ),
-  );
 }

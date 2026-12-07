@@ -59,8 +59,8 @@ flutter pub get --enforce-lockfile
 flutter run
 ```
 
-Add the Supabase publishable key to `.env` to enable Microsoft sign-in. The
-reader can also be opened in guest mode.
+Add the Supabase publishable key to `.env` to enable sign-in. Without an
+account, the app starts an anonymous Supabase user.
 
 ## Microsoft sign-in
 
@@ -85,10 +85,23 @@ CI runs both commands for every push and pull request.
 
 ### Study data
 
-Apply `supabase/migrations/202612060001_study_accounts.sql` before releasing
-the client. Signed-in users have a per-user row protected by RLS. The revision
-prevents a stale device from overwriting newer edits. Guests can enter directly
-and keep study data in memory until the app closes or the account changes.
-On first opening an empty account, an existing installation offers to move
-its local vocabulary and set preferences into that account. The import
-removes the old files only after the account write succeeds.
+Apply every file in `supabase/migrations/` in order before releasing the
+client, and enable **Anonymous sign-ins** and **Manual linking** under
+Authentication in the Supabase dashboard.
+
+- `study_accounts` holds one row per user: vocabulary, sets and preferences,
+  including translation languages. Every update must advance the revision the
+  client read, so a stale device cannot overwrite newer edits.
+- `reading_progress` holds the chapter, position and last opening of each
+  book per user, keyed by the book's EPUB identifier.
+- Both tables are protected by RLS and scoped to `auth.uid()`.
+
+Continuing without an account signs in an anonymous Supabase user, so guest
+data is stored like any other account. Signing in with Microsoft from a guest
+account links the identity and keeps the data. Only imported EPUB files and
+their covers stay on the device.
+
+On first opening an empty account, an installation from before account sync
+offers to import its device files or discard them. They may belong to whoever
+used the device before, so nothing moves without that choice. See
+[`docs/data-contract.md`](docs/data-contract.md) for the stored shapes.

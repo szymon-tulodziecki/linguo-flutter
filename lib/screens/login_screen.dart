@@ -7,10 +7,9 @@ import '../widgets/playful.dart';
 import '../widgets/brand_mark.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.auth, this.onContinueWithoutAccount});
+  const LoginScreen({super.key, this.auth});
 
   final AppAuth? auth;
-  final VoidCallback? onContinueWithoutAccount;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -20,21 +19,31 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
   String? _error;
 
-  Future<void> _enter() async {
+  Future<void> _attempt(Future<void> Function() signIn, String failure) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await (widget.auth ?? appAuth).signInWithMicrosoft();
+      await signIn();
     } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Microsoft sign-in failed. Please try again.');
-      }
+      if (mounted) setState(() => _error = failure);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  AppAuth get _auth => widget.auth ?? appAuth;
+
+  Future<void> _enter() => _attempt(
+    _auth.signInWithMicrosoft,
+    'Microsoft sign-in failed. Please try again.',
+  );
+
+  Future<void> _continueAsGuest() => _attempt(
+    _auth.continueAsGuest,
+    'Could not start a guest account. Check your connection.',
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         WidgetState.hovered: Colors.transparent,
                       }),
                     ),
-                    onPressed: _busy ? null : widget.onContinueWithoutAccount,
+                    onPressed: _busy ? null : _continueAsGuest,
                     child: const Text('Continue without an account'),
                   ),
                   const SizedBox(height: 12),

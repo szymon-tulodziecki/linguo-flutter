@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../widgets/sets/study_set_icon.dart';
 
 import '../data/captured_word.dart';
+import '../data/set_catalog.dart';
 import '../data/word_collection.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
@@ -20,7 +21,6 @@ import '../widgets/catalog_search.dart';
 import '../widgets/app_popup_menu.dart';
 import 'set_editor_screen.dart';
 import '../widgets/sets/collection_tile.dart';
-import '../widgets/sets/collection_settings.dart';
 
 class SetsScreen extends StatefulWidget {
   const SetsScreen({super.key, this.loadWords, this.loadBooks});
@@ -36,11 +36,12 @@ class _SetsScreenState extends State<SetsScreen> {
   SetSort _sort = SetSort.recent;
   final _query = TextEditingController();
   final _expanded = <String>{};
+  final StudyPreferences _preferences = studyPreferences;
   void _changed() => setState(() {});
   @override
   void initState() {
     super.initState();
-    studyPreferences.addListener(_changed);
+    _preferences.addListener(_changed);
     _reload();
     WordService.revision.addListener(_reload);
   }
@@ -48,7 +49,7 @@ class _SetsScreenState extends State<SetsScreen> {
   @override
   void dispose() {
     WordService.revision.removeListener(_reload);
-    studyPreferences.removeListener(_changed);
+    _preferences.removeListener(_changed);
     _query.dispose();
     super.dispose();
   }
@@ -75,22 +76,21 @@ class _SetsScreenState extends State<SetsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_words == null) return const Center(child: CircularProgressIndicator());
-    final query = _query.text.trim().toLowerCase();
     final rows = <Widget>[];
     var count = 0;
-    for (final collection in WordCollection.group(_words!, sort: _sort)) {
-      final sets = studyPreferences
-          .collection(collection.id)
-          .setsFor(collection);
-      final matchesBook = collection.title.toLowerCase().contains(query);
-      final matches = sets.where(
-        (s) => matchesBook || s.title.toLowerCase().contains(query),
-      );
-      if (matches.isEmpty) continue;
+    final entries = searchCatalog([
+      for (final collection in WordCollection.group(_words!, sort: _sort))
+        (
+          collection,
+          _preferences.collection(collection.id).setsFor(collection),
+        ),
+    ], _query.text);
+    for (final CatalogEntry(:collection, :sets, :matches) in entries) {
       count += matches.length;
-      final expanded = query.isNotEmpty
-          ? !_expanded.contains(collection.id)
-          : _expanded.contains(collection.id);
+      final expanded = isCatalogEntryExpanded(
+        query: _query.text,
+        toggled: _expanded.contains(collection.id),
+      );
       rows.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
@@ -108,13 +108,6 @@ class _SetsScreenState extends State<SetsScreen> {
         ),
       );
       if (expanded) {
-        rows.add(
-          TextButton.icon(
-            icon: const Icon(Icons.tune),
-            label: const Text('Words per set'),
-            onPressed: () => chooseCollectionSize(context, collection),
-          ),
-        );
         final words = collection.words.map((w) => w.identity).toSet();
         for (final set in matches) {
           rows.add(

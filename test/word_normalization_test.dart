@@ -15,9 +15,9 @@ void main() {
     expect(LanguageSettings.resolveSource('auto', ' EN-us '), 'en');
     expect(LanguageSettings.resolveSource('auto', 'pol'), 'pl');
     expect(LanguageSettings.resolveSource('fr', 'eng'), 'fr');
-    await expectLater(
-      LanguageSettings.save(from: 'auto', to: 'en', bookLanguage: 'eng'),
-      throwsFormatException,
+    expect(
+      LanguageSettings.refusal('auto', 'en', bookLanguage: 'eng'),
+      isNotNull,
     );
     expect(
       () => TranslationService.validateTranslation('book', ' BOOK '),
@@ -109,11 +109,7 @@ void main() {
   test(
     'storage enforces validation and cleans legacy spelling on read',
     () async {
-      final dir = await Directory.systemTemp.createTemp(
-        'linguo-normalization-',
-      );
-      addTearDown(() => dir.delete(recursive: true));
-      final store = WordStore(File('${dir.path}/words.json'));
+      final store = WordStore([]);
       CapturedWord word(String text) => CapturedWord(
         word: text,
         sentence: '',

@@ -11,6 +11,34 @@ class WordCollection {
   final String id;
   final String title;
   final List<CapturedWord> words;
+  /// A word typed into this collection by hand rather than captured.
+  CapturedWord newWord(String spelling, String translation, DateTime at) {
+    final source = words.first;
+    return CapturedWord(
+      word: spelling,
+      translation: translation,
+      sentence: '',
+      bookId: source.bookId,
+      bookTitle: source.bookTitle,
+      sourceLanguage: source.sourceLanguage,
+      targetLanguage: source.targetLanguage,
+      addedAt: at,
+      due: at,
+    );
+  }
+
+  WordCollection withWord(CapturedWord word) {
+    final known = words.any((item) => item.identity == word.identity);
+    return WordCollection(
+      id: id,
+      title: title,
+      words: [
+        for (final item in words) item.identity == word.identity ? word : item,
+        if (!known) word,
+      ],
+    );
+  }
+
   int get due => words.where((w) => w.isDue && w.hasTranslation).length;
   int get known => words.where((w) => w.state == WordState.known).length;
   List<List<CapturedWord>> get batches => batchesOf(20);

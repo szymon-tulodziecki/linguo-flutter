@@ -54,7 +54,12 @@ class _DashboardTabState extends State<DashboardTab> {
   Future<void> _reload() async {
     final booksFuture = (widget.loadBooks ?? LibraryService.load)();
     final wordsFuture = (widget.loadWords ?? WordService.load)();
-    final books = await booksFuture;
+    List<LibraryBook> books;
+    try {
+      books = await booksFuture;
+    } on LibraryUnavailable {
+      books = const [];
+    }
     final words = await wordsFuture;
     if (mounted) {
       setState(() {
@@ -65,7 +70,17 @@ class _DashboardTabState extends State<DashboardTab> {
   }
 
   Future<void> _open(LibraryBook book) async {
-    await LibraryService.markOpened(book);
+    try {
+      await LibraryService.markOpened(book);
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Reading offline: progress is not being saved.'),
+          ),
+        );
+      }
+    }
     if (!mounted) return;
     await Navigator.push(
       context,

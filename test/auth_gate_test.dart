@@ -1,43 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:linguo/app/auth_gate.dart';
-import 'package:linguo/services/auth_service.dart';
 import 'package:linguo/theme/app_theme.dart';
 
-class FakeAuth implements AppAuth {
-  final _changes = StreamController<bool>.broadcast();
-  bool signedIn = false;
-  int signInCalls = 0;
-  int signOutCalls = 0;
-
-  @override
-  bool get isSignedIn => signedIn;
-
-  @override
-  Stream<bool> get signedInChanges => _changes.stream;
-
-  @override
-  Future<void> signInWithMicrosoft() async {
-    signInCalls++;
-  }
-
-  @override
-  Future<void> signOut() async {
-    signOutCalls++;
-    signedIn = false;
-    _changes.add(false);
-  }
-
-  void completeSignIn() {
-    signedIn = true;
-    _changes.add(true);
-  }
-
-  Future<void> close() => _changes.close();
-}
+import 'support/fake_auth.dart';
 
 void main() {
   testWidgets('guest access enters without starting Microsoft OAuth', (
@@ -69,6 +36,7 @@ void main() {
     await tester.pump();
 
     expect(auth.signInCalls, 0);
+    expect(auth.guestCalls, 1);
     expect(find.text('Home'), findsWidgets);
   });
 

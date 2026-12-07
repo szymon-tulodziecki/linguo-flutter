@@ -79,6 +79,31 @@ class CapturedWord {
     return hours <= 0 ? 0 : (hours / 24).ceil();
   }
 
+  /// The same reading in another target language: a new card with its own
+  /// review history and no translation yet.
+  CapturedWord inLanguage(String target, DateTime at) => CapturedWord(
+    word: word,
+    sentence: sentence,
+    bookId: bookId,
+    bookTitle: bookTitle,
+    sourceLanguage: sourceLanguage,
+    targetLanguage: target,
+    due: at,
+    addedAt: at,
+    autoBatch: false,
+  );
+
+  CapturedWord withReviewFrom(CapturedWord reviewed) => copyWith(
+    due: reviewed.due,
+    fsrsState: reviewed.fsrsState,
+    step: reviewed.step,
+    stability: reviewed.stability,
+    difficulty: reviewed.difficulty,
+    lastReview: reviewed.lastReview,
+    reps: reviewed.reps,
+    lapses: reviewed.lapses,
+  );
+
   CapturedWord copyWith({
     String? translation,
     String? partOfSpeech,
@@ -90,12 +115,13 @@ class CapturedWord {
     DateTime? lastReview,
     int? reps,
     int? lapses,
+    String? bookId,
   }) => CapturedWord(
     word: word,
     sentence: sentence,
     translation: translation ?? this.translation,
     partOfSpeech: partOfSpeech ?? this.partOfSpeech,
-    bookId: bookId,
+    bookId: bookId ?? this.bookId,
     bookTitle: bookTitle,
     readerOccurrence: readerOccurrence,
     autoBatch: autoBatch,

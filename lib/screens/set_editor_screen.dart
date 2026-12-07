@@ -5,8 +5,8 @@ import '../data/collection_options.dart';
 import '../data/word_collection.dart';
 import '../services/study_preferences.dart';
 import '../services/word_service.dart';
-import '../services/language_settings.dart';
-import '../utils/word_text.dart';
+import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
 import '../widgets/sets/set_options_menu.dart';
 import '../widgets/sets/set_edit_dialogs.dart';
 import '../widgets/sets/set_word_row.dart';
@@ -41,7 +41,12 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => saving = false);
+      if (mounted) {
+        setState(() => saving = false);
+        if (!sets.any((set) => set.id == widget.setId)) {
+          Navigator.pop(context);
+        }
+      }
     }
   }
 
@@ -53,54 +58,18 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     );
     if (entry == null || !mounted) return;
     await save(() async {
-      final source = collection.words.first;
-      final now = DateTime.now();
-      final word = CapturedWord(
-        word: WordText.normalize(entry.$1),
-        translation: entry.$2,
-        sentence: '',
-        bookId: source.bookId,
-        bookTitle: source.bookTitle,
-        sourceLanguage: source.sourceLanguage,
-        targetLanguage: source.targetLanguage,
-        addedAt: now,
-        due: now,
-      );
+      final word = collection.newWord(entry.$1, entry.$2, DateTime.now());
       final previous = collection.words
-          .where((w) => w.identity == word.identity)
+          .where((item) => item.identity == word.identity)
           .firstOrNull;
-      await WordService.edit((store, preferences) async {
-        await preferences.editSets(
-          collection,
-          (sets) => [
-            for (final set in sets)
-              if (set.id == widget.setId)
-                SetCopy(
-                  id: set.id,
-                  title: set.title,
-                  words: {...set.words, word.identity}.toList(),
-                )
-              else
-                set,
-          ],
-        );
-        final added = previous == null && await store.add(word);
-        if (!added) {
-          if (template != null) throw StateError('This word already exists.');
-          await store.update(word, translation: entry.$2);
-        }
-      });
-      collection = WordCollection(
-        id: collection.id,
-        title: collection.title,
-        words: [
-          for (final w in collection.words)
-            if (w.identity != word.identity)
-              w
-            else
-              w.copyWith(translation: entry.$2),
-          if (previous == null) word,
-        ],
+      await WordService.addToSet(
+        collection,
+        widget.setId,
+        word,
+        mustBeNew: template != null,
+      );
+      collection = collection.withWord(
+        previous?.copyWith(translation: word.translation) ?? word,
       );
     });
   }
@@ -169,32 +138,22 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            Flexible(
-              child: Text(
-                set.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+        title: Text(set.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actionsPadding: const EdgeInsetsDirectional.only(end: horizontalInset),
+        actions: [
+          if (saving)
+            const SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else
+            SetOptionsMenu(
+              set: set,
+              collection: collection,
+              save: save,
+              onMerge: sets.length > 1 ? merge : null,
             ),
-            if (saving)
-              const SizedBox.square(
-                dimension: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            else
-              SetOptionsMenu(
-                set: set,
-                collection: collection,
-                save: save,
-                onMerge: sets.length > 1 ? merge : null,
-                onDeleted: () => Navigator.pop(context),
-              ),
-          ],
-        ),
+        ],
       ),
       body: AbsorbPointer(
         absorbing: saving,
@@ -206,7 +165,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
                 Expanded(
                   child: Text('${collection.title} · ${words.length} words'),
                 ),
-                TextButton.icon(
+                FilledButton.tonalIcon(
                   onPressed: addWord,
                   icon: const Icon(Icons.add),
                   label: const Text('Add word'),
@@ -215,13 +174,32 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
             ),
             if (words.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: DefaultTextStyle(
-                  style: Theme.of(context).textTheme.labelMedium!,
-                  child: SetWordColumns(
-                    source: Text(languageLabel(words.first.sourceLanguage)),
-                    translation: Text(
-                      languageLabel(words.first.targetLanguage),
+                padding: const EdgeInsets.only(top: 10),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isEink(context)
+                        ? Colors.white
+                        : const Color(0xFFE3EBDF),
+                    border: Border.all(color: paperInk(context, rule)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(10),
+                    ),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  child: DefaultTextStyle(
+                    style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: paperInk(context, coral),
+                    ),
+                    child: SetWordColumns(
+                      source: Text(
+                        'Word · ${words.first.sourceLanguage.toUpperCase()}',
+                        textAlign: TextAlign.center,
+                      ),
+                      translation: Text(
+                        'Translation · ${words.first.targetLanguage.toUpperCase()}',
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ),
@@ -235,19 +213,11 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
                 onSave: (translation) async {
                   await WordService.setTranslation(word, translation);
                   if (!mounted) return;
-                  setState(() {
-                    collection = WordCollection(
-                      id: collection.id,
-                      title: collection.title,
-                      words: [
-                        for (final item in collection.words)
-                          if (item.identity == word.identity)
-                            item.copyWith(translation: translation)
-                          else
-                            item,
-                      ],
-                    );
-                  });
+                  setState(
+                    () => collection = collection.withWord(
+                      word.copyWith(translation: translation),
+                    ),
+                  );
                 },
               ),
           ],

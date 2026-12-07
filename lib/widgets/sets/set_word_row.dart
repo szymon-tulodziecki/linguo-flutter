@@ -46,6 +46,7 @@ class _SetWordRowState extends State<SetWordRow> {
   late final _controller = TextEditingController(text: widget.word.translation);
   final _focus = FocusNode();
   late String _submitted;
+  ScaffoldMessengerState? _messenger;
 
   @override
   void initState() {
@@ -65,6 +66,12 @@ class _SetWordRowState extends State<SetWordRow> {
     }
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.maybeOf(context);
+  }
+
   void _focusChanged() {
     if (!_focus.hasFocus) _commit();
   }
@@ -77,12 +84,21 @@ class _SetWordRowState extends State<SetWordRow> {
     }
     if (text == _submitted) return;
     _submitted = text;
+    final messenger = _messenger;
     widget.onSave(text).catchError((Object error) {
-      if (!mounted || _submitted != text) return;
-      _submitted = widget.word.translation ?? '';
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save translation. Try again.')),
-      );
+      if (mounted) {
+        if (_submitted != text) return;
+        _submitted = widget.word.translation ?? '';
+      }
+      if (messenger != null && messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              'Could not save the translation of “${widget.word.word}”.',
+            ),
+          ),
+        );
+      }
     });
   }
 

@@ -9,7 +9,7 @@ import '../services/reader_pagination.dart';
 import '../services/word_capture.dart';
 import '../widgets/reader/reader_controls.dart';
 import '../widgets/language_picker.dart';
-import '../services/language_settings.dart';
+import '../services/study_preferences.dart';
 import '../widgets/reader/reader_footer.dart';
 import '../widgets/reader/reader_viewport.dart';
 
@@ -87,8 +87,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Future<void> _toggleSelection() async {
     if (!_selecting &&
-        LanguageSettings.sourceFor(widget.book.id, widget.book.language) ==
-            LanguageSettings.target) {
+        studyPreferences.sourceFor(widget.book.id, widget.book.language) ==
+            studyPreferences.targetLanguage) {
       await showLanguagePicker(
         context,
         bookId: widget.book.id,

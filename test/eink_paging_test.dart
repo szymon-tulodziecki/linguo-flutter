@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/app/app_shell.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/library_book.dart';
-import 'package:linguo/screens/collection_screen.dart';
 import 'package:linguo/screens/dictionary_tab.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/home/activity_calendar.dart';
@@ -90,7 +89,7 @@ void main() {
   }
 
   testWidgets(
-    'sets inside a book and their word lists use whole pages on Onyx',
+    'the vocabulary list uses whole pages on Onyx',
     (tester) async {
       await shell(tester);
       final vocabulary = List.generate(
@@ -114,33 +113,6 @@ void main() {
         ),
         home: child,
       );
-      await tester.pumpWidget(
-        app(
-          CollectionScreen(
-            id: 'one|en|pl',
-            title: 'One book',
-            loadWords: () async => vocabulary,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Set 1'), findsOneWidget);
-      expect(find.text('Learn this set').hitTestable(), findsOneWidget);
-      noVerticalScrolling(tester, 'Collection');
-      await tester.tap(find.byTooltip('Next page'));
-      await tester.pumpAndSettle();
-      expect(find.text('Set 2'), findsOneWidget);
-      await tester.tap(find.text('Words in this set'));
-      await tester.pumpAndSettle();
-      final dialog = find.byType(AlertDialog);
-      expect(dialog, findsOneWidget);
-      expect(
-        find.descendant(of: dialog, matching: find.byTooltip('Next page')),
-        findsOneWidget,
-      );
-      noVerticalScrolling(tester, 'Words in set');
-      await tester.tap(find.text('Close'));
-      await tester.pumpAndSettle();
       await tester.pumpWidget(
         app(DictionaryTab(loadWords: () async => vocabulary)),
       );

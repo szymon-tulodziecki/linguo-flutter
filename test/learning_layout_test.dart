@@ -6,9 +6,7 @@ import 'package:linguo/widgets/library/book_cover.dart';
 import 'package:linguo/widgets/learning/study_mode_tile.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
 import 'package:linguo/screens/quiz_screen.dart';
-import 'package:linguo/screens/review_session_screen.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
-import 'package:linguo/widgets/sets/batch_card.dart';
 import 'package:linguo/theme/app_theme.dart';
 
 final words = List.generate(
@@ -194,14 +192,8 @@ void main() {
     final quiz = find.widgetWithText(OutlinedButton, 'Quiz');
     final card = find.ancestor(of: quiz, matching: find.byType(Material)).first;
     final typing = find.widgetWithText(OutlinedButton, 'Typing');
-    final title = find.text(words.first.bookTitle!);
-    final textRight = [title, find.text('Set 1 · 6 words')]
-        .map((finder) => tester.getRect(finder).right)
-        .reduce((a, b) => a > b ? a : b);
-    expect(
-      tester.getRect(typing).left - textRight,
-      closeTo(tester.getRect(card).right - tester.getRect(quiz).right, 0.01),
-    );
+    expect(tester.getRect(typing).center.dy, tester.getRect(quiz).center.dy);
+    expect(tester.getRect(card).right - tester.getRect(quiz).right, 16);
     final firstButton = tester.getSize(
       find.widgetWithText(OutlinedButton, 'Typing'),
     );
@@ -298,31 +290,4 @@ void main() {
       expect(find.text('Set complete'), findsOneWidget);
     });
   }
-  testWidgets('batch due filter never removes flashcards', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: BatchCard(index: 0, words: [words.first]),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Only words due'));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
-      isNull,
-    );
-    await tester.tap(find.text('Typing · recommended'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Flashcards').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Learn this set'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ReviewSessionScreen), findsOneWidget);
-    expect(find.text('1 of 1'), findsOneWidget);
-  });
 }

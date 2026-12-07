@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
@@ -22,11 +21,9 @@ CapturedWord entry({
 
 void main() {
   test(
-    'new anchors roundtrip through disk, translation and review copies',
+    'new anchors roundtrip through storage, translation and review copies',
     () async {
-      final dir = await Directory.systemTemp.createTemp('linguo-highlight-');
-      addTearDown(() => dir.delete(recursive: true));
-      final store = WordStore(File('${dir.path}/words.json'));
+      final store = WordStore([]);
       await store.add(entry(anchor: '0:2'));
       var word = (await store.load()).single;
       await store.update(word, translation: 'łódka');
