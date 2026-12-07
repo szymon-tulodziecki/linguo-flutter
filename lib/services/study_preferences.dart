@@ -9,6 +9,7 @@ import '../data/collection_options.dart';
 import '../data/word_collection.dart';
 
 part 'study_set_options.dart';
+part 'study_set_languages.dart';
 
 StudyPreferences get studyPreferences => activeStudy.preferences;
 

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../services/word_service.dart';
+import 'set_language_dialog.dart';
 import '../../data/collection_options.dart';
 import '../../data/word_collection.dart';
 import '../../services/study_preferences.dart';
@@ -82,6 +84,42 @@ class SetOptionsMenu extends StatelessWidget {
     });
   }
 
+  Future<void> chooseLanguage(
+    BuildContext context, {
+    required bool duplicate,
+  }) async {
+    final original = collection.words.first;
+    final target = await chooseSetLanguage(
+      context,
+      original,
+      duplicate: duplicate,
+    );
+    if (target == null || !context.mounted) return;
+    await save(() async {
+      if (target == original.targetLanguage) {
+        await studyPreferences.editSets(
+          collection,
+          (sets) => [
+            ...sets,
+            SetCopy(
+              id: DateTime.now().microsecondsSinceEpoch.toString(),
+              title: '${set.title} · copy',
+              words: [...set.words],
+            ),
+          ],
+        );
+        return;
+      }
+      await WordService.translateSet(
+        collection,
+        set,
+        target,
+        duplicate: duplicate,
+      );
+      if (!duplicate && context.mounted) onDeleted();
+    });
+  }
+
   @override
   Widget build(BuildContext context) => AppPopupMenu(
     tooltip: 'Set options',
@@ -97,20 +135,14 @@ class SetOptionsMenu extends StatelessWidget {
       AppMenuAction(
         icon: Icons.copy_outlined,
         label: 'Duplicate set',
-        onPressed: () => save(
-          () => studyPreferences.editSets(
-            collection,
-            (current) => [
-              ...current,
-              SetCopy(
-                id: DateTime.now().microsecondsSinceEpoch.toString(),
-                title: '${set.title} · copy',
-                words: [...set.words],
-              ),
-            ],
-          ),
-        ),
+        onPressed: () => chooseLanguage(context, duplicate: true),
       ),
+      if (set.words.isNotEmpty)
+        AppMenuAction(
+          icon: Icons.translate_rounded,
+          label: 'Translation language',
+          onPressed: () => chooseLanguage(context, duplicate: false),
+        ),
       if (onMerge != null)
         AppMenuAction(
           icon: Icons.merge_rounded,

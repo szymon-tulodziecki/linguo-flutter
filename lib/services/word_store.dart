@@ -53,6 +53,25 @@ class WordStore {
     return true;
   });
 
+  Future<List<CapturedWord>> saveTranslations(
+    List<CapturedWord> translations,
+  ) => _exclusive(() async {
+    final words = {for (final word in await load()) word.identity: word};
+    for (final translation in translations) {
+      final existing = words[translation.identity];
+      if (existing == null) {
+        words[translation.identity] = translation;
+      } else if (!existing.hasTranslation) {
+        words[translation.identity] = existing.copyWith(
+          translation: translation.translation,
+        );
+      }
+    }
+    final result = words.values.toList();
+    await _save(result);
+    return result;
+  });
+
   Future<void> update(CapturedWord word, {String? translation}) =>
       _exclusive(() async {
         final words = await load();

@@ -15,6 +15,7 @@ class CapturedWord {
     this.bookId,
     this.bookTitle,
     this.readerOccurrence,
+    this.autoBatch = true,
     this.sourceLanguage = 'en',
     this.targetLanguage = 'pl',
     this.fsrsState = 1,
@@ -37,6 +38,7 @@ class CapturedWord {
   final String? bookTitle;
 
   final String? readerOccurrence;
+  final bool autoBatch;
   final String sourceLanguage;
   final String targetLanguage;
   final DateTime addedAt;
@@ -90,6 +92,7 @@ class CapturedWord {
     bookId: bookId,
     bookTitle: bookTitle,
     readerOccurrence: readerOccurrence,
+    autoBatch: autoBatch,
     sourceLanguage: sourceLanguage,
     targetLanguage: targetLanguage,
     addedAt: addedAt,
@@ -111,6 +114,7 @@ class CapturedWord {
     'bookId': bookId,
     'bookTitle': bookTitle,
     'readerOccurrence': readerOccurrence,
+    if (!autoBatch) 'autoBatch': false,
     'sourceLanguage': sourceLanguage,
     'targetLanguage': targetLanguage,
     'addedAt': addedAt.toIso8601String(),
@@ -132,6 +136,7 @@ class CapturedWord {
     bookId: json['bookId'] as String?,
     bookTitle: json['bookTitle'] as String?,
     readerOccurrence: json['readerOccurrence'] as String?,
+    autoBatch: json['autoBatch'] as bool? ?? true,
     sourceLanguage: json['sourceLanguage'] as String? ?? 'en',
     targetLanguage: json['targetLanguage'] as String? ?? 'pl',
     addedAt:
