@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../utils/word_text.dart';
-import 'language_settings.dart';
+import 'study_preferences.dart';
 import 'translation_service.dart';
 import 'word_service.dart';
 import 'reader_highlight.dart';
@@ -92,8 +92,8 @@ class WordCapture extends ChangeNotifier {
   Future<void> capture(String token, String occurrence, String sentence) async {
     final word = WordText.normalize(token);
     if (!WordText.isValid(word)) return;
-    final source = LanguageSettings.sourceFor(book.id, book.language);
-    final target = LanguageSettings.target;
+    final source = studyPreferences.sourceFor(book.id, book.language);
+    final target = studyPreferences.targetLanguage;
     if (source == target) {
       if (_warnedLanguagePair != '$source|$target') {
         _message(

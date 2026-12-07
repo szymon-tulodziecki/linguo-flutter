@@ -56,7 +56,9 @@ class _QuizScreenState extends State<QuizScreen> {
     setState(() => _busy = true);
     final correct = _answer == _words[_index].translation!.trim();
     try {
-      await WordService.update(ReviewScheduler.grade(_words[_index], correct));
+      await WordService.saveReview(
+        ReviewScheduler.grade(_words[_index], correct),
+      );
       if (!mounted) return;
       if (correct) _score++;
       if (_index + 1 == _words.length) {

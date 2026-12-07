@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/app/linguo_app.dart';
 import 'package:linguo/screens/profile_settings_screen.dart';
+import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/theme/eink_theme.dart';
@@ -31,11 +31,8 @@ void main() {
   testWidgets(
     'setting switches live, persists and preserves the current route',
     (tester) async {
-      final dir = Directory.systemTemp.createTempSync('linguo-eink-ui-');
-      addTearDown(() => dir.delete(recursive: true));
-      final file = File('${dir.path}/prefs.json');
       final prefs = (await tester.runAsync(
-        () async => StudyPreferences(file: file),
+        () async => StudyAccount.inMemory().preferences,
       ))!;
       await tester.pumpWidget(
         LinguoApp(
@@ -82,8 +79,7 @@ void main() {
         same(navigator),
       );
       await tester.runAsync(() async {
-        final restored = StudyPreferences(file: file);
-        await restored.load();
+        final restored = StudyPreferences()..restore(prefs.toJson());
         expect(restored.einkMode, isTrue);
         restored.dispose();
       });

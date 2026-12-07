@@ -7,6 +7,7 @@ import 'package:linguo/data/library_book.dart';
 import 'package:linguo/screens/login_screen.dart';
 import 'package:linguo/screens/review_session_screen.dart';
 import 'package:linguo/theme/app_theme.dart';
+import 'support/fake_auth.dart';
 
 Future<List<LibraryBook>> emptyShelf() async => [];
 
@@ -33,17 +34,16 @@ Widget shell({int tab = 0, Future<List<CapturedWord>> Function()? words}) =>
 
 void main() {
   testWidgets('login offers Microsoft and guest access', (tester) async {
-    var continuedAsGuest = false;
-    await tester.pumpWidget(
-      app(LoginScreen(onContinueWithoutAccount: () => continuedAsGuest = true)),
-    );
+    final auth = FakeAuth();
+    addTearDown(auth.close);
+    await tester.pumpWidget(app(LoginScreen(auth: auth)));
 
     expect(find.text('Continue with Microsoft'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Continue without an account'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue without an account'));
-    expect(continuedAsGuest, isTrue);
+    expect(auth.guestCalls, 1);
   });
 
   testWidgets('bottom navigation reaches every section', (tester) async {

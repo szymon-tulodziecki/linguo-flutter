@@ -17,6 +17,8 @@ void main() {
         final response = request.response;
         response.headers.contentType = ContentType.json;
         switch (request.method) {
+          case 'GET' when request.uri.path.endsWith('/reading_progress'):
+            response.write('[]');
           case 'GET':
             response.write(jsonEncode([?row]));
           case 'POST':

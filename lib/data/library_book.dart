@@ -1,3 +1,5 @@
+import 'reading_progress.dart';
+
 class LibraryBook {
   const LibraryBook({
     required this.id,
@@ -13,6 +15,7 @@ class LibraryBook {
     this.language,
     this.lastOffset = 0,
     this.readProgress,
+    this.legacyIds = const [],
   });
 
   final String id;
@@ -28,6 +31,10 @@ class LibraryBook {
   final String? language;
   final int lastOffset;
   final double? readProgress;
+
+  /// Ids this book had before ids came from the EPUB itself; accounts may
+  /// still file words under them.
+  final List<String> legacyIds;
 
   String get filePath => '$directory/$fileName';
 
@@ -59,6 +66,68 @@ class LibraryBook {
     language: language,
     lastOffset: lastOffset ?? this.lastOffset,
     readProgress: readProgress ?? this.readProgress,
+    legacyIds: legacyIds,
+  );
+
+  LibraryBook withProgress(ReadingProgress? progress) => progress == null
+      ? this
+      : LibraryBook(
+          id: id,
+          title: title,
+          author: author,
+          fileName: fileName,
+          coverName: coverName,
+          directory: directory,
+          chapterCount: progress.chapterCount ?? chapterCount,
+          lastChapter: progress.chapter,
+          lastOpenedAt: progress.openedAt,
+          coverColor: coverColor,
+          language: language,
+          lastOffset: progress.chapterOffset,
+          readProgress: progress.fraction,
+          legacyIds: legacyIds,
+        );
+
+  ReadingProgress get progress => ReadingProgress(
+    bookKey: id,
+    chapter: lastChapter,
+    chapterOffset: lastOffset,
+    fraction: readProgress,
+    chapterCount: chapterCount,
+    openedAt: lastOpenedAt,
+  );
+
+  bool get hasProgress =>
+      lastOpenedAt != null || lastChapter > 0 || lastOffset > 0;
+
+  LibraryBook withId(String newId) => LibraryBook(
+    id: newId,
+    title: title,
+    author: author,
+    fileName: fileName,
+    coverName: coverName,
+    directory: directory,
+    chapterCount: chapterCount,
+    lastChapter: lastChapter,
+    lastOpenedAt: lastOpenedAt,
+    coverColor: coverColor,
+    language: language,
+    lastOffset: lastOffset,
+    readProgress: readProgress,
+    legacyIds: [...legacyIds, id],
+  );
+
+  LibraryBook withoutProgress() => LibraryBook(
+    id: id,
+    title: title,
+    author: author,
+    fileName: fileName,
+    coverName: coverName,
+    directory: directory,
+    chapterCount: chapterCount,
+    coverColor: coverColor,
+    language: language,
+    legacyIds: legacyIds,
   );
 
   LibraryBook withCoverColor(int colour) => LibraryBook(
@@ -75,6 +144,7 @@ class LibraryBook {
     language: language,
     lastOffset: lastOffset,
     readProgress: readProgress,
+    legacyIds: legacyIds,
   );
 
   Map<String, dynamic> toJson() => {
@@ -84,12 +154,9 @@ class LibraryBook {
     'fileName': fileName,
     'coverName': coverName,
     'chapterCount': chapterCount,
-    'lastChapter': lastChapter,
-    'lastOpenedAt': lastOpenedAt?.toIso8601String(),
     'coverColor': coverColor,
     'language': language,
-    'lastOffset': lastOffset,
-    'readProgress': readProgress,
+    if (legacyIds.isNotEmpty) 'legacyIds': legacyIds,
   };
 
   factory LibraryBook.fromJson(Map<String, dynamic> json, String directory) =>
@@ -107,5 +174,6 @@ class LibraryBook {
         language: json['language'] as String?,
         lastOffset: json['lastOffset'] as int? ?? 0,
         readProgress: (json['readProgress'] as num?)?.toDouble(),
+        legacyIds: List<String>.from(json['legacyIds'] as List? ?? []),
       );
 }

@@ -12,6 +12,7 @@ import '../data/library_book.dart';
 import 'book_content.dart';
 import 'cover_palette.dart';
 import 'cover_reader.dart';
+import 'study_account.dart';
 
 class ImportResult {
   const ImportResult({this.book, this.cancelled = false, this.error});
@@ -19,6 +20,14 @@ class ImportResult {
   final LibraryBook? book;
   final bool cancelled;
   final String? error;
+}
+
+class LibraryUnavailable implements Exception {
+  const LibraryUnavailable(this.cause);
+  final Object cause;
+
+  @override
+  String toString() => 'The library index could not be read: $cause';
 }
 
 class LibraryService {
@@ -37,26 +46,95 @@ class LibraryService {
   static Future<File> _index() async =>
       File('${(await _dir()).path}/index.json');
 
+  /// Books on this device with the active account's reading progress.
   static Future<List<LibraryBook>> load() async {
+    final books = await _loadDevice();
+    return [
+      for (final book in books)
+        book.withProgress(activeStudy.progressFor(book.id)),
+    ];
+  }
+
+  static Future<List<LibraryBook>> _loadDevice() async {
+    final dir = await _dir();
+    final file = File('${dir.path}/index.json');
+    if (!file.existsSync()) return [];
+    final List<LibraryBook> stored;
     try {
-      final dir = await _dir();
-      final file = File('${dir.path}/index.json');
-      if (!file.existsSync()) return [];
       final raw = jsonDecode(await file.readAsString()) as List<dynamic>;
-      final books = raw
+      stored = raw
           .map((e) => LibraryBook.fromJson(e as Map<String, dynamic>, dir.path))
           .where((b) => File(b.filePath).existsSync())
           .toList();
+    } on Object catch (error) {
+      throw LibraryUnavailable(error);
+    }
+    final books = await _withStableKeys(stored);
+    final coloured = await _backfillColours(books);
+    if (!identical(coloured, stored)) await _save(coloured);
+    return coloured;
+  }
 
-      return await _backfillColours(books);
-    } catch (_) {
-      return [];
+  static bool _isLegacyId(String id) => RegExp(r'^\d+$').hasMatch(id);
+
+  static String stableKey(EpubBook epub, String title, String author) {
+    final identifier = epub.Schema?.Package?.Metadata?.Identifiers
+        ?.map((entry) => entry.Identifier?.trim() ?? '')
+        .firstWhere((value) => value.isNotEmpty, orElse: () => '');
+    final key = identifier != null && identifier.isNotEmpty
+        ? 'epub:$identifier'
+        : 'title:${title.toLowerCase()}/${author.toLowerCase()}';
+    return key.replaceAll('|', '/');
+  }
+
+  static Future<List<LibraryBook>> _withStableKeys(
+    List<LibraryBook> books,
+  ) async {
+    if (!books.any((book) => _isLegacyId(book.id))) return books;
+    final used = books.map((book) => book.id).toSet();
+    final result = <LibraryBook>[];
+    for (final book in books) {
+      if (!_isLegacyId(book.id)) {
+        result.add(book);
+        continue;
+      }
+      final epub = await EpubReader.readBook(
+        await File(book.filePath).readAsBytes(),
+      );
+      final key = stableKey(epub, book.title, book.author);
+      if (used.add(key)) {
+        result.add(book.withId(key));
+      } else {
+        result.add(book);
+      }
+    }
+    return result;
+  }
+
+  /// Files words filed under a book's old device id under its stable key, and
+  /// moves reading progress the old index kept on this device into [account].
+  static Future<void> adoptDeviceLibrary(StudyAccount account) async {
+    if (!account.isSynced) return;
+    final books = await _loadDevice();
+    for (final book in books) {
+      for (final legacyId in book.legacyIds) {
+        if (account.words.any((word) => word.bookId == legacyId)) {
+          await account.renameBook(legacyId, book.id);
+        }
+      }
+      if (book.hasProgress && account.progressFor(book.id) == null) {
+        await account.saveProgress(book.progress);
+      }
+    }
+    if (books.any((book) => book.hasProgress)) {
+      await _save([for (final book in books) book.withoutProgress()]);
     }
   }
 
   static Future<List<LibraryBook>> _backfillColours(
-    List<LibraryBook> books,
+    List<LibraryBook> original,
   ) async {
+    final books = [...original];
     var changed = false;
 
     for (var i = 0; i < books.length; i++) {
@@ -77,8 +155,7 @@ class LibraryService {
       changed = true;
     }
 
-    if (changed) await _save(books);
-    return books;
+    return changed ? books : original;
   }
 
   static Future<void> _save(List<LibraryBook> books) async {
@@ -100,28 +177,35 @@ class LibraryService {
       final epub = await EpubReader.readBook(bytes);
 
       final dir = await _dir();
-      final id = DateTime.now().microsecondsSinceEpoch.toString();
+      final title = epub.Title?.trim().isNotEmpty == true
+          ? epub.Title!.trim()
+          : 'Untitled';
+      final author = epub.Author?.trim().isNotEmpty == true
+          ? epub.Author!.trim()
+          : 'Unknown author';
+      final id = stableKey(epub, title, author);
+      final existing = await _loadDevice();
+      if (existing.any((book) => book.id == id)) {
+        return ImportResult(error: '“$title” is already in your library.');
+      }
+      final token = DateTime.now().microsecondsSinceEpoch.toString();
 
-      final fileName = '$id.epub';
+      final fileName = '$token.epub';
       await File('${dir.path}/$fileName').writeAsBytes(bytes);
 
       String? coverName;
       int? coverColor;
       final cover = CoverReader.find(epub);
       if (cover != null) {
-        coverName = '$id.png';
+        coverName = '$token.png';
         await File('${dir.path}/$coverName').writeAsBytes(img.encodePng(cover));
         coverColor = CoverPalette.dominant(cover);
       }
 
       final book = LibraryBook(
         id: id,
-        title: epub.Title?.trim().isNotEmpty == true
-            ? epub.Title!.trim()
-            : 'Untitled',
-        author: epub.Author?.trim().isNotEmpty == true
-            ? epub.Author!.trim()
-            : 'Unknown author',
+        title: title,
+        author: author,
         fileName: fileName,
         coverName: coverName,
         directory: dir.path,
@@ -130,9 +214,7 @@ class LibraryService {
         language: epub.Schema?.Package?.Metadata?.Languages?.firstOrNull,
       );
 
-      final books = await load()
-        ..add(book);
-      await _save(books);
+      await _save([...existing, book]);
 
       return ImportResult(book: book);
     } catch (e) {
@@ -141,7 +223,7 @@ class LibraryService {
   }
 
   static Future<void> remove(LibraryBook book) async {
-    final books = await load();
+    final books = await _loadDevice();
     books.removeWhere((b) => b.id == book.id);
     await _save(books);
     for (final path in [book.filePath, book.coverPath]) {
@@ -158,25 +240,25 @@ class LibraryService {
     int? lastOffset,
     double? readProgress,
   }) async {
-    final books = await load();
-    final i = books.indexWhere((b) => b.id == book.id);
-    if (i == -1) return;
-    books[i] = books[i].copyWith(
-      lastChapter: chapter,
-      chapterCount: chapterCount,
-      lastOffset: lastOffset,
-      readProgress: readProgress,
-      lastOpenedAt: DateTime.now(),
+    await activeStudy.saveProgress(
+      book
+          .copyWith(
+            lastChapter: chapter,
+            chapterCount: chapterCount,
+            lastOffset: lastOffset,
+            readProgress: readProgress,
+            lastOpenedAt: DateTime.now(),
+          )
+          .progress,
     );
-    await _save(books);
+    revision.value++;
   }
 
   static Future<void> markOpened(LibraryBook book) async {
-    final books = await load();
-    final i = books.indexWhere((b) => b.id == book.id);
-    if (i == -1) return;
-    books[i] = books[i].copyWith(lastOpenedAt: DateTime.now());
-    await _save(books);
+    await activeStudy.saveProgress(
+      book.copyWith(lastOpenedAt: DateTime.now()).progress,
+    );
+    revision.value++;
   }
 
   static List<LibraryBook> byRecentlyRead(List<LibraryBook> books) {

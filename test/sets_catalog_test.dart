@@ -134,15 +134,15 @@ void main() {
       expect(find.widgetWithText(TextFormField, 'Translation'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
-      final settings = find.widgetWithText(OutlinedButton, 'Set options');
+      final settings = find.byTooltip('Set options');
       final title = tester.getRect(
         find.descendant(of: find.byType(AppBar), matching: find.text('Set 2')),
       );
-      expect(tester.getRect(settings).left - title.right, 8);
+      expect(tester.getRect(settings).left, greaterThan(title.right));
       expect(
         find.descendant(
           of: settings,
-          matching: find.byIcon(Icons.tune_rounded),
+          matching: find.byIcon(Icons.settings_outlined),
         ),
         findsOneWidget,
       );

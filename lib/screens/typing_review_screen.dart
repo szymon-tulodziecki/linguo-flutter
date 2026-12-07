@@ -45,7 +45,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
         setState(
           () => _session = TypingSession(
             words,
-            save: widget.saveReview ?? WordService.update,
+            save: widget.saveReview ?? WordService.saveReview,
             requireCorrection:
                 widget.requireCorrection ?? studyPreferences.retypeMistakes,
           ),

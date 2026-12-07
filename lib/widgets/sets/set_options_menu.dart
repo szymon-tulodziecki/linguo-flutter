@@ -6,7 +6,6 @@ import '../../data/collection_options.dart';
 import '../../data/word_collection.dart';
 import '../../services/study_preferences.dart';
 import '../app_popup_menu.dart';
-import '../../theme/eink_theme.dart';
 
 class SetOptionsMenu extends StatelessWidget {
   const SetOptionsMenu({
@@ -15,13 +14,11 @@ class SetOptionsMenu extends StatelessWidget {
     required this.collection,
     required this.save,
     required this.onMerge,
-    required this.onDeleted,
   });
   final SetCopy set;
   final WordCollection collection;
   final Future<void> Function(Future<void> Function()) save;
   final VoidCallback? onMerge;
-  final VoidCallback onDeleted;
 
   Future<void> rename(BuildContext context) async {
     var name = set.title;
@@ -78,10 +75,7 @@ class SetOptionsMenu extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    await save(() async {
-      await studyPreferences.deleteSet(collection, set.id);
-      if (context.mounted) onDeleted();
-    });
+    await save(() => studyPreferences.deleteSet(collection, set.id));
   }
 
   Future<void> chooseLanguage(
@@ -95,37 +89,23 @@ class SetOptionsMenu extends StatelessWidget {
       duplicate: duplicate,
     );
     if (target == null || !context.mounted) return;
-    await save(() async {
-      if (target == original.targetLanguage) {
-        await studyPreferences.editSets(
-          collection,
-          (sets) => [
-            ...sets,
-            SetCopy(
-              id: DateTime.now().microsecondsSinceEpoch.toString(),
-              title: '${set.title} · copy',
-              words: [...set.words],
+    await save(
+      () => target == original.targetLanguage
+          ? studyPreferences.duplicateSet(collection, set)
+          : WordService.translateSet(
+              collection,
+              set,
+              target,
+              duplicate: duplicate,
             ),
-          ],
-        );
-        return;
-      }
-      await WordService.translateSet(
-        collection,
-        set,
-        target,
-        duplicate: duplicate,
-      );
-      if (!duplicate && context.mounted) onDeleted();
-    });
+    );
   }
 
   @override
   Widget build(BuildContext context) => AppPopupMenu(
     tooltip: 'Set options',
     heading: 'SET OPTIONS',
-    icon: Icons.tune_rounded,
-    showLabel: !isEink(context),
+    icon: Icons.settings_outlined,
     actions: [
       AppMenuAction(
         icon: Icons.edit_outlined,

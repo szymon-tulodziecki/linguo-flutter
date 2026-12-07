@@ -6,7 +6,7 @@ Widget _recentSetButton(
   List<LibraryBook> books,
 ) {
   const sideInset = 16.0;
-  const buttonGap = 6.0;
+  const buttonGap = 4.0;
   final book = _sourceBook(set.words.first, books);
   final quizReady =
       set.words.map((word) => word.translation!.trim()).toSet().length >= 2;
@@ -62,56 +62,77 @@ Widget _recentSetButton(
                   ),
                 );
                 final paper = isEink(context);
-                final style = OutlinedButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  foregroundColor: paperInk(context, coral),
-                  backgroundColor: paper
-                      ? Colors.white
-                      : const Color(0xFFEDF2EA),
-                  side: BorderSide(color: paperInk(context, rule)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                );
                 final actions = Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.end,
                   spacing: buttonGap,
                   children: [
                     for (final mode in StudyMode.values)
-                      Builder(
-                        builder: (context) {
-                          final enabled = mode != StudyMode.quiz || quizReady;
-                          final icon = Icon(switch (mode) {
-                            StudyMode.typing => Icons.edit_note_rounded,
-                            StudyMode.flashcards => Icons.filter_none_rounded,
-                            StudyMode.quiz => Icons.checklist_rounded,
-                          }, size: 26);
-                          final tooltip = enabled
-                              ? mode.label
-                              : 'Quiz needs two different translations';
-                          if (showLabels) {
-                            return SizedBox(
-                              width: buttonWidth,
-                              child: Tooltip(
-                                message: tooltip,
-                                child: OutlinedButton.icon(
-                                  onPressed: enabled ? () => open(mode) : null,
-                                  style: style,
-                                  icon: icon,
-                                  label: Text(mode.label),
-                                ),
+                      Flexible(
+                        fit: showLabels ? FlexFit.loose : FlexFit.tight,
+                        child: Builder(
+                          builder: (context) {
+                            final enabled = mode != StudyMode.quiz || quizReady;
+                            final (glyph, fill, foreground) = switch (mode) {
+                              StudyMode.typing => (
+                                Icons.keyboard_rounded,
+                                const Color(0xFFE3EBDF),
+                                coral,
+                              ),
+                              StudyMode.flashcards => (
+                                Icons.style_rounded,
+                                const Color(0xFFF2E8D5),
+                                const Color(0xFF78522E),
+                              ),
+                              StudyMode.quiz => (
+                                Icons.fact_check_outlined,
+                                const Color(0xFFE3EBEF),
+                                const Color(0xFF39586E),
+                              ),
+                            };
+                            final icon = Icon(glyph, size: 24);
+                            final style = OutlinedButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              foregroundColor: paperInk(context, foreground),
+                              backgroundColor: paper ? Colors.white : fill,
+                              disabledBackgroundColor: paper
+                                  ? Colors.white
+                                  : cream,
+                              side: BorderSide(color: paperInk(context, rule)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             );
-                          }
-                          return IconButton.outlined(
-                            tooltip: tooltip,
-                            style: style,
-                            icon: icon,
-                            onPressed: enabled ? () => open(mode) : null,
-                          );
-                        },
+                            final tooltip = enabled
+                                ? mode.label
+                                : 'Quiz needs two different translations';
+                            if (showLabels) {
+                              return SizedBox(
+                                width: buttonWidth,
+                                child: Tooltip(
+                                  message: tooltip,
+                                  child: OutlinedButton.icon(
+                                    onPressed: enabled
+                                        ? () => open(mode)
+                                        : null,
+                                    style: style,
+                                    icon: icon,
+                                    label: Text(mode.label),
+                                  ),
+                                ),
+                              );
+                            }
+                            return IconButton.outlined(
+                              tooltip: tooltip,
+                              style: style,
+                              icon: icon,
+                              onPressed: enabled ? () => open(mode) : null,
+                            );
+                          },
+                        ),
                       ),
                   ],
                 );
@@ -130,14 +151,19 @@ Widget _recentSetButton(
                         ),
                         child: title,
                       ),
-                      Expanded(child: Center(child: actions)),
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: actions,
+                        ),
+                      ),
                     ],
                   );
                 }
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 4,
+                  spacing: 8,
                   children: [title, actions],
                 );
               },

@@ -6,7 +6,7 @@ import 'package:linguo/services/study_preferences.dart';
 
 void main() {
   test('a failed edit publishes neither words nor preferences', () async {
-    final account = StudyAccount.guest();
+    final account = StudyAccount.inMemory();
     final word = CapturedWord(
       word: 'read',
       sentence: '',
@@ -41,9 +41,10 @@ void main() {
       );
       final collection = WordCollection.group(words).single;
       final prefs = StudyPreferences();
-      await prefs.duplicate(collection.id, 'Set 1', [words.first.identity]);
+      final firstSet = prefs.collection(collection.id).setsFor(collection).first;
+      await prefs.duplicateSet(collection, firstSet);
       await prefs.renameSet(collection, 'batch-2', 'Keep these together');
-      await prefs.setSize(collection.id, 10, collection: collection);
+      await prefs.setSize(collection, 10);
       final sets = prefs.collection(collection.id).setsFor(collection);
       expect(
         sets
@@ -58,7 +59,7 @@ void main() {
         sets.singleWhere((set) => set.title == 'Keep these together').words,
         words.skip(20).take(20).map((w) => w.identity),
       );
-      expect(sets.last.words, [words.first.identity]);
+      expect(sets.last.words, words.take(20).map((w) => w.identity));
     },
   );
 }
