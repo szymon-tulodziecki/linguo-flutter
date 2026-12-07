@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/app_info.dart';
 import '../services/study_preferences.dart';
 import '../theme/app_artwork.dart';
 import '../theme/app_theme.dart';
@@ -46,8 +47,26 @@ class ProfileSettingsScreen extends StatelessWidget {
           );
           final language = _SettingsSection(
             label: 'LANGUAGE',
-            title: 'Translation',
-            child: _LanguageSetting(onTap: () => showLanguagePicker(context)),
+            title: 'Translation & licenses',
+            child: Column(
+              children: [
+                _LinkSetting(
+                  icon: Icons.translate,
+                  label: 'Translation languages',
+                  onTap: () => showLanguagePicker(context),
+                ),
+                const Divider(),
+                _LinkSetting(
+                  icon: Icons.description_outlined,
+                  label: 'Open-source licenses',
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: appName,
+                    applicationVersion: appVersion,
+                  ),
+                ),
+              ],
+            ),
           );
           final wide = constraints.maxWidth >= 760;
           return SingleChildScrollView(
@@ -349,9 +368,15 @@ class _DesignChoice extends StatelessWidget {
   );
 }
 
-class _LanguageSetting extends StatelessWidget {
-  const _LanguageSetting({required this.onTap});
+class _LinkSetting extends StatelessWidget {
+  const _LinkSetting({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
+  final IconData icon;
+  final String label;
   final VoidCallback onTap;
 
   @override
@@ -360,19 +385,19 @@ class _LanguageSetting extends StatelessWidget {
     child: InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
-      child: const Padding(
-        padding: EdgeInsets.symmetric(vertical: 12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
-            Icon(Icons.translate),
-            SizedBox(width: 14),
+            Icon(icon),
+            const SizedBox(width: 14),
             Expanded(
               child: Text(
-                'Translation languages',
-                style: TextStyle(fontWeight: FontWeight.w700),
+                label,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
-            Icon(Icons.arrow_forward_rounded, size: 19),
+            const Icon(Icons.arrow_forward_rounded, size: 19),
           ],
         ),
       ),
