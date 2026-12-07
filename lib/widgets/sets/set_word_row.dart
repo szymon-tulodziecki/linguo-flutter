@@ -5,6 +5,8 @@ import '../../data/captured_word.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 
+const _actionsWidth = 2 * kMinInteractiveDimension;
+
 class SetWordColumns extends StatelessWidget {
   const SetWordColumns({
     super.key,
@@ -19,7 +21,7 @@ class SetWordColumns extends StatelessWidget {
     children: [
       Expanded(child: Center(child: source)),
       Expanded(child: Center(child: translation)),
-      SizedBox(width: 96, child: actions),
+      SizedBox(width: _actionsWidth, child: actions),
     ],
   );
 }
