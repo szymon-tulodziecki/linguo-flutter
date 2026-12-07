@@ -5,6 +5,7 @@ import 'package:html/parser.dart' show parseFragment;
 
 import '../data/captured_word.dart';
 import '../utils/word_text.dart';
+import 'study_account.dart';
 import 'word_service.dart';
 
 class MissingTranslation extends FormatException {
@@ -66,7 +67,7 @@ class TranslationService {
     }
     final translation = WordText.normalize(parseFragment(text).text ?? '');
     if (translation.isEmpty) {
-      throw const FormatException('No translation found.');
+      throw const MissingTranslation('No translation found.');
     }
     return translation;
   }
@@ -82,11 +83,15 @@ class TranslationService {
   }
 
   static Future<String> translateSaved(CapturedWord word) async {
+    final account = activeStudy;
     final text = await translate(
       word.word,
       word.sourceLanguage,
       word.targetLanguage,
     );
+    if (!identical(account, activeStudy)) {
+      throw StateError('The account changed before the translation arrived.');
+    }
     await WordService.setTranslation(word, text);
     return text;
   }

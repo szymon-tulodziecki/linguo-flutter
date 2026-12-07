@@ -8,12 +8,13 @@ extension StudySetOptions on StudyPreferences {
     WordCollection collection,
     List<SetCopy> Function(List<SetCopy>) edit, {
     String? detach,
+    String? attach,
   }) => _change(
     id: collection.id,
     update: (old) => CollectionOptions(
       size: old.size,
       layout: edit(old.setsFor(collection)),
-      detached: {...old.detached, ?detach}.toList(),
+      detached: ({...old.detached, ?detach}..remove(attach)).toList(),
     ),
   );
 
@@ -26,9 +27,7 @@ extension StudySetOptions on StudyPreferences {
     (sets) => [
       for (final set in sets)
         if (set.id == id)
-          SetCopy(
-            id: set.id,
-            title: set.title,
+          set.copyWith(
             words: set.words.where((member) => member != word).toList(),
           )
         else
@@ -36,6 +35,7 @@ extension StudySetOptions on StudyPreferences {
     ],
     detach: word,
   );
+
   Future<void> restoreSetWord(
     WordCollection collection,
     String id,
@@ -46,15 +46,14 @@ extension StudySetOptions on StudyPreferences {
     (sets) => [
       for (final set in sets)
         if (set.id == id && !set.words.contains(word))
-          SetCopy(
-            id: id,
-            title: set.title,
+          set.copyWith(
             words: [...set.words]
               ..insert(index.clamp(0, set.words.length), word),
           )
         else
           set,
     ],
+    attach: word,
   );
 
   Future<void> renameSet(WordCollection collection, String id, String title) =>
@@ -63,7 +62,7 @@ extension StudySetOptions on StudyPreferences {
         (sets) => [
           for (final set in sets)
             if (set.id == id)
-              SetCopy(id: id, title: title.trim(), words: set.words)
+              set.copyWith(title: title.trim(), automatic: false)
             else
               set,
         ],
@@ -100,39 +99,35 @@ extension StudySetOptions on StudyPreferences {
     return [
       for (final set in current)
         if (set.id == base)
-          SetCopy(id: set.id, title: set.title, words: combined.toList())
+          set.copyWith(words: combined.toList(), automatic: false)
         else if (!selected.contains(set.id))
           set,
     ];
   });
 
-  Future<void> setSize(String id, int size, {WordCollection? collection}) {
+  /// Adds a same-language copy that shares the words and review history.
+  Future<void> duplicateSet(WordCollection collection, SetCopy set) =>
+      editSets(
+        collection,
+        (sets) => [
+          ...sets,
+          SetCopy(id: newSetId(), title: copyTitle(set.title), words: [
+            ...set.words,
+          ]),
+        ],
+      );
+
+  Future<void> setSize(WordCollection collection, int size) {
     if (!CollectionOptions.sizes.contains(size)) {
       throw ArgumentError.value(size);
     }
-    return _change(id: id, update: (old) => old.resized(size, collection));
+    return _change(
+      id: collection.id,
+      update: (old) => old.resized(size, collection),
+    );
   }
-
-  Future<void> duplicate(String id, String title, Iterable<String> words) =>
-      _change(
-        id: id,
-        update: (old) => CollectionOptions(
-          size: old.size,
-          copies: [
-            ...old.copies,
-            SetCopy(
-              id: DateTime.now().microsecondsSinceEpoch.toString(),
-              title: '$title · copy ${old.copies.length + 1}',
-              words: words.toSet().toList(),
-            ),
-          ],
-        ),
-      );
-  Future<void> removeCopy(String id, String copyId) => _change(
-    id: id,
-    update: (old) => CollectionOptions(
-      size: old.size,
-      copies: old.copies.where((c) => c.id != copyId).toList(),
-    ),
-  );
 }
+
+String newSetId() => DateTime.now().microsecondsSinceEpoch.toString();
+
+String copyTitle(String title) => '$title · copy';

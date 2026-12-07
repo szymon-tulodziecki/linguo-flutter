@@ -1,18 +1,56 @@
-import 'package:flutter/foundation.dart' show listEquals;
-
 import 'word_collection.dart';
 
 class SetCopy {
-  const SetCopy({required this.id, required this.title, required this.words});
+  const SetCopy({
+    required this.id,
+    required this.title,
+    required this.words,
+    this.automatic = false,
+  });
+
+  factory SetCopy.batch(int number, List<String> words) => SetCopy(
+    id: 'batch-$number',
+    title: 'Set $number',
+    words: words,
+    automatic: true,
+  );
+
   final String id;
   final String title;
   final List<String> words;
-  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'words': words};
-  factory SetCopy.fromJson(Map<String, dynamic> json) => SetCopy(
-    id: json['id'] as String,
-    title: json['title'] as String,
-    words: List<String>.from(json['words'] as List),
-  );
+  final bool automatic;
+
+  SetCopy copyWith({String? title, List<String>? words, bool? automatic}) =>
+      SetCopy(
+        id: id,
+        title: title ?? this.title,
+        words: words ?? this.words,
+        automatic: automatic ?? this.automatic,
+      );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'words': words,
+    'automatic': automatic,
+  };
+
+  factory SetCopy.fromJson(Map<String, dynamic> json) {
+    final id = json['id'] as String;
+    final title = json['title'] as String;
+    final number = id.startsWith('batch-')
+        ? int.tryParse(id.substring('batch-'.length))
+        : null;
+    return SetCopy(
+      id: id,
+      title: title,
+      words: List<String>.from(json['words'] as List),
+      // Layouts saved before the flag existed: an untouched batch keeps its
+      // generated id and title.
+      automatic:
+          json['automatic'] as bool? ?? (number != null && title == 'Set $number'),
+    );
+  }
 }
 
 class CollectionOptions {
@@ -37,11 +75,7 @@ class CollectionOptions {
       );
       return [
         for (final (index, batch) in automatic.batchesOf(size).indexed)
-          SetCopy(
-            id: 'batch-${index + 1}',
-            title: 'Set ${index + 1}',
-            words: batch.map((w) => w.identity).toList(),
-          ),
+          SetCopy.batch(index + 1, batch.map((w) => w.identity).toList()),
         ...copies,
       ];
     }
@@ -50,50 +84,40 @@ class CollectionOptions {
     final incoming = collection.words.where(
       (w) => w.autoBatch && !assigned.contains(w.identity),
     );
-    var index = sets.fold(0, (max, set) {
-      final number = int.tryParse(set.id.replaceFirst('batch-', '')) ?? 0;
-      return set.id.startsWith('batch-') && number > max ? number : max;
-    });
+    var index = _highestBatchNumber(sets);
     for (final word in incoming) {
       if (sets.isEmpty ||
-          !sets.last.id.startsWith('batch-') ||
+          !sets.last.automatic ||
           sets.last.words.length >= size) {
-        index++;
-        sets.add(SetCopy(id: 'batch-$index', title: 'Set $index', words: []));
+        do {
+          index++;
+        } while (sets.any((set) => set.id == 'batch-$index'));
+        sets.add(SetCopy.batch(index, []));
       }
       final last = sets.removeLast();
-      sets.add(
-        SetCopy(
-          id: last.id,
-          title: last.title,
-          words: [...last.words, word.identity],
-        ),
-      );
+      sets.add(last.copyWith(words: [...last.words, word.identity]));
     }
     return sets;
   }
 
-  CollectionOptions resized(int newSize, WordCollection? collection) {
-    final stored = layout;
-    if (stored == null || collection == null) {
+  static int _highestBatchNumber(List<SetCopy> sets) => sets.fold(0, (max, set) {
+    if (!set.id.startsWith('batch-')) return max;
+    final number = int.tryParse(set.id.substring('batch-'.length)) ?? 0;
+    return number > max ? number : max;
+  });
+
+  CollectionOptions resized(int newSize, WordCollection collection) {
+    if (layout == null) {
       return CollectionOptions(
         size: newSize,
-        layout: stored,
         copies: copies,
         detached: detached,
       );
     }
-    final defaults = {
-      for (final set in CollectionOptions(size: size).setsFor(collection))
-        set.id: set,
-    };
     final preserved = <SetCopy>[];
     final regroup = <String>[];
     for (final set in setsFor(collection)) {
-      final original = defaults[set.id];
-      if (original != null &&
-          set.title == original.title &&
-          listEquals(set.words, original.words)) {
+      if (set.automatic) {
         regroup.addAll(set.words);
       } else {
         preserved.add(set);
@@ -107,13 +131,9 @@ class CollectionOptions {
         number++;
       } while (used.contains('batch-$number'));
       batches.add(
-        SetCopy(
-          id: 'batch-$number',
-          title: 'Set $number',
-          words: regroup.sublist(
-            start,
-            (start + newSize).clamp(0, regroup.length),
-          ),
+        SetCopy.batch(
+          number,
+          regroup.sublist(start, (start + newSize).clamp(0, regroup.length)),
         ),
       );
     }

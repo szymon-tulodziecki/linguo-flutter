@@ -5,7 +5,7 @@ import '../../data/word_collection.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import 'collection_cover.dart';
-import 'collection_settings.dart';
+import 'collection_size_dialog.dart';
 import '../app_popup_menu.dart';
 import '../../services/word_service.dart';
 

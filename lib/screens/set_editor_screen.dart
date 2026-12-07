@@ -42,8 +42,26 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => saving = false);
+      if (mounted) {
+        setState(() => saving = false);
+        if (!sets.any((set) => set.id == widget.setId)) {
+          Navigator.pop(context);
+        }
+      }
     }
+  }
+
+  void replaceWord(CapturedWord word) {
+    final known = collection.words.any((item) => item.identity == word.identity);
+    collection = WordCollection(
+      id: collection.id,
+      title: collection.title,
+      words: [
+        for (final item in collection.words)
+          item.identity == word.identity ? word : item,
+        if (!known) word,
+      ],
+    );
   }
 
   Future<void> addWord([CapturedWord? template]) async {
@@ -76,11 +94,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
           (sets) => [
             for (final set in sets)
               if (set.id == widget.setId)
-                SetCopy(
-                  id: set.id,
-                  title: set.title,
-                  words: {...set.words, word.identity}.toList(),
-                )
+                set.copyWith(words: {...set.words, word.identity}.toList())
               else
                 set,
           ],
@@ -91,18 +105,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
           await store.update(word, translation: entry.$2);
         }
       });
-      collection = WordCollection(
-        id: collection.id,
-        title: collection.title,
-        words: [
-          for (final w in collection.words)
-            if (w.identity != word.identity)
-              w
-            else
-              w.copyWith(translation: entry.$2),
-          if (previous == null) word,
-        ],
-      );
+      replaceWord(previous?.copyWith(translation: entry.$2) ?? word);
     });
   }
 
@@ -184,7 +187,6 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
               collection: collection,
               save: save,
               onMerge: sets.length > 1 ? merge : null,
-              onDeleted: () => Navigator.pop(context),
             ),
         ],
       ),
@@ -246,19 +248,9 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
                 onSave: (translation) async {
                   await WordService.setTranslation(word, translation);
                   if (!mounted) return;
-                  setState(() {
-                    collection = WordCollection(
-                      id: collection.id,
-                      title: collection.title,
-                      words: [
-                        for (final item in collection.words)
-                          if (item.identity == word.identity)
-                            item.copyWith(translation: translation)
-                          else
-                            item,
-                      ],
-                    );
-                  });
+                  setState(
+                    () => replaceWord(word.copyWith(translation: translation)),
+                  );
                 },
               ),
           ],

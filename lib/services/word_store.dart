@@ -83,6 +83,14 @@ class WordStore {
         await _save(words);
       });
 
+  Future<void> saveReview(CapturedWord reviewed) => _exclusive(() async {
+    final words = await load();
+    final index = words.indexWhere((w) => w.identity == reviewed.identity);
+    if (index == -1) throw StateError('This word was removed.');
+    words[index] = words[index].withReviewFrom(reviewed);
+    await _save(words);
+  });
+
   Future<void> removeCollection(String collectionKey) => _exclusive(() async {
     final words = await load();
     words.removeWhere((word) => word.collectionKey == collectionKey);

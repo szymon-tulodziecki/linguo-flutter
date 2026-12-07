@@ -1,8 +1,22 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:linguo/data/captured_word.dart';
+import 'package:linguo/data/collection_options.dart';
 import 'package:linguo/data/library_book.dart';
+import 'package:linguo/data/word_collection.dart';
 import 'package:linguo/services/study_preferences.dart';
+
+WordCollection collectionOf(String bookId, int count) => WordCollection.group([
+  for (var index = 0; index < count; index++)
+    CapturedWord(
+      word: 'word$index',
+      sentence: '',
+      bookId: bookId,
+      addedAt: DateTime(2026).add(Duration(seconds: index)),
+      due: DateTime(2026),
+    ),
+]).single;
 
 void main() {
   test('existing preferences without e-ink stay in colour mode', () async {
@@ -20,20 +34,24 @@ void main() {
     preferences.dispose();
   });
   test(
-    'card style, per-book sizes and independent set copies survive reload',
+    'card style, per-book sizes and set copies survive reload',
     () async {
       final dir = await Directory.systemTemp.createTemp('linguo-preferences-');
       addTearDown(() => dir.delete(recursive: true));
       final file = File('${dir.path}/settings.json');
       final preferences = StudyPreferences(file: file);
+      final book = collectionOf('a', 2);
+      final copied = SetCopy(id: 'batch-1', title: 'Set 1', words: [
+        book.words.first.identity,
+      ]);
       await Future.wait([
-        preferences.setSize('a', 5),
+        preferences.setSize(book, 5),
         preferences.setDesign('celestial'),
         preferences.setEinkMode(true),
         preferences.setCompactInterface(true),
-        preferences.duplicate('a', 'Set 1', ['word1', 'word1', 'word2']),
+        preferences.duplicateSet(book, copied),
       ]);
-      await preferences.setSize('a', 30);
+      await preferences.setSize(book, 30);
       await preferences.setRetypeMistakes(false);
       final loaded = StudyPreferences(file: file);
       await loaded.load();
@@ -41,14 +59,15 @@ void main() {
       expect(loaded.retypeMistakes, isFalse);
       expect(loaded.einkMode, isTrue);
       expect(loaded.compactInterface, isTrue);
-      expect(loaded.collection('a').size, 30);
-      expect(loaded.collection('b').size, 20);
-      expect(loaded.collection('a').copies.single.words, ['word1', 'word2']);
-      await loaded.removeCopy('a', loaded.collection('a').copies.single.id);
+      expect(loaded.collection(book.id).size, 30);
+      expect(loaded.collection('another book').size, 20);
+      expect(
+        loaded.collection(book.id).setsFor(book).last.words,
+        [book.words.first.identity],
+      );
       final restored = StudyPreferences(file: file);
       await restored.load();
-      expect(restored.collection('a').copies, isEmpty);
-      expect(restored.collection('a').size, 30);
+      expect(restored.collection(book.id).size, 30);
       expect(restored.einkMode, isTrue);
       await restored.setEinkMode(false);
       final colour = StudyPreferences(file: file);
@@ -70,8 +89,9 @@ void main() {
       final file = File('${dir.path}/settings.json');
       await file.writeAsString('invalid');
       final preferences = StudyPreferences(file: file);
-      expect(() => preferences.setSize('a', 0), throwsArgumentError);
-      await expectLater(preferences.setSize('a', 10), throwsFormatException);
+      final book = collectionOf('a', 1);
+      expect(() => preferences.setSize(book, 0), throwsArgumentError);
+      await expectLater(preferences.setSize(book, 10), throwsFormatException);
       await expectLater(preferences.setEinkMode(true), throwsFormatException);
       expect(preferences.einkMode, isFalse);
       expect(await file.readAsString(), 'invalid');

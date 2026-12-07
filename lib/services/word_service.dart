@@ -13,32 +13,39 @@ class WordService {
   static final revision = ValueNotifier<int>(0);
   static Future<List<CapturedWord>> load() async => activeStudy.words;
 
+  /// A failed edit still bumps the revision: the account reloads its snapshot
+  /// after a conflict, and word lists must show that snapshot.
   static Future<T> edit<T>(StudyEdit<T> operation) async {
-    final result = await activeStudy.edit(operation);
-    revision.value++;
-    return result;
+    try {
+      return await activeStudy.edit(operation);
+    } finally {
+      revision.value++;
+    }
   }
 
   static Future<bool> add(CapturedWord word) =>
       edit((store, _) => store.add(word));
-  static Future<void> update(CapturedWord word) =>
-      edit((store, _) => store.update(word));
+  static Future<void> saveReview(CapturedWord reviewed) =>
+      edit((store, _) => store.saveReview(reviewed));
   static Future<void> translateSet(
     WordCollection collection,
     SetCopy set,
     String target, {
     required bool duplicate,
-  }) => edit(
-    (store, preferences) => saveTranslatedStudySet(
-      collection,
-      set,
-      target,
-      duplicate: duplicate,
-      store: store,
-      preferences: preferences,
-      translate: TranslationService.translate,
-    ),
-  );
+  }) async {
+    try {
+      await translateStudySet(
+        activeStudy,
+        collection,
+        set,
+        target,
+        duplicate: duplicate,
+        translate: TranslationService.translate,
+      );
+    } finally {
+      revision.value++;
+    }
+  }
 
   static Future<void> setTranslation(CapturedWord word, String translation) =>
       edit((store, _) => store.update(word, translation: translation));
@@ -53,12 +60,11 @@ class WordService {
             collection,
             (sets) => [
               for (final set in sets)
-                SetCopy(
-                  id: set.id,
-                  title: set.title,
+                set.copyWith(
                   words: set.words.where((id) => id != word.identity).toList(),
                 ),
             ],
+            attach: word.identity,
           );
         }
         await store.remove(word);

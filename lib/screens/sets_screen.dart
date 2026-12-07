@@ -35,11 +35,12 @@ class _SetsScreenState extends State<SetsScreen> {
   SetSort _sort = SetSort.recent;
   final _query = TextEditingController();
   final _expanded = <String>{};
+  final StudyPreferences _preferences = studyPreferences;
   void _changed() => setState(() {});
   @override
   void initState() {
     super.initState();
-    studyPreferences.addListener(_changed);
+    _preferences.addListener(_changed);
     _reload();
     WordService.revision.addListener(_reload);
   }
@@ -47,7 +48,7 @@ class _SetsScreenState extends State<SetsScreen> {
   @override
   void dispose() {
     WordService.revision.removeListener(_reload);
-    studyPreferences.removeListener(_changed);
+    _preferences.removeListener(_changed);
     _query.dispose();
     super.dispose();
   }
@@ -78,14 +79,12 @@ class _SetsScreenState extends State<SetsScreen> {
     final rows = <Widget>[];
     var count = 0;
     for (final collection in WordCollection.group(_words!, sort: _sort)) {
-      final sets = studyPreferences
-          .collection(collection.id)
-          .setsFor(collection);
+      final sets = _preferences.collection(collection.id).setsFor(collection);
       final matchesBook = collection.title.toLowerCase().contains(query);
       final matches = sets.where(
         (s) => matchesBook || s.title.toLowerCase().contains(query),
       );
-      if (matches.isEmpty) continue;
+      if (matches.isEmpty && !matchesBook) continue;
       count += matches.length;
       final expanded = query.isNotEmpty
           ? !_expanded.contains(collection.id)

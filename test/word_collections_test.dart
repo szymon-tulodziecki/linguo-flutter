@@ -70,9 +70,20 @@ void main() {
       final preferences = StudyPreferences(file: file);
       final words = List.generate(45, word);
       final collection = WordCollection.group(words).single;
-      await preferences.duplicate(collection.id, 'Set 1', [
-        words.first.identity,
-      ]);
+      preferences.restore({
+        'collections': {
+          collection.id: {
+            'size': 20,
+            'copies': [
+              {
+                'id': 'legacy-copy',
+                'title': 'Set 1 · copy 1',
+                'words': [words.first.identity],
+              },
+            ],
+          },
+        },
+      });
       await preferences.mergeSets(collection, 'batch-1', {
         'batch-1',
         'batch-3',

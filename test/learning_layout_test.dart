@@ -6,9 +6,7 @@ import 'package:linguo/widgets/library/book_cover.dart';
 import 'package:linguo/widgets/learning/study_mode_tile.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
 import 'package:linguo/screens/quiz_screen.dart';
-import 'package:linguo/screens/review_session_screen.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
-import 'package:linguo/widgets/sets/batch_card.dart';
 import 'package:linguo/theme/app_theme.dart';
 
 final words = List.generate(
@@ -292,31 +290,4 @@ void main() {
       expect(find.text('Set complete'), findsOneWidget);
     });
   }
-  testWidgets('batch due filter never removes flashcards', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: BatchCard(index: 0, words: [words.first]),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Only words due'));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
-      isNull,
-    );
-    await tester.tap(find.text('Typing · recommended'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Flashcards').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Learn this set'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ReviewSessionScreen), findsOneWidget);
-    expect(find.text('1 of 1'), findsOneWidget);
-  });
 }

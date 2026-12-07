@@ -73,6 +73,17 @@ class CapturedWord {
     return hours <= 0 ? 0 : (hours / 24).ceil();
   }
 
+  CapturedWord withReviewFrom(CapturedWord reviewed) => copyWith(
+    due: reviewed.due,
+    fsrsState: reviewed.fsrsState,
+    step: reviewed.step,
+    stability: reviewed.stability,
+    difficulty: reviewed.difficulty,
+    lastReview: reviewed.lastReview,
+    reps: reviewed.reps,
+    lapses: reviewed.lapses,
+  );
+
   CapturedWord copyWith({
     String? translation,
     String? partOfSpeech,
