@@ -10,7 +10,7 @@ class CapturedWord {
     required this.sentence,
     required this.addedAt,
     required this.due,
-    this.translation,
+    String? translation,
     this.partOfSpeech,
     this.bookId,
     this.bookTitle,
@@ -25,14 +25,20 @@ class CapturedWord {
     this.lastReview,
     this.reps = 0,
     this.lapses = 0,
-    // Keep the public `word:` constructor argument while normalising on access.
-    // ignore: prefer_initializing_formals
-  }) : _word = word;
+  }) : _spelling = word,
+       _translationText = translation;
 
-  final String _word;
-  String get word => WordText.normalize(_word);
+  final String _spelling;
+  final String? _translationText;
+  String get word => WordText.normalize(_spelling);
+  String? get translation {
+    final text = _translationText;
+    if (text == null) return null;
+    final normalized = WordText.normalize(text);
+    return normalized.isEmpty ? null : normalized;
+  }
+
   final String sentence;
-  final String? translation;
   final String? partOfSpeech;
   final String? bookId;
   final String? bookTitle;

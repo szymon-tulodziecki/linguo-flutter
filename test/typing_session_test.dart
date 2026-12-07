@@ -173,4 +173,18 @@ void main() {
       expect(session.finished, isTrue);
     },
   );
+
+  test(
+    'a typed answer matches regardless of case and surrounding punctuation',
+    () async {
+      final session = TypingSession([word('apple')], save: (_) async {});
+      await session.submit(' Apple! ');
+      expect(session.correct, isTrue);
+    },
+  );
+
+  test('a translation is kept lowercase without surrounding punctuation', () {
+    expect(word('dog', translation: '„Hund!”').translation, 'hund');
+    expect(word('dog', translation: '...').translation, isNull);
+  });
 }
