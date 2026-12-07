@@ -36,7 +36,7 @@ Future<void> translateStudySet(
       SetCopy(
         id: newSetId(),
         title: duplicate ? copyTitle(set.title) : set.title,
-        words: translated.map((word) => word.identity).toList(),
+        words: [for (final word in translated) word.identity],
       ),
       duplicate: duplicate,
     );
@@ -57,17 +57,7 @@ Future<List<CapturedWord>> _translateMembers(
   final translated = <CapturedWord>[];
   final now = DateTime.now();
   for (final original in members) {
-    final word = CapturedWord(
-      word: original.word,
-      sentence: original.sentence,
-      bookId: original.bookId,
-      bookTitle: original.bookTitle,
-      sourceLanguage: original.sourceLanguage,
-      targetLanguage: target,
-      due: now,
-      addedAt: now,
-      autoBatch: false,
-    );
+    final word = original.inLanguage(target, now);
     final existing = byIdentity[word.identity];
     if (existing != null && existing.hasTranslation) {
       translated.add(existing);

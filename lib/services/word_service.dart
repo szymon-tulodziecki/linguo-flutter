@@ -56,19 +56,27 @@ class WordService {
             .where((c) => c.id == word.collectionKey)
             .firstOrNull;
         if (collection != null) {
-          await preferences.editSets(
-            collection,
-            (sets) => [
-              for (final set in sets)
-                set.copyWith(
-                  words: set.words.where((id) => id != word.identity).toList(),
-                ),
-            ],
-            attach: word.identity,
-          );
+          await preferences.removeWord(collection, word.identity);
         }
         await store.remove(word);
       });
+
+  /// Adds [word] to the set, or updates the translation of the word with
+  /// the same spelling. With [mustBeNew], an existing spelling is refused.
+  static Future<void> addToSet(
+    WordCollection collection,
+    String setId,
+    CapturedWord word, {
+    required bool mustBeNew,
+  }) => edit((store, preferences) async {
+    final translation = word.translation;
+    final added = await store.add(word);
+    if (!added) {
+      if (mustBeNew) throw StateError('This word already exists.');
+      await store.update(word, translation: translation);
+    }
+    await preferences.addSetWord(collection, setId, word.identity);
+  });
 
   static Future<void> removeCollection(String id) =>
       edit((store, preferences) async {

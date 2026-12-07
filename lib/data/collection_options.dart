@@ -28,6 +28,13 @@ class SetCopy {
         automatic: automatic ?? this.automatic,
       );
 
+  /// A same-language copy shares the words and their review history.
+  SetCopy duplicate() => SetCopy(
+    id: newSetId(),
+    title: copyTitle(title),
+    words: [...words],
+  );
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,
@@ -144,6 +151,129 @@ class CollectionOptions {
     );
   }
 
+  CollectionOptions _withSets(
+    WordCollection collection,
+    List<SetCopy> Function(List<SetCopy>) edit, {
+    Iterable<String> detach = const [],
+    String? attach,
+  }) => CollectionOptions(
+    size: size,
+    layout: edit(setsFor(collection)),
+    detached: ({...detached, ...detach}..remove(attach)).toList(),
+  );
+
+  CollectionOptions _withSet(
+    WordCollection collection,
+    String setId,
+    SetCopy Function(SetCopy) edit, {
+    Iterable<String> detach = const [],
+    String? attach,
+  }) => _withSets(
+    collection,
+    (sets) => [for (final set in sets) set.id == setId ? edit(set) : set],
+    detach: detach,
+    attach: attach,
+  );
+
+  /// The word stays out of automatic sets until it is restored.
+  CollectionOptions withoutSetWord(
+    WordCollection collection,
+    String setId,
+    String identity,
+  ) => _withSet(
+    collection,
+    setId,
+    (set) => set.copyWith(
+      words: set.words.where((member) => member != identity).toList(),
+    ),
+    detach: [identity],
+  );
+
+  CollectionOptions withRestoredSetWord(
+    WordCollection collection,
+    String setId,
+    String identity,
+    int index,
+  ) => _withSet(
+    collection,
+    setId,
+    (set) => set.words.contains(identity)
+        ? set
+        : set.copyWith(
+            words: [...set.words]
+              ..insert(index.clamp(0, set.words.length), identity),
+          ),
+    attach: identity,
+  );
+
+  CollectionOptions withSetWord(
+    WordCollection collection,
+    String setId,
+    String identity,
+  ) => _withSet(
+    collection,
+    setId,
+    (set) => set.copyWith(words: {...set.words, identity}.toList()),
+  );
+
+  /// A word deleted from the vocabulary leaves every set and may join
+  /// automatic sets again when it is captured anew.
+  CollectionOptions withoutWord(WordCollection collection, String identity) =>
+      _withSets(
+        collection,
+        (sets) => [
+          for (final set in sets)
+            set.copyWith(
+              words: set.words.where((member) => member != identity).toList(),
+            ),
+        ],
+        attach: identity,
+      );
+
+  CollectionOptions withRenamedSet(
+    WordCollection collection,
+    String setId,
+    String title,
+  ) => _withSet(
+    collection,
+    setId,
+    (set) => set.copyWith(title: title.trim(), automatic: false),
+  );
+
+  /// The set's words stay in the vocabulary but leave automatic sets.
+  CollectionOptions withoutSet(WordCollection collection, String setId) {
+    final removed = setsFor(collection).where((set) => set.id == setId);
+    return _withSets(
+      collection,
+      (sets) => [
+        for (final set in sets)
+          if (set.id != setId) set,
+      ],
+      detach: [for (final set in removed) ...set.words],
+    );
+  }
+
+  CollectionOptions withMergedSets(
+    WordCollection collection,
+    String baseId,
+    Set<String> selected,
+  ) => _withSets(collection, (sets) {
+    final combined = {
+      for (final set in sets)
+        if (selected.contains(set.id)) ...set.words,
+    };
+    return [
+      for (final set in sets)
+        if (set.id == baseId)
+          set.copyWith(words: combined.toList(), automatic: false)
+        else if (!selected.contains(set.id))
+          set,
+    ];
+  });
+
+  CollectionOptions withAddedSet(WordCollection collection, SetCopy added) =>
+      _withSets(collection, (sets) => [...sets, added]);
+
   CollectionOptions withIdentities(String Function(String) rename) {
     SetCopy renamed(SetCopy set) =>
         set.copyWith(words: set.words.map(rename).toList());
@@ -174,3 +304,7 @@ class CollectionOptions {
             .toList(),
       );
 }
+
+String newSetId() => DateTime.now().microsecondsSinceEpoch.toString();
+
+String copyTitle(String title) => '$title · copy';

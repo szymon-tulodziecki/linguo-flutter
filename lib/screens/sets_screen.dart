@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../widgets/sets/study_set_icon.dart';
 
 import '../data/captured_word.dart';
+import '../data/set_catalog.dart';
 import '../data/word_collection.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
@@ -75,20 +76,21 @@ class _SetsScreenState extends State<SetsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_words == null) return const Center(child: CircularProgressIndicator());
-    final query = _query.text.trim().toLowerCase();
     final rows = <Widget>[];
     var count = 0;
-    for (final collection in WordCollection.group(_words!, sort: _sort)) {
-      final sets = _preferences.collection(collection.id).setsFor(collection);
-      final matchesBook = collection.title.toLowerCase().contains(query);
-      final matches = sets.where(
-        (s) => matchesBook || s.title.toLowerCase().contains(query),
-      );
-      if (matches.isEmpty && !matchesBook) continue;
+    final entries = searchCatalog([
+      for (final collection in WordCollection.group(_words!, sort: _sort))
+        (
+          collection,
+          _preferences.collection(collection.id).setsFor(collection),
+        ),
+    ], _query.text);
+    for (final CatalogEntry(:collection, :sets, :matches) in entries) {
       count += matches.length;
-      final expanded = query.isNotEmpty
-          ? !_expanded.contains(collection.id)
-          : _expanded.contains(collection.id);
+      final expanded = isCatalogEntryExpanded(
+        query: _query.text,
+        toggled: _expanded.contains(collection.id),
+      );
       rows.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 6),

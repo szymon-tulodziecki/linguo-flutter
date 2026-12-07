@@ -5,7 +5,6 @@ import '../data/collection_options.dart';
 import '../data/word_collection.dart';
 import '../services/study_preferences.dart';
 import '../services/word_service.dart';
-import '../utils/word_text.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/sets/set_options_menu.dart';
@@ -51,19 +50,6 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     }
   }
 
-  void replaceWord(CapturedWord word) {
-    final known = collection.words.any((item) => item.identity == word.identity);
-    collection = WordCollection(
-      id: collection.id,
-      title: collection.title,
-      words: [
-        for (final item in collection.words)
-          item.identity == word.identity ? word : item,
-        if (!known) word,
-      ],
-    );
-  }
-
   Future<void> addWord([CapturedWord? template]) async {
     final entry = await showAddWordDialog(
       context,
@@ -72,40 +58,19 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     );
     if (entry == null || !mounted) return;
     await save(() async {
-      final source = collection.words.first;
-      final now = DateTime.now();
-      final word = CapturedWord(
-        word: WordText.normalize(entry.$1),
-        translation: entry.$2,
-        sentence: '',
-        bookId: source.bookId,
-        bookTitle: source.bookTitle,
-        sourceLanguage: source.sourceLanguage,
-        targetLanguage: source.targetLanguage,
-        addedAt: now,
-        due: now,
-      );
+      final word = collection.newWord(entry.$1, entry.$2, DateTime.now());
       final previous = collection.words
-          .where((w) => w.identity == word.identity)
+          .where((item) => item.identity == word.identity)
           .firstOrNull;
-      await WordService.edit((store, preferences) async {
-        await preferences.editSets(
-          collection,
-          (sets) => [
-            for (final set in sets)
-              if (set.id == widget.setId)
-                set.copyWith(words: {...set.words, word.identity}.toList())
-              else
-                set,
-          ],
-        );
-        final added = previous == null && await store.add(word);
-        if (!added) {
-          if (template != null) throw StateError('This word already exists.');
-          await store.update(word, translation: entry.$2);
-        }
-      });
-      replaceWord(previous?.copyWith(translation: entry.$2) ?? word);
+      await WordService.addToSet(
+        collection,
+        widget.setId,
+        word,
+        mustBeNew: template != null,
+      );
+      collection = collection.withWord(
+        previous?.copyWith(translation: word.translation) ?? word,
+      );
     });
   }
 
@@ -249,7 +214,9 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
                   await WordService.setTranslation(word, translation);
                   if (!mounted) return;
                   setState(
-                    () => replaceWord(word.copyWith(translation: translation)),
+                    () => collection = collection.withWord(
+                      word.copyWith(translation: translation),
+                    ),
                   );
                 },
               ),

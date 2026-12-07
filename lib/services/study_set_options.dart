@@ -4,115 +4,69 @@ extension StudySetOptions on StudyPreferences {
   Future<void> forgetCollection(String id) =>
       _change((draft) => draft._collections.remove(id));
 
-  Future<void> editSets(
-    WordCollection collection,
-    List<SetCopy> Function(List<SetCopy>) edit, {
-    String? detach,
-    String? attach,
-  }) => _changeCollection(
-    collection.id,
-    (old) => CollectionOptions(
-      size: old.size,
-      layout: edit(old.setsFor(collection)),
-      detached: ({...old.detached, ?detach}..remove(attach)).toList(),
-    ),
-  );
-
   Future<void> removeSetWord(
     WordCollection collection,
-    String id,
-    String word,
-  ) => editSets(
-    collection,
-    (sets) => [
-      for (final set in sets)
-        if (set.id == id)
-          set.copyWith(
-            words: set.words.where((member) => member != word).toList(),
-          )
-        else
-          set,
-    ],
-    detach: word,
+    String setId,
+    String identity,
+  ) => _changeCollection(
+    collection.id,
+    (options) => options.withoutSetWord(collection, setId, identity),
   );
 
   Future<void> restoreSetWord(
     WordCollection collection,
-    String id,
-    String word,
+    String setId,
+    String identity,
     int index,
-  ) => editSets(
-    collection,
-    (sets) => [
-      for (final set in sets)
-        if (set.id == id && !set.words.contains(word))
-          set.copyWith(
-            words: [...set.words]
-              ..insert(index.clamp(0, set.words.length), word),
-          )
-        else
-          set,
-    ],
-    attach: word,
+  ) => _changeCollection(
+    collection.id,
+    (options) =>
+        options.withRestoredSetWord(collection, setId, identity, index),
   );
 
-  Future<void> renameSet(WordCollection collection, String id, String title) =>
-      editSets(
-        collection,
-        (sets) => [
-          for (final set in sets)
-            if (set.id == id)
-              set.copyWith(title: title.trim(), automatic: false)
-            else
-              set,
-        ],
+  Future<void> addSetWord(
+    WordCollection collection,
+    String setId,
+    String identity,
+  ) => _changeCollection(
+    collection.id,
+    (options) => options.withSetWord(collection, setId, identity),
+  );
+
+  Future<void> removeWord(WordCollection collection, String identity) =>
+      _changeCollection(
+        collection.id,
+        (options) => options.withoutWord(collection, identity),
       );
 
-  Future<void> deleteSet(WordCollection collection, String id) =>
-      _changeCollection(collection.id, (old) {
-      final sets = old.setsFor(collection);
-      return CollectionOptions(
-        size: old.size,
-        layout: [
-          for (final set in sets)
-            if (set.id != id) set,
-        ],
-        detached: {
-          ...old.detached,
-          for (final set in sets)
-            if (set.id == id) ...set.words,
-        }.toList(),
+  Future<void> renameSet(
+    WordCollection collection,
+    String setId,
+    String title,
+  ) => _changeCollection(
+    collection.id,
+    (options) => options.withRenamedSet(collection, setId, title),
+  );
+
+  Future<void> deleteSet(WordCollection collection, String setId) =>
+      _changeCollection(
+        collection.id,
+        (options) => options.withoutSet(collection, setId),
       );
-    });
 
   Future<void> mergeSets(
     WordCollection collection,
-    String base,
+    String baseId,
     Set<String> selected,
-  ) => editSets(collection, (current) {
-    final combined = {
-      for (final set in current)
-        if (selected.contains(set.id)) ...set.words,
-    };
-    return [
-      for (final set in current)
-        if (set.id == base)
-          set.copyWith(words: combined.toList(), automatic: false)
-        else if (!selected.contains(set.id))
-          set,
-    ];
-  });
+  ) => _changeCollection(
+    collection.id,
+    (options) => options.withMergedSets(collection, baseId, selected),
+  );
 
-  /// Adds a same-language copy that shares the words and review history.
   Future<void> duplicateSet(WordCollection collection, SetCopy set) =>
-      editSets(
-        collection,
-        (sets) => [
-          ...sets,
-          SetCopy(id: newSetId(), title: copyTitle(set.title), words: [
-            ...set.words,
-          ]),
-        ],
+      _changeCollection(
+        collection.id,
+        (options) => options.withAddedSet(collection, set.duplicate()),
       );
 
   Future<void> setSize(WordCollection collection, int size) {
@@ -121,11 +75,7 @@ extension StudySetOptions on StudyPreferences {
     }
     return _changeCollection(
       collection.id,
-      (old) => old.resized(size, collection),
+      (options) => options.resized(size, collection),
     );
   }
 }
-
-String newSetId() => DateTime.now().microsecondsSinceEpoch.toString();
-
-String copyTitle(String title) => '$title · copy';

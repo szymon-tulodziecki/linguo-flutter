@@ -8,22 +8,12 @@ extension StudySetLanguages on StudyPreferences {
     SetCopy translated, {
     required bool duplicate,
   }) => _change((draft) {
-    final targetOptions = draft.collection(destination.id);
-    draft._collections[destination.id] = CollectionOptions(
-      size: targetOptions.size,
-      detached: targetOptions.detached,
-      layout: [...targetOptions.setsFor(destination), translated],
-    );
+    draft._collections[destination.id] = draft
+        .collection(destination.id)
+        .withAddedSet(destination, translated);
     if (duplicate) return;
-    final options = draft.collection(source.id);
-    final sets = options.setsFor(source);
-    draft._collections[source.id] = CollectionOptions(
-      size: options.size,
-      layout: sets.where((set) => set.id != sourceId).toList(),
-      detached: {
-        ...options.detached,
-        ...sets.firstWhere((set) => set.id == sourceId).words,
-      }.toList(),
-    );
+    draft._collections[source.id] = draft
+        .collection(source.id)
+        .withoutSet(source, sourceId);
   });
 }
