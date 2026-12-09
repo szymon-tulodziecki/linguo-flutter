@@ -169,4 +169,79 @@ void main() {
       expect(find.byType(TextField), findsNothing);
     },
   );
+
+  testWidgets(
+    'a wrong answer focuses the retype field and keeps it above the keyboard',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(572, 772);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(),
+          home: TypingReviewScreen(
+            loadDue: () async => [skiff()],
+            requireCorrection: true,
+            saveReview: (_) async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'abc');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      await tester.tap(find.text('Check'));
+      await tester.pumpAndSettle();
+
+      final field = find.byType(TextField);
+      expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+      expect(tester.getRect(field).bottom, lessThanOrEqualTo(772 - 320));
+      expect(field.hitTestable(), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'I don\'t know from the keyboard scrolls the retype field into view',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(572, 772);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.3)),
+            child: child!,
+          ),
+          home: TypingReviewScreen(
+            loadDue: () async => [skiff()],
+            requireCorrection: true,
+            saveReview: (_) async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      final field = find.byType(TextField);
+      expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+      expect(tester.getRect(field).bottom, lessThanOrEqualTo(772 - 320));
+      expect(field.hitTestable(), findsOneWidget);
+
+      await tester.enterText(field, 'skif');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(field).bottom, lessThanOrEqualTo(772 - 320));
+      expect(field.hitTestable(), findsOneWidget);
+    },
+  );
 }
