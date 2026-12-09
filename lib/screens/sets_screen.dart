@@ -17,6 +17,7 @@ import 'library_screen.dart';
 import 'dictionary_tab.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../services/study_preferences.dart';
+import '../services/study_account.dart';
 import '../widgets/catalog_search.dart';
 import '../widgets/app_popup_menu.dart';
 import 'set_editor_screen.dart';
@@ -77,16 +78,15 @@ class _SetsScreenState extends State<SetsScreen> {
   Widget build(BuildContext context) {
     if (_words == null) return const Center(child: CircularProgressIndicator());
     final rows = <Widget>[];
-    var count = 0;
-    final entries = searchCatalog([
-      for (final collection in WordCollection.group(_words!, sort: _sort))
-        (
-          collection,
-          _preferences.collection(collection.id).setsFor(collection),
-        ),
-    ], _query.text);
-    for (final CatalogEntry(:collection, :sets, :matches) in entries) {
-      count += matches.length;
+    final entries = buildCatalog(
+      _words!,
+      sort: _sort,
+      optionsFor: _preferences.collection,
+      query: _query.text,
+    );
+    final count = matchingSetCount(entries);
+    for (final entry in entries) {
+      final CatalogEntry(:collection, :sets, :matches) = entry;
       final expanded = isCatalogEntryExpanded(
         query: _query.text,
         toggled: _expanded.contains(collection.id),
@@ -108,7 +108,6 @@ class _SetsScreenState extends State<SetsScreen> {
         ),
       );
       if (expanded) {
-        final words = collection.words.map((w) => w.identity).toSet();
         for (final set in matches) {
           rows.add(
             ListTile(
@@ -120,7 +119,7 @@ class _SetsScreenState extends State<SetsScreen> {
               leading: const StudySetIcon(),
               title: Text(set.title),
               trailing: const Icon(Icons.chevron_right),
-              subtitle: Text('${set.words.where(words.contains).length} words'),
+              subtitle: Text('${entry.wordCount(set)} words'),
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(

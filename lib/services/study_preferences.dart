@@ -1,20 +1,21 @@
 import 'package:flutter/foundation.dart';
 
 import 'language_settings.dart';
-import 'study_account.dart';
 
 import '../data/collection_options.dart';
+import '../data/set_translation.dart';
 import '../data/word_collection.dart';
 
 part 'study_set_options.dart';
 part 'study_set_languages.dart';
 
-StudyPreferences get studyPreferences => activeStudy.preferences;
+typedef SavePreferences =
+    Future<void> Function(void Function(StudyPreferences draft) edit);
 
-/// Saved through [account] when one owns it; otherwise an in-memory draft.
+/// Saved through [save] when an account owns it; otherwise an in-memory draft.
 class StudyPreferences extends ChangeNotifier {
-  StudyPreferences({this.account});
-  final StudyAccount? account;
+  StudyPreferences({this.save});
+  final SavePreferences? save;
   String cardDesign = 'botanical';
   bool retypeMistakes = true;
   bool einkMode = false;
@@ -78,10 +79,8 @@ class StudyPreferences extends ChangeNotifier {
   }
 
   Future<void> _change(void Function(StudyPreferences draft) edit) {
-    final owner = account;
-    if (owner != null) {
-      return owner.edit((_, draft) => draft._change(edit));
-    }
+    final saveDraft = save;
+    if (saveDraft != null) return saveDraft(edit);
     final result = _pending.then((_) {
       final draft = StudyPreferences()..restore(toJson());
       edit(draft);

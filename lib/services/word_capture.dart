@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../utils/word_text.dart';
-import 'study_preferences.dart';
+import 'study_account.dart';
 import 'translation_service.dart';
 import 'word_service.dart';
 import 'reader_highlight.dart';

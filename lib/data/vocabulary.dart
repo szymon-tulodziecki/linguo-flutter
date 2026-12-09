@@ -1,0 +1,79 @@
+import '../utils/word_text.dart';
+import 'captured_word.dart';
+
+class Vocabulary {
+  Vocabulary(Iterable<CapturedWord> words) : words = List.unmodifiable(words);
+
+  final List<CapturedWord> words;
+
+  CapturedWord? find(String identity) {
+    for (final word in words) {
+      if (word.identity == identity) return word;
+    }
+    return null;
+  }
+
+  (Vocabulary, bool) withAdded(CapturedWord word) {
+    if (!WordText.isValid(word.word)) {
+      throw const FormatException('Select a single word.');
+    }
+    if (find(word.identity) != null) return (this, false);
+    return (Vocabulary([...words, word]), true);
+  }
+
+  Vocabulary withSetEntry(CapturedWord word, {required bool mustBeNew}) {
+    final (added, isNew) = withAdded(word);
+    if (isNew) return added;
+    if (mustBeNew) throw StateError('This word already exists.');
+    return withUpdated(word, translation: word.translation);
+  }
+
+  Vocabulary withTranslations(List<CapturedWord> translations) {
+    final byIdentity = {for (final word in words) word.identity: word};
+    for (final translation in translations) {
+      final existing = byIdentity[translation.identity];
+      if (existing == null) {
+        byIdentity[translation.identity] = translation;
+      } else if (!existing.hasTranslation) {
+        byIdentity[translation.identity] = existing.copyWith(
+          translation: translation.translation,
+        );
+      }
+    }
+    return Vocabulary(byIdentity.values);
+  }
+
+  Vocabulary withUpdated(CapturedWord word, {String? translation}) =>
+      Vocabulary([
+        for (final item in words)
+          if (item.identity != word.identity)
+            item
+          else if (translation == null)
+            word
+          else
+            item.copyWith(translation: translation.trim()),
+      ]);
+
+  Vocabulary withReview(CapturedWord reviewed) {
+    if (find(reviewed.identity) == null) {
+      throw StateError('This word was removed.');
+    }
+    return Vocabulary([
+      for (final item in words)
+        item.identity == reviewed.identity
+            ? item.withReviewFrom(reviewed)
+            : item,
+    ]);
+  }
+
+  Vocabulary withBookRenamed(String from, String to) => Vocabulary([
+    for (final word in words)
+      word.bookId == from ? word.copyWith(bookId: to) : word,
+  ]);
+
+  Vocabulary withoutCollection(String collectionKey) =>
+      Vocabulary(words.where((word) => word.collectionKey != collectionKey));
+
+  Vocabulary without(CapturedWord word) =>
+      Vocabulary(words.where((item) => item.identity != word.identity));
+}

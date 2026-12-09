@@ -1,3 +1,4 @@
+import 'captured_word.dart';
 import 'collection_options.dart';
 import 'word_collection.dart';
 
@@ -11,7 +12,25 @@ class CatalogEntry {
   final WordCollection collection;
   final List<SetCopy> sets;
   final List<SetCopy> matches;
+
+  int wordCount(SetCopy set) {
+    final members = {for (final word in collection.words) word.identity};
+    return set.words.where(members.contains).length;
+  }
 }
+
+List<CatalogEntry> buildCatalog(
+  List<CapturedWord> words, {
+  required SetSort sort,
+  required CollectionOptions Function(String collectionId) optionsFor,
+  required String query,
+}) => searchCatalog([
+  for (final collection in WordCollection.group(words, sort: sort))
+    (collection, optionsFor(collection.id).setsFor(collection)),
+], query);
+
+int matchingSetCount(List<CatalogEntry> entries) =>
+    entries.fold(0, (count, entry) => count + entry.matches.length);
 
 /// A book matching the query shows all its sets, even none; otherwise only
 /// sets whose title matches, and the book is hidden when none do.

@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/captured_word.dart';
 import '../services/typing_session.dart';
 import '../services/word_service.dart';
-import '../services/study_preferences.dart';
+import '../services/study_account.dart';
 import '../widgets/learning/session_message.dart';
 import '../widgets/learning/typing_prompt.dart';
 

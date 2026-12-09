@@ -4,6 +4,7 @@ import '../data/captured_word.dart';
 import '../data/collection_options.dart';
 import '../data/word_collection.dart';
 import '../services/study_preferences.dart';
+import '../services/study_account.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
@@ -60,18 +61,13 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     if (entry == null || !mounted) return;
     await save(() async {
       final word = collection.newWord(entry.$1, entry.$2, DateTime.now());
-      final previous = collection.words
-          .where((item) => item.identity == word.identity)
-          .firstOrNull;
       await WordService.addToSet(
         collection,
         widget.setId,
         word,
         mustBeNew: template != null,
       );
-      collection = collection.withWord(
-        previous?.copyWith(translation: word.translation) ?? word,
-      );
+      collection = collection.withSetEntry(word);
     });
   }
 

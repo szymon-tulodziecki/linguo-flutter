@@ -1,89 +1,55 @@
 import '../data/captured_word.dart';
-import '../utils/word_text.dart';
+import '../data/vocabulary.dart';
 
 /// The words of one account edit. Serialises changes so simultaneous
 /// captures never overwrite each other.
 class WordStore {
-  WordStore(List<CapturedWord> words) : _words = [...words];
-  List<CapturedWord> _words;
+  WordStore(List<CapturedWord> words) : _vocabulary = Vocabulary(words);
+  Vocabulary _vocabulary;
   Future<void> _pending = Future.value();
 
-  Future<T> _exclusive<T>(Future<T> Function() operation) {
-    final result = _pending.then((_) => operation());
+  Future<T> _exclusive<T>(T Function(Vocabulary vocabulary) operation) {
+    final result = _pending.then((_) => operation(_vocabulary));
     _pending = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return result;
   }
 
-  Future<List<CapturedWord>> load() async => [..._words];
+  Future<void> _replace(Vocabulary Function(Vocabulary vocabulary) edit) =>
+      _exclusive((vocabulary) => _vocabulary = edit(vocabulary));
 
-  Future<void> _save(List<CapturedWord> words) async => _words = words;
+  Future<List<CapturedWord>> load() async => [..._vocabulary.words];
 
-  Future<bool> add(CapturedWord word) => _exclusive(() async {
-    if (!WordText.isValid(word.word)) {
-      throw const FormatException('Select a single word.');
-    }
-    final words = await load();
-    if (words.any((w) => w.identity == word.identity)) return false;
-    words.add(word);
-    await _save(words);
-    return true;
+  Future<bool> add(CapturedWord word) => _exclusive((vocabulary) {
+    final (next, added) = vocabulary.withAdded(word);
+    _vocabulary = next;
+    return added;
   });
+
+  Future<void> addToSet(CapturedWord word, {required bool mustBeNew}) =>
+      _replace(
+        (vocabulary) => vocabulary.withSetEntry(word, mustBeNew: mustBeNew),
+      );
 
   Future<List<CapturedWord>> saveTranslations(
     List<CapturedWord> translations,
-  ) => _exclusive(() async {
-    final words = {for (final word in await load()) word.identity: word};
-    for (final translation in translations) {
-      final existing = words[translation.identity];
-      if (existing == null) {
-        words[translation.identity] = translation;
-      } else if (!existing.hasTranslation) {
-        words[translation.identity] = existing.copyWith(
-          translation: translation.translation,
-        );
-      }
-    }
-    final result = words.values.toList();
-    await _save(result);
-    return result;
-  });
+  ) => _exclusive(
+    (vocabulary) =>
+        (_vocabulary = vocabulary.withTranslations(translations)).words,
+  );
 
-  Future<void> update(CapturedWord word, {String? translation}) =>
-      _exclusive(() async {
-        final words = await load();
-        final i = words.indexWhere((w) => w.identity == word.identity);
-        if (i == -1) return;
-        words[i] = translation == null
-            ? word
-            : words[i].copyWith(translation: translation.trim());
-        await _save(words);
-      });
+  Future<void> update(CapturedWord word, {String? translation}) => _replace(
+    (vocabulary) => vocabulary.withUpdated(word, translation: translation),
+  );
 
-  Future<void> saveReview(CapturedWord reviewed) => _exclusive(() async {
-    final words = await load();
-    final index = words.indexWhere((w) => w.identity == reviewed.identity);
-    if (index == -1) throw StateError('This word was removed.');
-    words[index] = words[index].withReviewFrom(reviewed);
-    await _save(words);
-  });
+  Future<void> saveReview(CapturedWord reviewed) =>
+      _replace((vocabulary) => vocabulary.withReview(reviewed));
 
-  Future<void> renameBook(String from, String to) => _exclusive(() async {
-    final words = await load();
-    await _save([
-      for (final word in words)
-        word.bookId == from ? word.copyWith(bookId: to) : word,
-    ]);
-  });
+  Future<void> renameBook(String from, String to) =>
+      _replace((vocabulary) => vocabulary.withBookRenamed(from, to));
 
-  Future<void> removeCollection(String collectionKey) => _exclusive(() async {
-    final words = await load();
-    words.removeWhere((word) => word.collectionKey == collectionKey);
-    await _save(words);
-  });
+  Future<void> removeCollection(String collectionKey) =>
+      _replace((vocabulary) => vocabulary.withoutCollection(collectionKey));
 
-  Future<void> remove(CapturedWord word) => _exclusive(() async {
-    final words = await load();
-    words.removeWhere((w) => w.identity == word.identity);
-    await _save(words);
-  });
+  Future<void> remove(CapturedWord word) =>
+      _replace((vocabulary) => vocabulary.without(word));
 }

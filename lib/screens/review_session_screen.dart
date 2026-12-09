@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/captured_word.dart';
 import '../services/word_service.dart';
-import '../services/study_preferences.dart';
+import '../services/study_account.dart';
 import '../theme/app_theme.dart';
 import '../widgets/learning/card_design.dart';
 import '../widgets/learning/session_message.dart';

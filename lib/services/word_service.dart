@@ -52,9 +52,10 @@ class WordService {
 
   static Future<void> remove(CapturedWord word) =>
       edit((store, preferences) async {
-        final collection = WordCollection.group(await store.load())
-            .where((c) => c.id == word.collectionKey)
-            .firstOrNull;
+        final collection = WordCollection.find(
+          await store.load(),
+          word.collectionKey,
+        );
         if (collection != null) {
           await preferences.removeWord(collection, word.identity);
         }
@@ -69,12 +70,7 @@ class WordService {
     CapturedWord word, {
     required bool mustBeNew,
   }) => edit((store, preferences) async {
-    final translation = word.translation;
-    final added = await store.add(word);
-    if (!added) {
-      if (mustBeNew) throw StateError('This word already exists.');
-      await store.update(word, translation: translation);
-    }
+    await store.addToSet(word, mustBeNew: mustBeNew);
     await preferences.addSetWord(collection, setId, word.identity);
   });
 

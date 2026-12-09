@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app_info.dart';
 import '../services/study_preferences.dart';
+import '../services/study_account.dart';
 import '../theme/app_artwork.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';

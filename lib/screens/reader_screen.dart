@@ -9,7 +9,7 @@ import '../services/reader_pagination.dart';
 import '../services/word_capture.dart';
 import '../widgets/reader/reader_controls.dart';
 import '../widgets/language_picker.dart';
-import '../services/study_preferences.dart';
+import '../services/study_account.dart';
 import '../widgets/reader/reader_footer.dart';
 import '../widgets/reader/reader_viewport.dart';
 

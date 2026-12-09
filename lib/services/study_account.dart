@@ -29,7 +29,9 @@ class StudyAccount {
 
   ReadingProgress? progressFor(String bookKey) => _progress[bookKey];
 
-  late final preferences = StudyPreferences(account: this);
+  late final preferences = StudyPreferences(
+    save: (apply) => edit((_, draft) async => apply(draft)),
+  );
 
   Future<void> load() async {
     final database = client;
@@ -142,3 +144,5 @@ class StudyAccount {
 }
 
 StudyAccount activeStudy = StudyAccount.inMemory();
+
+StudyPreferences get studyPreferences => activeStudy.preferences;
