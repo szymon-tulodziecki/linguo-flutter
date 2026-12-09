@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/captured_word.dart';
 import '../data/reading_progress.dart';
+import '../data/study_word_row.dart';
 import 'study_preferences.dart';
 import 'word_store.dart';
 
@@ -18,7 +21,7 @@ class StudyAccount {
   final String? userId;
   bool _loaded = false;
   int _revision = 0;
-  bool get isNew => _revision == 0;
+  bool get isNew => _revision == 0 && _words.isEmpty;
   List<CapturedWord> _words = [];
   List<CapturedWord> get words => List.unmodifiable(_words);
   Map<String, dynamic> _options = {};
@@ -38,14 +41,17 @@ class StudyAccount {
     if (database == null) return;
     final row = await database
         .from('study_accounts')
-        .select()
+        .select('revision, preferences')
         .eq('user_id', userId!)
         .maybeSingle();
+    final wordRows = await database
+        .from('study_words')
+        .select()
+        .eq('user_id', userId!)
+        .order('added_at')
+        .order('identity');
     _revision = row?['revision'] as int? ?? 0;
-    _words = [
-      for (final entry in row?['words'] as List? ?? [])
-        CapturedWord.fromJson(entry as Map<String, dynamic>),
-    ];
+    _words = [for (final wordRow in wordRows) studyWordFromRow(wordRow)];
     _options = row?['preferences'] as Map<String, dynamic>? ?? {};
     final progressRows = await database
         .from('reading_progress')
@@ -98,38 +104,30 @@ class StudyAccount {
       }
       final store = WordStore(_words);
       final settings = StudyPreferences()..restore(_options);
+      final before = jsonEncode(settings.toJson());
       try {
         final value = await operation(store, settings);
         final next = await store.load();
         final options = settings.toJson();
+        final optionsChanged = jsonEncode(options) != before;
+        final changes = VocabularyChanges.between(_words, next);
         final database = client;
-        if (database != null) {
-          final data = {
-            'user_id': userId,
-            'revision': _revision + 1,
-            'words': next.map((word) => word.toJson()).toList(),
-            'preferences': options,
-          };
+        if (database != null && (optionsChanged || !changes.isEmpty)) {
           try {
-            if (_revision == 0) {
-              await database.from('study_accounts').insert(data);
-            } else {
-              final updated = await database
-                  .from('study_accounts')
-                  .update(data)
-                  .eq('user_id', userId!)
-                  .eq('revision', _revision)
-                  .select('revision');
-              if (updated.isEmpty) {
-                throw StateError('Study data changed. Try again.');
-              }
-            }
+            _revision = await database.rpc<int>(
+              'save_study_edit',
+              params: {
+                'expected_revision': _revision,
+                'new_preferences': optionsChanged ? options : null,
+                'upserts': changes.upserts,
+                'deletes': changes.deletes,
+              },
+            );
           } catch (_) {
             await load();
             rethrow;
           }
         }
-        _revision++;
         _words = next;
         _options = options;
         preferences.restore(options);

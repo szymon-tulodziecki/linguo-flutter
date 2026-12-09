@@ -5,27 +5,51 @@ Both must follow this document; the Dart models are one implementation of it.
 
 ## `study_accounts`
 
-One row per user. Clients read the row, apply an edit and update it with
-`revision = read + 1`, filtered on the revision they read. A trigger refuses
-any other revision, so a stale client must reload and retry.
+One row per user: `revision` and `preferences`. A settings change advances
+the revision the client read; a trigger refuses any other revision, so a
+stale client must reload and retry.
 
-`words` is an array of words:
+## `study_words`
 
-| Field | Type | Meaning |
+One row per word and user, keyed by `identity`, which the database derives
+from the other columns. Clients never send it.
+
+| Column | Type | Meaning |
 |---|---|---|
-| `word` | string | Lowercase source word, surrounding punctuation stripped |
-| `translation` | string? | Missing or unconfirmed translations stay null |
-| `sentence` | string | Context sentence from the book |
-| `bookId` | string? | Book key, see below |
-| `bookTitle` | string? | Title at capture time |
-| `sourceLanguage`, `targetLanguage` | string | ISO 639-1 codes |
-| `readerOccurrence` | string? | `chapter:word` position of the capture |
-| `autoBatch` | bool | Written only when `false`: the word stays out of automatic sets |
-| `addedAt`, `due`, `lastReview` | ISO 8601 | Scheduling times |
-| `fsrsState`, `step`, `stability`, `difficulty`, `reps`, `lapses` | number | FSRS card state |
+| `word` | text | Lowercase source word, surrounding punctuation stripped |
+| `translation` | text? | Missing or unconfirmed translations stay null |
+| `sentence` | text | Context sentence from the book |
+| `part_of_speech` | text? | Optional |
+| `book_id` | text? | Book key, see below |
+| `book_title` | text? | Title at capture time |
+| `source_language`, `target_language` | text | ISO 639-1 codes |
+| `reader_occurrence` | text? | `chapter:word` position of the capture |
+| `auto_batch` | bool | `false` keeps the word out of automatic sets |
+| `added_at`, `due`, `last_review` | timestamptz | Scheduling times, sent in UTC |
+| `fsrs_state`, `step`, `stability`, `difficulty`, `reps`, `lapses` | number | FSRS card state |
 
-A word's identity is `bookId|sourceLanguage|targetLanguage|word`; its
+`identity` is `book_id|source_language|target_language|word`, with
+`book_title`, then `unassigned`, standing in for a missing `book_id`. A word's
 collection is the identity without the word.
+
+## Saving
+
+Clients save every edit through one call,
+`save_study_edit(expected_revision, new_preferences, upserts, deletes)`,
+which runs in a single transaction:
+
+- `new_preferences`, when not null, replaces the preferences and advances
+  `expected_revision` by one; a stale revision fails with SQLSTATE `40001`.
+  With `expected_revision = 0` it creates the account row.
+- `deletes` lists identities to remove; `upserts` lists rows to insert or
+  replace, using the columns above.
+- It returns the account's revision after the edit.
+
+Send only the words an edit changed. Word-only edits leave the revision
+alone, so captures and reviews on two devices never conflict; the last write
+to the same word wins.
+
+## Preferences
 
 `preferences` is an object:
 

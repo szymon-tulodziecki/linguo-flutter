@@ -89,12 +89,15 @@ Apply every file in `supabase/migrations/` in order before releasing the
 client, and enable **Anonymous sign-ins** and **Manual linking** under
 Authentication in the Supabase dashboard.
 
-- `study_accounts` holds one row per user: vocabulary, sets and preferences,
-  including translation languages. Every update must advance the revision the
-  client read, so a stale device cannot overwrite newer edits.
+- `study_accounts` holds one row per user: sets and preferences, including
+  translation languages. Every settings update must advance the revision the
+  client read, so a stale device cannot overwrite newer settings.
+- `study_words` holds one row per captured word, so edits to different words
+  never conflict.
+- `save_study_edit` saves an edit's words and settings in one transaction.
 - `reading_progress` holds the chapter, position and last opening of each
   book per user, keyed by the book's EPUB identifier.
-- Both tables are protected by RLS and scoped to `auth.uid()`.
+- All tables are protected by RLS and scoped to `auth.uid()`.
 
 Continuing without an account signs in an anonymous Supabase user, so guest
 data is stored like any other account. Signing in with Microsoft from a guest
