@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
+import 'package:linguo/data/study_word_row.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -19,54 +20,68 @@ class FakeStudyServer {
     row['word'],
   ].join('|');
 
+  Future<void> _fail(HttpResponse response, String code) async {
+    response.statusCode = 400;
+    response.write(jsonEncode({'code': code, 'message': 'refused'}));
+    await response.close();
+  }
+
   Future<SupabaseClient> start() async {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
       final response = request.response;
       response.headers.contentType = ContentType.json;
       final path = request.uri.path;
-      if (request.method == 'GET' && path.endsWith('/reading_progress')) {
+      if (path.endsWith('/reading_progress')) {
         response.write('[]');
-      } else if (request.method == 'GET' && path.endsWith('/study_words')) {
+      } else if (path.endsWith('/rpc/load_study')) {
         final rows = words.values.toList()
           ..sort((a, b) => (a['added_at'] as String).compareTo(b['added_at']));
-        response.write(jsonEncode(rows));
-      } else if (request.method == 'GET') {
-        response.write(jsonEncode(account));
+        response.write(
+          jsonEncode({
+            'revision': account?['revision'] ?? 0,
+            'preferences': account?['preferences'] ?? {},
+            'words': rows,
+          }),
+        );
       } else if (path.endsWith('/rpc/save_study_edit')) {
         final params = jsonDecode(
           await utf8.decoder.bind(request).join(),
         ) as Map<String, dynamic>;
         calls.add(params);
         final expected = params['expected_revision'] as int;
-        var saved = expected;
         final preferences = params['new_preferences'];
         if (preferences != null) {
-          if (expected == 0 && account != null) {
-            response.statusCode = 409;
-            response.write(jsonEncode({'code': '23505', 'message': 'exists'}));
-            await response.close();
-            return;
+          if ((expected == 0) != (account == null) ||
+              (account != null && account!['revision'] != expected)) {
+            return _fail(response, '40001');
           }
-          if (expected != 0 && account?['revision'] != expected) {
-            response.statusCode = 400;
-            response.write(
-              jsonEncode({'code': '40001', 'message': 'changed elsewhere'}),
-            );
-            await response.close();
-            return;
+          account = {'revision': expected + 1, 'preferences': preferences};
+        }
+        final upserts = (params['upserts'] as List)
+            .cast<Map<String, dynamic>>();
+        for (final row in upserts) {
+          final stored = words[identityOf(row)];
+          if (stored?['version'] != row['version']) {
+            return _fail(response, '40001');
           }
-          saved = expected + 1;
-          account = {'revision': saved, 'preferences': preferences};
         }
         for (final identity in params['deletes'] as List) {
           words.remove(identity);
         }
-        for (final row in (params['upserts'] as List).cast<Map>()) {
-          final data = Map<String, dynamic>.from(row);
-          words[identityOf(data)] = data;
+        final versions = <String, int>{};
+        for (final row in upserts) {
+          final identity = identityOf(row);
+          final version = (words[identity]?['version'] as int? ?? 0) + 1;
+          words[identity] = {...row, 'identity': identity, 'version': version};
+          versions[identity] = version;
         }
-        response.write(jsonEncode(saved));
+        response.write(
+          jsonEncode({
+            'revision': account?['revision'] ?? 0,
+            'versions': versions,
+          }),
+        );
       }
       await response.close();
     });
@@ -153,4 +168,55 @@ void main() {
       expect(reopened.isNew, isFalse);
     },
   );
+
+  test('a stale device cannot overwrite a word changed elsewhere', () async {
+    final first = StudyAccount(client, 'account');
+    final second = StudyAccount(client, 'account');
+    await first.load();
+    await first.edit((store, _) => store.add(word('book')));
+    await second.load();
+    await first.edit(
+      (store, _) => store.update(word('book'), translation: 'książka'),
+    );
+    final reviewed = second.words.single.copyWith(reps: 1);
+    await expectLater(
+      second.edit((store, _) => store.saveReview(reviewed)),
+      throwsA(isA<PostgrestException>()),
+    );
+    expect(second.words.single.translation, 'książka');
+    await second.edit(
+      (store, _) => store.saveReview(second.words.single.copyWith(reps: 1)),
+    );
+    final reopened = StudyAccount(client, 'account');
+    await reopened.load();
+    expect(reopened.words.single.translation, 'książka');
+    expect(reopened.words.single.reps, 1);
+  });
+
+  test('an account with words but no settings is not new', () async {
+    final account = StudyAccount(client, 'account');
+    await account.load();
+    expect(account.isNew, isTrue);
+    await account.edit((store, _) => store.add(word('book')));
+    final reopened = StudyAccount(client, 'account');
+    await reopened.load();
+    expect(fake.account, isNull);
+    expect(reopened.isNew, isFalse);
+  });
+
+  test('long context sentences are clipped to the stored limit', () async {
+    final account = StudyAccount(client, 'account');
+    await account.load();
+    final long = CapturedWord(
+      word: 'book',
+      sentence: 'a' * (maxSentenceLength + 50),
+      addedAt: DateTime(2026),
+      due: DateTime(2026),
+    );
+    await account.edit((store, _) => store.add(long));
+    expect(
+      (fake.words.values.single['sentence'] as String).length,
+      maxSentenceLength,
+    );
+  });
 }

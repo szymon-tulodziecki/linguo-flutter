@@ -1,4 +1,5 @@
 import 'captured_word.dart';
+import 'vocabulary.dart';
 
 enum SetSort { recent, title, due }
 
@@ -40,14 +41,11 @@ class WordCollection {
     );
   }
 
-  WordCollection withSetEntry(CapturedWord word) {
-    for (final item in words) {
-      if (item.identity == word.identity) {
-        return withWord(item.copyWith(translation: word.translation));
-      }
-    }
-    return withWord(word);
-  }
+  WordCollection withSetEntry(CapturedWord word) => WordCollection(
+    id: id,
+    title: title,
+    words: Vocabulary(words).withSetEntry(word, mustBeNew: false).words,
+  );
 
   int get due => words.where((w) => w.isDue && w.hasTranslation).length;
   int get known => words.where((w) => w.state == WordState.known).length;

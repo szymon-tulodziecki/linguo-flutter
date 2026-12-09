@@ -12,13 +12,14 @@ stale client must reload and retry.
 ## `study_words`
 
 One row per word and user, keyed by `identity`, which the database derives
-from the other columns. Clients never send it.
+from the other columns. Clients read it to name words in `deletes`, but never
+write it.
 
 | Column | Type | Meaning |
 |---|---|---|
 | `word` | text | Lowercase source word, surrounding punctuation stripped |
-| `translation` | text? | Missing or unconfirmed translations stay null |
-| `sentence` | text | Context sentence from the book |
+| `translation` | text? | Missing or unconfirmed translations stay null; at most 2000 characters |
+| `sentence` | text | Context sentence from the book; clients clip it to 4000 characters |
 | `part_of_speech` | text? | Optional |
 | `book_id` | text? | Book key, see below |
 | `book_title` | text? | Title at capture time |
@@ -27,27 +28,42 @@ from the other columns. Clients never send it.
 | `auto_batch` | bool | `false` keeps the word out of automatic sets |
 | `added_at`, `due`, `last_review` | timestamptz | Scheduling times, sent in UTC |
 | `fsrs_state`, `step`, `stability`, `difficulty`, `reps`, `lapses` | number | FSRS card state |
+| `version` | integer | Starts at 1 and grows with every saved change |
+| `updated_at` | timestamptz | Time of the last saved change |
 
 `identity` is `book_id|source_language|target_language|word`, with
 `book_title`, then `unassigned`, standing in for a missing `book_id`. A word's
 collection is the identity without the word.
 
+Words are ordered by `added_at`, then `identity`. Automatic sets follow this
+order, so every client must use it. An account holds at most 20,000 words.
+
+## Loading
+
+`load_study()` returns `{revision, preferences, words}` from one snapshot:
+the account's revision (0 before the first settings change), its preferences
+and every word row in order, each with `identity` and `version`.
+
 ## Saving
 
-Clients save every edit through one call,
+Clients write only through
 `save_study_edit(expected_revision, new_preferences, upserts, deletes)`,
 which runs in a single transaction:
 
 - `new_preferences`, when not null, replaces the preferences and advances
-  `expected_revision` by one; a stale revision fails with SQLSTATE `40001`.
-  With `expected_revision = 0` it creates the account row.
-- `deletes` lists identities to remove; `upserts` lists rows to insert or
-  replace, using the columns above.
-- It returns the account's revision after the edit.
+  `expected_revision` by one. With `expected_revision = 0` it creates the
+  account row.
+- Each row in `upserts` carries the columns above and the `version` the
+  client loaded, or null for a new word.
+- `deletes` lists identities to remove.
+- It returns `{revision, versions}`: the account's current revision and the
+  new version of every upserted word.
 
-Send only the words an edit changed. Word-only edits leave the revision
-alone, so captures and reviews on two devices never conflict; the last write
-to the same word wins.
+Any stale state fails the whole edit with SQLSTATE `40001`: a settings
+revision that moved on, an account row that already exists, a word whose
+version changed, or a new word that already exists. The client then reloads
+and the user retries. Send only the words an edit changed: edits to
+different words never conflict.
 
 ## Preferences
 

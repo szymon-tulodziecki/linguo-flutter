@@ -94,7 +94,9 @@ Authentication in the Supabase dashboard.
   client read, so a stale device cannot overwrite newer settings.
 - `study_words` holds one row per captured word, so edits to different words
   never conflict.
-- `save_study_edit` saves an edit's words and settings in one transaction.
+- `load_study` reads an account in one snapshot; `save_study_edit` saves an
+  edit's words and settings in one transaction and is the only way to write
+  words.
 - `reading_progress` holds the chapter, position and last opening of each
   book per user, keyed by the book's EPUB identifier.
 - All tables are protected by RLS and scoped to `auth.uid()`.

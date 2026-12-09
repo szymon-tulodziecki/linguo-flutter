@@ -1,5 +1,6 @@
 import '../utils/word_text.dart';
 import 'captured_word.dart';
+import 'study_word_row.dart';
 
 class Vocabulary {
   Vocabulary(Iterable<CapturedWord> words) : words = List.unmodifiable(words);
@@ -76,4 +77,33 @@ class Vocabulary {
 
   Vocabulary without(CapturedWord word) =>
       Vocabulary(words.where((item) => item.identity != word.identity));
+}
+
+class VocabularyChanges {
+  const VocabularyChanges({required this.upserts, required this.deletes});
+
+  factory VocabularyChanges.between(
+    List<CapturedWord> before,
+    List<CapturedWord> after,
+  ) {
+    final previous = {
+      for (final word in before) word.identity: word.toRow().toString(),
+    };
+    final remaining = {for (final word in after) word.identity};
+    return VocabularyChanges(
+      upserts: [
+        for (final word in after)
+          if (previous[word.identity] != word.toRow().toString()) word,
+      ],
+      deletes: [
+        for (final identity in previous.keys)
+          if (!remaining.contains(identity)) identity,
+      ],
+    );
+  }
+
+  final List<CapturedWord> upserts;
+  final List<String> deletes;
+
+  bool get isEmpty => upserts.isEmpty && deletes.isEmpty;
 }

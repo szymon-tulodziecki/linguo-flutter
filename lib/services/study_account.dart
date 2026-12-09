@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/captured_word.dart';
 import '../data/reading_progress.dart';
 import '../data/study_word_row.dart';
+import '../data/vocabulary.dart';
 import 'study_preferences.dart';
 import 'word_store.dart';
 
@@ -24,6 +25,7 @@ class StudyAccount {
   bool get isNew => _revision == 0 && _words.isEmpty;
   List<CapturedWord> _words = [];
   List<CapturedWord> get words => List.unmodifiable(_words);
+  Map<String, int> _versions = {};
   Map<String, dynamic> _options = {};
   Map<String, ReadingProgress> _progress = {};
   Future<void> _pending = Future.value();
@@ -39,20 +41,15 @@ class StudyAccount {
   Future<void> load() async {
     final database = client;
     if (database == null) return;
-    final row = await database
-        .from('study_accounts')
-        .select('revision, preferences')
-        .eq('user_id', userId!)
-        .maybeSingle();
-    final wordRows = await database
-        .from('study_words')
-        .select()
-        .eq('user_id', userId!)
-        .order('added_at')
-        .order('identity');
-    _revision = row?['revision'] as int? ?? 0;
+    final study = await database.rpc<Map<String, dynamic>>('load_study');
+    final wordRows = (study['words'] as List).cast<Map<String, dynamic>>();
+    _revision = study['revision'] as int;
     _words = [for (final wordRow in wordRows) studyWordFromRow(wordRow)];
-    _options = row?['preferences'] as Map<String, dynamic>? ?? {};
+    _versions = {
+      for (final wordRow in wordRows)
+        wordRow['identity'] as String: wordRow['version'] as int,
+    };
+    _options = study['preferences'] as Map<String, dynamic>;
     final progressRows = await database
         .from('reading_progress')
         .select()
@@ -114,15 +111,21 @@ class StudyAccount {
         final database = client;
         if (database != null && (optionsChanged || !changes.isEmpty)) {
           try {
-            _revision = await database.rpc<int>(
+            final saved = await database.rpc<Map<String, dynamic>>(
               'save_study_edit',
               params: {
                 'expected_revision': _revision,
                 'new_preferences': optionsChanged ? options : null,
-                'upserts': changes.upserts,
+                'upserts': [
+                  for (final word in changes.upserts)
+                    {...word.toRow(), 'version': _versions[word.identity]},
+                ],
                 'deletes': changes.deletes,
               },
             );
+            _revision = saved['revision'] as int;
+            changes.deletes.forEach(_versions.remove);
+            _versions.addAll((saved['versions'] as Map).cast<String, int>());
           } catch (_) {
             await load();
             rethrow;

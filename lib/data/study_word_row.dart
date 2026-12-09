@@ -1,10 +1,19 @@
 import 'captured_word.dart';
 
+const maxSentenceLength = 4000;
+const maxTranslationLength = 2000;
+
+String _clip(String text, int length) =>
+    text.length <= length ? text : text.substring(0, length);
+
 extension StudyWordRow on CapturedWord {
   Map<String, dynamic> toRow() => {
     'word': word,
-    'translation': translation,
-    'sentence': sentence,
+    'translation': switch (translation) {
+      final String text => _clip(text, maxTranslationLength),
+      null => null,
+    },
+    'sentence': _clip(sentence, maxSentenceLength),
     'part_of_speech': partOfSpeech,
     'book_id': bookId,
     'book_title': bookTitle,
@@ -48,32 +57,3 @@ CapturedWord studyWordFromRow(Map<String, dynamic> row) => CapturedWord(
   reps: row['reps'] as int? ?? 0,
   lapses: row['lapses'] as int? ?? 0,
 );
-
-class VocabularyChanges {
-  const VocabularyChanges({required this.upserts, required this.deletes});
-
-  factory VocabularyChanges.between(
-    List<CapturedWord> before,
-    List<CapturedWord> after,
-  ) {
-    final previous = {
-      for (final word in before) word.identity: word.toRow().toString(),
-    };
-    final remaining = {for (final word in after) word.identity};
-    return VocabularyChanges(
-      upserts: [
-        for (final word in after)
-          if (previous[word.identity] != word.toRow().toString()) word.toRow(),
-      ],
-      deletes: [
-        for (final identity in previous.keys)
-          if (!remaining.contains(identity)) identity,
-      ],
-    );
-  }
-
-  final List<Map<String, dynamic>> upserts;
-  final List<String> deletes;
-
-  bool get isEmpty => upserts.isEmpty && deletes.isEmpty;
-}
