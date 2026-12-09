@@ -63,6 +63,16 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     super.dispose();
   }
 
+  void _showAnswerField() {
+    _focus.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final field = _focus.context;
+      if (mounted && field != null && field.mounted) {
+        Scrollable.ensureVisible(field, alignment: 1);
+      }
+    });
+  }
+
   Future<void> _submit() async {
     final session = _session!;
     if (session.saving) return;
@@ -71,6 +81,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
           session.requireCorrection &&
           !session.copyCorrection(_input.text)) {
         setState(() => _correctionError = true);
+        _showAnswerField();
         return;
       }
       setState(() {
@@ -93,11 +104,11 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     try {
       await saving;
       if (mounted) {
+        final retype = session.correct == false && session.requireCorrection;
         setState(() {
-          if (session.correct == false && session.requireCorrection) {
-            _input.clear();
-          }
+          if (retype) _input.clear();
         });
+        if (retype) _showAnswerField();
         HapticFeedback.lightImpact();
       }
     } catch (_) {
