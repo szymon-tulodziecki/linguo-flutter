@@ -6,6 +6,7 @@ import 'package:linguo/widgets/library/book_cover.dart';
 import 'package:linguo/widgets/learning/study_mode_tile.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
 import 'package:linguo/screens/quiz_screen.dart';
+import 'package:linguo/screens/study_launcher.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
 import 'package:linguo/theme/app_theme.dart';
 
@@ -288,6 +289,37 @@ void main() {
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(find.text('Set complete'), findsOneWidget);
+    });
+  }
+
+  for (final scale in [0.85, 1.0, 1.3]) {
+    testWidgets('e-ink mode tiles in one row share a height at $scale', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(572, 772);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(eink: true),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: FlashcardsTab(loadWords: () async => words),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Rect tile(StudyMode mode) => tester.getRect(
+        find.byWidgetPredicate((w) => w is StudyModeTile && w.mode == mode),
+      );
+      final typing = tile(StudyMode.typing);
+      final flashcards = tile(StudyMode.flashcards);
+      expect(typing.top, flashcards.top);
+      expect(typing.height, flashcards.height);
+      expect(tile(StudyMode.quiz).right, lessThanOrEqualTo(572));
     });
   }
 }
