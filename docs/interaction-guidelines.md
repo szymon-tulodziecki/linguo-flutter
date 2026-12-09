@@ -22,6 +22,8 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
 - Keep word selection, capture and fullscreen controls distinct. Show successful
   captures as occurrence highlights, not repeated snackbars; keep real errors
   visible.
+- A successfully imported book shows up in the library without a snackbar;
+  keep import errors, such as a duplicate book, visible.
 - Measure and render book text with the same typography. Preserve source
   offsets and ensure page content fits above the footer.
 

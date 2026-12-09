@@ -71,7 +71,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
       return;
     }
 
-    _tell('Added “${result.book!.title}”.');
     await _reload();
   }
 
