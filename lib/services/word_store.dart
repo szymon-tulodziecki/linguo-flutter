@@ -1,8 +1,6 @@
 import '../data/captured_word.dart';
 import '../data/vocabulary.dart';
 
-/// The words of one account edit. Serialises changes so simultaneous
-/// captures never overwrite each other.
 class WordStore {
   WordStore(List<CapturedWord> words) : _vocabulary = Vocabulary(words);
   Vocabulary _vocabulary;

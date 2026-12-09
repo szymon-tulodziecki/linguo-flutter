@@ -13,8 +13,6 @@ class WordService {
   static final revision = ValueNotifier<int>(0);
   static Future<List<CapturedWord>> load() async => activeStudy.words;
 
-  /// A failed edit still bumps the revision: the account reloads its snapshot
-  /// after a conflict, and word lists must show that snapshot.
   static Future<T> edit<T>(StudyEdit<T> operation) async {
     try {
       return await activeStudy.edit(operation);
@@ -62,8 +60,6 @@ class WordService {
         await store.remove(word);
       });
 
-  /// Adds [word] to the set, or updates the translation of the word with
-  /// the same spelling. With [mustBeNew], an existing spelling is refused.
   static Future<void> addToSet(
     WordCollection collection,
     String setId,

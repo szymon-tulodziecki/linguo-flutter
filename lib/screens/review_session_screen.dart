@@ -35,7 +35,6 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
   Future<void> _load() async {
     try {
-      // Browsing includes future-due cards and never grades a review.
       final words = await (widget.loadWords ?? WordService.load)();
       if (mounted) {
         setState(() => _words = words.where((w) => w.hasTranslation).toList());

@@ -14,7 +14,6 @@ typedef StudyEdit<T> = Future<T> Function(
   StudyPreferences preferences,
 );
 
-/// Each session owns its queue, snapshot and authenticated row.
 class StudyAccount {
   StudyAccount.inMemory() : client = null, userId = null;
   StudyAccount(this.client, this.userId);
@@ -73,7 +72,6 @@ class StudyAccount {
     _progress[progress.bookKey] = progress;
   }
 
-  /// Moves words, sets and reading progress filed under [from] to [to].
   Future<void> renameBook(String from, String to) async {
     await edit((store, settings) async {
       await store.renameBook(from, to);

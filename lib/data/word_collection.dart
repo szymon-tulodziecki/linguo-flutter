@@ -13,7 +13,6 @@ class WordCollection {
   final String title;
   final List<CapturedWord> words;
 
-  /// A word typed into this collection by hand rather than captured.
   CapturedWord newWord(String spelling, String translation, DateTime at) {
     final source = words.first;
     return CapturedWord(

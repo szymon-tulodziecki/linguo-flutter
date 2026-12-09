@@ -65,7 +65,6 @@ class WordCapture extends ChangeNotifier {
     if (available.isNotEmpty) await undo(available.last.key);
   }
 
-  /// Only words newly added by this reader session can be undone here.
   Future<void> undo(String occurrence) async {
     final word = _added[occurrence];
     if (word == null || _pending.contains(word.identity)) return;
@@ -135,7 +134,6 @@ class WordCapture extends ChangeNotifier {
       marked.add(occurrence);
       _added[occurrence] = captured;
       if (saveWord == null) {
-        // A late translation updates an existing record only, never adds it.
         unawaited(_translate(captured));
       }
     } catch (_) {
@@ -149,8 +147,6 @@ class WordCapture extends ChangeNotifier {
   Future<void> _translate(CapturedWord word) async {
     try {
       await TranslationService.translateSaved(word);
-    } catch (_) {
-      // Missing translations are handled in the collection, not over the book.
-    }
+    } catch (_) {}
   }
 }

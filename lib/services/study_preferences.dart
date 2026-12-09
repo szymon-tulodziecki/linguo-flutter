@@ -9,10 +9,10 @@ import '../data/word_collection.dart';
 part 'study_set_options.dart';
 part 'study_set_languages.dart';
 
-typedef SavePreferences =
-    Future<void> Function(void Function(StudyPreferences draft) edit);
+typedef SavePreferences = Future<void> Function(
+  void Function(StudyPreferences draft) edit,
+);
 
-/// Saved through [save] when an account owns it; otherwise an in-memory draft.
 class StudyPreferences extends ChangeNotifier {
   StudyPreferences({this.save});
   final SavePreferences? save;
@@ -95,7 +95,8 @@ class StudyPreferences extends ChangeNotifier {
   Future<void> _changeCollection(
     String id,
     CollectionOptions Function(CollectionOptions) update,
-  ) => _change((draft) => draft._collections[id] = update(draft.collection(id)));
+  ) =>
+      _change((draft) => draft._collections[id] = update(draft.collection(id)));
 
   Future<void> setDesign(String design) {
     if (!['botanical', 'celestial'].contains(design)) {
@@ -113,10 +114,10 @@ class StudyPreferences extends ChangeNotifier {
   Future<void> setCompactInterface(bool value) =>
       _change((draft) => draft.compactInterface = value);
 
-  /// Collection ids and word identities start with the book id.
   Future<void> renameBook(String from, String to) => _change((draft) {
-    String rename(String key) =>
-        key.startsWith('$from|') ? '$to|${key.substring(from.length + 1)}' : key;
+    String rename(String key) => key.startsWith('$from|')
+        ? '$to|${key.substring(from.length + 1)}'
+        : key;
     draft._collections = {
       for (final entry in draft._collections.entries)
         rename(entry.key): entry.value.withIdentities(rename),
@@ -125,7 +126,6 @@ class StudyPreferences extends ChangeNotifier {
     if (source != null) draft._bookSources[to] = source;
   });
 
-  /// With [bookId], [from] applies to that book only.
   Future<void> setLanguages({
     required String from,
     required String to,

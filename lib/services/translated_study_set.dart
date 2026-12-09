@@ -12,8 +12,6 @@ typedef Translate = Future<String> Function(
   String target,
 );
 
-/// Translates before taking the account's edit queue, so slow provider calls
-/// never hold back reviews or captures.
 Future<void> translateStudySet(
   StudyAccount account,
   WordCollection source,

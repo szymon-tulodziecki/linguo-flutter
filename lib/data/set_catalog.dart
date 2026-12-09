@@ -32,8 +32,6 @@ List<CatalogEntry> buildCatalog(
 int matchingSetCount(List<CatalogEntry> entries) =>
     entries.fold(0, (count, entry) => count + entry.matches.length);
 
-/// A book matching the query shows all its sets, even none; otherwise only
-/// sets whose title matches, and the book is hidden when none do.
 List<CatalogEntry> searchCatalog(
   Iterable<(WordCollection, List<SetCopy>)> collections,
   String query,
@@ -53,6 +51,5 @@ List<CatalogEntry> searchCatalog(
   ];
 }
 
-/// While searching, books start expanded and a tap collapses them.
 bool isCatalogEntryExpanded({required String query, required bool toggled}) =>
     query.trim().isEmpty ? toggled : !toggled;
