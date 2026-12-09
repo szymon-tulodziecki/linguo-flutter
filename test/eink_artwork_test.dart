@@ -26,7 +26,6 @@ void main() {
     'library-philosopher',
     'card-botanical',
     'card-celestial',
-    'home-reading-nook',
   ]) {
     test('$name e-ink asset decodes with the expected proportions', () async {
       final bytes = await rootBundle.load(

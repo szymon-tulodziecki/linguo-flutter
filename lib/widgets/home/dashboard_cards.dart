@@ -85,11 +85,9 @@ class StartCard extends StatelessWidget {
                 Expanded(child: padded),
                 SizedBox(
                   width: (constraints.maxWidth * .34).clamp(0.0, 160.0),
-                  child: Image.asset(
-                    appArtwork(
-                      context,
-                      'assets/illustrations/home-reading-nook.png',
-                    ),
+                  child: appArtworkImage(
+                    context,
+                    'assets/illustrations/home-reading-nook.png',
                     fit: BoxFit.cover,
                     excludeFromSemantics: true,
                   ),

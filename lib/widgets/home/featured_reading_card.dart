@@ -12,9 +12,12 @@ class FeaturedReadingCard extends StatelessWidget {
     this.book,
     required this.onRead,
     required this.onLibrary,
+    this.minHeight = 300,
   });
   final LibraryBook? book;
   final VoidCallback onRead, onLibrary;
+
+  final double minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +27,8 @@ class FeaturedReadingCard extends StatelessWidget {
     final primaryText = eink ? Colors.black : cream;
     final secondaryText = eink ? Colors.black87 : const Color(0xFFCFD9CB);
     return Container(
-      constraints: const BoxConstraints(minHeight: 300),
-      padding: const EdgeInsets.all(24),
+      constraints: BoxConstraints(minHeight: minHeight),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: panel,
         borderRadius: BorderRadius.circular(22),

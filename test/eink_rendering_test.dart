@@ -41,10 +41,7 @@ void main() {
       final artwork = tester
           .widgetList<Image>(find.byType(Image))
           .firstWhere((image) => nameOf(image).contains('home-reading-nook'));
-      expect(
-        nameOf(artwork),
-        'assets/illustrations/home-reading-nook${eink ? '-eink' : ''}.png',
-      );
+      expect(nameOf(artwork), 'assets/illustrations/home-reading-nook.png');
       await tester.runAsync(
         () =>
             precacheImage(artwork.image, tester.element(find.byType(AppShell))),
