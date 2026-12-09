@@ -30,8 +30,25 @@ class AppPopupMenu extends StatefulWidget {
 }
 
 class _AppPopupMenuState extends State<AppPopupMenu> {
+  static const _edge = 12.0;
   final _controller = MenuController();
   LocalHistoryEntry? _history;
+  double _shift = 0;
+
+  void _placeWithin(BuildContext trigger, double menuWidth) {
+    final box = trigger.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final screen = MediaQuery.sizeOf(context).width;
+    final last = math.max(_edge, screen - _edge - menuWidth);
+    final origin = box.localToGlobal(Offset.zero);
+    if (Directionality.of(context) == TextDirection.rtl) {
+      // MenuAnchor mirrors the offset: the menu ends at the trigger's right.
+      final start = origin.dx + box.size.width - menuWidth;
+      _shift = start - start.clamp(_edge, last);
+    } else {
+      _shift = origin.dx.clamp(_edge, last) - origin.dx;
+    }
+  }
 
   void _opened() {
     final entry = LocalHistoryEntry(
@@ -50,13 +67,16 @@ class _AppPopupMenuState extends State<AppPopupMenu> {
     final paper = isEink(context);
     final border = paper ? Colors.black : rule;
     final tint = paper ? Colors.white : const Color(0xFFE7EDE4);
-    final width = math.min(widget.width, MediaQuery.sizeOf(context).width - 24);
+    final width = math.min(
+      widget.width,
+      MediaQuery.sizeOf(context).width - 2 * _edge,
+    );
     return MenuAnchor(
       controller: _controller,
       onOpen: _opened,
       onClose: () => _history?.remove(),
       consumeOutsideTap: true,
-      alignmentOffset: const Offset(0, 8),
+      alignmentOffset: Offset(_shift, 8),
       style: MenuStyle(
         alignment: AlignmentDirectional.bottomStart,
         maximumSize: WidgetStatePropertyAll(Size(width, double.infinity)),
@@ -111,8 +131,12 @@ class _AppPopupMenuState extends State<AppPopupMenu> {
         ],
       ],
       builder: (context, controller, _) {
-        void toggle() =>
-            controller.isOpen ? controller.close() : controller.open();
+        void toggle() {
+          if (controller.isOpen) return controller.close();
+          setState(() => _placeWithin(context, width));
+          controller.open();
+        }
+
         if (widget.showLabel) {
           return OutlinedButton.icon(
             onPressed: toggle,
