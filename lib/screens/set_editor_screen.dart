@@ -10,6 +10,7 @@ import '../theme/eink_theme.dart';
 import '../widgets/sets/set_options_menu.dart';
 import '../widgets/sets/set_edit_dialogs.dart';
 import '../widgets/sets/set_word_row.dart';
+import '../widgets/sets/set_word_table.dart';
 
 class SetEditorScreen extends StatefulWidget {
   const SetEditorScreen({
@@ -158,68 +159,50 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
       body: AbsorbPointer(
         absorbing: saving,
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: horizontalInset),
+          padding: const EdgeInsets.fromLTRB(
+            horizontalInset,
+            4,
+            horizontalInset,
+            24,
+          ),
           children: [
             Row(
               children: [
                 Expanded(
-                  child: Text('${collection.title} · ${words.length} words'),
+                  child: Text(
+                    '${collection.title} · ${words.length} words',
+                    style: TextStyle(color: paperInk(context, slate)),
+                  ),
                 ),
-                FilledButton.tonalIcon(
+                const SizedBox(width: 12),
+                FilledButton.icon(
                   onPressed: addWord,
-                  icon: const Icon(Icons.add),
+                  icon: const Icon(Icons.add, size: 18),
                   label: const Text('Add word'),
                 ),
               ],
             ),
-            if (words.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: isEink(context)
-                        ? Colors.white
-                        : const Color(0xFFE3EBDF),
-                    border: Border.all(color: paperInk(context, rule)),
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(10),
-                    ),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  child: DefaultTextStyle(
-                    style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: paperInk(context, coral),
-                    ),
-                    child: SetWordColumns(
-                      source: Text(
-                        'Word · ${words.first.sourceLanguage.toUpperCase()}',
-                        textAlign: TextAlign.center,
+            if (words.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              SetWordTable(
+                words: words,
+                row: (word) => SetWordRow(
+                  key: ValueKey(word.identity),
+                  word: word,
+                  onDuplicate: () => addWord(word),
+                  onRemove: () => remove(word),
+                  onSave: (translation) async {
+                    await WordService.setTranslation(word, translation);
+                    if (!mounted) return;
+                    setState(
+                      () => collection = collection.withWord(
+                        word.copyWith(translation: translation),
                       ),
-                      translation: Text(
-                        'Translation · ${words.first.targetLanguage.toUpperCase()}',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
-            for (final word in words)
-              SetWordRow(
-                key: ValueKey(word.identity),
-                word: word,
-                onDuplicate: () => addWord(word),
-                onRemove: () => remove(word),
-                onSave: (translation) async {
-                  await WordService.setTranslation(word, translation);
-                  if (!mounted) return;
-                  setState(
-                    () => collection = collection.withWord(
-                      word.copyWith(translation: translation),
-                    ),
-                  );
-                },
-              ),
+            ],
           ],
         ),
       ),

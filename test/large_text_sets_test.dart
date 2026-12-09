@@ -76,6 +76,7 @@ void main() {
       final remove = tester.getRect(find.byTooltip('Remove from set'));
       final field = tester.getRect(find.byType(TextField));
       expect(remove.right, lessThanOrEqualTo(320));
+      expect(field.width, greaterThanOrEqualTo(100));
       expect(copy.left, greaterThanOrEqualTo(field.right));
       expect(
         remove.center.dx - copy.center.dx,
