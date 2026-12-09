@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../utils/word_text.dart';
-import 'study_preferences.dart';
+import 'study_account.dart';
 import 'translation_service.dart';
 import 'word_service.dart';
 import 'reader_highlight.dart';
@@ -65,7 +65,6 @@ class WordCapture extends ChangeNotifier {
     if (available.isNotEmpty) await undo(available.last.key);
   }
 
-  /// Only words newly added by this reader session can be undone here.
   Future<void> undo(String occurrence) async {
     final word = _added[occurrence];
     if (word == null || _pending.contains(word.identity)) return;
@@ -135,7 +134,6 @@ class WordCapture extends ChangeNotifier {
       marked.add(occurrence);
       _added[occurrence] = captured;
       if (saveWord == null) {
-        // A late translation updates an existing record only, never adds it.
         unawaited(_translate(captured));
       }
     } catch (_) {
@@ -149,8 +147,6 @@ class WordCapture extends ChangeNotifier {
   Future<void> _translate(CapturedWord word) async {
     try {
       await TranslationService.translateSaved(word);
-    } catch (_) {
-      // Missing translations are handled in the collection, not over the book.
-    }
+    } catch (_) {}
   }
 }

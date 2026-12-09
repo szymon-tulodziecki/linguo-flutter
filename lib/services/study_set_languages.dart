@@ -7,13 +7,16 @@ extension StudySetLanguages on StudyPreferences {
     WordCollection destination,
     SetCopy translated, {
     required bool duplicate,
-  }) => _change((draft) {
-    draft._collections[destination.id] = draft
-        .collection(destination.id)
-        .withAddedSet(destination, translated);
-    if (duplicate) return;
-    draft._collections[source.id] = draft
-        .collection(source.id)
-        .withoutSet(source, sourceId);
-  });
+  }) => _change(
+    (draft) => draft._collections.addAll(
+      optionsWithTranslatedSet(
+        draft.collection,
+        source: source,
+        sourceSetId: sourceId,
+        destination: destination,
+        translated: translated,
+        duplicate: duplicate,
+      ),
+    ),
+  );
 }

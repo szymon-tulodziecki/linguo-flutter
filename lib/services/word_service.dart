@@ -13,8 +13,6 @@ class WordService {
   static final revision = ValueNotifier<int>(0);
   static Future<List<CapturedWord>> load() async => activeStudy.words;
 
-  /// A failed edit still bumps the revision: the account reloads its snapshot
-  /// after a conflict, and word lists must show that snapshot.
   static Future<T> edit<T>(StudyEdit<T> operation) async {
     try {
       return await activeStudy.edit(operation);
@@ -52,29 +50,23 @@ class WordService {
 
   static Future<void> remove(CapturedWord word) =>
       edit((store, preferences) async {
-        final collection = WordCollection.group(await store.load())
-            .where((c) => c.id == word.collectionKey)
-            .firstOrNull;
+        final collection = WordCollection.find(
+          await store.load(),
+          word.collectionKey,
+        );
         if (collection != null) {
           await preferences.removeWord(collection, word.identity);
         }
         await store.remove(word);
       });
 
-  /// Adds [word] to the set, or updates the translation of the word with
-  /// the same spelling. With [mustBeNew], an existing spelling is refused.
   static Future<void> addToSet(
     WordCollection collection,
     String setId,
     CapturedWord word, {
     required bool mustBeNew,
   }) => edit((store, preferences) async {
-    final translation = word.translation;
-    final added = await store.add(word);
-    if (!added) {
-      if (mustBeNew) throw StateError('This word already exists.');
-      await store.update(word, translation: translation);
-    }
+    await store.addToSet(word, mustBeNew: mustBeNew);
     await preferences.addSetWord(collection, setId, word.identity);
   });
 

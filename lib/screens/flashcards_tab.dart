@@ -5,7 +5,7 @@ import '../widgets/sets/study_set_icon.dart';
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../data/word_collection.dart';
-import '../services/study_preferences.dart';
+import '../services/study_account.dart';
 import '../services/library_service.dart';
 import '../widgets/sets/collection_cover.dart';
 import '../services/word_service.dart';

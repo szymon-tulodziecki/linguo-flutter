@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'auth_gate.dart';
 import '../services/auth_service.dart';
 import '../services/study_preferences.dart';
+import '../services/study_account.dart';
 import '../theme/app_theme.dart';
 
 class LinguoApp extends StatelessWidget {
@@ -29,7 +30,13 @@ class LinguoApp extends StatelessWidget {
             disableAnimations:
                 settings.einkMode || MediaQuery.disableAnimationsOf(context),
           ),
-          child: child!,
+          child: Theme(
+            data: fitSnackBarToScreen(
+              Theme.of(context),
+              MediaQuery.sizeOf(context),
+            ),
+            child: child!,
+          ),
         ),
         home: home ?? AuthGate(auth: auth ?? appAuth),
       ),

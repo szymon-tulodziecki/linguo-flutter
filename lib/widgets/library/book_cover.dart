@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../data/library_book.dart';
+import '../../theme/app_artwork.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
@@ -44,15 +45,10 @@ class BookCover extends StatelessWidget {
           ];
 
     if (path != null && File(path).existsSync()) {
-      Widget image = Image.file(
-        File(path),
-        width: width,
-        height: height,
-        fit: fit,
+      final image = einkFiltered(
+        context,
+        Image.file(File(path), width: width, height: height, fit: fit),
       );
-      if (eink) {
-        image = ColorFiltered(colorFilter: einkGrayscale, child: image);
-      }
       return Container(
         width: width,
         height: height,

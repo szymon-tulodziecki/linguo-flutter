@@ -1,4 +1,5 @@
 import 'captured_word.dart';
+import 'vocabulary.dart';
 
 enum SetSort { recent, title, due }
 
@@ -11,7 +12,7 @@ class WordCollection {
   final String id;
   final String title;
   final List<CapturedWord> words;
-  /// A word typed into this collection by hand rather than captured.
+
   CapturedWord newWord(String spelling, String translation, DateTime at) {
     final source = words.first;
     return CapturedWord(
@@ -39,6 +40,12 @@ class WordCollection {
     );
   }
 
+  WordCollection withSetEntry(CapturedWord word) => WordCollection(
+    id: id,
+    title: title,
+    words: Vocabulary(words).withSetEntry(word, mustBeNew: false).words,
+  );
+
   int get due => words.where((w) => w.isDue && w.hasTranslation).length;
   int get known => words.where((w) => w.state == WordState.known).length;
   List<List<CapturedWord>> get batches => batchesOf(20);
@@ -48,6 +55,13 @@ class WordCollection {
       for (var start = 0; start < words.length; start += size)
         words.sublist(start, (start + size).clamp(0, words.length)),
     ];
+  }
+
+  static WordCollection? find(List<CapturedWord> words, String id) {
+    for (final collection in group(words)) {
+      if (collection.id == id) return collection;
+    }
+    return null;
   }
 
   static List<WordCollection> group(

@@ -1,11 +1,58 @@
 part of 'tablet_dashboard.dart';
 
 class _EditorialReadingCard extends StatelessWidget {
-  const _EditorialReadingCard();
+  const _EditorialReadingCard({this.artworkBeside = false});
+
+  final bool artworkBeside;
 
   @override
   Widget build(BuildContext context) {
     final eink = isEink(context);
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'THE READING ROOM',
+          style: TextStyle(
+            fontFamily: 'IBMPlexMono',
+            fontSize: tabletTextSize(context, 9),
+            letterSpacing: 1.8,
+            color: paperInk(context, slate),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'A quiet place\nfor another world.',
+          style: TextStyle(
+            fontFamily: bookFont,
+            fontSize: tabletTextSize(context, artworkBeside ? 23 : 27),
+            height: 1.15,
+            letterSpacing: -.5,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Read a little. Keep what matters.',
+          style: TextStyle(
+            color: paperInk(context, slate),
+            height: 1.4,
+            fontSize: tabletTextSize(context, 14),
+          ),
+        ),
+      ],
+    );
+    final picture = appArtworkImage(
+      context,
+      'assets/illustrations/home-reading-nook.png',
+      fit: BoxFit.contain,
+      alignment: Alignment.bottomCenter,
+      semanticLabel: 'A quiet reading chair beside an open book',
+    );
+    final artwork = ClipRRect(
+      borderRadius: BorderRadius.circular(artworkBeside ? 12 : 16),
+      child: AspectRatio(aspectRatio: 3 / 2, child: picture),
+    );
     return Material(
       color: eink ? Colors.white : const Color(0xFFF1EDE4),
       shape: RoundedRectangleBorder(
@@ -13,75 +60,42 @@ class _EditorialReadingCard extends StatelessWidget {
         side: BorderSide(color: eink ? Colors.black : rule),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(22, 20, 22, 18),
-            child: Column(
+      child: artworkBeside
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 14, 16),
+              child: Row(
+                children: [
+                  Expanded(flex: 11, child: text),
+                  const SizedBox(width: 14),
+                  Expanded(flex: 9, child: artwork),
+                ],
+              ),
+            )
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'THE READING ROOM',
-                  style: TextStyle(
-                    fontFamily: 'IBMPlexMono',
-                    fontSize: tabletTextSize(context, 9),
-                    letterSpacing: 1.8,
-                    color: paperInk(context, slate),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
+                  child: artwork,
                 ),
-                SizedBox(height: 10),
-                Text(
-                  'A quiet place\nfor another world.',
-                  style: TextStyle(
-                    fontFamily: bookFont,
-                    fontSize: tabletTextSize(context, 27),
-                    height: 1.15,
-                    letterSpacing: -.5,
-                  ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Read a little. Keep what matters.',
-                  style: TextStyle(
-                    color: paperInk(context, slate),
-                    height: 1.4,
-                    fontSize: tabletTextSize(context, 14),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),
+                  child: text,
                 ),
               ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: AspectRatio(
-                aspectRatio: 3 / 2,
-                child: Image.asset(
-                  appArtwork(
-                    context,
-                    'assets/illustrations/home-reading-nook.png',
-                  ),
-                  fit: BoxFit.contain,
-                  alignment: Alignment.bottomCenter,
-                  semanticLabel: 'A quiet reading chair beside an open book',
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
 
 class _LoadingReadingCard extends StatelessWidget {
-  const _LoadingReadingCard();
+  const _LoadingReadingCard({required this.minHeight});
+
+  final double minHeight;
 
   @override
   Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 300),
+    constraints: BoxConstraints(minHeight: minHeight),
     decoration: BoxDecoration(
       color: isEink(context) ? Colors.white : coral,
       borderRadius: BorderRadius.circular(22),

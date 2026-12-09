@@ -42,18 +42,22 @@ class TabletDashboard extends StatelessWidget {
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
+            final stacked = constraints.maxWidth < 650;
             final reading = loading
-                ? const _LoadingReadingCard()
+                ? _LoadingReadingCard(minHeight: stacked ? 220 : 300)
                 : FeaturedReadingCard(
                     book: book,
                     onRead: onRead,
                     onLibrary: onLibrary,
+                    stacked: stacked,
                   );
-            if (constraints.maxWidth < 650) {
+            if (stacked) {
               return Column(
                 children: [
-                  const _EditorialReadingCard(),
-                  const SizedBox(height: 16),
+                  _EditorialReadingCard(
+                    artworkBeside: constraints.maxWidth >= 480,
+                  ),
+                  const SizedBox(height: 14),
                   reading,
                 ],
               );
@@ -70,9 +74,9 @@ class TabletDashboard extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 28),
+        SizedBox(height: eink ? 16 : 24),
         ActivityCalendar(days: activity),
-        const SizedBox(height: 28),
+        SizedBox(height: eink ? 16 : 24),
         Text(
           'From the page to memory',
           style: TextStyle(

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/captured_word.dart';
 import '../services/word_service.dart';
-import '../services/study_preferences.dart';
+import '../services/study_account.dart';
 import '../theme/app_theme.dart';
 import '../widgets/learning/card_design.dart';
 import '../widgets/learning/session_message.dart';
@@ -35,7 +35,6 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
   Future<void> _load() async {
     try {
-      // Browsing includes future-due cards and never grades a review.
       final words = await (widget.loadWords ?? WordService.load)();
       if (mounted) {
         setState(() => _words = words.where((w) => w.hasTranslation).toList());

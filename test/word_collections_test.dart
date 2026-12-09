@@ -59,10 +59,11 @@ void main() {
   test(
     'merging selected sets persists membership and preserves legacy copies',
     () async {
-      final preferences = StudyAccount.inMemory().preferences;
+      final account = StudyAccount.inMemory();
+      final preferences = account.preferences;
       final words = List.generate(45, word);
       final collection = WordCollection.group(words).single;
-      await preferences.account!.edit(
+      await account.edit(
         (_, settings) async => settings.restore({
           'collections': {
             collection.id: {

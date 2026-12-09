@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'eink_theme.dart';
+import 'surface_layout.dart';
 
 class CompactTheme extends ThemeExtension<CompactTheme> {
   const CompactTheme();
@@ -16,7 +17,7 @@ bool isCompact(BuildContext context) =>
 bool isRoomy(BuildContext context) =>
     !isCompact(context) &&
     !isEink(context) &&
-    MediaQuery.sizeOf(context).shortestSide >= 600;
+    isLargeTabletSize(MediaQuery.sizeOf(context));
 
 T roomy<T>(BuildContext context, T small, T large) =>
     isRoomy(context) ? large : small;

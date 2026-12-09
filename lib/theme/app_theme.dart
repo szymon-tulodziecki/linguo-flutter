@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'eink_theme.dart';
 import 'compact_theme.dart';
+import 'surface_layout.dart';
 
 const coral = Color(0xFF285749);
 const teal = Color(0xFF527565);
@@ -151,12 +152,12 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
       backgroundColor: ink,
       contentTextStyle: const TextStyle(
         fontFamily: uiFont,
-        fontSize: 15,
-        fontWeight: FontWeight.w700,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
         color: Colors.white,
       ),
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: teal,
@@ -176,6 +177,11 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
   final appearance = eink ? buildEinkTheme(theme) : theme;
   return compact ? buildCompactTheme(appearance) : appearance;
 }
+
+ThemeData fitSnackBarToScreen(ThemeData theme, Size screen) =>
+    screen.shortestSide < tabletShortestSide
+    ? theme
+    : theme.copyWith(snackBarTheme: theme.snackBarTheme.copyWith(width: 440));
 
 Color wordMarkColor(BuildContext context) =>
     isEink(context) ? const Color(0xFFCCCCCC) : sun.withValues(alpha: 0.55);

@@ -2,18 +2,24 @@ import 'package:flutter/material.dart';
 
 import 'eink_theme.dart';
 
+const tabletShortestSide = 600.0;
+
+const largeTabletShortestSide = 720.0;
+
 bool isTabletSurface(BuildContext context) =>
-    !isEink(context) && MediaQuery.sizeOf(context).shortestSide >= 600;
+    !isEink(context) &&
+    MediaQuery.sizeOf(context).shortestSide >= tabletShortestSide;
+
+bool isLargeTabletSize(Size size) =>
+    size.shortestSide >= largeTabletShortestSide;
 
 double tabletTextSize(
   BuildContext context,
   double base, {
   double maxGrowth = .12,
 }) {
-  if (MediaQuery.sizeOf(context).shortestSide < 600) return base;
-  final progress = ((MediaQuery.sizeOf(context).width - 800) / 480).clamp(
-    0.0,
-    1.0,
-  );
+  final size = MediaQuery.sizeOf(context);
+  if (!isLargeTabletSize(size)) return base;
+  final progress = ((size.width - 800) / 480).clamp(0.0, 1.0);
   return base * (1 + maxGrowth * progress);
 }

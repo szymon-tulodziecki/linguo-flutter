@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/language_settings.dart';
-import '../services/study_preferences.dart';
+import '../services/study_account.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 

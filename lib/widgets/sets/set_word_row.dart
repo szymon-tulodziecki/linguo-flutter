@@ -17,12 +17,31 @@ class SetWordColumns extends StatelessWidget {
   final Widget source, translation;
   final Widget? actions;
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(child: Center(child: source)),
-      Expanded(child: Center(child: translation)),
-      SizedBox(width: _actionsWidth, child: actions),
-    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final tight = constraints.maxWidth < 360;
+      return Padding(
+        padding: EdgeInsetsDirectional.only(start: tight ? 8 : 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: source,
+              ),
+            ),
+            SizedBox(width: tight ? 4 : 12),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: translation,
+              ),
+            ),
+            SizedBox(width: _actionsWidth, child: actions),
+          ],
+        ),
+      );
+    },
   );
 }
 
@@ -137,30 +156,35 @@ class _SetWordRowState extends State<SetWordRow> {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: isEink(context) ? Colors.white : glassFill,
-          border: Border(bottom: BorderSide(color: paperInk(context, rule))),
+          border: Border(top: BorderSide(color: paperInk(context, rule))),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 4),
           child: SetWordColumns(
-            source: Text(widget.word.word, textAlign: TextAlign.center),
-            actions: Row(
-              children: [
-                IconButton(
-                  tooltip: 'Duplicate word',
-                  icon: const Icon(Icons.copy_outlined),
-                  onPressed: widget.onDuplicate,
-                ),
-                IconButton(
-                  tooltip: 'Remove from set',
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: widget.onRemove,
-                ),
-              ],
+            source: Text(
+              widget.word.word,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            actions: IconTheme.merge(
+              data: IconThemeData(size: 20, color: paperInk(context, slate)),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Duplicate word',
+                    icon: const Icon(Icons.copy_outlined),
+                    onPressed: widget.onDuplicate,
+                  ),
+                  IconButton(
+                    tooltip: 'Remove from set',
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: widget.onRemove,
+                  ),
+                ],
+              ),
             ),
             translation: Semantics(
               label: 'Translation for ${widget.word.word}',
               child: TextField(
-                textAlign: TextAlign.center,
                 controller: _controller,
                 focusNode: _focus,
                 maxLines: null,
@@ -179,7 +203,7 @@ class _SetWordRowState extends State<SetWordRow> {
                     borderSide: BorderSide(color: paperInk(context, rule)),
                   ),
                   focusedBorder: const UnderlineInputBorder(),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 ),
               ),
             ),

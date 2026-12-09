@@ -1,15 +1,17 @@
 import '../data/captured_word.dart';
 import '../data/collection_options.dart';
+import '../data/set_translation.dart';
 import '../data/word_collection.dart';
 import 'study_account.dart';
 import 'study_preferences.dart';
 import 'translation_service.dart';
 
-typedef Translate =
-    Future<String> Function(String word, String source, String target);
+typedef Translate = Future<String> Function(
+  String word,
+  String source,
+  String target,
+);
 
-/// Translates before taking the account's edit queue, so slow provider calls
-/// never hold back reviews or captures.
 Future<void> translateStudySet(
   StudyAccount account,
   WordCollection source,
@@ -18,61 +20,42 @@ Future<void> translateStudySet(
   required bool duplicate,
   required Translate translate,
 }) async {
-  final translated = await _translateMembers(
-    account.words,
-    set,
-    target,
-    translate,
-  );
+  final translated = [
+    for (final planned in planSetTranslation(
+      account.words,
+      set,
+      target,
+      DateTime.now(),
+    ))
+      planned.reused ? planned.word : await _translate(planned.word, translate),
+  ];
   await account.edit((store, preferences) async {
     final words = await store.saveTranslations(translated);
-    final destination = WordCollection.group(
+    final destination = WordCollection.find(
       words,
-    ).firstWhere((collection) => collection.id == translated.first.collectionKey);
+      translated.first.collectionKey,
+    )!;
     await preferences.storeTranslatedSet(
       source,
       set.id,
       destination,
-      SetCopy(
-        id: newSetId(),
-        title: duplicate ? copyTitle(set.title) : set.title,
-        words: [for (final word in translated) word.identity],
-      ),
+      translatedSetCopy(set, translated, duplicate: duplicate),
       duplicate: duplicate,
     );
   });
 }
 
-Future<List<CapturedWord>> _translateMembers(
-  List<CapturedWord> saved,
-  SetCopy set,
-  String target,
-  Translate translate,
-) async {
-  final byIdentity = {for (final word in saved) word.identity: word};
-  final members = set.words
-      .map((identity) => byIdentity[identity])
-      .whereType<CapturedWord>();
-  if (members.isEmpty) throw StateError('The set has no words to translate.');
-  final translated = <CapturedWord>[];
-  final now = DateTime.now();
-  for (final original in members) {
-    final word = original.inLanguage(target, now);
-    final existing = byIdentity[word.identity];
-    if (existing != null && existing.hasTranslation) {
-      translated.add(existing);
-      continue;
-    }
-    try {
-      final result = await translate(word.word, word.sourceLanguage, target);
-      TranslationService.validateTranslation(word.word, result);
-      final translation = result.trim();
-      translated.add(
-        translation.isEmpty ? word : word.copyWith(translation: translation),
-      );
-    } on MissingTranslation {
-      translated.add(word);
-    }
+Future<CapturedWord> _translate(CapturedWord word, Translate translate) async {
+  try {
+    final result = await translate(
+      word.word,
+      word.sourceLanguage,
+      word.targetLanguage,
+    );
+    TranslationService.validateTranslation(word.word, result);
+    final translation = result.trim();
+    return translation.isEmpty ? word : word.copyWith(translation: translation);
+  } on MissingTranslation {
+    return word;
   }
-  return translated;
 }
