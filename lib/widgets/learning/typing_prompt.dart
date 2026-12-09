@@ -44,10 +44,15 @@ class TypingPrompt extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LanguagePair(source: word.targetLanguage, target: word.sourceLanguage),
+        LanguagePair(
+          source: word.targetLanguage,
+          target: word.sourceLanguage,
+          alignment: WrapAlignment.center,
+        ),
         SizedBox(height: compact ? 8 : 16),
         Text(
           word.translation!.trim(),
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontFamily: bookFont,
             fontSize: compact ? 28 : 38,
