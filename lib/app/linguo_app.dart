@@ -29,7 +29,13 @@ class LinguoApp extends StatelessWidget {
             disableAnimations:
                 settings.einkMode || MediaQuery.disableAnimationsOf(context),
           ),
-          child: child!,
+          child: Theme(
+            data: fitSnackBarToScreen(
+              Theme.of(context),
+              MediaQuery.sizeOf(context),
+            ),
+            child: child!,
+          ),
         ),
         home: home ?? AuthGate(auth: auth ?? appAuth),
       ),
