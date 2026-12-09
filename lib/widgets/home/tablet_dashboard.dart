@@ -49,7 +49,7 @@ class TabletDashboard extends StatelessWidget {
                     book: book,
                     onRead: onRead,
                     onLibrary: onLibrary,
-                    minHeight: stacked ? 0 : 300,
+                    stacked: stacked,
                   );
             if (stacked) {
               return Column(
