@@ -101,24 +101,31 @@ class FlashcardsTab extends StatelessWidget {
                 );
               }
               final columns = width >= 2 * minWidth + gap ? 2 : 1;
-              final tileWidth = (width - gap * (columns - 1)) / columns;
-              final fullLastRow = paper && columns == 2;
-              return Wrap(
+              const modes = StudyMode.values;
+              Widget pair(List<StudyMode> row) => IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: gap,
+                  children: [
+                    for (final mode in row) Expanded(child: tile(mode)),
+                    if (row.length == 1) const Spacer(),
+                  ],
+                ),
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: gap,
-                runSpacing: gap,
                 children: [
-                  for (final mode in StudyMode.values)
-                    SizedBox(
-                      width: fullLastRow && mode == StudyMode.values.last
-                          ? width
-                          : tileWidth,
-                      child: tile(
-                        mode,
-                        landscape:
-                            columns == 1 ||
-                            (fullLastRow && mode == StudyMode.values.last),
-                      ),
-                    ),
+                  if (columns == 1)
+                    for (final mode in modes) tile(mode, landscape: true)
+                  else
+                    for (var i = 0; i < modes.length; i += 2)
+                      if (i + 1 < modes.length)
+                        pair([modes[i], modes[i + 1]])
+                      else if (paper)
+                        tile(modes[i], landscape: true)
+                      else
+                        pair([modes[i]]),
                 ],
               );
             },
