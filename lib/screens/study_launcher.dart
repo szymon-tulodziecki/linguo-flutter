@@ -19,6 +19,7 @@ Future<void> launchStudy(
   List<CapturedWord> words,
   StudyMode mode, {
   String? title,
+  bool fromSets = false,
 }) async {
   final ready = words.where((w) => w.hasTranslation).toList();
   if (ready.isEmpty) return;
@@ -29,12 +30,17 @@ Future<void> launchStudy(
         StudyMode.typing => TypingReviewScreen(
           title: title,
           loadDue: () async => ready,
+          fromSets: fromSets,
         ),
         StudyMode.flashcards => ReviewSessionScreen(
           loadWords: () async => ready,
           title: title,
         ),
-        StudyMode.quiz => QuizScreen(words: ready),
+        StudyMode.quiz => QuizScreen(
+          words: ready,
+          title: title,
+          fromSets: fromSets,
+        ),
       },
     ),
   );

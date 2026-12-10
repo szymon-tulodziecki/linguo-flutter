@@ -3,15 +3,26 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../data/captured_word.dart';
+import '../data/session_summary.dart';
 import '../services/review_scheduler.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/language_pair.dart';
+import '../widgets/learning/session_summary_view.dart';
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key, required this.words});
+  const QuizScreen({
+    super.key,
+    required this.words,
+    this.saveReview,
+    this.title,
+    this.fromSets = false,
+  });
   final List<CapturedWord> words;
+  final Future<void> Function(CapturedWord)? saveReview;
+  final String? title;
+  final bool fromSets;
   @override
   State<QuizScreen> createState() => _QuizScreenState();
 }
@@ -19,11 +30,12 @@ class QuizScreen extends StatefulWidget {
 class _QuizScreenState extends State<QuizScreen> {
   final _random = Random();
   int _index = 0;
-  int _score = 0;
+  final _answers = <AnswerRecord>[];
+  SessionSummary? _summary;
   String? _answer;
   bool _busy = false;
-  late final List<CapturedWord> _words =
-      widget.words.where((w) => w.hasTranslation).toList()..shuffle(_random);
+  late final _choices = widget.words.where((w) => w.hasTranslation).toList();
+  late List<CapturedWord> _words = [..._choices]..shuffle(_random);
   List<String> _options = [];
 
   @override
@@ -36,7 +48,7 @@ class _QuizScreenState extends State<QuizScreen> {
     if (_words.isEmpty) return;
     final card = _words[_index];
     final alternatives =
-        _words
+        _choices
             .where(
               (w) =>
                   w.sourceLanguage == card.sourceLanguage &&
@@ -56,19 +68,17 @@ class _QuizScreenState extends State<QuizScreen> {
     setState(() => _busy = true);
     final correct = _answer == _words[_index].translation!.trim();
     try {
-      await WordService.saveReview(
-        ReviewScheduler.grade(_words[_index], correct),
-      );
+      final graded = ReviewScheduler.grade(_words[_index], correct);
+      await (widget.saveReview ?? WordService.saveReview)(graded);
       if (!mounted) return;
-      if (correct) _score++;
+      _answers.add(
+        AnswerRecord(word: graded, wrongAnswers: [if (!correct) _answer!]),
+      );
       if (_index + 1 == _words.length) {
-        final messenger = ScaffoldMessenger.of(context);
-        Navigator.pop(context);
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text('Quiz complete · $_score / ${_words.length} correct'),
-          ),
-        );
+        setState(() {
+          _busy = false;
+          _summary = SessionSummary.quiz(_answers);
+        });
         return;
       }
       setState(() {
@@ -87,14 +97,31 @@ class _QuizScreenState extends State<QuizScreen> {
     }
   }
 
+  void _practiseAgain(List<CapturedWord> words) => setState(() {
+    _words = [...words]..shuffle(_random);
+    _answers.clear();
+    _summary = null;
+    _index = 0;
+    _answer = null;
+    _prepare();
+  });
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(
-        'Quick quiz · ${_words.isEmpty ? 0 : _index + 1} / ${_words.length}',
+        _summary != null
+            ? widget.title ?? 'Quick quiz'
+            : 'Quick quiz · ${_words.isEmpty ? 0 : _index + 1} / ${_words.length}',
       ),
     ),
-    body: _words.isEmpty
+    body: _summary != null
+        ? SessionSummaryView(
+            summary: _summary!,
+            fromSets: widget.fromSets,
+            onPractiseAgain: () => _practiseAgain(_summary!.practiseAgain),
+          )
+        : _words.isEmpty
         ? const Center(child: Text('Add translations to start a quiz.'))
         : SafeArea(
             child: ListView(

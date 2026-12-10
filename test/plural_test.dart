@@ -20,4 +20,10 @@ void main() {
     expect(plural(3, 'słowo czeka', 'słowa czekają', 'słów czeka'), 'słowa czekają');
     expect(plural(5, 'słowo czeka', 'słowa czekają', 'słów czeka'), 'słów czeka');
   });
+
+  test('counts English nouns', () {
+    expect(counted(0, 'word'), '0 words');
+    expect(counted(1, 'word'), '1 word');
+    expect(counted(2, 'set'), '2 sets');
+  });
 }
