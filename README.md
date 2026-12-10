@@ -62,6 +62,10 @@ flutter run
 Add the Supabase publishable key to `.env` to enable sign-in. Without an
 account, the app starts an anonymous Supabase user.
 
+To install the latest `main` on a USB-connected device as an update that keeps
+its data, run `scripts/install-device.sh` (`--current` builds the checked-out
+code instead, `--help` lists the options).
+
 ## Microsoft sign-in
 
 Authentication uses Microsoft Entra ID through Supabase Auth.
