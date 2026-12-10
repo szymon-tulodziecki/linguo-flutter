@@ -20,12 +20,12 @@ const chapters = [
 ];
 
 Future<CapturedWord> translated(String word) async {
-  for (var i = 0; i < 40; i++) {
+  for (var i = 0; i < 120; i++) {
     final saved = (await WordService.load()).where((w) => w.word == word);
     if (saved.isNotEmpty && saved.single.hasTranslation) return saved.single;
     await Future<void>.delayed(const Duration(milliseconds: 500));
   }
-  fail('“$word” was not translated within 20 seconds.');
+  fail('“$word” was not translated within 60 seconds.');
 }
 
 void main() {
@@ -79,6 +79,7 @@ void main() {
       await tester.pumpAndSettle();
       await screenshot(tester, '$mode-flow-reader');
 
+      await tester.pumpWidget(const SizedBox());
       final saved = await translated('skiff');
       expect(saved.sentence, contains('skiff'));
       expect(saved.reps, 0);

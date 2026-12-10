@@ -44,9 +44,9 @@ if [[ -z "$serial" ]]; then
 fi
 
 case "$suite" in
-  layout) targets=(integration_test/device_layout_test.dart) ;;
-  flow) targets=(integration_test/study_flow_test.dart) ;;
-  all) targets=(integration_test/device_layout_test.dart integration_test/study_flow_test.dart) ;;
+  layout) targets=(test/device/layout.dart) ;;
+  flow) targets=(test/device/study_flow.dart) ;;
+  all) targets=(test/device/layout.dart test/device/study_flow.dart) ;;
 esac
 
 restore() {
@@ -62,7 +62,7 @@ for target in "${targets[@]}"; do
   echo "Running $target on $serial"
   adb -s "$serial" shell input keyevent KEYCODE_WAKEUP
   timeout "${DEVICE_TEST_TIMEOUT:-300}" flutter drive --no-pub -d "$serial" \
-    --driver=test_driver/integration_test.dart --target="$target" || {
+    --driver=test/device/driver.dart --target="$target" || {
     echo "$target failed or took longer than ${DEVICE_TEST_TIMEOUT:-300} s" >&2
     status=1
   }
