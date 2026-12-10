@@ -16,6 +16,10 @@ These are product behavior rules for learning flows. Data persistence follows
 - Incorrect answers show a readable correction and require acknowledgment
   (optionally after retyping it). Copying a shown answer is not a successful
   recall. A failed save leaves the question retryable.
+- Typing and Quiz end on the same summary: the result, the missed words with
+  the answers given, the next review dates, and **Practise these again** for
+  the missed words only. That extra practice is graded like any other session.
+  The session never closes by itself.
 - Correct typing and quiz answers grade **Good**; incorrect answers grade
   **Again**. Flashcard browsing is ungraded. The in-session retry queue is
   independent of review due dates; FSRS targets 0.90 desired retention, not a
@@ -23,9 +27,12 @@ These are product behavior rules for learning flows. Data persistence follows
 
 ## Collections, sets and cards
 
+- Removing a word from a set keeps the editor open, even for the last word.
+  Its row offers **Undo** until the editor is closed.
 - Learning starts with a mode choice. Expand a book in the searchable cover
-  catalog and select a set to practise. Sets contains book collections and the
-  vocabulary editor, with sorting by due count, recent additions or title.
+  catalog and select a set to practise; the catalog shares its rows with Sets.
+  Sets contains book collections and the vocabulary editor, with sorting by due
+  count, recent additions or title.
 - A collection represents a book and source/target language pair. Sets group
   word references; a duplicate in the same language shares the words and
   review history. A duplicate or move into another target language creates

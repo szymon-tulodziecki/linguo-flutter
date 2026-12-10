@@ -8,6 +8,9 @@ import '../services/study_account.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
+import '../utils/plural.dart';
+import '../widgets/learning/session_message.dart';
+import '../widgets/sets/removed_word_row.dart';
 import '../widgets/sets/set_options_menu.dart';
 import '../widgets/sets/set_edit_dialogs.dart';
 import '../widgets/sets/set_word_row.dart';
@@ -28,14 +31,30 @@ class SetEditorScreen extends StatefulWidget {
 class _SetEditorScreenState extends State<SetEditorScreen> {
   late WordCollection collection = widget.collection;
   bool saving = false;
+  List<String> _order = const [];
+  final _removed = <String>{};
+  bool _closing = false;
   List<SetCopy> get sets =>
       studyPreferences.collection(collection.id).setsFor(collection);
 
-  Future<void> save(Future<void> Function() change) async {
+  SetCopy? get current =>
+      sets.where((set) => set.id == widget.setId).firstOrNull;
+
+  List<String> shownIn(SetCopy set) => {
+    ..._order,
+    ...set.words,
+  }.where((id) => set.words.contains(id) || _removed.contains(id)).toList();
+
+  Future<void> save(
+    Future<void> Function() change, {
+    bool mayCloseSet = false,
+  }) async {
     if (saving) return;
     setState(() => saving = true);
+    var saved = false;
     try {
       await change();
+      saved = true;
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -44,9 +63,11 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
       }
     } finally {
       if (mounted) {
-        setState(() => saving = false);
-        if (!sets.any((set) => set.id == widget.setId)) {
+        if (saved && mayCloseSet && current == null) {
+          _closing = true;
           Navigator.pop(context);
+        } else {
+          setState(() => saving = false);
         }
       }
     }
@@ -86,51 +107,46 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
   }
 
   Future<void> remove(CapturedWord word) => save(() async {
-    final id = widget.setId;
-    final index = sets
-        .firstWhere((s) => s.id == id)
-        .words
-        .indexOf(word.identity);
-    await studyPreferences.removeSetWord(collection, id, word.identity);
-    if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.removeCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text('Removed “${word.word}” from set'),
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () async {
-            try {
-              await studyPreferences.restoreSetWord(
-                collection,
-                id,
-                word.identity,
-                index,
-              );
-              if (mounted) setState(() {});
-            } catch (_) {
-              if (messenger.mounted) {
-                messenger.showSnackBar(
-                  const SnackBar(content: Text('Could not restore word.')),
-                );
-              }
-            }
-          },
-        ),
-      ),
+    final shown = shownIn(current!);
+    await studyPreferences.removeSetWord(
+      collection,
+      widget.setId,
+      word.identity,
     );
+    _order = shown;
+    _removed.add(word.identity);
+  });
+
+  Future<void> restore(CapturedWord word) => save(() async {
+    final set = current!;
+    final index = shownIn(set)
+        .takeWhile((id) => id != word.identity)
+        .where(set.words.contains)
+        .length;
+    await studyPreferences.restoreSetWord(
+      collection,
+      widget.setId,
+      word.identity,
+      index,
+    );
+    _removed.remove(word.identity);
   });
 
   @override
   Widget build(BuildContext context) {
-    final set = sets.where((s) => s.id == widget.setId).firstOrNull;
-    if (set == null) return const SizedBox.shrink();
-    final byId = {for (final word in collection.words) word.identity: word};
-    final words = set.words
-        .map((id) => byId[id])
-        .whereType<CapturedWord>()
-        .toList();
+    final set = current;
+    if (set == null) {
+      if (_closing) return const Scaffold();
+      return Scaffold(
+        appBar: AppBar(),
+        body: const SessionMessage(
+          title: 'This set is gone',
+          message: 'It was changed or deleted elsewhere. Go back to your sets.',
+        ),
+      );
+    }
+    final count = collection.select(set.words).length;
+    final words = collection.select(shownIn(set));
     const horizontalInset = 16.0;
     return Scaffold(
       appBar: AppBar(
@@ -147,7 +163,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
             SetOptionsMenu(
               set: set,
               collection: collection,
-              save: save,
+              save: (change) => save(change, mayCloseSet: true),
               onMerge: sets.length > 1 ? merge : null,
             ),
         ],
@@ -166,7 +182,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    '${collection.title} · ${words.length} words',
+                    '${collection.title} · ${counted(count, 'word')}',
                     style: TextStyle(color: paperInk(context, slate)),
                   ),
                 ),
@@ -182,21 +198,27 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
               const SizedBox(height: 14),
               SetWordTable(
                 words: words,
-                row: (word) => SetWordRow(
-                  key: ValueKey(word.identity),
-                  word: word,
-                  onDuplicate: () => addWord(word),
-                  onRemove: () => remove(word),
-                  onSave: (translation) async {
-                    await WordService.setTranslation(word, translation);
-                    if (!mounted) return;
-                    setState(
-                      () => collection = collection.withWord(
-                        word.copyWith(translation: translation),
+                row: (word) => !set.words.contains(word.identity)
+                    ? RemovedWordRow(
+                        key: ValueKey('removed-${word.identity}'),
+                        word: word,
+                        onUndo: () => restore(word),
+                      )
+                    : SetWordRow(
+                        key: ValueKey(word.identity),
+                        word: word,
+                        onDuplicate: () => addWord(word),
+                        onRemove: () => remove(word),
+                        onSave: (translation) async {
+                          await WordService.setTranslation(word, translation);
+                          if (!mounted) return;
+                          setState(
+                            () => collection = collection.withWord(
+                              word.copyWith(translation: translation),
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
               ),
             ],
           ],
