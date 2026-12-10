@@ -31,7 +31,7 @@ class LinguoApp extends StatelessWidget {
                 settings.einkMode || MediaQuery.disableAnimationsOf(context),
           ),
           child: Theme(
-            data: fitSnackBarToScreen(
+            data: fitThemeToScreen(
               Theme.of(context),
               MediaQuery.sizeOf(context),
             ),

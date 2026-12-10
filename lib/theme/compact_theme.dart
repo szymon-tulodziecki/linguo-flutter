@@ -22,18 +22,11 @@ bool isRoomy(BuildContext context) =>
 T roomy<T>(BuildContext context, T small, T large) =>
     isRoomy(context) ? large : small;
 
-/// Reduce chrome and decorative spacing, without scaling the book or OS UI.
-ThemeData buildCompactTheme(ThemeData base) => base.copyWith(
-  extensions: [...base.extensions.values, const CompactTheme()],
-  inputDecorationTheme: base.inputDecorationTheme.copyWith(
-    isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-  ),
+ThemeData withDenseChrome(ThemeData base) => base.copyWith(
   appBarTheme: base.appBarTheme.copyWith(
     toolbarHeight: 48,
     titleTextStyle: base.appBarTheme.titleTextStyle?.copyWith(fontSize: 24),
   ),
-  navigationBarTheme: base.navigationBarTheme.copyWith(height: 64),
   filledButtonTheme: FilledButtonThemeData(
     style: base.filledButtonTheme.style?.copyWith(
       minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
@@ -44,6 +37,15 @@ ThemeData buildCompactTheme(ThemeData base) => base.copyWith(
       minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
     ),
   ),
+);
+
+ThemeData buildCompactTheme(ThemeData base) => withDenseChrome(base).copyWith(
+  extensions: [...base.extensions.values, const CompactTheme()],
+  inputDecorationTheme: base.inputDecorationTheme.copyWith(
+    isDense: true,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+  ),
+  navigationBarTheme: base.navigationBarTheme.copyWith(height: 64),
   listTileTheme: base.listTileTheme.copyWith(
     contentPadding: const EdgeInsets.symmetric(horizontal: 16),
     dense: true,
