@@ -19,6 +19,10 @@ write it.
 |---|---|---|
 | `word` | text | Lowercase source word, surrounding punctuation stripped |
 | `translation` | text? | Missing or unconfirmed translations stay null; at most 2000 characters |
+| `translation_source` | text? | `context`, `word` (translated without its sentence) or `manual`; null when unknown |
+| `lemma` | text? | Dictionary form of the word in its sentence |
+| `study_sentence` | text? | Sentence to practise with: a copy of `sentence` or a generated example; null means show the word alone |
+| `sentence_translation` | text? | `study_sentence` in the target language, with the translated word between `*` marks; Typing shows it |
 | `sentence` | text | Context sentence from the book; clients clip it to 4000 characters |
 | `part_of_speech` | text? | Optional |
 | `book_id` | text? | Book key, see below |
@@ -37,6 +41,22 @@ collection is the identity without the word.
 
 Words are ordered by `added_at`, then `identity`. Automatic sets follow this
 order, so every client must use it. An account holds at most 20,000 words.
+
+A word waits for a context translation while `translation` is null or
+`translation_source` is `word`. There is no separate queue. Clients replace
+only such words, so manual and older translations stay. When an upsert from
+an older client lacks `translation_source`, the stored source, lemma, study
+sentence and its translation stay as long as the translation is unchanged.
+
+## Translating in context
+
+`POST /functions/v1/translate-words` with the user's session takes
+`{source, target, words: [{word, sentence, rewrite}]}`: one language pair, at
+most 10 words, sentences up to 1000 characters. `rewrite` asks for an example
+in place of a cut, long or missing sentence. It returns `{cards: [{id, lemma,
+partOfSpeech, translation, useSentence, example, sentenceTranslation}]}`,
+where `id` is the word's index; a word may be missing. `429` with `code: quota_used` carries `retryAt`;
+`503` means try later. Both fall back to translating the word alone.
 
 ## Loading
 
@@ -72,6 +92,7 @@ different words never conflict.
 | Field | Type |
 |---|---|
 | `cardDesign` | `botanical` or `celestial` |
+| `quizInContext`, `typingInContext` | bool, true when missing |
 | `retypeMistakes`, `einkMode`, `compactInterface` | bool |
 | `languages` | `{source, target, books: {bookKey: source}}`; `source` may be `auto` |
 | `collections` | `{collectionId: {size, layout?, detached?, copies}}` |

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/language_settings.dart';
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
 
 class LanguagePair extends StatelessWidget {
   const LanguagePair({
@@ -27,12 +28,12 @@ class LanguagePair extends StatelessWidget {
       children: [
         Text(
           compact ? source.toUpperCase() : languageLabel(source),
-          style: const TextStyle(color: slate),
+          style: TextStyle(color: paperInk(context, slate)),
         ),
-        const Icon(Icons.arrow_forward, size: 14, color: slate),
+        Icon(Icons.arrow_forward, size: 14, color: paperInk(context, slate)),
         Text(
           compact ? target.toUpperCase() : languageLabel(target),
-          style: const TextStyle(color: slate),
+          style: TextStyle(color: paperInk(context, slate)),
         ),
       ],
     ),

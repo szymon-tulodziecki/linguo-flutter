@@ -3,10 +3,8 @@ import 'dart:io';
 
 import 'package:html/parser.dart' show parseFragment;
 
-import '../data/captured_word.dart';
+import '../utils/translation_text.dart';
 import '../utils/word_text.dart';
-import 'study_account.dart';
-import 'word_service.dart';
 
 class MissingTranslation extends FormatException {
   const MissingTranslation(super.message);
@@ -48,8 +46,7 @@ class TranslationService {
         throw const HttpException('Translation unavailable.');
       }
       final translated = parseResponse(jsonDecode(raw) as Map<String, dynamic>);
-      validateTranslation(word, translated);
-      return translated;
+      return usableTranslation(word, translated);
     } finally {
       client.close(force: true);
     }
@@ -72,6 +69,15 @@ class TranslationService {
     return translation;
   }
 
+  static String usableTranslation(String word, String text) {
+    final cleaned = cleanTranslation(word, text);
+    if (cleaned == null) {
+      throw const MissingTranslation('No translation found.');
+    }
+    validateTranslation(word, cleaned);
+    return cleaned;
+  }
+
   static void validateTranslation(String original, String translated) {
     if (original.trim().toLowerCase() == translated.trim().toLowerCase()) {
       // Some cognates genuinely match, but require a manual confirmation rather
@@ -80,19 +86,5 @@ class TranslationService {
         'The translation matches the original. Check the languages or confirm it manually.',
       );
     }
-  }
-
-  static Future<String> translateSaved(CapturedWord word) async {
-    final account = activeStudy;
-    final text = await translate(
-      word.word,
-      word.sourceLanguage,
-      word.targetLanguage,
-    );
-    if (!identical(account, activeStudy)) {
-      throw StateError('The account changed before the translation arrived.');
-    }
-    await WordService.setTranslation(word, text);
-    return text;
   }
 }

@@ -4,6 +4,7 @@ import '../screens/library_screen.dart';
 import '../services/legacy_study_import.dart';
 import '../services/library_service.dart';
 import '../services/study_account.dart';
+import '../services/translation_queue.dart';
 import '../utils/supabase/client.dart';
 
 class StudySession extends StatefulWidget {
@@ -19,6 +20,22 @@ class _StudySessionState extends State<StudySession> {
   LegacyStudyImport? legacy;
   int? skippedWords;
   late Future<void> ready = open();
+  late final AppLifecycleListener lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    lifecycle = AppLifecycleListener(
+      onHide: translateWaitingWords,
+      onResume: translateWaitingWords,
+    );
+  }
+
+  @override
+  void dispose() {
+    lifecycle.dispose();
+    super.dispose();
+  }
 
   Future<void> open() async {
     final userId = widget.userId;
@@ -36,6 +53,7 @@ class _StudySessionState extends State<StudySession> {
         ? await LegacyStudyImport.find()
         : null;
     if (mounted) legacy = previous;
+    translateWaitingWords();
   }
 
   Future<void> importLegacy(LegacyStudyImport source) async {

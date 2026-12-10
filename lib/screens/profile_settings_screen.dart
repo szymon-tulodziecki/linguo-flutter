@@ -7,6 +7,7 @@ import '../theme/app_artwork.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/compact_setting.dart';
+import '../widgets/context_settings.dart';
 import '../widgets/eink_setting.dart';
 import '../widgets/language_picker.dart';
 import '../widgets/learning/card_design.dart';
@@ -39,7 +40,13 @@ class ProfileSettingsScreen extends StatelessWidget {
           final practice = _SettingsSection(
             label: 'PRACTICE',
             title: 'Answers',
-            child: _RetypeSetting(preferences: _preferences),
+            child: Column(
+              children: [
+                ContextSettings(preferences: _preferences),
+                const Divider(),
+                _RetypeSetting(preferences: _preferences),
+              ],
+            ),
           );
           final cards = _SettingsSection(
             label: 'CARDS',

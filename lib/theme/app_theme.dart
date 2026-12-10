@@ -174,14 +174,20 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
       ),
     ),
   );
-  final appearance = eink ? buildEinkTheme(theme) : theme;
+  final appearance = eink ? withDenseChrome(buildEinkTheme(theme)) : theme;
   return compact ? buildCompactTheme(appearance) : appearance;
 }
 
-ThemeData fitSnackBarToScreen(ThemeData theme, Size screen) =>
-    screen.shortestSide < tabletShortestSide
-    ? theme
-    : theme.copyWith(snackBarTheme: theme.snackBarTheme.copyWith(width: 440));
+ThemeData fitThemeToScreen(ThemeData theme, Size screen) {
+  final fitted = screen.height < shortScreenHeight
+      ? withDenseChrome(theme)
+      : theme;
+  return screen.shortestSide < tabletShortestSide
+      ? fitted
+      : fitted.copyWith(
+          snackBarTheme: fitted.snackBarTheme.copyWith(width: 440),
+        );
+}
 
 Color wordMarkColor(BuildContext context) =>
     isEink(context) ? const Color(0xFFCCCCCC) : sun.withValues(alpha: 0.55);

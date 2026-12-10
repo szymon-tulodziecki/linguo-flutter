@@ -6,6 +6,7 @@ import '../../services/language_settings.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../language_pair.dart';
+import 'typing_context.dart';
 import 'typing_feedback.dart';
 
 class TypingPrompt extends StatelessWidget {
@@ -17,6 +18,9 @@ class TypingPrompt extends StatelessWidget {
     required this.correct,
     required this.busy,
     required this.onSubmit,
+    required this.compact,
+    required this.inContext,
+    required this.short,
     this.lastAttempt = '',
     this.copying = false,
     this.correctionError = false,
@@ -27,6 +31,8 @@ class TypingPrompt extends StatelessWidget {
   final FocusNode focus;
   final bool? correct;
   final bool busy;
+  final bool compact;
+  final bool inContext, short;
   final VoidCallback onSubmit;
   final ValueChanged<String>? onEdit;
   final String lastAttempt;
@@ -35,7 +41,6 @@ class TypingPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paper = isEink(context);
-    final compact = paper || MediaQuery.viewInsetsOf(context).bottom > 0;
     final accent = paper
         ? Colors.black
         : correct == false
@@ -59,6 +64,14 @@ class TypingPrompt extends StatelessWidget {
             height: 1.2,
           ),
         ),
+        if (inContext)
+          TypingContext(
+            word: word,
+            compact: compact,
+            short: short,
+            answered: correct != null,
+            copying: copying,
+          ),
         SizedBox(height: compact ? 12 : 22),
         DecoratedBox(
           decoration: BoxDecoration(
@@ -69,7 +82,9 @@ class TypingPrompt extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
           child: Padding(
-            padding: EdgeInsets.all(compact ? 14 : 20),
+            padding: compact
+                ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8)
+                : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -121,22 +136,13 @@ class TypingPrompt extends StatelessWidget {
                           : null,
                       errorMaxLines: 2,
                       filled: false,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                      enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: paperInk(context, rule)),
-                      ),
-                      focusedBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: paperInk(context, coral),
-                          width: 2,
-                        ),
-                      ),
-                      errorBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: accent),
-                      ),
-                      focusedErrorBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: accent, width: 2),
-                      ),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                      isDense: true,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
                     ),
                   ),
                 ),

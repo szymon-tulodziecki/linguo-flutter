@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../data/captured_word.dart';
 import 'language_pair.dart';
-import '../services/translation_service.dart';
+import '../services/translation_queue.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/word_text.dart';
 
 Future<void> editWord(BuildContext context, CapturedWord word) =>
     showModalBottomSheet<void>(
@@ -22,6 +23,7 @@ class _WordEditor extends StatefulWidget {
 
 class _WordEditorState extends State<_WordEditor> {
   late final _text = TextEditingController(text: widget.word.translation);
+  CapturedWord? _suggested;
   bool _busy = false;
   String? _error;
   @override
@@ -75,12 +77,11 @@ class _WordEditorState extends State<_WordEditor> {
                       _error = null;
                     });
                     try {
-                      final value = await TranslationService.translate(
-                        widget.word.word,
-                        widget.word.sourceLanguage,
-                        widget.word.targetLanguage,
-                      );
-                      if (mounted) _text.text = value;
+                      final value = await translationQueue.suggest(widget.word);
+                      if (mounted) {
+                        _suggested = value;
+                        _text.text = value.translation!;
+                      }
                     } on FormatException catch (error) {
                       if (mounted) setState(() => _error = error.message);
                     } catch (_) {
@@ -107,7 +108,17 @@ class _WordEditorState extends State<_WordEditor> {
                     }
                     setState(() => _busy = true);
                     try {
-                      await WordService.setTranslation(widget.word, _text.text);
+                      final suggested = _suggested;
+                      if (suggested != null &&
+                          suggested.translation ==
+                              WordText.normalize(_text.text)) {
+                        await WordService.saveSuggestion(suggested);
+                      } else {
+                        await WordService.setTranslation(
+                          widget.word,
+                          _text.text,
+                        );
+                      }
                       if (context.mounted) Navigator.pop(context);
                     } catch (_) {
                       if (mounted) {

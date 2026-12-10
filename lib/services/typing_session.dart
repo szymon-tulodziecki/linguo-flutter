@@ -1,30 +1,36 @@
 import '../data/captured_word.dart';
+import '../data/session_summary.dart';
 import '../utils/word_text.dart';
 import 'review_scheduler.dart';
 
-/// Misses go behind the remaining words; only correct answers leave the queue.
-/// This mastery queue is independent of FSRS's next-review date.
 class TypingSession {
   TypingSession(
     Iterable<CapturedWord> words, {
     required this.save,
     DateTime Function()? clock,
     this.requireCorrection = false,
+    this.acceptsLemma,
   }) : _clock = clock ?? DateTime.now,
        _queue = {
          for (final w in words.where((w) => w.hasTranslation)) w.identity: w,
        }.values.toList() {
     total = _queue.length;
+    for (final word in _queue) {
+      _answers[word.identity] = AnswerRecord(word: word);
+    }
   }
 
   final Future<void> Function(CapturedWord) save;
   final bool requireCorrection;
+  final bool Function(CapturedWord)? acceptsLemma;
   bool correctionCopied = false;
   String lastAttempt = '';
   final DateTime Function() _clock;
   final List<CapturedWord> _queue;
   late final int total;
   int completed = 0;
+  final _answers = <String, AnswerRecord>{};
+  SessionSummary get summary => SessionSummary.typing(_answers.values);
   int mistakes = 0;
   bool saving = false;
   bool? correct;
@@ -40,11 +46,15 @@ class TypingSession {
     }
     saving = true;
     try {
-      final matches = !unknown && WordText.normalize(input) == current!.key;
+      final matches = !unknown && _isAnswer(WordText.normalize(input));
       final graded = ReviewScheduler.grade(current!, matches, at: _clock());
-      // Keep the current question intact if persistence fails.
       await save(graded);
       _queue[0] = graded;
+      _answers[graded.identity] = _answers[graded.identity]!.graded(
+        graded,
+        wrong: matches || unknown ? null : input.trim(),
+        unknown: unknown ? true : null,
+      );
       correct = matches;
       lastAttempt = input.trim();
       correctionCopied = false;
@@ -52,6 +62,15 @@ class TypingSession {
     } finally {
       saving = false;
     }
+  }
+
+  bool _isAnswer(String input) {
+    final word = current!;
+    if (input == word.key) return true;
+    final lemma = word.lemma;
+    return lemma != null &&
+        input == WordText.normalize(lemma) &&
+        (acceptsLemma?.call(word) ?? false);
   }
 
   void next() {

@@ -139,7 +139,9 @@ class _SetWordRowState extends State<SetWordRow> {
     },
     child: Dismissible(
       key: ValueKey(widget.word.identity),
-      direction: DismissDirection.endToStart,
+      direction: isEink(context)
+          ? DismissDirection.none
+          : DismissDirection.endToStart,
       background: Container(
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsetsDirectional.only(end: 16),
@@ -150,7 +152,6 @@ class _SetWordRowState extends State<SetWordRow> {
       ),
       confirmDismiss: (_) async {
         await widget.onRemove();
-        // Membership changes only after storage succeeds; the parent removes the row.
         return false;
       },
       child: DecoratedBox(

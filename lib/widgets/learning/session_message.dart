@@ -1,17 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import '../../theme/eink_theme.dart';
 
 class SessionMessage extends StatelessWidget {
-  const SessionMessage({
-    super.key,
-    required this.title,
-    required this.message,
-    this.completed = false,
-  });
+  const SessionMessage({super.key, required this.title, required this.message});
   final String title;
   final String message;
-  final bool completed;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -21,9 +16,9 @@ class SessionMessage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            completed ? Icons.task_alt : Icons.auto_stories_outlined,
+            Icons.auto_stories_outlined,
             size: 56,
-            color: coral,
+            color: paperInk(context, coral),
           ),
           const SizedBox(height: 24),
           Text(
@@ -35,15 +30,8 @@ class SessionMessage extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: slate, height: 1.5),
+            style: TextStyle(color: paperInk(context, slate), height: 1.5),
           ),
-          if (completed) ...[
-            const SizedBox(height: 28),
-            FilledButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Done'),
-            ),
-          ],
         ],
       ),
     ),

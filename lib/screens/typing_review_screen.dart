@@ -2,11 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/captured_word.dart';
+import '../data/typing_hint.dart';
 import '../services/typing_session.dart';
+import '../services/translation_queue.dart';
 import '../services/word_service.dart';
 import '../services/study_account.dart';
+import '../theme/eink_theme.dart';
+import '../theme/surface_layout.dart';
 import '../widgets/learning/session_message.dart';
+import '../widgets/learning/session_summary_view.dart';
 import '../widgets/learning/typing_prompt.dart';
+import '../widgets/learning/typing_submit_button.dart';
+
+const _roomyHeight = 380.0;
+const _counterHeight = 240.0;
 
 class TypingReviewScreen extends StatefulWidget {
   const TypingReviewScreen({
@@ -15,11 +24,13 @@ class TypingReviewScreen extends StatefulWidget {
     this.saveReview,
     this.title,
     this.requireCorrection,
+    this.fromSets = false,
   });
   final Future<List<CapturedWord>> Function()? loadDue;
   final Future<void> Function(CapturedWord)? saveReview;
   final String? title;
   final bool? requireCorrection;
+  final bool fromSets;
 
   @override
   State<TypingReviewScreen> createState() => _TypingReviewScreenState();
@@ -29,12 +40,14 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
   final _input = TextEditingController();
   final _focus = FocusNode();
   TypingSession? _session;
+  final _inContext = studyPreferences.typingInContext;
   bool _loadFailed = false;
   bool _correctionError = false;
 
   @override
   void initState() {
     super.initState();
+    if (widget.loadDue == null) translateWaitingWords();
     _load();
   }
 
@@ -42,19 +55,22 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     try {
       final words = await (widget.loadDue ?? WordService.due)();
       if (mounted) {
-        setState(
-          () => _session = TypingSession(
-            words,
-            save: widget.saveReview ?? WordService.saveReview,
-            requireCorrection:
-                widget.requireCorrection ?? studyPreferences.retypeMistakes,
-          ),
-        );
+        _start(words);
       }
     } catch (_) {
       if (mounted) setState(() => _loadFailed = true);
     }
   }
+
+  void _start(List<CapturedWord> words) => setState(
+    () => _session = TypingSession(
+      words,
+      save: widget.saveReview ?? WordService.saveReview,
+      requireCorrection:
+          widget.requireCorrection ?? studyPreferences.retypeMistakes,
+      acceptsLemma: (word) => !_inContext || typingSentence(word) == null,
+    ),
+  );
 
   @override
   void dispose() {
@@ -123,6 +139,10 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final session = _session;
+    final tight =
+        isEink(context) ||
+        MediaQuery.viewInsetsOf(context).bottom > 0 ||
+        MediaQuery.sizeOf(context).height < shortScreenHeight;
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title ?? 'Type it out'),
@@ -144,13 +164,17 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
           : session == null
           ? const Center(child: CircularProgressIndicator())
           : session.current == null
-          ? SessionMessage(
-              title: session.finished ? 'Set complete' : 'Nothing due',
-              message: session.finished
-                  ? 'All ${session.total} words correct.'
-                  : 'No words to practise.',
-              completed: session.finished,
-            )
+          ? session.finished
+                ? SessionSummaryView(
+                    summary: session.summary,
+                    fromSets: widget.fromSets,
+                    onPractiseAgain: () =>
+                        _start(session.summary.practiseAgain),
+                  )
+                : const SessionMessage(
+                    title: 'Nothing due',
+                    message: 'No words to practise.',
+                  )
           : SafeArea(
               child: Center(
                 child: ConstrainedBox(
@@ -159,62 +183,57 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                '${session.completed} / ${session.total} words learned',
-                              ),
-                              SizedBox(
-                                height:
-                                    MediaQuery.viewInsetsOf(context).bottom > 0
-                                    ? 8
-                                    : 20,
-                              ),
-                              TypingPrompt(
-                                word: session.current!,
-                                input: _input,
-                                focus: _focus,
-                                correct: session.correct,
-                                busy: session.saving,
-                                onSubmit: _submit,
-                                lastAttempt: session.lastAttempt,
-                                copying:
-                                    session.correct == false &&
-                                    session.requireCorrection,
-                                correctionError: _correctionError,
-                                onEdit: _correctionError
-                                    ? (_) => setState(
-                                        () => _correctionError = false,
-                                      )
-                                    : null,
-                              ),
-                            ],
+                        child: LayoutBuilder(
+                          builder: (context, area) => SingleChildScrollView(
+                            padding: tight
+                                ? const EdgeInsets.fromLTRB(24, 8, 24, 8)
+                                : const EdgeInsets.all(24),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (area.maxHeight >= _counterHeight) ...[
+                                  Text(
+                                    '${session.completed} / ${session.total} words learned',
+                                  ),
+                                  SizedBox(height: tight ? 8 : 20),
+                                ],
+                                TypingPrompt(
+                                  word: session.current!,
+                                  inContext: _inContext,
+                                  short:
+                                      area.maxHeight <
+                                      MediaQuery.textScalerOf(context)
+                                          .scale(_roomyHeight),
+                                  compact: tight,
+                                  input: _input,
+                                  focus: _focus,
+                                  correct: session.correct,
+                                  busy: session.saving,
+                                  onSubmit: _submit,
+                                  lastAttempt: session.lastAttempt,
+                                  copying:
+                                      session.correct == false &&
+                                      session.requireCorrection,
+                                  correctionError: _correctionError,
+                                  onEdit: _correctionError
+                                      ? (_) => setState(
+                                          () => _correctionError = false,
+                                        )
+                                      : null,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-                        child: ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: _input,
-                          builder: (context, input, _) => FilledButton(
-                            onPressed: session.saving ? null : _submit,
-                            child: Text(
-                              session.saving
-                                  ? 'Saving…'
-                                  : session.correct == null
-                                  ? (input.text.trim().isEmpty
-                                        ? "I don't know"
-                                        : 'Check')
-                                  : session.correct == false
-                                  ? session.requireCorrection
-                                        ? 'Confirm correction'
-                                        : 'Continue'
-                                  : 'Next',
-                            ),
-                          ),
+                        padding: tight
+                            ? const EdgeInsets.fromLTRB(24, 4, 24, 8)
+                            : const EdgeInsets.fromLTRB(24, 12, 24, 20),
+                        child: TypingSubmitButton(
+                          session: session,
+                          input: _input,
+                          onSubmit: _submit,
                         ),
                       ),
                     ],

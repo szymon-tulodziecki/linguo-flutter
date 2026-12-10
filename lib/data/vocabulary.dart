@@ -1,5 +1,6 @@
 import '../utils/word_text.dart';
 import 'captured_word.dart';
+import 'context_card.dart';
 import 'study_word_row.dart';
 
 class Vocabulary {
@@ -38,11 +39,47 @@ class Vocabulary {
       } else if (!existing.hasTranslation) {
         byIdentity[translation.identity] = existing.copyWith(
           translation: translation.translation,
+          translationSource: translation.translationSource,
         );
       }
     }
     return Vocabulary(byIdentity.values);
   }
+
+  Vocabulary withContextCards(Map<String, ContextCard> cards) => Vocabulary([
+    for (final word in words)
+      if (cards[word.captureKey] case final card? when word.awaitsContext)
+        card.applyTo(word)
+      else
+        word,
+  ]);
+
+  Vocabulary withSuggestion(CapturedWord suggested) => Vocabulary([
+    for (final word in words)
+      if (word.captureKey == suggested.captureKey)
+        word.copyWith(
+          translation: suggested.translation,
+          translationSource: suggested.translationSource,
+          lemma: suggested.lemma,
+          partOfSpeech: suggested.partOfSpeech,
+          studySentence: () => suggested.studySentence,
+          sentenceTranslation: () => suggested.sentenceTranslation,
+        )
+      else
+        word,
+  ]);
+
+  Vocabulary withWordTranslation(String captureKey, String translation) =>
+      Vocabulary([
+        for (final word in words)
+          if (word.captureKey == captureKey && word.needsTranslation)
+            word.copyWith(
+              translation: translation,
+              translationSource: TranslationSource.word,
+            )
+          else
+            word,
+      ]);
 
   Vocabulary withUpdated(CapturedWord word, {String? translation}) =>
       Vocabulary([
@@ -52,7 +89,7 @@ class Vocabulary {
           else if (translation == null)
             word
           else
-            item.copyWith(translation: translation.trim()),
+            item.withManualTranslation(translation),
       ]);
 
   Vocabulary withReview(CapturedWord reviewed) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/captured_word.dart';
+import '../services/translation_queue.dart';
 import 'quiz_screen.dart';
 import 'review_session_screen.dart';
 import 'typing_review_screen.dart';
@@ -19,7 +20,9 @@ Future<void> launchStudy(
   List<CapturedWord> words,
   StudyMode mode, {
   String? title,
+  bool fromSets = false,
 }) async {
+  translateWaitingWords();
   final ready = words.where((w) => w.hasTranslation).toList();
   if (ready.isEmpty) return;
   await Navigator.push(
@@ -29,12 +32,17 @@ Future<void> launchStudy(
         StudyMode.typing => TypingReviewScreen(
           title: title,
           loadDue: () async => ready,
+          fromSets: fromSets,
         ),
         StudyMode.flashcards => ReviewSessionScreen(
           loadWords: () async => ready,
           title: title,
         ),
-        StudyMode.quiz => QuizScreen(words: ready),
+        StudyMode.quiz => QuizScreen(
+          words: ready,
+          title: title,
+          fromSets: fromSets,
+        ),
       },
     ),
   );

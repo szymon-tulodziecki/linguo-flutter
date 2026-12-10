@@ -6,6 +6,7 @@ import '../data/library_book.dart';
 import '../services/book_content.dart';
 import '../services/library_service.dart';
 import '../services/reader_pagination.dart';
+import '../services/translation_queue.dart';
 import '../services/word_capture.dart';
 import '../widgets/reader/reader_controls.dart';
 import '../widgets/language_picker.dart';
@@ -55,6 +56,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   @override
   void dispose() {
     _capture.dispose();
+    translateWaitingWords();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }

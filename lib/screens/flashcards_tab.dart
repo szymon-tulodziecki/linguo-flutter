@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/sets/study_set_icon.dart';
-
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
+import '../data/set_catalog.dart';
 import '../data/word_collection.dart';
 import '../services/study_account.dart';
 import '../services/library_service.dart';
+import '../services/translation_queue.dart';
 import '../widgets/sets/collection_cover.dart';
+import '../widgets/sets/set_catalog_rows.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/catalog_search.dart';
 import '../theme/eink_theme.dart';
+import '../utils/plural.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../widgets/learning/study_mode_tile.dart';
+import '../widgets/learning/waiting_translations.dart';
 import 'library_screen.dart';
 import 'study_launcher.dart';
 
@@ -50,20 +53,23 @@ class FlashcardsTab extends StatelessWidget {
     Widget tile(StudyMode mode, {bool landscape = false}) => StudyModeTile(
       mode: mode,
       landscape: landscape,
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (pickerContext) => _StudySetPicker(
-            mode: mode,
-            loadWords: loadWords ?? WordService.load,
-            loadBooks: loadBooks ?? LibraryService.load,
-            onOpenLibrary: () {
-              if (onOpenLibrary != null) Navigator.pop(pickerContext);
-              _openLibrary(context);
-            },
+      onTap: () {
+        translateWaitingWords();
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (pickerContext) => _StudySetPicker(
+              mode: mode,
+              loadWords: loadWords ?? WordService.load,
+              loadBooks: loadBooks ?? LibraryService.load,
+              onOpenLibrary: () {
+                if (onOpenLibrary != null) Navigator.pop(pickerContext);
+                _openLibrary(context);
+              },
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -130,6 +136,7 @@ class FlashcardsTab extends StatelessWidget {
               );
             },
           ),
+          const WaitingTranslations(),
           SizedBox(height: isEink(context) ? 8 : 20),
           const Divider(height: 1),
           SizedBox(height: isEink(context) ? 8 : 16),
@@ -143,11 +150,3 @@ class FlashcardsTab extends StatelessWidget {
     );
   }
 }
-
-LibraryBook? _sourceBook(CapturedWord source, List<LibraryBook> books) => books
-    .where(
-      (book) => source.bookId != null
-          ? book.id == source.bookId
-          : book.title == source.bookTitle,
-    )
-    .singleOrNull;

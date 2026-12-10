@@ -2,7 +2,12 @@ import '../utils/word_text.dart';
 
 enum WordState { fresh, learning, known }
 
+enum TranslationSource { context, word, manual }
+
 const knownAfterDays = 21.0;
+
+TranslationSource? translationSourceNamed(Object? name) =>
+    TranslationSource.values.where((source) => source.name == name).firstOrNull;
 
 class CapturedWord {
   const CapturedWord({
@@ -11,6 +16,10 @@ class CapturedWord {
     required this.addedAt,
     required this.due,
     String? translation,
+    this.translationSource,
+    this.lemma,
+    this.studySentence,
+    this.sentenceTranslation,
     this.partOfSpeech,
     this.bookId,
     this.bookTitle,
@@ -38,7 +47,11 @@ class CapturedWord {
     return normalized.isEmpty ? null : normalized;
   }
 
+  final TranslationSource? translationSource;
+  final String? lemma;
   final String sentence;
+  final String? studySentence;
+  final String? sentenceTranslation;
   final String? partOfSpeech;
   final String? bookId;
   final String? bookTitle;
@@ -65,6 +78,14 @@ class CapturedWord {
   bool get hasTranslation =>
       sourceLanguage != targetLanguage &&
       translation?.trim().isNotEmpty == true;
+
+  String get captureKey => '$identity|${addedAt.microsecondsSinceEpoch}';
+  bool get needsTranslation =>
+      sourceLanguage != targetLanguage && translation == null;
+  bool get awaitsContext =>
+      needsTranslation ||
+      (sourceLanguage != targetLanguage &&
+          translationSource == TranslationSource.word);
 
   bool get isDue => !due.isAfter(DateTime.now());
 
@@ -104,8 +125,24 @@ class CapturedWord {
     lapses: reviewed.lapses,
   );
 
+  CapturedWord withManualTranslation(String text) {
+    final edited = copyWith(
+      translation: text.trim(),
+      translationSource: TranslationSource.manual,
+    );
+    if (edited.translation == translation) return edited;
+    return edited.copyWith(
+      studySentence: () => studySentence == sentence ? sentence : null,
+      sentenceTranslation: () => null,
+    );
+  }
+
   CapturedWord copyWith({
     String? translation,
+    TranslationSource? translationSource,
+    String? lemma,
+    String? Function()? studySentence,
+    String? Function()? sentenceTranslation,
     String? partOfSpeech,
     DateTime? due,
     int? fsrsState,
@@ -120,6 +157,12 @@ class CapturedWord {
     word: word,
     sentence: sentence,
     translation: translation ?? this.translation,
+    translationSource: translationSource ?? this.translationSource,
+    lemma: lemma ?? this.lemma,
+    studySentence: studySentence == null ? this.studySentence : studySentence(),
+    sentenceTranslation: sentenceTranslation == null
+        ? this.sentenceTranslation
+        : sentenceTranslation(),
     partOfSpeech: partOfSpeech ?? this.partOfSpeech,
     bookId: bookId ?? this.bookId,
     bookTitle: bookTitle,
@@ -142,6 +185,10 @@ class CapturedWord {
     'word': word,
     'sentence': sentence,
     'translation': translation,
+    'translationSource': translationSource?.name,
+    'lemma': lemma,
+    'studySentence': studySentence,
+    'sentenceTranslation': sentenceTranslation,
     'partOfSpeech': partOfSpeech,
     'bookId': bookId,
     'bookTitle': bookTitle,
@@ -164,6 +211,10 @@ class CapturedWord {
     word: json['word'] as String,
     sentence: json['sentence'] as String? ?? '',
     translation: json['translation'] as String?,
+    translationSource: translationSourceNamed(json['translationSource']),
+    lemma: json['lemma'] as String?,
+    studySentence: json['studySentence'] as String?,
+    sentenceTranslation: json['sentenceTranslation'] as String?,
     partOfSpeech: json['partOfSpeech'] as String?,
     bookId: json['bookId'] as String?,
     bookTitle: json['bookTitle'] as String?,

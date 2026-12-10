@@ -6,16 +6,37 @@ These are product behavior rules for learning flows. Data persistence follows
 
 ## Practice
 
-- Typing shows the translation and asks for the source word, never its source
-  sentence. Match case-insensitively after trimming whitespace, but require
-  correct spelling and accents. Edit ambiguous translations under
+- Typing shows the translation and asks for the source word. In context it also
+  shows the source sentence with the word replaced by its translated form
+  (`They poszli home`), and the whole sentence translated. A sentence that would
+  still show another form of the answer is left out. After the answer it shows
+  the original sentence (`They went home`) and the book title.
+- When little height is left above the keyboard, Typing shortens the sentence
+  and leaves out its translation until the answer.
+- Match typed answers case-insensitively after trimming whitespace, but require
+  correct spelling and accents. Without a sentence the dictionary form (`go` for
+  `went`) is also correct. Edit ambiguous translations under
   **Sets → Vocabulary**.
+- Quiz shows the word and its sentence with a gap in place of the word, and asks
+  what the word means there. The options are translations of single words.
+  Wrong options come from the learner's words, first those with the same part
+  of speech. Another form of the asked word is offered only when there is
+  nothing else.
+- Both use the book's sentence when it is complete and makes sense, otherwise a
+  generated example marked as not from the book. Without either they show the
+  word alone.
+- **Settings → Answers** turns context on or off for Quiz and Typing
+  separately. Off means single words only. Both are on by default.
 - A correct answer leaves the session queue; a miss returns to its end.
   Continue until every included word has been recalled correctly. Exclude words
   without translations and collapse duplicate identities.
 - Incorrect answers show a readable correction and require acknowledgment
   (optionally after retyping it). Copying a shown answer is not a successful
   recall. A failed save leaves the question retryable.
+- Typing and Quiz end on the same summary: the result, the missed words with
+  the answers given, the next review dates, and **Practise these again** for
+  the missed words only. That extra practice is graded like any other session.
+  The session never closes by itself.
 - Correct typing and quiz answers grade **Good**; incorrect answers grade
   **Again**. Flashcard browsing is ungraded. The in-session retry queue is
   independent of review due dates; FSRS targets 0.90 desired retention, not a
@@ -23,9 +44,12 @@ These are product behavior rules for learning flows. Data persistence follows
 
 ## Collections, sets and cards
 
+- Removing a word from a set keeps the editor open, even for the last word.
+  Its row offers **Undo** until the editor is closed.
 - Learning starts with a mode choice. Expand a book in the searchable cover
-  catalog and select a set to practise. Sets contains book collections and the
-  vocabulary editor, with sorting by due count, recent additions or title.
+  catalog and select a set to practise; the catalog shares its rows with Sets.
+  Sets contains book collections and the vocabulary editor, with sorting by due
+  count, recent additions or title.
 - A collection represents a book and source/target language pair. Sets group
   word references; a duplicate in the same language shares the words and
   review history. A duplicate or move into another target language creates
@@ -36,8 +60,18 @@ These are product behavior rules for learning flows. Data persistence follows
   strip surrounding punctuation while preserving accents, combining marks,
   apostrophes and compound-word hyphens.
   Same-language pairs cannot be practised.
+- Captured words are translated in their sentence, ten at a time: when ten are
+  waiting, on leaving the reader or the app, on returning to it and on opening
+  a learning mode. When that service fails or its free daily quota is used, the
+  word is translated alone and translated again in context later. **Translate
+  automatically** in the word editor falls back the same way. A manual
+  translation is never replaced, and a new translation keeps the review history.
+- Strip numbers, codes, links and bracketed notes from machine translations
+  (`pola nd1` becomes `pola`); a result with nothing left or over five words
+  counts as missing. Translation failures never interrupt reading: Learning
+  shows how many words are waiting and offers **Try again**.
 - Keep missing or unchanged machine translations open for manual editing;
   do not treat them as ready translations.
-- Flashcards include every translated word in the selected set, whether due or
-  not. Flip with tap/Space and move between cards with swipe or arrow keys;
+- Flashcards show single words without sentences and include every translated
+  word in the selected set, whether due or not. Flip with tap/Space and move between cards with swipe or arrow keys;
   each new page starts on the word face.

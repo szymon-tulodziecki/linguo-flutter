@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/paged_items.dart';
 import '../widgets/empty_art.dart';
-import '../widgets/marked_word.dart';
+import '../widgets/sentence_span.dart';
 import '../widgets/word_editor.dart';
 
 class DictionaryTab extends StatefulWidget {
@@ -224,6 +224,13 @@ class _WordTile extends StatelessWidget {
               word.translation ?? 'no translation yet',
               style: TextStyle(fontSize: 17, color: scheme.primary),
             ),
+            if (word.translationSource == TranslationSource.word) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Translated without context',
+                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              ),
+            ],
             const SizedBox(height: 20),
             Text(
               word.bookTitle == null ? 'IN CONTEXT' : 'FROM',
@@ -236,8 +243,12 @@ class _WordTile extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text.rich(
-              _sentenceSpan(context, word),
-              style: bookTextStyle(context).copyWith(fontSize: 16),
+              sentenceSpan(
+                context,
+                word.sentence,
+                word.word,
+                bookTextStyle(context).copyWith(fontSize: 16),
+              ),
             ),
             if (word.bookTitle != null) ...[
               const SizedBox(height: 12),
@@ -269,27 +280,6 @@ class _WordTile extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  TextSpan _sentenceSpan(BuildContext context, CapturedWord word) {
-    final style = bookTextStyle(context).copyWith(fontSize: 16);
-    final sentence = word.sentence;
-    final index = sentence.toLowerCase().indexOf(word.key);
-
-    if (index < 0) return TextSpan(text: sentence, style: style);
-
-    return TextSpan(
-      children: [
-        TextSpan(text: sentence.substring(0, index)),
-        wordMarkSpan(
-          sentence.substring(index, index + word.word.length),
-          style: style,
-          color: wordMarkColor(context),
-        ),
-        TextSpan(text: sentence.substring(index + word.word.length)),
-      ],
-      style: style,
     );
   }
 }

@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
 
+part 'activity_calendar_paper.dart';
 part 'activity_calendar_parts.dart';
 
 class ActivityDay {

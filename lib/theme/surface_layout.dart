@@ -6,6 +6,8 @@ const tabletShortestSide = 600.0;
 
 const largeTabletShortestSide = 720.0;
 
+const shortScreenHeight = 600.0;
+
 bool isTabletSurface(BuildContext context) =>
     !isEink(context) &&
     MediaQuery.sizeOf(context).shortestSide >= tabletShortestSide;
