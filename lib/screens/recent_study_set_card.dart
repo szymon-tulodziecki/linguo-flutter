@@ -7,7 +7,7 @@ Widget _recentSetButton(
 ) {
   const sideInset = 16.0;
   const buttonGap = 4.0;
-  final book = _sourceBook(set.words.first, books);
+  final book = sourceBook(set.words.first, books);
   final quizReady =
       set.words.map((word) => word.translation!.trim()).toSet().length >= 2;
   void open(StudyMode mode) =>

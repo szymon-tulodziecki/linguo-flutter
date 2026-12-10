@@ -4,6 +4,7 @@ import '../../data/library_book.dart';
 import '../../data/word_collection.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import '../../utils/plural.dart';
 import 'collection_cover.dart';
 import 'collection_size_dialog.dart';
 import '../app_popup_menu.dart';
@@ -15,14 +16,18 @@ class CollectionTile extends StatelessWidget {
     required this.collection,
     this.book,
     required this.count,
+    required this.shownCount,
     required this.expanded,
     required this.onTap,
+    this.showOptions = true,
   });
   final WordCollection collection;
   final LibraryBook? book;
   final int count;
+  final int shownCount;
   final bool expanded;
   final VoidCallback onTap;
+  final bool showOptions;
 
   Future<void> _delete(BuildContext context) async {
     final source = collection.words.first;
@@ -33,7 +38,7 @@ class CollectionTile extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: Text('Delete “${collection.title}” collection?'),
         content: Text(
-          'Delete all $count sets and ${collection.words.length} saved words for $pair? Their review history and reader highlights are removed. The book stays in Library.',
+          'Delete ${counted(count, 'set')} and ${counted(collection.words.length, 'saved word')} for $pair? Their review history and reader highlights are removed. The book stays in Library.',
         ),
         actions: [
           TextButton(
@@ -79,18 +84,21 @@ class CollectionTile extends StatelessWidget {
           width: 32,
           height: 48,
         ),
-        title: Text(
-          collection.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        title: Semantics(
+          expanded: expanded,
+          child: Text(
+            collection.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         subtitle: Text(
-          '$count ${count == 1 ? 'set' : 'sets'} · ${language.sourceLanguage.toUpperCase()} → ${language.targetLanguage.toUpperCase()}',
+          '${counted(shownCount, 'set')} · ${language.sourceLanguage.toUpperCase()} → ${language.targetLanguage.toUpperCase()}',
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (expanded)
+            if (expanded && showOptions)
               AppPopupMenu(
                 tooltip: 'Collection options',
                 heading: 'COLLECTION',

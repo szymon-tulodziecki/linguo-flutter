@@ -146,7 +146,9 @@ typedef _RecentSet = ({
 List<_RecentSet> _recentSets(List<CapturedWord> words) {
   final sets = <_RecentSet>[];
   for (final collection in WordCollection.group(words)) {
-    for (final (title, batch) in _studySets(collection)) {
+    final options = studyPreferences.collection(collection.id);
+    for (final set in options.setsFor(collection)) {
+      final batch = collection.select(set.words);
       final ready = batch.where((w) => w.hasTranslation).toList();
       if (ready.isEmpty) continue;
       final updated = batch
@@ -159,7 +161,7 @@ List<_RecentSet> _recentSets(List<CapturedWord> words) {
           .reduce((a, b) => a.isAfter(b) ? a : b);
       sets.add((
         book: collection.title,
-        title: title,
+        title: set.title,
         words: ready,
         updated: updated,
       ));

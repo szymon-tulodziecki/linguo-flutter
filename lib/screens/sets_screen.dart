@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../widgets/sets/study_set_icon.dart';
-
 import '../data/captured_word.dart';
 import '../data/set_catalog.dart';
 import '../data/word_collection.dart';
@@ -12,6 +10,7 @@ import '../services/library_service.dart';
 import '../services/word_service.dart';
 
 import '../theme/surface_layout.dart';
+import '../utils/plural.dart';
 import '../widgets/sets/collection_welcome.dart';
 import 'library_screen.dart';
 import 'dictionary_tab.dart';
@@ -21,7 +20,7 @@ import '../services/study_account.dart';
 import '../widgets/catalog_search.dart';
 import '../widgets/app_popup_menu.dart';
 import 'set_editor_screen.dart';
-import '../widgets/sets/collection_tile.dart';
+import '../widgets/sets/set_catalog_rows.dart';
 
 class SetsScreen extends StatefulWidget {
   const SetsScreen({super.key, this.loadWords, this.loadBooks});
@@ -66,75 +65,41 @@ class _SetsScreenState extends State<SetsScreen> {
     if (mounted) setState(() => _books = books);
   }
 
-  LibraryBook? _bookFor(WordCollection collection) {
-    final id = collection.id.split('|').first;
-    for (final book in _books) {
-      if (book.id == id) return book;
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_words == null) return const Center(child: CircularProgressIndicator());
-    final rows = <Widget>[];
     final entries = buildCatalog(
       _words!,
       sort: _sort,
       optionsFor: _preferences.collection,
       query: _query.text,
+      books: _books,
     );
     final count = matchingSetCount(entries);
-    for (final entry in entries) {
-      final CatalogEntry(:collection, :sets, :matches) = entry;
-      final expanded = isCatalogEntryExpanded(
-        query: _query.text,
-        toggled: _expanded.contains(collection.id),
-      );
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: CollectionTile(
-            collection: collection,
-            book: _bookFor(collection),
-            count: sets.length,
-            expanded: expanded,
-            onTap: () => setState(() {
-              if (!_expanded.remove(collection.id)) {
-                _expanded.add(collection.id);
-              }
-            }),
+    final rows = setCatalogRows(
+      entries: entries,
+      query: _query.text,
+      toggled: _expanded,
+      books: _books,
+      onToggle: (id) => setState(() {
+        if (!_expanded.remove(id)) _expanded.add(id);
+      }),
+      setRow: (entry, set) => SetTile(
+        title: set.title,
+        subtitle: counted(entry.wordCount(set), 'word'),
+        icon: Icons.chevron_right,
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                SetEditorScreen(collection: entry.collection, setId: set.id),
           ),
         ),
-      );
-      if (expanded) {
-        for (final set in matches) {
-          rows.add(
-            ListTile(
-              dense: true,
-              contentPadding: const EdgeInsetsDirectional.only(
-                start: 28,
-                end: 12,
-              ),
-              leading: const StudySetIcon(),
-              title: Text(set.title),
-              trailing: const Icon(Icons.chevron_right),
-              subtitle: Text('${entry.wordCount(set)} words'),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      SetEditorScreen(collection: collection, setId: set.id),
-                ),
-              ),
-            ),
-          );
-        }
-      }
-    }
+      ),
+    );
     return AdaptivePagedBody(
       onRefresh: _reload,
-      itemExtent: 76,
+      itemExtent: setCatalogRowExtent,
       pageKey: ValueKey('${_query.text}/$_sort'),
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       header: [
@@ -153,7 +118,7 @@ class _SetsScreenState extends State<SetsScreen> {
             label: 'SETS',
             hint: 'Search books or sets',
             resultCount: count,
-            resultLabel: '$count ${count == 1 ? 'set' : 'sets'}',
+            resultLabel: counted(count, 'set'),
             controller: _query,
             onQueryChanged: (_) => setState(_expanded.clear),
             headerAction: TextButton(

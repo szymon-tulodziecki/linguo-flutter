@@ -21,10 +21,9 @@ class _StudySetPickerState extends State<_StudySetPicker> {
   late Future<List<CapturedWord>> _words;
   Future<List<LibraryBook>>? _books;
   final _search = TextEditingController();
-  final _expanded = <String>{};
-  final _collapsedMatches = <String>{};
+  final _toggled = <String>{};
 
-  void _searchChanged(String _) => setState(_collapsedMatches.clear);
+  void _searchChanged(String _) => setState(_toggled.clear);
 
   void _refreshBooks() => setState(() => _books = null);
 
@@ -63,16 +62,7 @@ class _StudySetPickerState extends State<_StudySetPicker> {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-        final collections = WordCollection.group(snapshot.data!);
-        final catalog = <String, List<WordCollection>>{};
-        for (final collection in collections) {
-          final word = collection.words.first;
-          final key = word.bookId == null
-              ? 'title:${word.bookTitle ?? ''}'
-              : 'id:${word.bookId}';
-          catalog.putIfAbsent(key, () => []).add(collection);
-        }
-        if (collections.isEmpty) {
+        if (snapshot.data!.isEmpty) {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -98,60 +88,41 @@ class _StudySetPickerState extends State<_StudySetPicker> {
           builder: (context, books) => ListenableBuilder(
             listenable: studyPreferences,
             builder: (context, _) {
-              final query = _search.text.trim().toLowerCase();
-              final rows = <Widget>[];
-              var matchingSets = 0;
-              for (final entry in catalog.entries) {
-                final groups = entry.value;
-                final book = _sourceBook(
-                  groups.first.words.first,
-                  books.data ?? const [],
-                );
-                final title = book?.title ?? groups.first.title;
-                final matchesBook = title.toLowerCase().contains(query);
-                final expanded = query.isEmpty
-                    ? _expanded.contains(entry.key)
-                    : !_collapsedMatches.contains(entry.key);
-                final sets = [
-                  for (final group in groups)
-                    for (final (name, words) in _studySets(group))
-                      if (matchesBook ||
-                          name.toLowerCase().contains(query) ||
-                          words.any(
-                            (word) =>
-                                word.word.contains(query) ||
-                                (word.translation?.toLowerCase().contains(
-                                      query,
-                                    ) ??
-                                    false),
-                          ))
-                        (group, name, words),
-                ];
-                if (sets.isEmpty) continue;
-                matchingSets += sets.length;
-                rows.add(
-                  _bookTile(context, title, book, sets.length, expanded, () {
-                    FocusScope.of(context).unfocus();
-                    setState(() {
-                      final toggled = query.isEmpty
-                          ? _expanded
-                          : _collapsedMatches;
-                      if (!toggled.remove(entry.key)) toggled.add(entry.key);
-                    });
-                  }),
-                );
-                if (expanded) {
-                  for (final (group, name, words) in sets) {
-                    rows.add(_setRow(context, widget.mode, group, name, words));
-                  }
-                }
-              }
+              final query = _search.text;
+              final library = books.data ?? const <LibraryBook>[];
+              final entries = buildCatalog(
+                snapshot.data!,
+                sort: SetSort.recent,
+                optionsFor: studyPreferences.collection,
+                query: query,
+                books: library,
+                searchWords: true,
+              );
+              final rows = setCatalogRows(
+                entries: entries,
+                query: query,
+                toggled: _toggled,
+                showOptions: false,
+                books: library,
+                onToggle: (id) {
+                  FocusScope.of(context).unfocus();
+                  setState(() {
+                    if (!_toggled.remove(id)) _toggled.add(id);
+                  });
+                },
+                setRow: (entry, set) => _setRow(
+                  context,
+                  widget.mode,
+                  set.title,
+                  entry.wordsIn(set),
+                ),
+              );
               return AdaptivePagedBody(
                 header: [
                   CatalogSearch(
                     label: 'SETS',
                     hint: 'Search books or sets',
-                    resultCount: matchingSets,
+                    resultCount: matchingSetCount(entries),
                     controller: _search,
                     onQueryChanged: _searchChanged,
                   ),
@@ -159,7 +130,7 @@ class _StudySetPickerState extends State<_StudySetPicker> {
                   if (rows.isEmpty) const Text('No matching books or sets.'),
                 ],
                 pageKey: ValueKey(query),
-                itemExtent: 140,
+                itemExtent: setCatalogRowExtent,
                 items: rows,
               );
             },
@@ -168,17 +139,4 @@ class _StudySetPickerState extends State<_StudySetPicker> {
       },
     ),
   );
-}
-
-Iterable<(String, List<CapturedWord>)> _studySets(
-  WordCollection collection,
-) sync* {
-  final options = studyPreferences.collection(collection.id);
-  final byId = {for (final word in collection.words) word.identity: word};
-  for (final copy in options.setsFor(collection)) {
-    yield (
-      copy.title,
-      copy.words.map((id) => byId[id]).whereType<CapturedWord>().toList(),
-    );
-  }
 }

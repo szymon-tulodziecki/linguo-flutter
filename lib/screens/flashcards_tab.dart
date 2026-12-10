@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/sets/study_set_icon.dart';
-
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
+import '../data/set_catalog.dart';
 import '../data/word_collection.dart';
 import '../services/study_account.dart';
 import '../services/library_service.dart';
 import '../widgets/sets/collection_cover.dart';
+import '../widgets/sets/set_catalog_rows.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/catalog_search.dart';
 import '../theme/eink_theme.dart';
+import '../utils/plural.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../widgets/learning/study_mode_tile.dart';
 import 'library_screen.dart';
@@ -143,11 +144,3 @@ class FlashcardsTab extends StatelessWidget {
     );
   }
 }
-
-LibraryBook? _sourceBook(CapturedWord source, List<LibraryBook> books) => books
-    .where(
-      (book) => source.bookId != null
-          ? book.id == source.bookId
-          : book.title == source.bookTitle,
-    )
-    .singleOrNull;

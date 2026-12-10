@@ -46,6 +46,14 @@ class WordCollection {
     words: Vocabulary(words).withSetEntry(word, mustBeNew: false).words,
   );
 
+  WordCollection withTitle(String title) =>
+      WordCollection(id: id, title: title, words: words);
+
+  List<CapturedWord> select(Iterable<String> identities) {
+    final byId = {for (final word in words) word.identity: word};
+    return identities.map((id) => byId[id]).whereType<CapturedWord>().toList();
+  }
+
   int get due => words.where((w) => w.isDue && w.hasTranslation).length;
   int get known => words.where((w) => w.state == WordState.known).length;
   List<List<CapturedWord>> get batches => batchesOf(20);
