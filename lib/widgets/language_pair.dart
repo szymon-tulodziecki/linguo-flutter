@@ -9,10 +9,12 @@ class LanguagePair extends StatelessWidget {
     required this.source,
     required this.target,
     this.compact = false,
+    this.alignment = WrapAlignment.start,
   });
   final String source;
   final String target;
   final bool compact;
+  final WrapAlignment alignment;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -20,6 +22,7 @@ class LanguagePair extends StatelessWidget {
     excludeSemantics: true,
     child: Wrap(
       spacing: 6,
+      alignment: alignment,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(

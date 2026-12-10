@@ -55,6 +55,41 @@ void main() {
     }
   }
 
+  for (final scale in [0.85, 1.0, 1.3]) {
+    testWidgets('an e-ink reader at 489 dp keeps the artwork beside its text '
+        '(scale $scale)', (tester) async {
+      // Onyx Boox Go 6 with a per-app 350 dpi override: 1072 px / 2.1875.
+      tester.view.physicalSize = const Size(489, 585);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(eink: true),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: AppShell(
+            loadBooks: () async => const [],
+            loadWords: () async => const [],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final artwork = tester.getRect(
+        find.image(
+          const AssetImage('assets/illustrations/home-reading-nook.png'),
+        ),
+      );
+      final title = tester.getRect(find.textContaining('A quiet place'));
+      expect(artwork.width, lessThan(250));
+      expect(artwork.top, lessThan(title.bottom));
+      expect(find.byType(FeaturedReadingCard).hitTestable(), findsOneWidget);
+    });
+  }
+
   for (final (size, brand) in [
     (const Size(880, 600), 36.0),
     (const Size(719, 1150), 36.0),

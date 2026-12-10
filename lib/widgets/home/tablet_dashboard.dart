@@ -55,7 +55,7 @@ class TabletDashboard extends StatelessWidget {
               return Column(
                 children: [
                   _EditorialReadingCard(
-                    artworkBeside: constraints.maxWidth >= 480,
+                    artworkBeside: constraints.maxWidth >= 360,
                   ),
                   const SizedBox(height: 14),
                   reading,

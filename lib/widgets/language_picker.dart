@@ -50,7 +50,15 @@ class _LanguagePickerState extends State<_LanguagePicker> {
           DropdownButtonFormField<String>(
             initialValue: _from,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Reading in'),
+            decoration: InputDecoration(
+              labelText: 'Reading in',
+              helperText: _from == 'auto' && widget.bookId != null
+                  ? widget.bookLanguage == null
+                        ? 'No EPUB language found. English is assumed; change it above if needed.'
+                        : 'From this EPUB: ${languageLabel(LanguageSettings.resolveSource(_from, widget.bookLanguage))}'
+                  : null,
+              helperMaxLines: 3,
+            ),
             items: [
               const DropdownMenuItem(
                 value: 'auto',
@@ -62,13 +70,6 @@ class _LanguagePickerState extends State<_LanguagePicker> {
             onChanged: _busy ? null : (value) => setState(() => _from = value!),
           ),
           const SizedBox(height: 16),
-          if (_from == 'auto' && widget.bookId != null)
-            Text(
-              widget.bookLanguage == null
-                  ? 'No EPUB language found. English is assumed; change it above if needed.'
-                  : 'From this EPUB: ${languageLabel(LanguageSettings.resolveSource(_from, widget.bookLanguage))}',
-              style: const TextStyle(color: slate, fontSize: 12),
-            ),
           DropdownButtonFormField<String>(
             initialValue: _to,
             isExpanded: true,
