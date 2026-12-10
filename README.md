@@ -78,12 +78,17 @@ repository.
 
 The `translate-words` Edge Function sends captured words and their sentences
 to Cloudflare Workers AI, within its free daily quota. Apply the migrations,
-set the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` function secrets in
-Supabase and deploy it from `supabase/functions/`:
+then copy the template and fill in the Cloudflare account ID and API token:
 
 ```sh
+cp supabase/functions/.env.example supabase/functions/.env
+supabase secrets set --env-file supabase/functions/.env
 supabase functions deploy translate-words
 ```
+
+The secrets can also be pasted under **Edge Functions → Secrets** in the
+Supabase dashboard. Never add them to the root `.env`: it is bundled into the
+app.
 
 Without the function or its quota, words are translated alone by MyMemory.
 
