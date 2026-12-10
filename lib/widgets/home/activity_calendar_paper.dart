@@ -1,0 +1,60 @@
+part of 'activity_calendar.dart';
+
+const _readIcon = Icons.menu_book;
+const _practiceIcon = Icons.edit;
+
+class _PaperDay extends StatelessWidget {
+  const _PaperDay({
+    required this.day,
+    required this.compact,
+    required this.isToday,
+  });
+
+  final ActivityDay day;
+  final bool compact;
+  final bool isToday;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconSize = compact ? 13.0 : 16.0;
+    return Container(
+      height: double.infinity,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      decoration: isToday
+          ? BoxDecoration(
+              border: Border.all(width: 2),
+              borderRadius: BorderRadius.circular(24),
+            )
+          : null,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${day.date.day}',
+              style: TextStyle(
+                fontSize: compact ? 11 : 14,
+                height: 1.2,
+                fontWeight: day.active ? FontWeight.w800 : FontWeight.w500,
+                color: Colors.black,
+              ),
+            ),
+            if (day.active)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 2,
+                children: [
+                  if (day.read)
+                    Icon(_readIcon, size: iconSize, color: Colors.black),
+                  if (day.learned)
+                    Icon(_practiceIcon, size: iconSize, color: Colors.black),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
