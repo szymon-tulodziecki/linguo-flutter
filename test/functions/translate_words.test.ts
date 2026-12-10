@@ -8,7 +8,7 @@ import {
   nextQuotaReset,
   readCards,
   readRequest,
-} from "./cards.ts";
+} from "../../supabase/functions/translate-words/cards.ts";
 
 const request = {
   source: "en",

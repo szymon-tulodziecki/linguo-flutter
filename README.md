@@ -103,12 +103,14 @@ flutter analyze --no-pub
 flutter test --no-pub
 ```
 
-CI runs both commands for every push and pull request. Test the Edge Function
-with Node 24 or later:
+CI runs both commands for every push and pull request. All tests live in
+`test/`:
 
-```sh
-node --test supabase/functions/translate-words/cards.test.ts
-```
+| Tests | Command |
+| --- | --- |
+| `test/*_test.dart`: unit and widget tests | `flutter test --no-pub` |
+| `test/functions/`: Edge Function, Node 24 or later | `node --test test/functions/translate_words.test.ts` |
+| `test/device/`: on a USB-connected Android device | `scripts/device-test.sh` |
 
 ### Study data
 
