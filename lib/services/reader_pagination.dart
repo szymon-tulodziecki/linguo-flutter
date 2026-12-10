@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../utils/sentence_text.dart';
 import 'book_content.dart';
 import 'paginator.dart';
 
@@ -41,16 +42,7 @@ class ReaderPagination {
   }
 
   String sentenceAt(ReadingPage page, int start, int length) {
-    final text = texts[page.chapter];
-    var from = page.offset + start;
-    var to = from + length;
-    while (from > 0 && !'.!?\n'.contains(text[from - 1])) {
-      from--;
-    }
-    while (to < text.length && !'.!?\n'.contains(text[to])) {
-      to++;
-    }
-    if (to < text.length) to++;
-    return text.substring(from, to).trim();
+    final from = page.offset + start;
+    return sentenceAround(texts[page.chapter], from, from + length);
   }
 }

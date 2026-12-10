@@ -3,12 +3,14 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../data/captured_word.dart';
+import '../data/quiz_question.dart';
 import '../data/session_summary.dart';
 import '../services/review_scheduler.dart';
+import '../services/study_account.dart';
 import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
-import '../widgets/language_pair.dart';
+import '../widgets/learning/quiz_prompt.dart';
 import '../widgets/learning/session_summary_view.dart';
 
 class QuizScreen extends StatefulWidget {
@@ -36,6 +38,7 @@ class _QuizScreenState extends State<QuizScreen> {
   bool _busy = false;
   late final _choices = widget.words.where((w) => w.hasTranslation).toList();
   late List<CapturedWord> _words = [..._choices]..shuffle(_random);
+  final _inContext = studyPreferences.quizInContext;
   List<String> _options = [];
 
   @override
@@ -47,20 +50,7 @@ class _QuizScreenState extends State<QuizScreen> {
   void _prepare() {
     if (_words.isEmpty) return;
     final card = _words[_index];
-    final alternatives =
-        _choices
-            .where(
-              (w) =>
-                  w.sourceLanguage == card.sourceLanguage &&
-                  w.targetLanguage == card.targetLanguage,
-            )
-            .map((w) => w.translation!.trim())
-            .toSet()
-            .where((t) => t != card.translation!.trim())
-            .toList()
-          ..shuffle(_random);
-    _options = [card.translation!.trim(), ...alternatives.take(3)]
-      ..shuffle(_random);
+    _options = quizOptions(card, _choices, _random);
   }
 
   Future<void> _next() async {
@@ -129,36 +119,13 @@ class _QuizScreenState extends State<QuizScreen> {
               children: [
                 LinearProgressIndicator(value: _index / _words.length),
                 const SizedBox(height: 16),
-                Material(
-                  color: isEink(context) ? Colors.white : glassFill,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(color: paperInk(context, rule)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        LanguagePair(
-                          source: _words[_index].sourceLanguage,
-                          target: _words[_index].targetLanguage,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          _words[_index].word,
-                          style: TextStyle(
-                            fontFamily: bookFont,
-                            fontSize: 32,
-                            color: paperInk(context, ink),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                QuizPrompt(word: _words[_index], inContext: _inContext),
                 const SizedBox(height: 18),
-                const Text('Choose the translation'),
+                Text(
+                  !_inContext || _words[_index].studySentence == null
+                      ? 'Choose the translation'
+                      : 'What does it mean here?',
+                ),
                 const SizedBox(height: 8),
                 if (_options.length < 2)
                   const Text(

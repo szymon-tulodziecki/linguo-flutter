@@ -52,9 +52,10 @@ Future<CapturedWord> _translate(CapturedWord word, Translate translate) async {
       word.sourceLanguage,
       word.targetLanguage,
     );
-    TranslationService.validateTranslation(word.word, result);
-    final translation = result.trim();
-    return translation.isEmpty ? word : word.copyWith(translation: translation);
+    return word.copyWith(
+      translation: TranslationService.usableTranslation(word.word, result),
+      translationSource: TranslationSource.word,
+    );
   } on MissingTranslation {
     return word;
   }

@@ -1,4 +1,5 @@
 import '../data/captured_word.dart';
+import '../data/context_card.dart';
 import '../data/vocabulary.dart';
 
 class WordStore {
@@ -34,6 +35,18 @@ class WordStore {
     (vocabulary) =>
         (_vocabulary = vocabulary.withTranslations(translations)).words,
   );
+
+  Future<void> applyContextCards(Map<String, ContextCard> cards) =>
+      _replace((vocabulary) => vocabulary.withContextCards(cards));
+
+  Future<void> applySuggestion(CapturedWord suggested) =>
+      _replace((vocabulary) => vocabulary.withSuggestion(suggested));
+
+  Future<void> applyWordTranslation(CapturedWord word, String translation) =>
+      _replace(
+        (vocabulary) =>
+            vocabulary.withWordTranslation(word.captureKey, translation),
+      );
 
   Future<void> update(CapturedWord word, {String? translation}) => _replace(
     (vocabulary) => vocabulary.withUpdated(word, translation: translation),

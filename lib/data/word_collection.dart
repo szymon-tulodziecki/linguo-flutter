@@ -1,3 +1,4 @@
+import '../utils/word_text.dart';
 import 'captured_word.dart';
 import 'vocabulary.dart';
 
@@ -18,6 +19,9 @@ class WordCollection {
     return CapturedWord(
       word: spelling,
       translation: translation,
+      translationSource: WordText.normalize(translation).isEmpty
+          ? null
+          : TranslationSource.manual,
       sentence: '',
       bookId: source.bookId,
       bookTitle: source.bookTitle,

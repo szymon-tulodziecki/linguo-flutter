@@ -123,6 +123,33 @@ void main() {
     expect(reopened.words.first.due, DateTime(2026, 1, 2, 9, 30));
   });
 
+  test('context fields survive a save and a reload', () async {
+    final account = StudyAccount(client, 'account');
+    await account.load();
+    await account.edit(
+      (store, _) => store.add(
+        word('went').copyWith(
+          translation: 'iść',
+          translationSource: TranslationSource.context,
+          lemma: 'go',
+          studySentence: () => 'They went home.',
+          sentenceTranslation: () => 'Oni *poszli* do domu.',
+        ),
+      ),
+    );
+    final row = fake.words.values.single;
+    expect(row['translation_source'], 'context');
+    expect(row['study_sentence'], 'They went home.');
+    final reopened = StudyAccount(client, 'account');
+    await reopened.load();
+    final saved = reopened.words.single;
+    expect(saved.translationSource, TranslationSource.context);
+    expect(saved.lemma, 'go');
+    expect(saved.studySentence, 'They went home.');
+    expect(saved.sentenceTranslation, 'Oni *poszli* do domu.');
+    expect(saved.captureKey, account.words.single.captureKey);
+  });
+
   test('only changed words are sent, and removals are deletes', () async {
     final account = StudyAccount(client, 'account');
     await account.load();

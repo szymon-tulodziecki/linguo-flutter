@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import '../../utils/word_text.dart';
 
 class TypingFeedback extends StatelessWidget {
   const TypingFeedback({
@@ -45,6 +46,11 @@ class TypingFeedback extends StatelessWidget {
               ),
             ],
           ),
+          if (correct &&
+              WordText.normalize(attempt) != WordText.normalize(answer)) ...[
+            const SizedBox(height: 6),
+            Text('Saved as “$answer”'),
+          ],
           if (!correct) ...[
             const SizedBox(height: 8),
             if (attempt.isNotEmpty)

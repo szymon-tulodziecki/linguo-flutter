@@ -214,7 +214,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
                           if (!mounted) return;
                           setState(
                             () => collection = collection.withWord(
-                              word.copyWith(translation: translation),
+                              word.withManualTranslation(translation),
                             ),
                           );
                         },

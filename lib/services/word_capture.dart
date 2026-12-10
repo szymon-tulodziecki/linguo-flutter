@@ -6,7 +6,7 @@ import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../utils/word_text.dart';
 import 'study_account.dart';
-import 'translation_service.dart';
+import 'translation_queue.dart';
 import 'word_service.dart';
 import 'reader_highlight.dart';
 
@@ -134,7 +134,11 @@ class WordCapture extends ChangeNotifier {
       marked.add(occurrence);
       _added[occurrence] = captured;
       if (saveWord == null) {
-        unawaited(_translate(captured));
+        unawaited(
+          _disposed
+              ? translationQueue.flush()
+              : translationQueue.flushFullBatches(),
+        );
       }
     } catch (_) {
       _message('Could not save the word. Triple-tap it to try again.');
@@ -142,11 +146,5 @@ class WordCapture extends ChangeNotifier {
       _pending.remove(captured.identity);
       if (!_disposed) notifyListeners();
     }
-  }
-
-  Future<void> _translate(CapturedWord word) async {
-    try {
-      await TranslationService.translateSaved(word);
-    } catch (_) {}
   }
 }

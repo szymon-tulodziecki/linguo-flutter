@@ -9,6 +9,7 @@ class TypingSession {
     required this.save,
     DateTime Function()? clock,
     this.requireCorrection = false,
+    this.acceptsLemma,
   }) : _clock = clock ?? DateTime.now,
        _queue = {
          for (final w in words.where((w) => w.hasTranslation)) w.identity: w,
@@ -21,6 +22,7 @@ class TypingSession {
 
   final Future<void> Function(CapturedWord) save;
   final bool requireCorrection;
+  final bool Function(CapturedWord)? acceptsLemma;
   bool correctionCopied = false;
   String lastAttempt = '';
   final DateTime Function() _clock;
@@ -44,7 +46,7 @@ class TypingSession {
     }
     saving = true;
     try {
-      final matches = !unknown && WordText.normalize(input) == current!.key;
+      final matches = !unknown && _isAnswer(WordText.normalize(input));
       final graded = ReviewScheduler.grade(current!, matches, at: _clock());
       await save(graded);
       _queue[0] = graded;
@@ -60,6 +62,15 @@ class TypingSession {
     } finally {
       saving = false;
     }
+  }
+
+  bool _isAnswer(String input) {
+    final word = current!;
+    if (input == word.key) return true;
+    final lemma = word.lemma;
+    return lemma != null &&
+        input == WordText.normalize(lemma) &&
+        (acceptsLemma?.call(word) ?? false);
   }
 
   void next() {

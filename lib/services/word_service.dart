@@ -48,6 +48,9 @@ class WordService {
   static Future<void> setTranslation(CapturedWord word, String translation) =>
       edit((store, _) => store.update(word, translation: translation));
 
+  static Future<void> saveSuggestion(CapturedWord suggested) =>
+      edit((store, _) => store.applySuggestion(suggested));
+
   static Future<void> remove(CapturedWord word) =>
       edit((store, preferences) async {
         final collection = WordCollection.find(

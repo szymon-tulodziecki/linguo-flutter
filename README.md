@@ -74,6 +74,19 @@ Authentication uses Microsoft Entra ID through Supabase Auth.
 Keep the Azure client secret in Supabase. Never add it to `.env` or the
 repository.
 
+## Translation in context
+
+The `translate-words` Edge Function sends captured words and their sentences
+to Cloudflare Workers AI, within its free daily quota. Apply the migrations,
+set the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` function secrets in
+Supabase and deploy it from `supabase/functions/`:
+
+```sh
+supabase functions deploy translate-words
+```
+
+Without the function or its quota, words are translated alone by MyMemory.
+
 ## Checks
 
 ```sh
@@ -81,7 +94,12 @@ flutter analyze --no-pub
 flutter test --no-pub
 ```
 
-CI runs both commands for every push and pull request.
+CI runs both commands for every push and pull request. Test the Edge Function
+with Node 24 or later:
+
+```sh
+node --test supabase/functions/translate-words/cards.test.ts
+```
 
 ### Study data
 
