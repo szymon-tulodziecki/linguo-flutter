@@ -83,9 +83,10 @@ void main() {
         expect(find.text('READER'), findsNothing);
         await tester.tap(trigger);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Translation languages'));
+        await tester.tap(find.text('Book language'));
         await tester.pumpAndSettle();
-        expect(find.text('Your languages'), findsOneWidget);
+        expect(find.text('Reading in'), findsOneWidget);
+        expect(find.text('Translate new words into'), findsNothing);
       },
     );
   }

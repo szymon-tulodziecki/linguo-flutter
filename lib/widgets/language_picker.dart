@@ -3,7 +3,14 @@ import 'package:flutter/material.dart';
 import '../services/language_settings.dart';
 import '../services/study_account.dart';
 import '../theme/app_theme.dart';
-import '../theme/eink_theme.dart';
+
+const sameAsNative =
+    'This is your native language. Choose the language the book is written '
+    'in, or change your native language in Settings.';
+
+const nativeLanguageHelp =
+    'New words are translated into this language. To practise a set in '
+    'another language, use Change language in the set options.';
 
 Future<void> showLanguagePicker(
   BuildContext context, {
@@ -28,6 +35,7 @@ class _LanguagePickerState extends State<_LanguagePicker> {
   String _to = studyPreferences.targetLanguage;
   bool _busy = false;
   String? _error;
+  bool get _book => widget.bookId != null;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -42,49 +50,52 @@ class _LanguagePickerState extends State<_LanguagePicker> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Your languages',
-            style: TextStyle(fontFamily: bookFont, fontSize: 26),
+          Text(
+            _book ? 'Book language' : 'Native language',
+            style: const TextStyle(fontFamily: bookFont, fontSize: 26),
           ),
           const SizedBox(height: 24),
-          DropdownButtonFormField<String>(
-            initialValue: _from,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: 'Reading in',
-              helperText: _from == 'auto' && widget.bookId != null
-                  ? widget.bookLanguage == null
-                        ? 'No EPUB language found. English is assumed; change it above if needed.'
-                        : 'From this EPUB: ${languageLabel(LanguageSettings.resolveSource(_from, widget.bookLanguage))}'
-                  : null,
-              helperMaxLines: 3,
-            ),
-            items: [
-              const DropdownMenuItem(
-                value: 'auto',
-                child: Text('From EPUB · English if unknown'),
+          if (_book)
+            DropdownButtonFormField<String>(
+              initialValue: _from,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: 'Reading in',
+                helperText: _from == 'auto'
+                    ? widget.bookLanguage == null
+                          ? 'No EPUB language found. English is assumed; change it above if needed.'
+                          : 'From this EPUB: ${languageLabel(LanguageSettings.resolveSource(_from, widget.bookLanguage))}'
+                    : null,
+                helperMaxLines: 3,
               ),
-              for (final l in languages.entries)
-                DropdownMenuItem(value: l.key, child: Text(l.value)),
-            ],
-            onChanged: _busy ? null : (value) => setState(() => _from = value!),
-          ),
+              items: [
+                const DropdownMenuItem(
+                  value: 'auto',
+                  child: Text('From EPUB · English if unknown'),
+                ),
+                for (final l in languages.entries)
+                  DropdownMenuItem(value: l.key, child: Text(l.value)),
+              ],
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() => _from = value!),
+            )
+          else
+            DropdownButtonFormField<String>(
+              initialValue: _to,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Translate new words into',
+                helperText: nativeLanguageHelp,
+                helperMaxLines: 4,
+              ),
+              items: [
+                for (final l in languages.entries)
+                  DropdownMenuItem(value: l.key, child: Text(l.value)),
+              ],
+              onChanged: _busy ? null : (value) => setState(() => _to = value!),
+            ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            initialValue: _to,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Translate into'),
-            items: [
-              for (final l in languages.entries)
-                DropdownMenuItem(value: l.key, child: Text(l.value)),
-            ],
-            onChanged: _busy ? null : (value) => setState(() => _to = value!),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'New words only. Existing sets stay unchanged.',
-            style: TextStyle(fontSize: 12, height: 1.5, color: slate),
-          ),
           if (_error != null)
             Text(
               _error!,
@@ -95,13 +106,19 @@ class _LanguagePickerState extends State<_LanguagePicker> {
             onPressed: _busy
                 ? null
                 : () async {
-                    final refusal = LanguageSettings.refusal(
-                      _from,
-                      _to,
-                      bookLanguage: widget.bookLanguage,
-                    );
+                    final refusal = _book
+                        ? LanguageSettings.refusal(
+                            _from,
+                            _to,
+                            bookLanguage: widget.bookLanguage,
+                          )
+                        : null;
                     if (refusal != null) {
-                      setState(() => _error = refusal);
+                      setState(
+                        () => _error = refusal == sameLanguages
+                            ? sameAsNative
+                            : refusal,
+                      );
                       return;
                     }
                     setState(() {
@@ -109,12 +126,14 @@ class _LanguagePickerState extends State<_LanguagePicker> {
                       _error = null;
                     });
                     try {
-                      await studyPreferences.setLanguages(
-                        from: _from,
-                        to: _to,
-                        bookId: widget.bookId,
-                        bookLanguage: widget.bookLanguage,
-                      );
+                      await (_book
+                          ? studyPreferences.setLanguages(
+                              from: _from,
+                              to: _to,
+                              bookId: widget.bookId,
+                              bookLanguage: widget.bookLanguage,
+                            )
+                          : studyPreferences.setNativeLanguage(_to));
                       if (context.mounted) Navigator.pop(context);
                     } catch (_) {
                       if (mounted) {
@@ -125,37 +144,9 @@ class _LanguagePickerState extends State<_LanguagePicker> {
                       }
                     }
                   },
-            child: Text(_busy ? 'Saving…' : 'Save languages'),
+            child: Text(_busy ? 'Saving…' : 'Save'),
           ),
         ],
-      ),
-    ),
-  );
-}
-
-class LanguageButton extends StatelessWidget {
-  const LanguageButton({super.key, this.bookId});
-  final String? bookId;
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: studyPreferences,
-    builder: (context, _) => Padding(
-      padding: EdgeInsets.only(right: isEink(context) ? 12 : 4),
-      child: TextButton(
-        onPressed: () => showLanguagePicker(context, bookId: bookId),
-        style: TextButton.styleFrom(
-          minimumSize: const Size(44, 40),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          side: isEink(context) ? const BorderSide(color: Colors.black) : null,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-        child: Semantics(
-          label: 'Translate into ${languageLabel(studyPreferences.targetLanguage)}',
-          child: Text(studyPreferences.targetLanguage.toUpperCase()),
-        ),
       ),
     ),
   );

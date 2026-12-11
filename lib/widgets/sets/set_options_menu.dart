@@ -79,26 +79,16 @@ class SetOptionsMenu extends StatelessWidget {
     await save(() => studyPreferences.deleteSet(collection, set.id));
   }
 
-  Future<void> chooseLanguage(
-    BuildContext context, {
-    required bool duplicate,
-  }) async {
-    final original = collection.words.first;
-    final target = await chooseSetLanguage(
-      context,
-      original,
-      duplicate: duplicate,
-    );
-    if (target == null || !context.mounted) return;
+  Future<void> changeLanguage(BuildContext context) async {
+    final change = await chooseSetLanguage(context, collection.words.first);
+    if (change == null || !context.mounted) return;
     await save(
-      () => target == original.targetLanguage
-          ? studyPreferences.duplicateSet(collection, set)
-          : WordService.translateSet(
-              collection,
-              set,
-              target,
-              duplicate: duplicate,
-            ),
+      () => WordService.translateSet(
+        collection,
+        set,
+        change.target,
+        duplicate: change.newSet,
+      ),
     );
   }
 
@@ -116,13 +106,14 @@ class SetOptionsMenu extends StatelessWidget {
       AppMenuAction(
         icon: Icons.copy_outlined,
         label: 'Duplicate set',
-        onPressed: () => chooseLanguage(context, duplicate: true),
+        onPressed: () =>
+            save(() => studyPreferences.duplicateSet(collection, set)),
       ),
       if (set.words.isNotEmpty)
         AppMenuAction(
           icon: Icons.translate_rounded,
-          label: 'Translation language',
-          onPressed: () => chooseLanguage(context, duplicate: false),
+          label: 'Change language…',
+          onPressed: () => changeLanguage(context),
         ),
       if (onMerge != null)
         AppMenuAction(

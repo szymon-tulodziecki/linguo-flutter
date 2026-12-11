@@ -4,7 +4,6 @@ import 'package:linguo/app/app_shell.dart';
 import 'package:linguo/data/library_book.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/editorial_masthead.dart';
-import 'package:linguo/widgets/language_picker.dart';
 import 'package:linguo/widgets/sets/collection_welcome.dart';
 import 'package:linguo/widgets/catalog_search.dart';
 
@@ -41,7 +40,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final language = tester.getRect(find.byType(LanguageButton));
       final account = tester.getRect(find.byTooltip('Account'));
       final homeList = tester.widget<ListView>(find.byType(ListView).first);
       final homeFirst =
@@ -59,7 +57,6 @@ void main() {
       ]) {
         await tester.tap(find.text(label).last);
         await tester.pumpAndSettle();
-        expect(tester.getRect(find.byType(LanguageButton)), language);
         expect(tester.getRect(find.byTooltip('Account')), account);
         expect(tester.getTopLeft(start).dy, contentTop);
       }

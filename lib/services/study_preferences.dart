@@ -138,6 +138,11 @@ class StudyPreferences extends ChangeNotifier {
     if (source != null) draft._bookSources[to] = source;
   });
 
+  Future<void> setNativeLanguage(String to) {
+    if (!languages.containsKey(to)) throw FormatException(to);
+    return _change((draft) => draft.targetLanguage = to);
+  }
+
   Future<void> setLanguages({
     required String from,
     required String to,

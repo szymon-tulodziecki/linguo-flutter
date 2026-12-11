@@ -5,8 +5,8 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
 
 ## App shell and menus
 
-- Home, Library, Learning and Sets share a header. Keep the title, language
-  picker, account menu and safe-area spacing consistent; align their content.
+- Home, Library, Learning and Sets share a header. Keep the title, account
+  menu and safe-area spacing consistent; align their content.
 - Use the Home account menu and Reader overflow menu as the pattern for action
   menus. Use [AppPopupMenu and AppMenuAction](../lib/widgets/app_popup_menu.dart);
   anchor menus to their trigger and dismiss on outside tap or Back.

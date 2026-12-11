@@ -96,7 +96,7 @@ class WordCapture extends ChangeNotifier {
     if (source == target) {
       if (_warnedLanguagePair != '$source|$target') {
         _message(
-          'Reading and translation languages are the same. Change them using the translation button.',
+          'This book is in your native language. Change it in Reader options → Book language, or your native language in Settings.',
         );
       }
       _warnedLanguagePair = '$source|$target';
