@@ -39,16 +39,8 @@ void main() {
       await tester.tap(find.byTooltip('Next card'));
       await tester.pumpAndSettle();
       expect(find.text('3 of 3'), findsOneWidget);
-      expect(
-        tester
-            .widget<IconButton>(
-              find.byWidgetPredicate(
-                (w) => w is IconButton && w.tooltip == 'Next card',
-              ),
-            )
-            .onPressed,
-        isNull,
-      );
+      expect(find.byTooltip('Next card'), findsNothing);
+      expect(find.byTooltip('Finish'), findsOneWidget);
       await tester.drag(find.byType(PageView), const Offset(700, 0));
       await tester.pumpAndSettle();
       expect(find.text('2 of 3'), findsOneWidget);

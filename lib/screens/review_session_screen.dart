@@ -2,17 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/captured_word.dart';
+import '../data/session_summary.dart';
 import '../services/word_service.dart';
 import '../services/study_account.dart';
 import '../theme/app_theme.dart';
 import '../widgets/learning/card_design.dart';
+import '../widgets/learning/flashcard_controls.dart';
 import '../widgets/learning/session_message.dart';
+import '../widgets/learning/session_summary_view.dart';
 import '../widgets/learning/study_card.dart';
 
 class ReviewSessionScreen extends StatefulWidget {
-  const ReviewSessionScreen({super.key, this.loadWords, this.title});
+  const ReviewSessionScreen({
+    super.key,
+    this.loadWords,
+    this.title,
+    this.fromSets = false,
+  });
   final Future<List<CapturedWord>> Function()? loadWords;
   final String? title;
+  final bool fromSets;
 
   @override
   State<ReviewSessionScreen> createState() => _ReviewSessionScreenState();
@@ -24,6 +33,8 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   int _index = 0;
   bool _flipped = false;
   bool _loadFailed = false;
+  final _knew = <int, bool>{};
+  SessionSummary? _summary;
   CardDesign get _design =>
       CardDesign.values.byName(studyPreferences.cardDesign);
 
@@ -52,6 +63,28 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
   void _flip() => setState(() => _flipped = !_flipped);
 
+  void _grade(bool knew) {
+    _knew[_index] = knew;
+    _next();
+  }
+
+  void _next() {
+    final words = _words!;
+    if (_index < words.length - 1) return _move(1);
+    setState(() => _summary = SessionSummary.flashcards(words, _knew));
+  }
+
+  void _practiseAgain(List<CapturedWord> words) {
+    if (_pages.hasClients) _pages.jumpToPage(0);
+    setState(() {
+      _words = [...words];
+      _knew.clear();
+      _summary = null;
+      _index = 0;
+      _flipped = false;
+    });
+  }
+
   void _move(int delta) {
     final next = _index + delta;
     if (!_pages.hasClients || next < 0 || next >= (_words?.length ?? 0)) return;
@@ -71,7 +104,13 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     final words = _words;
     return Scaffold(
       appBar: AppBar(title: Text(widget.title ?? 'Flashcards')),
-      body: _loadFailed
+      body: _summary != null
+          ? SessionSummaryView(
+              summary: _summary!,
+              fromSets: widget.fromSets,
+              onPractiseAgain: () => _practiseAgain(_summary!.practiseAgain),
+            )
+          : _loadFailed
           ? const SessionMessage(
               title: 'Could not load cards',
               message: 'Go back and try opening this set again.',
@@ -89,6 +128,12 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
                     _move(-1),
                 const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
                     _move(1),
+                const SingleActivator(LogicalKeyboardKey.keyY): () {
+                  if (_flipped) _grade(true);
+                },
+                const SingleActivator(LogicalKeyboardKey.keyN): () {
+                  if (_flipped) _grade(false);
+                },
                 const SingleActivator(LogicalKeyboardKey.space): _flip,
               },
               child: Focus(
@@ -134,37 +179,16 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
                         ),
                       ),
                       const Text(
-                        'Tap to flip · swipe to explore',
+                        'Tap to flip · swipe to browse without grading',
                         style: TextStyle(color: slate, fontSize: 13),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            IconButton(
-                              tooltip: 'Previous card',
-                              onPressed: _index == 0 ? null : () => _move(-1),
-                              icon: const Icon(Icons.arrow_back),
-                            ),
-                            const SizedBox(width: 16),
-                            Flexible(
-                              child: OutlinedButton.icon(
-                                onPressed: _flip,
-                                icon: const Icon(Icons.flip_to_front),
-                                label: const Text('Flip card'),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            IconButton(
-                              tooltip: 'Next card',
-                              onPressed: _index == words.length - 1
-                                  ? null
-                                  : () => _move(1),
-                              icon: const Icon(Icons.arrow_forward),
-                            ),
-                          ],
-                        ),
+                      FlashcardControls(
+                        flipped: _flipped,
+                        last: _index == words.length - 1,
+                        onFlip: _flip,
+                        onGrade: _grade,
+                        onPrevious: _index == 0 ? null : () => _move(-1),
+                        onNext: _next,
                       ),
                       const SizedBox(height: 16),
                     ],

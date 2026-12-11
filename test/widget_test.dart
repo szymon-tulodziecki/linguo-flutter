@@ -7,6 +7,7 @@ import 'package:linguo/data/library_book.dart';
 import 'package:linguo/screens/login_screen.dart';
 import 'package:linguo/screens/review_session_screen.dart';
 import 'package:linguo/theme/app_theme.dart';
+
 import 'support/fake_auth.dart';
 
 Future<List<LibraryBook>> emptyShelf() async => [];
@@ -87,7 +88,9 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('flashcards flip without asking for a grade', (tester) async {
+  testWidgets('flashcards ask for a self-check only after flipping', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       app(ReviewSessionScreen(loadWords: () async => [word('skiff')])),
     );
@@ -102,8 +105,8 @@ void main() {
 
     expect(find.text('łódka'), findsOneWidget);
     expect(find.text('skiff'), findsNothing);
-    expect(find.text('Knew it'), findsNothing);
-    expect(find.text("Didn't know"), findsNothing);
+    expect(find.text('Knew it'), findsOneWidget);
+    expect(find.text("Didn't know"), findsOneWidget);
     await tester.tap(find.text('Flip card'));
     await tester.pumpAndSettle();
     expect(find.text('skiff'), findsOneWidget);

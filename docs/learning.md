@@ -33,12 +33,12 @@ These are product behavior rules for learning flows. Data persistence follows
 - Incorrect answers show a readable correction and require acknowledgment
   (optionally after retyping it). Copying a shown answer is not a successful
   recall. A failed save leaves the question retryable.
-- Typing and Quiz end on the same summary: the result, the missed words with
+- Typing, Quiz and Flashcards end on the same summary: the result, the missed words with
   the answers given, the next review dates, and **Practise these again** for
   the missed words only. That extra practice is graded like any other session.
   The session never closes by itself.
 - Correct typing and quiz answers grade **Good**; incorrect answers grade
-  **Again**. Flashcard browsing is ungraded. The in-session retry queue is
+  **Again**. Flashcard self-checks do not change review dates. The in-session retry queue is
   independent of review due dates; FSRS targets 0.90 desired retention, not a
   guarantee of recall.
 
@@ -75,3 +75,11 @@ These are product behavior rules for learning flows. Data persistence follows
 - Flashcards show single words without sentences and include every translated
   word in the selected set, whether due or not. Flip with tap/Space and move between cards with swipe or arrow keys;
   each new page starts on the word face.
+- After flipping, **Knew it** (Y) and **Didn't know** (N) record a self-check
+  and move to the next card. It is kept for the session only: recognising a
+  card is weaker evidence than typing or choosing the answer, so it does not
+  change review dates. Previous and Next browse without grading.
+- Grading the last card, or **Finish** on it, ends the session on the shared
+  summary: how many cards were known, not known and not checked, the unknown
+  words with their translations, and **Practise these again** for them. It
+  shows no review dates.
