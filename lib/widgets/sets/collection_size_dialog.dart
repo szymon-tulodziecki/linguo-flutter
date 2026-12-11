@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 import '../../data/collection_options.dart';
 import '../../data/word_collection.dart';
 import '../../services/study_preferences.dart';
-import '../../services/study_account.dart';
+import '../../app/study_scope.dart';
 
 Future<void> chooseCollectionSize(
   BuildContext context,
   WordCollection collection,
 ) async {
-  final current = studyPreferences.collection(collection.id).size;
+  final current = StudyScope.of(context).preferences
+      .collection(collection.id)
+      .size;
   final size = await showDialog<int>(
     context: context,
     builder: (context) => SimpleDialog(
@@ -30,7 +32,7 @@ Future<void> chooseCollectionSize(
   );
   if (size == null || size == current || !context.mounted) return;
   try {
-    await studyPreferences.setSize(collection, size);
+    await StudyScope.of(context).preferences.setSize(collection, size);
   } catch (_) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

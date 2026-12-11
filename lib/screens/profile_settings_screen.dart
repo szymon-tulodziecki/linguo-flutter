@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../app/app_info.dart';
 import '../services/language_settings.dart';
 import '../services/study_preferences.dart';
-import '../services/study_account.dart';
 import '../theme/app_artwork.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
@@ -12,19 +11,21 @@ import '../widgets/context_settings.dart';
 import '../widgets/eink_setting.dart';
 import '../widgets/language_picker.dart';
 import '../widgets/learning/card_design.dart';
+import '../app/study_scope.dart';
 
 class ProfileSettingsScreen extends StatelessWidget {
   const ProfileSettingsScreen({super.key, this.preferences});
 
   final StudyPreferences? preferences;
 
-  StudyPreferences get _preferences => preferences ?? studyPreferences;
-
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) =>
+      _build(context, preferences ?? StudyScope.of(context).preferences);
+
+  Widget _build(BuildContext context, StudyPreferences settings) => Scaffold(
     appBar: AppBar(title: const Text('Settings')),
     body: ListenableBuilder(
-      listenable: _preferences,
+      listenable: settings,
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
           final reading = _SettingsSection(
@@ -32,9 +33,9 @@ class ProfileSettingsScreen extends StatelessWidget {
             title: 'Display',
             child: Column(
               children: [
-                EinkSetting(preferences: _preferences),
+                EinkSetting(preferences: settings),
                 const Divider(),
-                CompactSetting(preferences: _preferences),
+                CompactSetting(preferences: settings),
               ],
             ),
           );
@@ -43,16 +44,16 @@ class ProfileSettingsScreen extends StatelessWidget {
             title: 'Answers',
             child: Column(
               children: [
-                ContextSettings(preferences: _preferences),
+                ContextSettings(preferences: settings),
                 const Divider(),
-                _RetypeSetting(preferences: _preferences),
+                _RetypeSetting(preferences: settings),
               ],
             ),
           );
           final cards = _SettingsSection(
             label: 'CARDS',
             title: 'Card design',
-            child: _CardDesignPicker(preferences: _preferences),
+            child: _CardDesignPicker(preferences: settings),
           );
           final language = _SettingsSection(
             label: 'LANGUAGE',
@@ -60,12 +61,12 @@ class ProfileSettingsScreen extends StatelessWidget {
             child: Column(
               children: [
                 ListenableBuilder(
-                  listenable: studyPreferences,
+                  listenable: StudyScope.of(context).preferences,
                   builder: (context, _) => _LinkSetting(
                     icon: Icons.translate,
                     label: 'Native language',
                     detail:
-                        '${languageLabel(studyPreferences.targetLanguage)}. $nativeLanguageHelp',
+                        '${languageLabel(StudyScope.of(context).preferences.targetLanguage)}. $nativeLanguageHelp',
                     onTap: () => showLanguagePicker(context),
                   ),
                 ),

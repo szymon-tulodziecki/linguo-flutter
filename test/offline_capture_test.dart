@@ -12,6 +12,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'support/fake_study_server.dart';
 
+import 'package:linguo/services/study.dart';
+
 const book = LibraryBook(
   id: 'offline',
   title: 'Book',
@@ -30,8 +32,14 @@ void main() {
   Future<StudyOutbox> restart() =>
       StudyOutbox.open('user', directory: () async => folder);
 
+  late Study study;
+
   Future<WordCapture> reader() async {
-    final capture = WordCapture(book: book, onMessage: messages.add);
+    final capture = WordCapture(
+      study: study,
+      book: book,
+      onMessage: messages.add,
+    );
     await capture.load(chapters: ['An apple and a pear.']);
     return capture;
   }
@@ -44,7 +52,6 @@ void main() {
   });
 
   tearDown(() async {
-    activeStudy = StudyAccount.inMemory();
     client.dispose();
     await fake.server.close(force: true);
     await folder.delete(recursive: true);
@@ -56,7 +63,7 @@ void main() {
       fake.offline = true;
       final offline = StudyAccount(client, 'user', outbox: await restart());
       await expectLater(offline.load(), throwsA(anything));
-      activeStudy = offline;
+      study = Study(offline);
       final capture = await reader();
       await capture.capture('Apple', '0:3', 'An apple and a pear.');
       await capture.capture('pear', '0:15', 'An apple and a pear.');
@@ -69,7 +76,7 @@ void main() {
       final outbox = await restart();
       expect(outbox.words.map((w) => w.word), ['apple', 'pear']);
       final online = StudyAccount(client, 'user', outbox: outbox);
-      activeStudy = online;
+      study = Study(online);
       expect((await reader()).marked, {'0:3', '0:15'});
       await online.sync();
       await online.sync();
@@ -85,7 +92,7 @@ void main() {
   test('a failed sync keeps the queued words', () async {
     fake.offline = true;
     final account = StudyAccount(client, 'user', outbox: await restart());
-    activeStudy = account;
+    study = Study(account);
     await (await reader()).capture('apple', 'c0:1', 'An apple.');
     await expectLater(account.sync(), throwsA(anything));
     expect((await restart()).words, hasLength(1));
@@ -95,7 +102,7 @@ void main() {
   test('undo removes a queued word from the queue', () async {
     fake.offline = true;
     final account = StudyAccount(client, 'user', outbox: await restart());
-    activeStudy = account;
+    study = Study(account);
     final capture = await reader();
     await capture.capture('apple', 'c0:1', 'An apple.');
     expect(capture.canUndo, isTrue);
@@ -124,14 +131,15 @@ void main() {
   test('queued words are translated once the account has them', () async {
     fake.offline = true;
     final offline = StudyAccount(client, 'user', outbox: await restart());
-    activeStudy = offline;
+    study = Study(offline);
     await (await reader()).capture('apple', '0:3', 'An apple and a pear.');
 
     fake.offline = false;
     final online = StudyAccount(client, 'user', outbox: await restart());
-    activeStudy = online;
-    await syncThenTranslate(
-      queue: TranslationQueue(
+    study = Study(
+      online,
+      translations: (words) => TranslationQueue(
+        words,
         inContext: (batch) async => {
           for (final word in batch)
             word.captureKey: const ContextCard(
@@ -144,6 +152,7 @@ void main() {
         translateWord: (word, from, to) async => 'jabłko',
       ),
     );
+    await study.syncThenTranslate();
     expect(fake.words.values.single['translation'], 'jabłko');
     expect(online.words.single.hasTranslation, isTrue);
     expect(online.outbox!.isEmpty, isTrue);
@@ -154,30 +163,32 @@ void main() {
     () async {
       fake.offline = true;
       final offline = StudyAccount(client, 'user', outbox: await restart());
-      activeStudy = offline;
+      study = Study(offline);
       final capture = await reader();
       await capture.capture('apple', '0:3', 'An apple and a pear.');
       await capture.capture('pear', '0:15', 'An apple and a pear.');
 
       fake.offline = false;
       fake.refuse.add('pear');
-      activeStudy = StudyAccount(client, 'user', outbox: await restart());
-      await syncThenTranslate(
-        queue: TranslationQueue(
+      study = Study(
+        StudyAccount(client, 'user', outbox: await restart()),
+        translations: (words) => TranslationQueue(
+          words,
           inContext: (_) async => {},
           translateWord: (_, _, _) async => 'jabłko',
         ),
       );
+      await study.syncThenTranslate();
       expect(fake.words.values.map((row) => row['word']), ['apple']);
-      expect(activeStudy.outbox!.isEmpty, isTrue);
-      expect(syncProblem.value, contains('1 word'));
+      expect(study.account.outbox!.isEmpty, isTrue);
+      expect(study.syncProblem.value, contains('1 word'));
     },
   );
 
   test('a capture the server refuses is reported, not queued', () async {
     final account = StudyAccount(client, 'user', outbox: await restart());
     await account.load();
-    activeStudy = account;
+    study = Study(account);
     fake.refuse.add('apple');
     final capture = await reader();
     await capture.capture('apple', '0:3', 'An apple and a pear.');

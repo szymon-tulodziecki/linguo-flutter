@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
+import 'package:linguo/app/study_scope.dart';
+import 'package:linguo/services/study.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:linguo/widgets/learning/waiting_translations.dart';
 
 void main() {
-  tearDown(() => activeStudy = StudyAccount.inMemory());
-
   testWidgets('Learning shows waiting words only while there are some', (
     tester,
   ) async {
-    activeStudy = StudyAccount.inMemory();
-    const app = MaterialApp(home: Scaffold(body: WaitingTranslations()));
+    final study = Study(StudyAccount.inMemory());
+    final app = StudyScope(
+      study: study,
+      child: const MaterialApp(home: Scaffold(body: WaitingTranslations())),
+    );
     await tester.pumpWidget(app);
     expect(find.text('Try again'), findsNothing);
-    await activeStudy.edit(
+    await study.account.edit(
       (store, _) => store.add(
         CapturedWord(
           word: 'queen',

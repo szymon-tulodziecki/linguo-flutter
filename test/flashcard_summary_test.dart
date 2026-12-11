@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/session_summary.dart';
 import 'package:linguo/screens/review_session_screen.dart';
-import 'package:linguo/services/word_service.dart';
+import 'package:linguo/services/study.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/theme/eink_theme.dart';
 
@@ -50,7 +50,7 @@ void main() {
     tester,
   ) async {
     final words = [card('one'), card('two'), card('three')];
-    final revision = WordService.revision.value;
+    final revision = Study.detached.words.revision.value;
     await tester.pumpWidget(app(words));
     await tester.pumpAndSettle();
     await grade(tester, 'Knew it');
@@ -61,7 +61,7 @@ void main() {
     expect(find.text('Set complete'), findsOneWidget);
     expect(find.text('2 / 3 known'), findsOneWidget);
     expect(find.text('t-two'), findsOneWidget);
-    expect(WordService.revision.value, revision);
+    expect(Study.detached.words.revision.value, revision);
     expect(words.every((word) => word.reps == 0), isTrue);
 
     await tester.tap(find.text('Practise these again'));

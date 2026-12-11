@@ -7,7 +7,6 @@ import '../data/set_catalog.dart';
 import '../data/word_collection.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
-import '../services/word_service.dart';
 
 import '../theme/surface_layout.dart';
 import '../utils/plural.dart';
@@ -16,11 +15,12 @@ import 'library_screen.dart';
 import 'dictionary_tab.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../services/study_preferences.dart';
-import '../services/study_account.dart';
 import '../widgets/catalog_search.dart';
 import '../widgets/app_popup_menu.dart';
 import 'set_editor_screen.dart';
 import '../widgets/sets/set_catalog_rows.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 class SetsScreen extends StatefulWidget {
   const SetsScreen({super.key, this.loadWords, this.loadBooks});
@@ -31,37 +31,39 @@ class SetsScreen extends StatefulWidget {
 }
 
 class _SetsScreenState extends State<SetsScreen> {
+  late final Study _study = StudyScope.of(context);
   List<CapturedWord>? _words;
   List<LibraryBook> _books = const [];
   SetSort _sort = SetSort.recent;
   final _query = TextEditingController();
   final _expanded = <String>{};
-  final StudyPreferences _preferences = studyPreferences;
+  late final StudyPreferences _preferences = _study.preferences;
   void _changed() => setState(() {});
   @override
   void initState() {
     super.initState();
     _preferences.addListener(_changed);
     _reload();
-    WordService.revision.addListener(_reload);
+    _study.words.revision.addListener(_reload);
   }
 
   @override
   void dispose() {
-    WordService.revision.removeListener(_reload);
+    _study.words.revision.removeListener(_reload);
     _preferences.removeListener(_changed);
     _query.dispose();
     super.dispose();
   }
 
   Future<void> _reload() async {
-    final words = await (widget.loadWords ?? WordService.load)();
+    final words = await (widget.loadWords ?? _study.words.load)();
     if (mounted) setState(() => _words = words);
     unawaited(_reloadCovers());
   }
 
   Future<void> _reloadCovers() async {
-    final books = await (widget.loadBooks ?? LibraryService.load)();
+    final books =
+        await (widget.loadBooks ?? () => LibraryService.load(_study.account))();
     if (mounted) setState(() => _books = books);
   }
 

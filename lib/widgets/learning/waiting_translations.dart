@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../services/study_account.dart';
-import '../../services/translation_queue.dart';
-import '../../services/word_service.dart';
 import '../../utils/plural.dart';
+import '../../app/study_scope.dart';
+import '../../services/study.dart';
 
 class WaitingTranslations extends StatefulWidget {
   const WaitingTranslations({super.key});
@@ -13,6 +12,7 @@ class WaitingTranslations extends StatefulWidget {
 }
 
 class _WaitingTranslationsState extends State<WaitingTranslations> {
+  late final Study _study = StudyScope.of(context);
   bool _busy = false;
   bool _failed = false;
 
@@ -21,8 +21,8 @@ class _WaitingTranslationsState extends State<WaitingTranslations> {
       _busy = true;
       _failed = false;
     });
-    await syncThenTranslate();
-    await translationQueue.retry();
+    await _study.syncThenTranslate();
+    await _study.translations.retry();
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -33,16 +33,16 @@ class _WaitingTranslationsState extends State<WaitingTranslations> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([
-      WordService.revision,
-      activeStudy.outbox,
-      syncProblem,
+      _study.words.revision,
+      _study.account.outbox,
+      _study.syncProblem,
     ]),
     builder: (context, _) {
-      final waiting = activeStudy.words
+      final waiting = _study.account.words
           .where((word) => word.needsTranslation)
           .length;
-      final offline = activeStudy.outbox?.words.length ?? 0;
-      final problem = syncProblem.value;
+      final offline = _study.account.outbox?.words.length ?? 0;
+      final problem = _study.syncProblem.value;
       if (waiting == 0 && offline == 0 && problem == null) {
         return const SizedBox.shrink();
       }

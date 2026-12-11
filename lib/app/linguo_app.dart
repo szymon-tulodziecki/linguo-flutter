@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'auth_gate.dart';
 import '../services/auth_service.dart';
 import '../services/study_preferences.dart';
-import '../services/study_account.dart';
 import '../theme/app_theme.dart';
+import '../app/study_scope.dart';
 
 class LinguoApp extends StatelessWidget {
   const LinguoApp({super.key, this.preferences, this.home, this.auth});
@@ -14,7 +14,7 @@ class LinguoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settings = preferences ?? studyPreferences;
+    final settings = preferences ?? StudyScope.of(context).preferences;
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) => MaterialApp(

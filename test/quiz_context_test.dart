@@ -7,6 +7,8 @@ import 'package:linguo/data/quiz_question.dart';
 import 'package:linguo/screens/quiz_screen.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:linguo/theme/app_theme.dart';
+import 'package:linguo/app/study_scope.dart';
+import 'package:linguo/services/study.dart';
 
 CapturedWord word(
   String spelling,
@@ -26,9 +28,10 @@ CapturedWord word(
   due: DateTime(2026),
 );
 
-void main() {
-  tearDown(() => activeStudy = StudyAccount.inMemory());
+late Study study;
 
+void main() {
+  setUp(() => study = Study(StudyAccount.inMemory()));
   test('wrong options share the part of speech when enough words do', () {
     final card = word('go', 'iść', part: 'verb', lemma: 'go');
     final words = [
@@ -71,14 +74,17 @@ void main() {
     testWidgets('the question shows its sentence at $size, e-ink $eink', (
       tester,
     ) async {
-      activeStudy = StudyAccount.inMemory();
+      study = Study(StudyAccount.inMemory());
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       Future<void> open(CapturedWord card) => tester.pumpWidget(
-        MaterialApp(
-          theme: buildAppTheme(eink: eink),
-          home: QuizScreen(key: UniqueKey(), words: [card]),
+        StudyScope(
+          study: study,
+          child: MaterialApp(
+            theme: buildAppTheme(eink: eink),
+            home: QuizScreen(key: UniqueKey(), words: [card]),
+          ),
         ),
       );
 
@@ -100,7 +106,7 @@ void main() {
       await open(word('queen', 'hetman', sentence: quote));
       expect(find.text(gap, findRichText: true), findsNothing);
       expect(find.text('Choose the translation'), findsOneWidget);
-      await studyPreferences.setQuizInContext(false);
+      await study.preferences.setQuizInContext(false);
       await open(
         word('queen', 'królowa', sentence: quote, studySentence: quote),
       );

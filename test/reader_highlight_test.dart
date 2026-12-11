@@ -1,10 +1,11 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/library_book.dart';
 import 'package:linguo/services/reader_highlight.dart';
 import 'package:linguo/services/word_capture.dart';
 import 'package:linguo/services/word_store.dart';
+import 'package:linguo/services/study.dart';
+import 'package:linguo/services/study_account.dart';
 
 CapturedWord entry({
   String? anchor,
@@ -68,6 +69,7 @@ void main() {
     'restored highlights are scoped to the book and not session undo history',
     () async {
       final capture = WordCapture(
+        study: Study(StudyAccount.inMemory()),
         book: const LibraryBook(
           id: 'one',
           title: 'Book',

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../services/language_settings.dart';
-import '../services/study_account.dart';
 import '../theme/app_theme.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 const sameAsNative =
     'This is your native language. Choose the language the book is written '
@@ -31,8 +32,9 @@ class _LanguagePicker extends StatefulWidget {
 }
 
 class _LanguagePickerState extends State<_LanguagePicker> {
-  late String _from = studyPreferences.selectionFor(widget.bookId);
-  String _to = studyPreferences.targetLanguage;
+  late final Study _study = StudyScope.of(context);
+  late String _from = _study.preferences.selectionFor(widget.bookId);
+  late String _to = _study.preferences.targetLanguage;
   bool _busy = false;
   String? _error;
   bool get _book => widget.bookId != null;
@@ -127,13 +129,13 @@ class _LanguagePickerState extends State<_LanguagePicker> {
                     });
                     try {
                       await (_book
-                          ? studyPreferences.setLanguages(
+                          ? _study.preferences.setLanguages(
                               from: _from,
                               to: _to,
                               bookId: widget.bookId,
                               bookLanguage: widget.bookLanguage,
                             )
-                          : studyPreferences.setNativeLanguage(_to));
+                          : _study.preferences.setNativeLanguage(_to));
                       if (context.mounted) Navigator.pop(context);
                     } catch (_) {
                       if (mounted) {

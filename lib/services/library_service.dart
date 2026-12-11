@@ -46,12 +46,10 @@ class LibraryService {
   static Future<File> _index() async =>
       File('${(await _dir()).path}/index.json');
 
-  /// Books on this device with the active account's reading progress.
-  static Future<List<LibraryBook>> load() async {
+  static Future<List<LibraryBook>> load(StudyAccount account) async {
     final books = await _loadDevice();
     return [
-      for (final book in books)
-        book.withProgress(activeStudy.progressFor(book.id)),
+      for (final book in books) book.withProgress(account.progressFor(book.id)),
     ];
   }
 
@@ -234,13 +232,14 @@ class LibraryService {
   }
 
   static Future<void> updateProgress(
+    StudyAccount account,
     LibraryBook book,
     int chapter, {
     int? chapterCount,
     int? lastOffset,
     double? readProgress,
   }) async {
-    await activeStudy.saveProgress(
+    await account.saveProgress(
       book
           .copyWith(
             lastChapter: chapter,
@@ -254,8 +253,8 @@ class LibraryService {
     revision.value++;
   }
 
-  static Future<void> markOpened(LibraryBook book) async {
-    await activeStudy.saveProgress(
+  static Future<void> markOpened(StudyAccount account, LibraryBook book) async {
+    await account.saveProgress(
       book.copyWith(lastOpenedAt: DateTime.now()).progress,
     );
     revision.value++;

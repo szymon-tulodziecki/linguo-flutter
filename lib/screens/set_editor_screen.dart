@@ -4,8 +4,6 @@ import '../data/captured_word.dart';
 import '../data/collection_options.dart';
 import '../data/word_collection.dart';
 import '../services/study_preferences.dart';
-import '../services/study_account.dart';
-import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 import '../utils/plural.dart';
@@ -15,6 +13,8 @@ import '../widgets/sets/set_options_menu.dart';
 import '../widgets/sets/set_edit_dialogs.dart';
 import '../widgets/sets/set_word_row.dart';
 import '../widgets/sets/set_word_table.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 class SetEditorScreen extends StatefulWidget {
   const SetEditorScreen({
@@ -29,13 +29,14 @@ class SetEditorScreen extends StatefulWidget {
 }
 
 class _SetEditorScreenState extends State<SetEditorScreen> {
+  late final Study _study = StudyScope.of(context);
   late WordCollection collection = widget.collection;
   bool saving = false;
   List<String> _order = const [];
   final _removed = <String>{};
   bool _closing = false;
   List<SetCopy> get sets =>
-      studyPreferences.collection(collection.id).setsFor(collection);
+      _study.preferences.collection(collection.id).setsFor(collection);
 
   SetCopy? get current =>
       sets.where((set) => set.id == widget.setId).firstOrNull;
@@ -82,7 +83,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     if (entry == null || !mounted) return;
     await save(() async {
       final word = collection.newWord(entry.$1, entry.$2, DateTime.now());
-      await WordService.addToSet(
+      await _study.words.addToSet(
         collection,
         widget.setId,
         word,
@@ -102,13 +103,13 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     );
     if (selected == null || !mounted) return;
     await save(
-      () => studyPreferences.mergeSets(collection, widget.setId, selected),
+      () => _study.preferences.mergeSets(collection, widget.setId, selected),
     );
   }
 
   Future<void> remove(CapturedWord word) => save(() async {
     final shown = shownIn(current!);
-    await studyPreferences.removeSetWord(
+    await _study.preferences.removeSetWord(
       collection,
       widget.setId,
       word.identity,
@@ -123,7 +124,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
         .takeWhile((id) => id != word.identity)
         .where(set.words.contains)
         .length;
-    await studyPreferences.restoreSetWord(
+    await _study.preferences.restoreSetWord(
       collection,
       widget.setId,
       word.identity,
@@ -210,7 +211,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
                         onDuplicate: () => addWord(word),
                         onRemove: () => remove(word),
                         onSave: (translation) async {
-                          await WordService.setTranslation(word, translation);
+                          await _study.words.setTranslation(word, translation);
                           if (!mounted) return;
                           setState(
                             () => collection = collection.withWord(

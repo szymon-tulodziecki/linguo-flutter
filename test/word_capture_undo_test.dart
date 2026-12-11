@@ -7,6 +7,8 @@ import 'package:linguo/data/library_book.dart';
 import 'package:linguo/services/word_capture.dart';
 import 'package:linguo/services/word_store.dart';
 import 'package:linguo/services/word_tap_sequence.dart';
+import 'package:linguo/services/study.dart';
+import 'package:linguo/services/study_account.dart';
 
 const book = LibraryBook(
   id: 'undo',
@@ -42,6 +44,7 @@ void main() {
     () async {
       final saved = <CapturedWord>[];
       final capture = WordCapture(
+        study: Study(StudyAccount.inMemory()),
         book: book,
         onMessage: (_) {},
         saveWord: (w) async => saved.add(w),
@@ -70,6 +73,7 @@ void main() {
     () async {
       final messages = <String>[];
       final capture = WordCapture(
+        study: Study(StudyAccount.inMemory()),
         book: book,
         onMessage: messages.add,
         saveWord: (_) async {},
@@ -88,6 +92,7 @@ void main() {
     final removal = Completer<void>();
     var count = 0;
     final capture = WordCapture(
+      study: Study(StudyAccount.inMemory()),
       book: book,
       onMessage: (_) {},
       saveWord: (_) async => count++,

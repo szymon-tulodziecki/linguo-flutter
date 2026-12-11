@@ -15,6 +15,7 @@ class _RecentStudySets extends StatefulWidget {
 }
 
 class _RecentStudySetsState extends State<_RecentStudySets> {
+  late final Study _study = StudyScope.of(context);
   late Future<List<CapturedWord>> _words;
   Future<List<LibraryBook>>? _books;
 
@@ -24,7 +25,7 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
   void initState() {
     super.initState();
     _words = widget.load();
-    WordService.revision.addListener(_reload);
+    _study.words.revision.addListener(_reload);
     LibraryService.revision.addListener(_refreshCovers);
   }
 
@@ -32,7 +33,7 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
 
   @override
   void dispose() {
-    WordService.revision.removeListener(_reload);
+    _study.words.revision.removeListener(_reload);
     LibraryService.revision.removeListener(_refreshCovers);
     super.dispose();
   }
@@ -65,9 +66,9 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
         );
       }
       return ListenableBuilder(
-        listenable: studyPreferences,
+        listenable: _study.preferences,
         builder: (context, _) {
-          final sets = _recentSets(words);
+          final sets = _recentSets(words, _study.preferences);
           if (sets.isEmpty) {
             return const Text(
               'Add translations in Sets to practise your saved words.',
@@ -143,10 +144,13 @@ typedef _RecentSet = ({
   DateTime updated,
 });
 
-List<_RecentSet> _recentSets(List<CapturedWord> words) {
+List<_RecentSet> _recentSets(
+  List<CapturedWord> words,
+  StudyPreferences preferences,
+) {
   final sets = <_RecentSet>[];
   for (final collection in WordCollection.group(words)) {
-    final options = studyPreferences.collection(collection.id);
+    final options = preferences.collection(collection.id);
     for (final set in options.setsFor(collection)) {
       final batch = collection.select(set.words);
       final ready = batch.where((w) => w.hasTranslation).toList();

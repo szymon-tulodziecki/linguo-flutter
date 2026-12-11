@@ -6,6 +6,8 @@ import 'package:linguo/screens/review_session_screen.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:linguo/theme/app_theme.dart';
+import 'package:linguo/app/study_scope.dart';
+import 'package:linguo/services/study.dart';
 
 const original = 'The farmer works all day in the fields.';
 const mixed = 'The farmer works all day in the polach.';
@@ -27,14 +29,16 @@ CapturedWord fields({String sentence = original}) => CapturedWord(
 
 Finder rich(String text) => find.text(text, findRichText: true);
 
+late Study study;
+
 void main() {
+  setUp(() => study = Study(StudyAccount.inMemory()));
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     final font = FontLoader(bookFont)
       ..addFont(rootBundle.load('assets/fonts/Literata-Regular.ttf'));
     await font.load();
   });
-  tearDown(() => activeStudy = StudyAccount.inMemory());
 
   Future<void> open(
     WidgetTester tester,
@@ -48,12 +52,15 @@ void main() {
     tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(eink: eink, compact: eink),
-        home: TypingReviewScreen(
-          key: UniqueKey(),
-          loadDue: () async => [word],
-          saveReview: (_) async {},
+      StudyScope(
+        study: study,
+        child: MaterialApp(
+          theme: buildAppTheme(eink: eink, compact: eink),
+          home: TypingReviewScreen(
+            key: UniqueKey(),
+            loadDue: () async => [word],
+            saveReview: (_) async {},
+          ),
         ),
       ),
     );
@@ -64,7 +71,7 @@ void main() {
     testWidgets('Typing hides the word until the answer, e-ink $eink', (
       tester,
     ) async {
-      activeStudy = StudyAccount.inMemory();
+      study = Study(StudyAccount.inMemory());
       const size = Size(632, 840);
       await open(tester, fields(), size, 0, eink: eink);
       expect(find.text('pole'), findsOneWidget);
@@ -84,7 +91,7 @@ void main() {
       await open(tester, fields(sentence: 'fields 1'), size, 0, eink: eink);
       expect(find.text('Example, not from the book'), findsOneWidget);
 
-      await studyPreferences.setTypingInContext(false);
+      await study.preferences.setTypingInContext(false);
       await open(tester, fields(), size, 0, eink: eink);
       expect(find.text('pole'), findsOneWidget);
       expect(rich(mixed), findsNothing);
@@ -102,7 +109,7 @@ void main() {
     testWidgets('a long sentence fits above the keyboard at $size', (
       tester,
     ) async {
-      activeStudy = StudyAccount.inMemory();
+      study = Study(StudyAccount.inMemory());
       final plate = CapturedWord(
         word: 'plate',
         translation: 'tabliczka',
@@ -134,9 +141,12 @@ void main() {
 
   testWidgets('Flashcards show no sentence', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: ReviewSessionScreen(loadWords: () async => [fields()]),
+      StudyScope(
+        study: study,
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: ReviewSessionScreen(loadWords: () async => [fields()]),
+        ),
       ),
     );
     await tester.pumpAndSettle();

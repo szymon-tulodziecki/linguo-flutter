@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
-import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/compact_theme.dart';
 import '../theme/eink_theme.dart';
@@ -14,6 +13,8 @@ import '../widgets/playful.dart';
 import '../widgets/home/activity_calendar.dart';
 import 'reader_screen.dart';
 import 'typing_review_screen.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 part 'dashboard_tab_phone.dart';
 
@@ -33,6 +34,7 @@ class DashboardTab extends StatefulWidget {
 }
 
 class _DashboardTabState extends State<DashboardTab> {
+  late final Study _study = StudyScope.of(context);
   List<LibraryBook>? _books;
   List<CapturedWord>? _words;
 
@@ -41,19 +43,20 @@ class _DashboardTabState extends State<DashboardTab> {
     super.initState();
     _reload();
     LibraryService.revision.addListener(_reload);
-    WordService.revision.addListener(_reload);
+    _study.words.revision.addListener(_reload);
   }
 
   @override
   void dispose() {
     LibraryService.revision.removeListener(_reload);
-    WordService.revision.removeListener(_reload);
+    _study.words.revision.removeListener(_reload);
     super.dispose();
   }
 
   Future<void> _reload() async {
-    final booksFuture = (widget.loadBooks ?? LibraryService.load)();
-    final wordsFuture = (widget.loadWords ?? WordService.load)();
+    final booksFuture =
+        (widget.loadBooks ?? () => LibraryService.load(_study.account))();
+    final wordsFuture = (widget.loadWords ?? _study.words.load)();
     List<LibraryBook> books;
     try {
       books = await booksFuture;
@@ -71,7 +74,7 @@ class _DashboardTabState extends State<DashboardTab> {
 
   Future<void> _open(LibraryBook book) async {
     try {
-      await LibraryService.markOpened(book);
+      await LibraryService.markOpened(_study.account, book);
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

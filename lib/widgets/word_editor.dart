@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../data/captured_word.dart';
 import 'language_pair.dart';
-import '../services/translation_queue.dart';
-import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/word_text.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 Future<void> editWord(BuildContext context, CapturedWord word) =>
     showModalBottomSheet<void>(
@@ -22,6 +22,7 @@ class _WordEditor extends StatefulWidget {
 }
 
 class _WordEditorState extends State<_WordEditor> {
+  late final Study _study = StudyScope.of(context);
   late final _text = TextEditingController(text: widget.word.translation);
   CapturedWord? _suggested;
   bool _busy = false;
@@ -77,7 +78,9 @@ class _WordEditorState extends State<_WordEditor> {
                       _error = null;
                     });
                     try {
-                      final value = await translationQueue.suggest(widget.word);
+                      final value = await _study.translations.suggest(
+                        widget.word,
+                      );
                       if (mounted) {
                         _suggested = value;
                         _text.text = value.translation!;
@@ -112,9 +115,9 @@ class _WordEditorState extends State<_WordEditor> {
                       if (suggested != null &&
                           suggested.translation ==
                               WordText.normalize(_text.text)) {
-                        await WordService.saveSuggestion(suggested);
+                        await _study.words.saveSuggestion(suggested);
                       } else {
-                        await WordService.setTranslation(
+                        await _study.words.setTranslation(
                           widget.word,
                           _text.text,
                         );

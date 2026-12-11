@@ -3,14 +3,14 @@ import 'package:flutter/services.dart';
 
 import '../data/captured_word.dart';
 import '../data/session_summary.dart';
-import '../services/word_service.dart';
-import '../services/study_account.dart';
 import '../theme/app_theme.dart';
 import '../widgets/learning/card_design.dart';
 import '../widgets/learning/flashcard_controls.dart';
 import '../widgets/learning/session_message.dart';
 import '../widgets/learning/session_summary_view.dart';
 import '../widgets/learning/study_card.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 class ReviewSessionScreen extends StatefulWidget {
   const ReviewSessionScreen({
@@ -28,6 +28,7 @@ class ReviewSessionScreen extends StatefulWidget {
 }
 
 class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
+  late final Study _study = StudyScope.of(context);
   final _pages = PageController();
   List<CapturedWord>? _words;
   int _index = 0;
@@ -36,7 +37,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   final _knew = <int, bool>{};
   SessionSummary? _summary;
   CardDesign get _design =>
-      CardDesign.values.byName(studyPreferences.cardDesign);
+      CardDesign.values.byName(_study.preferences.cardDesign);
 
   @override
   void initState() {
@@ -46,7 +47,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
   Future<void> _load() async {
     try {
-      final words = await (widget.loadWords ?? WordService.load)();
+      final words = await (widget.loadWords ?? _study.words.load)();
       if (mounted) {
         setState(() => _words = words.where((w) => w.hasTranslation).toList());
       }

@@ -4,6 +4,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/library_book.dart';
 import 'package:linguo/theme/app_theme.dart';
+import 'package:linguo/app/study_scope.dart';
+import 'package:linguo/services/study.dart';
 
 final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 var _surfaceReady = false;
@@ -17,15 +19,18 @@ Future<void> screenshot(WidgetTester tester, String name) async {
   await binding.takeScreenshot(name);
 }
 
-Widget themed(Widget home, {required bool eink}) => MaterialApp(
-  debugShowCheckedModeBanner: false,
-  theme: buildAppTheme(eink: eink),
-  themeAnimationDuration: Duration.zero,
-  builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(disableAnimations: eink),
-    child: child!,
+Widget themed(Widget home, {required bool eink, Study? study}) => StudyScope(
+  study: study ?? Study.detached,
+  child: MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: buildAppTheme(eink: eink),
+    themeAnimationDuration: Duration.zero,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(disableAnimations: eink),
+      child: child!,
+    ),
+    home: home,
   ),
-  home: home,
 );
 
 const sampleBook = LibraryBook(

@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/context_card.dart';
 import 'package:linguo/services/context_translation.dart';
+import 'package:linguo/services/study.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/translation_queue.dart';
 import 'package:linguo/services/translated_study_set.dart' show Translate;
 import 'package:linguo/services/translation_service.dart';
-import 'package:linguo/services/word_service.dart';
 
 final at = DateTime(2026, 12, 10, 12);
 
@@ -34,11 +34,13 @@ Map<String, ContextCard> answer(List<CapturedWord> batch) => {
 };
 
 Future<void> save(Iterable<CapturedWord> words) =>
-    activeStudy.edit((store, _) async {
+    study.account.edit((store, _) async {
       for (final word in words) {
         await store.add(word);
       }
     });
+
+late Study study;
 
 String spelling(int index) => 'word${String.fromCharCode(97 + index)}';
 
@@ -57,6 +59,7 @@ void main() {
         answer,
     Translate? translateWord,
   }) => TranslationQueue(
+    study.words,
     inContext: (batch) async {
       batches.add(batch);
       return reply(batch);
@@ -66,12 +69,11 @@ void main() {
   );
 
   setUp(() {
-    activeStudy = StudyAccount.inMemory();
+    study = Study(StudyAccount.inMemory());
     batches = [];
     alone = [];
     now = at;
   });
-  tearDown(() => activeStudy = StudyAccount.inMemory());
 
   test('sends at most ten words of one language pair at a time', () async {
     await save([
@@ -81,7 +83,7 @@ void main() {
     await queue().flush();
     expect(batches.map((batch) => batch.length), [10, 2, 1]);
     expect(alone, isEmpty);
-    final saved = activeStudy.words.first;
+    final saved = study.account.words.first;
     expect(saved.translationSource, TranslationSource.context);
     expect(saved.studySentence, saved.sentence);
     expect(saved.lemma, 'lemma');
@@ -106,9 +108,12 @@ void main() {
           : answer(batch),
     );
     await limited.flush();
-    expect(activeStudy.words.single.translation, 'samo queen');
-    expect(activeStudy.words.single.translationSource, TranslationSource.word);
-    expect(activeStudy.words.single.studySentence, isNull);
+    expect(study.account.words.single.translation, 'samo queen');
+    expect(
+      study.account.words.single.translationSource,
+      TranslationSource.word,
+    );
+    expect(study.account.words.single.studySentence, isNull);
 
     exhausted = false;
     await limited.flush();
@@ -117,7 +122,7 @@ void main() {
     now = at.add(const Duration(hours: 6));
     await limited.flush();
     expect(batches, hasLength(2));
-    expect(activeStudy.words.single.translation, 'kontekst queen');
+    expect(study.account.words.single.translation, 'kontekst queen');
     expect(alone, ['queen']);
   });
 
@@ -144,10 +149,10 @@ void main() {
       translateWord: (_, _, _) => throw const SocketException('offline'),
     );
     await offline.flush();
-    expect(activeStudy.words.single.hasTranslation, isFalse);
+    expect(study.account.words.single.hasTranslation, isFalse);
     online = true;
     await offline.flush();
-    expect(activeStudy.words.single.translation, 'kontekst queen');
+    expect(study.account.words.single.translation, 'kontekst queen');
   });
 
   test('words without any machine translation are asked once', () async {
@@ -175,29 +180,28 @@ void main() {
       },
     );
     final running = slow.flush();
-    await WordService.setTranslation(word('queen'), 'królowa');
-    await WordService.remove(word('river'));
+    await study.words.setTranslation(word('queen'), 'królowa');
+    await study.words.remove(word('river'));
     reply.complete();
     await running;
-    expect(activeStudy.words.single.translation, 'królowa');
+    expect(study.account.words.single.translation, 'królowa');
     expect(
-      activeStudy.words.single.translationSource,
+      study.account.words.single.translationSource,
       TranslationSource.manual,
     );
   });
 
-  test('an answer for a closed account is dropped', () async {
+  test('an answer for a closed session is dropped', () async {
     await save([word('queen')]);
-    final first = activeStudy;
-    final switched = queue(
+    late final TranslationQueue closing;
+    closing = queue(
       reply: (batch) {
-        activeStudy = StudyAccount.inMemory();
+        closing.close();
         return answer(batch);
       },
     );
-    await switched.flush();
-    expect(first.words.single.hasTranslation, isFalse);
-    expect(activeStudy.words, isEmpty);
+    await closing.flush();
+    expect(study.account.words.single.hasTranslation, isFalse);
   });
 
   test('older translations of unknown origin stay untouched', () async {
@@ -219,7 +223,7 @@ void main() {
       reply: (batch) async {
         if (first) {
           first = false;
-          await WordService.remove(word('bank'));
+          await study.words.remove(word('bank'));
           await save([recaptured]);
           return {batch.single.captureKey: card('brzeg')};
         }
@@ -229,7 +233,7 @@ void main() {
     await slow.flush();
     expect(batches, hasLength(2));
     expect(batches.last.single.sentence, recaptured.sentence);
-    expect(activeStudy.words.single.translation, 'bank kasa');
+    expect(study.account.words.single.translation, 'bank kasa');
   });
 
   test('a flush asked for during a run starts another one', () async {
@@ -246,7 +250,7 @@ void main() {
     final joined = limited.flush();
     reply.complete('królowa');
     await Future.wait([running, joined]);
-    expect(activeStudy.words.map((word) => word.translation), [
+    expect(study.account.words.map((word) => word.translation), [
       'królowa',
       'samo river',
     ]);
@@ -262,9 +266,9 @@ void main() {
     await late.flush();
     known = true;
     await late.flush();
-    expect(activeStudy.words.single.hasTranslation, isFalse);
+    expect(study.account.words.single.hasTranslation, isFalse);
     await late.retry();
-    expect(activeStudy.words.single.hasTranslation, isTrue);
+    expect(study.account.words.single.hasTranslation, isTrue);
   });
 
   test('a batch the server cannot translate does not block the next', () async {
@@ -276,8 +280,11 @@ void main() {
     );
     await broken.flush();
     expect(batches.map((batch) => batch.length), [10, 2]);
-    expect(activeStudy.words.last.translationSource, TranslationSource.context);
-    expect(activeStudy.words.first.translationSource, TranslationSource.word);
+    expect(
+      study.account.words.last.translationSource,
+      TranslationSource.context,
+    );
+    expect(study.account.words.first.translationSource, TranslationSource.word);
     await broken.flush();
     expect(batches, hasLength(2));
     now = now.add(const Duration(minutes: 11));
@@ -290,11 +297,11 @@ void main() {
     var known = false;
     final forgetful = queue(reply: (batch) => known ? answer(batch) : {});
     await forgetful.flush();
-    expect(activeStudy.words.single.translation, 'samo queen');
+    expect(study.account.words.single.translation, 'samo queen');
     known = true;
     now = now.add(const Duration(minutes: 11));
     await forgetful.flush();
-    expect(activeStudy.words.single.translation, 'kontekst queen');
+    expect(study.account.words.single.translation, 'kontekst queen');
   });
 
   test('junk is removed and unchanged answers are refused', () async {
@@ -329,11 +336,11 @@ void main() {
   test('a saved suggestion keeps its sentence and its origin', () async {
     await save([word('queen'), word('river')]);
     final inContext = await queue().suggest(word('queen'));
-    await WordService.saveSuggestion(inContext);
+    await study.words.saveSuggestion(inContext);
     final fallback = await queue(reply: (_) => throw const ContextUnavailable())
         .suggest(word('river'));
-    await WordService.saveSuggestion(fallback);
-    final [queen, river] = activeStudy.words;
+    await study.words.saveSuggestion(fallback);
+    final [queen, river] = study.account.words;
     expect(queen.translationSource, TranslationSource.context);
     expect(queen.studySentence, queen.sentence);
     expect(river.translationSource, TranslationSource.word);

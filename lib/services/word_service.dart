@@ -10,22 +10,25 @@ import 'translated_study_set.dart';
 import 'translation_service.dart';
 
 class WordService {
-  static final revision = ValueNotifier<int>(0);
-  static Future<List<CapturedWord>> load() async => activeStudy.words;
+  WordService(this.account);
 
-  static Future<T> edit<T>(StudyEdit<T> operation) async {
+  final StudyAccount account;
+  final revision = ValueNotifier<int>(0);
+
+  Future<List<CapturedWord>> load() async => account.words;
+
+  Future<T> edit<T>(StudyEdit<T> operation) async {
     try {
-      return await activeStudy.edit(operation);
+      return await account.edit(operation);
     } finally {
       revision.value++;
     }
   }
 
-  static Future<bool> add(CapturedWord word) =>
-      edit((store, _) => store.add(word));
-  static Future<void> saveReview(CapturedWord reviewed) =>
+  Future<bool> add(CapturedWord word) => edit((store, _) => store.add(word));
+  Future<void> saveReview(CapturedWord reviewed) =>
       edit((store, _) => store.saveReview(reviewed));
-  static Future<void> translateSet(
+  Future<void> translateSet(
     WordCollection collection,
     SetCopy set,
     String target, {
@@ -33,7 +36,7 @@ class WordService {
   }) async {
     try {
       await translateStudySet(
-        activeStudy,
+        account,
         collection,
         set,
         target,
@@ -45,25 +48,24 @@ class WordService {
     }
   }
 
-  static Future<void> setTranslation(CapturedWord word, String translation) =>
+  Future<void> setTranslation(CapturedWord word, String translation) =>
       edit((store, _) => store.update(word, translation: translation));
 
-  static Future<void> saveSuggestion(CapturedWord suggested) =>
+  Future<void> saveSuggestion(CapturedWord suggested) =>
       edit((store, _) => store.applySuggestion(suggested));
 
-  static Future<void> remove(CapturedWord word) =>
-      edit((store, preferences) async {
-        final collection = WordCollection.find(
-          await store.load(),
-          word.collectionKey,
-        );
-        if (collection != null) {
-          await preferences.removeWord(collection, word.identity);
-        }
-        await store.remove(word);
-      });
+  Future<void> remove(CapturedWord word) => edit((store, preferences) async {
+    final collection = WordCollection.find(
+      await store.load(),
+      word.collectionKey,
+    );
+    if (collection != null) {
+      await preferences.removeWord(collection, word.identity);
+    }
+    await store.remove(word);
+  });
 
-  static Future<void> addToSet(
+  Future<void> addToSet(
     WordCollection collection,
     String setId,
     CapturedWord word, {
@@ -73,14 +75,13 @@ class WordService {
     await preferences.addSetWord(collection, setId, word.identity);
   });
 
-  static Future<void> removeCollection(String id) =>
-      edit((store, preferences) async {
-        await store.removeCollection(id);
-        await preferences.forgetCollection(id);
-      });
+  Future<void> removeCollection(String id) => edit((store, preferences) async {
+    await store.removeCollection(id);
+    await preferences.forgetCollection(id);
+  });
 
-  static Future<Set<String>> savedKeys() async =>
+  Future<Set<String>> savedKeys() async =>
       (await load()).map((w) => w.key).toSet();
-  static Future<List<CapturedWord>> due() async =>
+  Future<List<CapturedWord>> due() async =>
       (await load()).where((w) => w.isDue && w.hasTranslation).toList();
 }

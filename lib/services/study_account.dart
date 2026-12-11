@@ -230,7 +230,3 @@ class StudyAccount {
     return result;
   }
 }
-
-StudyAccount activeStudy = StudyAccount.inMemory();
-
-StudyPreferences get studyPreferences => activeStudy.preferences;

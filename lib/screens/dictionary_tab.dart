@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../data/captured_word.dart';
-import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/paged_items.dart';
 import '../widgets/empty_art.dart';
 import '../widgets/sentence_span.dart';
 import '../widgets/word_editor.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 class DictionaryTab extends StatefulWidget {
   const DictionaryTab({super.key, this.loadWords});
@@ -19,6 +20,7 @@ class DictionaryTab extends StatefulWidget {
 }
 
 class _DictionaryTabState extends State<DictionaryTab> {
+  late final Study _study = StudyScope.of(context);
   String _query = '';
   List<CapturedWord>? _words;
 
@@ -26,17 +28,17 @@ class _DictionaryTabState extends State<DictionaryTab> {
   void initState() {
     super.initState();
     _reload();
-    WordService.revision.addListener(_reload);
+    _study.words.revision.addListener(_reload);
   }
 
   @override
   void dispose() {
-    WordService.revision.removeListener(_reload);
+    _study.words.revision.removeListener(_reload);
     super.dispose();
   }
 
   Future<void> _reload() async {
-    final words = await (widget.loadWords ?? WordService.load)();
+    final words = await (widget.loadWords ?? _study.words.load)();
     if (mounted) setState(() => _words = words);
   }
 
@@ -271,7 +273,7 @@ class _WordTile extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () async {
                   Navigator.pop(context);
-                  await WordService.remove(word);
+                  await StudyScope.of(context).words.remove(word);
                 },
                 icon: const Icon(Icons.delete_outline),
                 label: const Text('Remove word'),
