@@ -41,38 +41,7 @@ class TabletDashboard extends StatelessWidget {
           : const AlwaysScrollableScrollPhysics(),
       children: [
         LayoutBuilder(
-          builder: (context, constraints) {
-            final stacked = constraints.maxWidth < 650;
-            final reading = loading
-                ? _LoadingReadingCard(minHeight: stacked ? 220 : 300)
-                : FeaturedReadingCard(
-                    book: book,
-                    onRead: onRead,
-                    onLibrary: onLibrary,
-                    stacked: stacked,
-                  );
-            if (stacked) {
-              return Column(
-                children: [
-                  _EditorialReadingCard(
-                    artworkBeside: constraints.maxWidth >= 360,
-                  ),
-                  const SizedBox(height: 14),
-                  reading,
-                ],
-              );
-            }
-            return IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Expanded(child: _EditorialReadingCard()),
-                  const SizedBox(width: 18),
-                  Expanded(child: reading),
-                ],
-              ),
-            );
-          },
+          builder: (context, constraints) => _readingRow(constraints.maxWidth),
         ),
         SizedBox(height: eink ? 16 : 24),
         ActivityCalendar(days: activity),
@@ -86,68 +55,92 @@ class TabletDashboard extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         LayoutBuilder(
-          builder: (context, constraints) {
-            final enlargedText =
-                MediaQuery.textScalerOf(context).scale(14) > 16;
-            final cards = [
-              _PracticeLink(
-                kind: _PracticeKind.typing,
-                title: 'Type it out',
-                color: coral,
-                onTap: onTyping,
-                featured: true,
-              ),
-              _PracticeLink(
-                kind: _PracticeKind.flashcards,
-                title: 'Flashcards',
-                color: teal,
-                onTap: onLearn,
-              ),
-              _PracticeLink(
-                kind: _PracticeKind.collections,
-                title: 'Your collections',
-                color: const Color(0xFF9C7448),
-                onTap: onSets,
-              ),
-            ];
-            if (constraints.maxWidth < 620) {
-              return Column(
-                children: [
-                  for (var i = 0; i < cards.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 10),
-                    cards[i],
-                  ],
-                ],
-              );
-            }
-            final actionHeight = enlargedText ? 280.0 : 210.0;
-            final secondaryHeight = (actionHeight - 12) / 2;
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 6,
-                  child: SizedBox(height: actionHeight, child: cards[0]),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 5,
-                  child: Column(
-                    children: [
-                      SizedBox(height: secondaryHeight, child: cards[1]),
-                      const SizedBox(height: 12),
-                      SizedBox(height: secondaryHeight, child: cards[2]),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
+          builder: (context, constraints) =>
+              _practice(context, constraints.maxWidth),
         ),
       ],
     );
     return eink
         ? dashboard
         : RefreshIndicator(onRefresh: onRefresh, child: dashboard);
+  }
+
+  Widget _readingRow(double width) {
+    final stacked = width < 650;
+    final reading = loading
+        ? _LoadingReadingCard(minHeight: stacked ? 220 : 300)
+        : FeaturedReadingCard(
+            book: book,
+            onRead: onRead,
+            onLibrary: onLibrary,
+            stacked: stacked,
+          );
+    if (stacked) {
+      return Column(
+        children: [
+          _EditorialReadingCard(artworkBeside: width >= 360),
+          const SizedBox(height: 14),
+          reading,
+        ],
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Expanded(child: _EditorialReadingCard()),
+          const SizedBox(width: 18),
+          Expanded(child: reading),
+        ],
+      ),
+    );
+  }
+
+  Widget _practice(BuildContext context, double width) {
+    final cards = [
+      _PracticeLink(
+        kind: _PracticeKind.typing,
+        title: 'Type it out',
+        color: coral,
+        onTap: onTyping,
+        featured: true,
+      ),
+      _PracticeLink(
+        kind: _PracticeKind.flashcards,
+        title: 'Flashcards',
+        color: teal,
+        onTap: onLearn,
+      ),
+      _PracticeLink(
+        kind: _PracticeKind.collections,
+        title: 'Your collections',
+        color: const Color(0xFF9C7448),
+        onTap: onSets,
+      ),
+    ];
+    if (width < 620) return Column(spacing: 10, children: cards);
+    final enlargedText = MediaQuery.textScalerOf(context).scale(14) > 16;
+    final actionHeight = enlargedText ? 280.0 : 210.0;
+    final secondaryHeight = (actionHeight - 12) / 2;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 6,
+          child: SizedBox(height: actionHeight, child: cards[0]),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 5,
+          child: Column(
+            children: [
+              SizedBox(height: secondaryHeight, child: cards[1]),
+              const SizedBox(height: 12),
+              SizedBox(height: secondaryHeight, child: cards[2]),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }

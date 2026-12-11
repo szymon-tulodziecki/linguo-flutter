@@ -139,19 +139,27 @@ class TranslationQueue {
         return;
       }
       if (_closed) return;
-      final usable = <String, ContextCard>{};
-      for (final word in batch) {
-        final card = cards[word.captureKey];
-        if (card == null) continue;
-        try {
-          usable[word.captureKey] = _usable(word, card);
-        } on MissingTranslation {
-          continue;
-        }
-      }
+      final usable = _usableCards(batch, cards);
       await words.edit((store, _) => store.applyContextCards(usable));
       _postpone(batch);
     }
+  }
+
+  Map<String, ContextCard> _usableCards(
+    List<CapturedWord> batch,
+    Map<String, ContextCard> cards,
+  ) {
+    final usable = <String, ContextCard>{};
+    for (final word in batch) {
+      final card = cards[word.captureKey];
+      if (card == null) continue;
+      try {
+        usable[word.captureKey] = _usable(word, card);
+      } on MissingTranslation {
+        continue;
+      }
+    }
+    return usable;
   }
 
   ContextCard _usable(CapturedWord word, ContextCard card) =>
