@@ -39,6 +39,90 @@ class _LanguagePickerState extends State<_LanguagePicker> {
   String? _error;
   bool get _book => widget.bookId != null;
 
+  String? get _sourceHelp {
+    if (_from != 'auto') return null;
+    final found = widget.bookLanguage;
+    if (found == null) {
+      return 'No EPUB language found. English is assumed; change it above if needed.';
+    }
+    final language = LanguageSettings.resolveSource(_from, found);
+    return 'From this EPUB: ${languageLabel(language)}';
+  }
+
+  Future<void> _save() async {
+    final refusal = _book
+        ? LanguageSettings.refusal(
+            _from,
+            _to,
+            bookLanguage: widget.bookLanguage,
+          )
+        : null;
+    if (refusal != null) {
+      setState(
+        () => _error = refusal == sameLanguages ? sameAsNative : refusal,
+      );
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      if (_book) {
+        await _study.preferences.setLanguages(
+          from: _from,
+          to: _to,
+          bookId: widget.bookId,
+          bookLanguage: widget.bookLanguage,
+        );
+      } else {
+        await _study.preferences.setNativeLanguage(_to);
+      }
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = 'Could not save. Please try again.';
+        });
+      }
+    }
+  }
+
+  Widget _sourcePicker() => DropdownButtonFormField<String>(
+    initialValue: _from,
+    isExpanded: true,
+    decoration: InputDecoration(
+      labelText: 'Reading in',
+      helperText: _sourceHelp,
+      helperMaxLines: 3,
+    ),
+    items: [
+      const DropdownMenuItem(
+        value: 'auto',
+        child: Text('From EPUB · English if unknown'),
+      ),
+      for (final l in languages.entries)
+        DropdownMenuItem(value: l.key, child: Text(l.value)),
+    ],
+    onChanged: _busy ? null : (value) => setState(() => _from = value!),
+  );
+
+  Widget _nativePicker() => DropdownButtonFormField<String>(
+    initialValue: _to,
+    isExpanded: true,
+    decoration: const InputDecoration(
+      labelText: 'Translate new words into',
+      helperText: nativeLanguageHelp,
+      helperMaxLines: 4,
+    ),
+    items: [
+      for (final l in languages.entries)
+        DropdownMenuItem(value: l.key, child: Text(l.value)),
+    ],
+    onChanged: _busy ? null : (value) => setState(() => _to = value!),
+  );
+
   @override
   Widget build(BuildContext context) => SafeArea(
     child: SingleChildScrollView(
@@ -57,46 +141,7 @@ class _LanguagePickerState extends State<_LanguagePicker> {
             style: const TextStyle(fontFamily: bookFont, fontSize: 26),
           ),
           const SizedBox(height: 24),
-          if (_book)
-            DropdownButtonFormField<String>(
-              initialValue: _from,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: 'Reading in',
-                helperText: _from == 'auto'
-                    ? widget.bookLanguage == null
-                          ? 'No EPUB language found. English is assumed; change it above if needed.'
-                          : 'From this EPUB: ${languageLabel(LanguageSettings.resolveSource(_from, widget.bookLanguage))}'
-                    : null,
-                helperMaxLines: 3,
-              ),
-              items: [
-                const DropdownMenuItem(
-                  value: 'auto',
-                  child: Text('From EPUB · English if unknown'),
-                ),
-                for (final l in languages.entries)
-                  DropdownMenuItem(value: l.key, child: Text(l.value)),
-              ],
-              onChanged: _busy
-                  ? null
-                  : (value) => setState(() => _from = value!),
-            )
-          else
-            DropdownButtonFormField<String>(
-              initialValue: _to,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Translate new words into',
-                helperText: nativeLanguageHelp,
-                helperMaxLines: 4,
-              ),
-              items: [
-                for (final l in languages.entries)
-                  DropdownMenuItem(value: l.key, child: Text(l.value)),
-              ],
-              onChanged: _busy ? null : (value) => setState(() => _to = value!),
-            ),
+          _book ? _sourcePicker() : _nativePicker(),
           const SizedBox(height: 16),
           if (_error != null)
             Text(
@@ -105,47 +150,7 @@ class _LanguagePickerState extends State<_LanguagePicker> {
             ),
           const SizedBox(height: 24),
           FilledButton(
-            onPressed: _busy
-                ? null
-                : () async {
-                    final refusal = _book
-                        ? LanguageSettings.refusal(
-                            _from,
-                            _to,
-                            bookLanguage: widget.bookLanguage,
-                          )
-                        : null;
-                    if (refusal != null) {
-                      setState(
-                        () => _error = refusal == sameLanguages
-                            ? sameAsNative
-                            : refusal,
-                      );
-                      return;
-                    }
-                    setState(() {
-                      _busy = true;
-                      _error = null;
-                    });
-                    try {
-                      await (_book
-                          ? _study.preferences.setLanguages(
-                              from: _from,
-                              to: _to,
-                              bookId: widget.bookId,
-                              bookLanguage: widget.bookLanguage,
-                            )
-                          : _study.preferences.setNativeLanguage(_to));
-                      if (context.mounted) Navigator.pop(context);
-                    } catch (_) {
-                      if (mounted) {
-                        setState(() {
-                          _busy = false;
-                          _error = 'Could not save. Please try again.';
-                        });
-                      }
-                    }
-                  },
+            onPressed: _busy ? null : _save,
             child: Text(_busy ? 'Saving…' : 'Save'),
           ),
         ],

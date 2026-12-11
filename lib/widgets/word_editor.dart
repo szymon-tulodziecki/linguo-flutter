@@ -33,6 +33,59 @@ class _WordEditorState extends State<_WordEditor> {
     super.dispose();
   }
 
+  Future<void> _suggest() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final value = await _study.translations.suggest(widget.word);
+      if (mounted) {
+        _suggested = value;
+        _text.text = value.translation!;
+      }
+    } on FormatException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error =
+              'Translation unavailable. Try later or enter it yourself.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _write() {
+    final suggested = _suggested;
+    if (suggested != null &&
+        suggested.translation == WordText.normalize(_text.text)) {
+      return _study.words.saveSuggestion(suggested);
+    }
+    return _study.words.setTranslation(widget.word, _text.text);
+  }
+
+  Future<void> _save() async {
+    if (_text.text.trim().isEmpty) {
+      setState(() => _error = 'Enter a translation.');
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await _write();
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = 'Could not save. Try again.';
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => SafeArea(
     child: SingleChildScrollView(
@@ -70,68 +123,13 @@ class _WordEditorState extends State<_WordEditor> {
               child: Text(_error!),
             ),
           TextButton.icon(
-            onPressed: _busy
-                ? null
-                : () async {
-                    setState(() {
-                      _busy = true;
-                      _error = null;
-                    });
-                    try {
-                      final value = await _study.translations.suggest(
-                        widget.word,
-                      );
-                      if (mounted) {
-                        _suggested = value;
-                        _text.text = value.translation!;
-                      }
-                    } on FormatException catch (error) {
-                      if (mounted) setState(() => _error = error.message);
-                    } catch (_) {
-                      if (mounted) {
-                        setState(
-                          () => _error = 'Translation unavailable. Try later or enter it yourself.',
-                        );
-                      }
-                    } finally {
-                      if (mounted) setState(() => _busy = false);
-                    }
-                  },
+            onPressed: _busy ? null : _suggest,
             icon: const Icon(Icons.translate),
             label: Text(_busy ? 'Please wait…' : 'Translate automatically'),
           ),
           const SizedBox(height: 8),
           FilledButton(
-            onPressed: _busy
-                ? null
-                : () async {
-                    if (_text.text.trim().isEmpty) {
-                      setState(() => _error = 'Enter a translation.');
-                      return;
-                    }
-                    setState(() => _busy = true);
-                    try {
-                      final suggested = _suggested;
-                      if (suggested != null &&
-                          suggested.translation ==
-                              WordText.normalize(_text.text)) {
-                        await _study.words.saveSuggestion(suggested);
-                      } else {
-                        await _study.words.setTranslation(
-                          widget.word,
-                          _text.text,
-                        );
-                      }
-                      if (context.mounted) Navigator.pop(context);
-                    } catch (_) {
-                      if (mounted) {
-                        setState(() {
-                          _busy = false;
-                          _error = 'Could not save. Try again.';
-                        });
-                      }
-                    }
-                  },
+            onPressed: _busy ? null : _save,
             child: const Text('Save translation'),
           ),
         ],
