@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/app/app_shell.dart';
 import 'package:linguo/screens/study_launcher.dart';

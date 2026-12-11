@@ -43,6 +43,7 @@ dependencies:
   html: ^0.15.7
   image: ^3.3.0
   flutter_svg: ^2.3.0
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:
