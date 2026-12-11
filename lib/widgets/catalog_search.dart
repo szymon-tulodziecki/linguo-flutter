@@ -22,28 +22,106 @@ class CatalogSearch extends StatelessWidget {
   final TextEditingController? controller;
   final Widget? filters, headerAction, searchAction;
   final String? resultLabel;
-  @override
-  Widget build(BuildContext context) {
-    final paper = isEink(context);
-    final search = TextField(
-      controller: controller,
+  Widget _searchField(bool paper) {
+    final field = controller;
+    final clear = field != null && field.text.isNotEmpty
+        ? IconButton(
+            tooltip: 'Clear search',
+            icon: const Icon(Icons.close),
+            onPressed: () {
+              field.clear();
+              onQueryChanged('');
+            },
+          )
+        : null;
+    return TextField(
+      controller: field,
       onChanged: onQueryChanged,
       decoration: InputDecoration(
         hintText: hint,
         prefixIcon: const Icon(Icons.search),
         isDense: paper,
-        suffixIcon: controller != null && controller!.text.isNotEmpty
-            ? IconButton(
-                tooltip: 'Clear search',
-                icon: const Icon(Icons.close),
-                onPressed: () {
-                  controller!.clear();
-                  onQueryChanged('');
-                },
-              )
-            : null,
+        suffixIcon: clear,
       ),
     );
+  }
+
+  Widget _header(BuildContext context, bool wide) => Row(
+    children: [
+      Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'IBMPlexMono',
+          fontSize: 9,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.5,
+          color: paperInk(context, coral),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Flexible(
+        child: Align(
+          alignment: headerAction == null
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
+          child: Text(
+            resultLabel ?? '$resultCount shown',
+            style: TextStyle(
+              fontFamily: 'IBMPlexMono',
+              fontSize: 10,
+              color: paperInk(context, slate),
+            ),
+          ),
+        ),
+      ),
+      if (!wide && headerAction != null)
+        Flexible(
+          flex: 2,
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: headerAction!,
+          ),
+        ),
+    ],
+  );
+
+  Widget _controls(bool paper, bool wide) {
+    final search = _searchField(paper);
+    final action = searchAction;
+    final extra = filters;
+    if (action != null) {
+      return Row(
+        spacing: 8,
+        children: [
+          Expanded(child: search),
+          if (wide) ?headerAction,
+          action,
+        ],
+      );
+    }
+    if (extra == null) return search;
+    if (wide) {
+      return Row(
+        children: [
+          Expanded(child: search),
+          const SizedBox(width: 16),
+          extra,
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        search,
+        SizedBox(height: paper ? 7 : 10),
+        extra,
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final paper = isEink(context);
     return Material(
       color: paper ? Colors.white : glassFill,
       shape: RoundedRectangleBorder(
@@ -60,73 +138,9 @@ class CatalogSearch extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontFamily: 'IBMPlexMono',
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
-                        color: paperInk(context, coral),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Align(
-                        alignment: headerAction == null
-                            ? AlignmentDirectional.centerEnd
-                            : AlignmentDirectional.centerStart,
-                        child: Text(
-                          resultLabel ?? '$resultCount shown',
-                          style: TextStyle(
-                            fontFamily: 'IBMPlexMono',
-                            fontSize: 10,
-                            color: paperInk(context, slate),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (!wide && headerAction != null)
-                      Flexible(
-                        flex: 2,
-                        child: Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: headerAction!,
-                        ),
-                      ),
-                  ],
-                ),
+                _header(context, wide),
                 SizedBox(height: paper ? 6 : 10),
-                if (searchAction != null)
-                  Row(
-                    spacing: 8,
-                    children: [
-                      Expanded(child: search),
-                      if (wide) ?headerAction,
-                      searchAction!,
-                    ],
-                  )
-                else if (filters == null)
-                  search
-                else if (wide)
-                  Row(
-                    children: [
-                      Expanded(child: search),
-                      const SizedBox(width: 16),
-                      filters!,
-                    ],
-                  )
-                else
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      search,
-                      SizedBox(height: paper ? 7 : 10),
-                      filters!,
-                    ],
-                  ),
+                _controls(paper, wide),
               ],
             );
           },
