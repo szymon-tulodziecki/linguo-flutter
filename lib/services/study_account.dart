@@ -12,6 +12,8 @@ import 'study_outbox.dart';
 import 'study_preferences.dart';
 import 'word_store.dart';
 
+part 'study_account_sync.dart';
+
 typedef StudyEdit<T> = Future<T> Function(
   WordStore words,
   StudyPreferences preferences,
@@ -108,51 +110,10 @@ class StudyAccount {
     final box = outbox;
     if (_closed || client == null || box == null || box.isEmpty) return 0;
     if (!_loaded) await load();
-    final words = box.words;
-    var refused = 0;
-    if (words.isNotEmpty) {
-      try {
-        await _addAll(words);
-      } catch (error) {
-        if (!refusedForGood(error)) rethrow;
-        for (final word in words) {
-          try {
-            await _addAll([word]);
-          } catch (error) {
-            if (!refusedForGood(error)) rethrow;
-            refused++;
-          }
-        }
-      }
-      final undone = words.where((word) => !box.holds(word)).toList();
-      await box.removeWords(words);
-      if (undone.isNotEmpty) await _removeUndone(undone);
-    }
-    for (final progress in box.progress) {
-      final saved = _progress[progress.bookKey]?.openedAt;
-      final opened = progress.openedAt;
-      if (saved == null || opened == null || !saved.isAfter(opened)) {
-        await _upsertProgress(progress);
-        _progress[progress.bookKey] = progress;
-      }
-      await box.removeProgress(progress);
-    }
+    final refused = await _syncWords(box);
+    await _syncProgress(box);
     return refused;
   }
-
-  Future<void> _removeUndone(List<CapturedWord> words) =>
-      edit((store, settings) async {
-        for (final word in words) {
-          final collection = WordCollection.find(
-            await store.load(),
-            word.collectionKey,
-          );
-          if (collection != null) {
-            await settings.removeWord(collection, word.identity);
-          }
-          await store.remove(word);
-        }
-      });
 
   Future<void> renameBook(String from, String to) async {
     await edit((store, settings) async {
@@ -191,6 +152,34 @@ class StudyAccount {
     return result;
   }
 
+  Future<void> _save(
+    VocabularyChanges changes,
+    Map<String, dynamic>? preferences,
+  ) async {
+    final database = client;
+    if (database == null) return;
+    try {
+      final saved = await database.rpc<Map<String, dynamic>>(
+        'save_study_edit',
+        params: {
+          'expected_revision': _revision,
+          'new_preferences': preferences,
+          'upserts': [
+            for (final word in changes.upserts)
+              {...word.toRow(), 'version': _versions[word.identity]},
+          ],
+          'deletes': changes.deletes,
+        },
+      );
+      _revision = saved['revision'] as int;
+      changes.deletes.forEach(_versions.remove);
+      _versions.addAll((saved['versions'] as Map).cast<String, int>());
+    } catch (_) {
+      await load();
+      rethrow;
+    }
+  }
+
   Future<T> edit<T>(StudyEdit<T> operation) {
     final result = _pending.then((_) async {
       _ensureOpen();
@@ -206,28 +195,8 @@ class StudyAccount {
         final options = settings.toJson();
         final optionsChanged = jsonEncode(options) != before;
         final changes = VocabularyChanges.between(_words, next);
-        final database = client;
-        if (database != null && (optionsChanged || !changes.isEmpty)) {
-          try {
-            final saved = await database.rpc<Map<String, dynamic>>(
-              'save_study_edit',
-              params: {
-                'expected_revision': _revision,
-                'new_preferences': optionsChanged ? options : null,
-                'upserts': [
-                  for (final word in changes.upserts)
-                    {...word.toRow(), 'version': _versions[word.identity]},
-                ],
-                'deletes': changes.deletes,
-              },
-            );
-            _revision = saved['revision'] as int;
-            changes.deletes.forEach(_versions.remove);
-            _versions.addAll((saved['versions'] as Map).cast<String, int>());
-          } catch (_) {
-            await load();
-            rethrow;
-          }
+        if (optionsChanged || !changes.isEmpty) {
+          await _save(changes, optionsChanged ? options : null);
         }
         _words = next;
         _options = options;

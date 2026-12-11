@@ -23,16 +23,7 @@ class BookContent {
 
   static List<BookChapter> chaptersOf(EpubBook epub) {
     final flat = <EpubChapter>[];
-    void walk(List<EpubChapter>? chapters) {
-      if (chapters == null) return;
-      for (final c in chapters) {
-        flat.add(c);
-        walk(c.SubChapters);
-      }
-    }
-
-    walk(epub.Chapters);
-
+    _flatten(epub.Chapters, flat);
     final result = <BookChapter>[];
     var i = 0;
     while (i < flat.length) {
@@ -41,54 +32,64 @@ class BookContent {
       while (j < flat.length && flat[j].ContentFileName == file) {
         j++;
       }
-
-      final group = flat.sublist(i, j);
-      final anchored = group.where((c) => c.Anchor != null).length;
-
-      if (group.length > 1 && anchored > 0) {
-        final sections = _splitByAnchors(
-          group.first.HtmlContent,
-          group.map((c) => c.Anchor).toList(),
-        );
-        for (var k = 0; k < group.length; k++) {
-          final paragraphs = sections[k];
-          if (paragraphs.isEmpty) continue;
-          result.add(
-            BookChapter(
-              title: _titleOf(group[k], result.length),
-              paragraphs: paragraphs,
-            ),
-          );
-        }
-      } else {
-        final paragraphs = _paragraphs(group.first.HtmlContent);
-        if (paragraphs.isNotEmpty) {
-          result.add(
-            BookChapter(
-              title: _titleOf(group.first, result.length),
-              paragraphs: paragraphs,
-            ),
-          );
-        }
-      }
-
+      _addFileChapters(flat.sublist(i, j), result);
       i = j;
     }
-
-    if (result.isEmpty && epub.Content?.Html != null) {
-      for (final entry in epub.Content!.Html!.values) {
-        final paragraphs = _paragraphs(entry.Content);
-        if (paragraphs.isEmpty) continue;
-        result.add(
-          BookChapter(
-            title: 'Chapter ${result.length + 1}',
-            paragraphs: paragraphs,
-          ),
-        );
-      }
-    }
-
+    if (result.isEmpty) _addRawChapters(epub, result);
     return result;
+  }
+
+  static void _flatten(List<EpubChapter>? chapters, List<EpubChapter> into) {
+    for (final chapter in chapters ?? const <EpubChapter>[]) {
+      into.add(chapter);
+      _flatten(chapter.SubChapters, into);
+    }
+  }
+
+  static void _addFileChapters(
+    List<EpubChapter> group,
+    List<BookChapter> result,
+  ) {
+    final anchored = group.any((c) => c.Anchor != null);
+    if (group.length == 1 || !anchored) {
+      _addChapter(result, group.first, _paragraphs(group.first.HtmlContent));
+      return;
+    }
+    final sections = _splitByAnchors(
+      group.first.HtmlContent,
+      group.map((c) => c.Anchor).toList(),
+    );
+    for (var k = 0; k < group.length; k++) {
+      _addChapter(result, group[k], sections[k]);
+    }
+  }
+
+  static void _addChapter(
+    List<BookChapter> result,
+    EpubChapter chapter,
+    List<String> paragraphs,
+  ) {
+    if (paragraphs.isEmpty) return;
+    result.add(
+      BookChapter(
+        title: _titleOf(chapter, result.length),
+        paragraphs: paragraphs,
+      ),
+    );
+  }
+
+  static void _addRawChapters(EpubBook epub, List<BookChapter> result) {
+    for (final entry
+        in epub.Content?.Html?.values ?? const <EpubTextContentFile>[]) {
+      final paragraphs = _paragraphs(entry.Content);
+      if (paragraphs.isEmpty) continue;
+      result.add(
+        BookChapter(
+          title: 'Chapter ${result.length + 1}',
+          paragraphs: paragraphs,
+        ),
+      );
+    }
   }
 
   static String _titleOf(EpubChapter chapter, int position) {
@@ -112,20 +113,22 @@ class BookContent {
 
     final sections = empty;
     var current = anchors.first == null ? 0 : -1;
-
     for (final element in document.querySelectorAll('*')) {
-      final id = element.attributes['id'] ?? element.attributes['name'];
-      if (id != null && indexOfAnchor.containsKey(id)) {
-        current = indexOfAnchor[id]!;
-      }
-      if (current < 0) continue;
-      if (!element.matches(_blockSelector)) continue;
-
-      final text = _clean(element);
-      if (text.length > 1) sections[current].add(text);
+      current = _sectionAt(element, indexOfAnchor) ?? current;
+      if (current >= 0) _addBlock(element, sections[current]);
     }
-
     return sections;
+  }
+
+  static int? _sectionAt(dom.Element element, Map<String, int> indexOfAnchor) {
+    final id = element.attributes['id'] ?? element.attributes['name'];
+    return id == null ? null : indexOfAnchor[id];
+  }
+
+  static void _addBlock(dom.Element element, List<String> section) {
+    if (!element.matches(_blockSelector)) return;
+    final text = _clean(element);
+    if (text.length > 1) section.add(text);
   }
 
   static List<String> _paragraphs(String? html) {
