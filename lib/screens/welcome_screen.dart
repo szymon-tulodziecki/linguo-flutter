@@ -6,48 +6,47 @@ import '../services/auth_service.dart';
 import '../widgets/playful.dart';
 import '../widgets/brand_mark.dart';
 
-class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.auth});
+const _steps = [
+  (Icons.menu_book_rounded, 'Read your own EPUB books.'),
+  (Icons.touch_app_rounded, 'Tap a word you don’t know to keep it.'),
+  (Icons.style_rounded, 'Practise it until it sticks.'),
+];
+
+class WelcomeScreen extends StatefulWidget {
+  const WelcomeScreen({super.key, this.auth});
 
   final AppAuth? auth;
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _WelcomeScreenState extends State<WelcomeScreen> {
   bool _busy = false;
   String? _error;
 
-  Future<void> _attempt(Future<void> Function() signIn, String failure) async {
+  Future<void> _start() async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await signIn();
+      await (widget.auth ?? appAuth).continueAsGuest();
     } catch (_) {
-      if (mounted) setState(() => _error = failure);
+      if (mounted) {
+        setState(
+          () => _error = 'Could not get started. Check your connection.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  AppAuth get _auth => widget.auth ?? appAuth;
-
-  Future<void> _enter() => _attempt(
-    _auth.signInWithMicrosoft,
-    'Microsoft sign-in failed. Please try again.',
-  );
-
-  Future<void> _continueAsGuest() => _attempt(
-    _auth.continueAsGuest,
-    'Could not start a guest account. Check your connection.',
-  );
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final eink = isEink(context);
 
     return Scaffold(
       body: SafeArea(
@@ -80,10 +79,30 @@ class _LoginScreenState extends State<LoginScreen> {
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.2,
-                      color: isEink(context) ? Colors.black : coral,
+                      color: eink ? Colors.black : coral,
                     ),
                   ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 32),
+                  for (final (icon, text) in _steps)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Row(
+                        children: [
+                          Icon(icon, color: eink ? Colors.black : coral),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              text,
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: scheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 22),
                   if (_error != null) ...[
                     Text(
                       _error!,
@@ -94,24 +113,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                   ChunkyButton(
                     label: _busy
-                        ? 'Opening Microsoft…'
-                        : 'Continue with Microsoft',
-                    onPressed: _busy ? null : _enter,
+                        ? 'Getting your shelf ready…'
+                        : 'Start reading',
+                    icon: _busy ? null : Icons.arrow_forward_rounded,
+                    onPressed: _busy ? null : _start,
                   ),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    style: ButtonStyle(
-                      overlayColor: WidgetStateProperty.fromMap({
-                        WidgetState.focused | WidgetState.pressed: null,
-                        WidgetState.hovered: Colors.transparent,
-                      }),
-                    ),
-                    onPressed: _busy ? null : _continueAsGuest,
-                    child: const Text('Continue without an account'),
-                  ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Text(
-                    'Secure sign-in by Microsoft.',
+                    'No sign-up, no password. Free and open source.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,

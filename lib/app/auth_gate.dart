@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../screens/login_screen.dart';
+import '../screens/welcome_screen.dart';
 import '../services/auth_service.dart';
 import 'app_shell.dart';
 
@@ -15,13 +15,9 @@ class AuthGate extends StatelessWidget {
     initialData: auth.userId,
     builder: (context, snapshot) {
       if (snapshot.data != null) {
-        return AppShell(
-          guest: auth.isGuest,
-          onSignOut: auth.signOut,
-          onKeepAccount: auth.signInWithMicrosoft,
-        );
+        return AppShell(onSignOut: auth.signOut);
       }
-      return LoginScreen(auth: auth);
+      return WelcomeScreen(auth: auth);
     },
   );
 }

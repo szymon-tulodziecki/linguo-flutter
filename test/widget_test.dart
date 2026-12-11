@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/app/app_shell.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/library_book.dart';
-import 'package:linguo/screens/login_screen.dart';
+import 'package:linguo/screens/welcome_screen.dart';
 import 'package:linguo/screens/review_session_screen.dart';
 import 'package:linguo/theme/app_theme.dart';
 
@@ -34,16 +34,15 @@ Widget shell({int tab = 0, Future<List<CapturedWord>> Function()? words}) =>
     );
 
 void main() {
-  testWidgets('login offers Microsoft and guest access', (tester) async {
+  testWidgets('the welcome screen starts without an account', (tester) async {
     final auth = FakeAuth();
     addTearDown(auth.close);
-    await tester.pumpWidget(app(LoginScreen(auth: auth)));
+    await tester.pumpWidget(app(WelcomeScreen(auth: auth)));
 
-    expect(find.text('Continue with Microsoft'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Continue without an account'));
+    expect(find.textContaining('Microsoft'), findsNothing);
+    await tester.ensureVisible(find.text('Start reading'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue without an account'));
+    await tester.tap(find.text('Start reading'));
     expect(auth.guestCalls, 1);
   });
 

@@ -26,8 +26,6 @@ class AppShell extends StatefulWidget {
     this.loadBooks,
     this.loadWords,
     this.onSignOut,
-    this.onKeepAccount,
-    this.guest = false,
   });
 
   final int initialIndex;
@@ -38,10 +36,6 @@ class AppShell extends StatefulWidget {
 
   final Future<void> Function()? onSignOut;
 
-  final Future<void> Function()? onKeepAccount;
-
-  final bool guest;
-
   @override
   State<AppShell> createState() => _AppShellState();
 }
@@ -50,48 +44,33 @@ class _AppShellState extends State<AppShell> {
   late int _index = widget.initialIndex;
 
   Future<void> _logout() async {
-    final keepAccount = widget.onKeepAccount;
-    final choice = await showDialog<_SignOutChoice>(
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Sign out?'),
-        content: Text(
-          widget.guest
-              ? 'Your guest words and sets are lost when you sign out. '
-                    'Sign in with Microsoft to keep them.'
-              : 'Books stay on this device. Words and sets stay in your account.',
+        content: const Text(
+          'Books stay on this device, but your words, sets and reading '
+          'progress belong to this session and cannot be brought back.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, _SignOutChoice.cancel),
+            onPressed: () => Navigator.pop(context, false),
             child: const Text('Cancel'),
           ),
-          if (widget.guest && keepAccount != null)
-            TextButton(
-              onPressed: () => Navigator.pop(context, _SignOutChoice.keep),
-              child: const Text('Keep with Microsoft'),
-            ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, _SignOutChoice.signOut),
+            onPressed: () => Navigator.pop(context, true),
             child: const Text('Sign out'),
           ),
         ],
       ),
     );
-    if (!mounted) return;
+    if (confirmed != true || !mounted) return;
     try {
-      switch (choice) {
-        case _SignOutChoice.signOut:
-          await widget.onSignOut?.call();
-        case _SignOutChoice.keep:
-          await keepAccount?.call();
-        case _SignOutChoice.cancel || null:
-          return;
-      }
+      await widget.onSignOut?.call();
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not change the account. Try again.')),
+        const SnackBar(content: Text('Could not sign out. Try again.')),
       );
     }
   }
@@ -212,5 +191,3 @@ class _AppShellState extends State<AppShell> {
     );
   }
 }
-
-enum _SignOutChoice { cancel, keep, signOut }
