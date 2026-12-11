@@ -140,7 +140,8 @@ String excerptAround(String sentence, String word, int length) {
   }
   if (to < sentence.length) {
     final space = sentence.lastIndexOf(' ', to);
-    to = space <= end ? (end > 0 ? end : to) : space;
+    final fallback = end > 0 ? end : to;
+    to = space <= end ? fallback : space;
   }
   return '${from > 0 ? '…' : ''}${sentence.substring(from, to)}'
       '${to < sentence.length ? '…' : ''}';
