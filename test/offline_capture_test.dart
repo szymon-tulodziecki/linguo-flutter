@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:linguo/data/context_card.dart';
 import 'package:linguo/data/library_book.dart';
 import 'package:linguo/data/reading_progress.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/study_outbox.dart';
+import 'package:linguo/services/translation_queue.dart';
 import 'package:linguo/services/word_capture.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -117,5 +119,79 @@ void main() {
     await account.sync();
     expect(fake.progress, hasLength(1));
     expect((await restart()).isEmpty, isTrue);
+  });
+
+  test('queued words are translated once the account has them', () async {
+    fake.offline = true;
+    final offline = StudyAccount(client, 'user', outbox: await restart());
+    activeStudy = offline;
+    await (await reader()).capture('apple', '0:3', 'An apple and a pear.');
+
+    fake.offline = false;
+    final online = StudyAccount(client, 'user', outbox: await restart());
+    activeStudy = online;
+    await syncThenTranslate(
+      queue: TranslationQueue(
+        inContext: (batch) async => {
+          for (final word in batch)
+            word.captureKey: const ContextCard(
+              translation: 'jabłko',
+              lemma: 'apple',
+              partOfSpeech: 'noun',
+              useSentence: true,
+            ),
+        },
+        translateWord: (word, from, to) async => 'jabłko',
+      ),
+    );
+    expect(fake.words.values.single['translation'], 'jabłko');
+    expect(online.words.single.hasTranslation, isTrue);
+    expect(online.outbox!.isEmpty, isTrue);
+  });
+
+  test(
+    'a word the server refuses is left out and the rest are saved',
+    () async {
+      fake.offline = true;
+      final offline = StudyAccount(client, 'user', outbox: await restart());
+      activeStudy = offline;
+      final capture = await reader();
+      await capture.capture('apple', '0:3', 'An apple and a pear.');
+      await capture.capture('pear', '0:15', 'An apple and a pear.');
+
+      fake.offline = false;
+      fake.refuse.add('pear');
+      activeStudy = StudyAccount(client, 'user', outbox: await restart());
+      await syncThenTranslate(
+        queue: TranslationQueue(
+          inContext: (_) async => {},
+          translateWord: (_, _, _) async => 'jabłko',
+        ),
+      );
+      expect(fake.words.values.map((row) => row['word']), ['apple']);
+      expect(activeStudy.outbox!.isEmpty, isTrue);
+      expect(syncProblem.value, contains('1 word'));
+    },
+  );
+
+  test('a capture the server refuses is reported, not queued', () async {
+    final account = StudyAccount(client, 'user', outbox: await restart());
+    await account.load();
+    activeStudy = account;
+    fake.refuse.add('apple');
+    final capture = await reader();
+    await capture.capture('apple', '0:3', 'An apple and a pear.');
+    expect(messages, ['Could not save the word.']);
+    expect(account.outbox!.isEmpty, isTrue);
+    expect(capture.marked, isEmpty);
+  });
+
+  test('an unreadable outbox file is set aside', () async {
+    final file = File('${folder.path}/outbox/user.json');
+    await file.parent.create(recursive: true);
+    await file.writeAsString('{"words": 3}');
+    final outbox = await restart();
+    expect(outbox.isEmpty, isTrue);
+    expect(File('${file.path}.unreadable').existsSync(), isTrue);
   });
 }

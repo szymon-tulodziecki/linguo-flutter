@@ -32,18 +32,26 @@ class _WaitingTranslationsState extends State<WaitingTranslations> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([WordService.revision, activeStudy.outbox]),
+    listenable: Listenable.merge([
+      WordService.revision,
+      activeStudy.outbox,
+      syncProblem,
+    ]),
     builder: (context, _) {
       final waiting = activeStudy.words
           .where((word) => word.needsTranslation)
           .length;
       final offline = activeStudy.outbox?.words.length ?? 0;
-      if (waiting == 0 && offline == 0) return const SizedBox.shrink();
+      final problem = syncProblem.value;
+      if (waiting == 0 && offline == 0 && problem == null) {
+        return const SizedBox.shrink();
+      }
       return Wrap(
         alignment: WrapAlignment.center,
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
         children: [
+          if (problem != null) Text(problem),
           if (offline > 0)
             Text('${counted(offline, 'word')} waiting for connection'),
           if (waiting > 0)

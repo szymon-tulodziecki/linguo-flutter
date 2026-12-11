@@ -111,7 +111,8 @@ One row per user and book: `book_key`, `chapter`, `chapter_offset`,
 
 ## Device outbox
 
-When a capture or a reading-progress save fails, the mobile client keeps it in
+When a capture or a reading-progress save fails for any reason other than
+the server refusing it (SQLSTATE class 22, 23 or 54), the mobile client keeps it in
 a JSON file in the app support folder, `outbox/<user id>.json`:
 `{"words": [<study_words row>], "progress": [<reading_progress row>]}`, with
 one word per identity and one progress row per book. It survives a restart.
@@ -121,8 +122,12 @@ account if needed and saves every queued word in one `save_study_edit`. Words
 already in the account are skipped, so each word is saved once. Queued
 progress is upserted unless the account has a later `opened_at` for that book.
 Saved entries are then removed from the file; on failure everything stays for
-the next attempt. Undoing a queued word removes it from the file. Nothing else
-is stored on the device.
+the next attempt. When the server refuses a word for good, the others are
+saved one by one, the refused word is dropped and Learning says how many were
+left out. Undoing a queued word removes it from the file, and from the account
+if a sync had already taken it. An unreadable file is renamed to
+`<user id>.json.unreadable` and not overwritten. Nothing else is stored on the
+device.
 
 ## Book keys
 

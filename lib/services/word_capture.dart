@@ -6,6 +6,7 @@ import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../utils/word_text.dart';
 import 'study_account.dart';
+import 'study_outbox.dart';
 import 'translation_queue.dart';
 import 'word_service.dart';
 import 'reader_highlight.dart';
@@ -159,8 +160,12 @@ class WordCapture extends ChangeNotifier {
               : translationQueue.flushFullBatches(),
         );
       }
-    } catch (_) {
-      await _queue(captured, occurrence);
+    } catch (error) {
+      if (refusedForGood(error)) {
+        _message('Could not save the word.');
+      } else {
+        await _queue(captured, occurrence);
+      }
     } finally {
       _pending.remove(captured.identity);
       if (!_disposed) notifyListeners();

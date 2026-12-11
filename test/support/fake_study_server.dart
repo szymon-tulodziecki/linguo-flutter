@@ -9,6 +9,7 @@ class FakeStudyServer {
   final calls = <Map<String, dynamic>>[];
   final progress = <Object?>[];
   bool offline = false;
+  final refuse = <String>{};
   late final HttpServer server;
 
   static String identityOf(Map<String, dynamic> row) => [
@@ -63,6 +64,9 @@ class FakeStudyServer {
         }
         final upserts = (params['upserts'] as List)
             .cast<Map<String, dynamic>>();
+        if (upserts.any((row) => refuse.contains(row['word']))) {
+          return _fail(response, '54000');
+        }
         for (final row in upserts) {
           final stored = words[identityOf(row)];
           if (stored?['version'] != row['version']) {
