@@ -41,7 +41,16 @@ class StudyAccount {
     save: (apply) => edit((_, draft) async => apply(draft)),
   );
 
+  bool _closed = false;
+
+  void close() => _closed = true;
+
+  void _ensureOpen() {
+    if (_closed) throw StateError('This study session has ended.');
+  }
+
   Future<void> load() async {
+    _ensureOpen();
     final database = client;
     if (database == null) return;
     final study = await database.rpc<Map<String, dynamic>>('load_study');
@@ -66,6 +75,7 @@ class StudyAccount {
   }
 
   Future<void> saveProgress(ReadingProgress progress) async {
+    _ensureOpen();
     final box = outbox;
     try {
       await _upsertProgress(progress);
@@ -96,7 +106,7 @@ class StudyAccount {
 
   Future<int> _sync() async {
     final box = outbox;
-    if (client == null || box == null || box.isEmpty) return 0;
+    if (_closed || client == null || box == null || box.isEmpty) return 0;
     if (!_loaded) await load();
     final words = box.words;
     var refused = 0;
@@ -183,6 +193,7 @@ class StudyAccount {
 
   Future<T> edit<T>(StudyEdit<T> operation) {
     final result = _pending.then((_) async {
+      _ensureOpen();
       if (client != null && !_loaded) {
         throw StateError('Connect to load your study data before editing.');
       }
