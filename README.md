@@ -59,9 +59,10 @@ flutter pub get --enforce-lockfile
 flutter run
 ```
 
-Add the Supabase publishable key to `.env`. There are no user accounts to
-create: **Start reading** on the welcome screen signs in an anonymous
-Supabase user.
+Linguo needs your own Supabase project. Put its URL and publishable key
+(Project Settings → API) in `.env`, then set the project up as described in
+[Study data](#study-data). There are no user accounts to create: **Start reading**
+on the welcome screen signs in an anonymous Supabase user.
 
 To install the latest `main` on a USB-connected device as an update that keeps
 its data, run `scripts/install-device.sh` (`--current` builds the checked-out
