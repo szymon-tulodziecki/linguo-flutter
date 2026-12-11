@@ -1,5 +1,7 @@
 import 'word_collection.dart';
 
+const _batchPrefix = 'batch-';
+
 class SetCopy {
   const SetCopy({
     required this.id,
@@ -9,7 +11,7 @@ class SetCopy {
   });
 
   factory SetCopy.batch(int number, List<String> words) => SetCopy(
-    id: 'batch-$number',
+    id: '$_batchPrefix$number',
     title: 'Set $number',
     words: words,
     automatic: true,
@@ -29,11 +31,8 @@ class SetCopy {
       );
 
   /// A same-language copy shares the words and their review history.
-  SetCopy duplicate() => SetCopy(
-    id: newSetId(),
-    title: copyTitle(title),
-    words: [...words],
-  );
+  SetCopy duplicate() =>
+      SetCopy(id: newSetId(), title: copyTitle(title), words: [...words]);
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -45,8 +44,8 @@ class SetCopy {
   factory SetCopy.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     final title = json['title'] as String;
-    final number = id.startsWith('batch-')
-        ? int.tryParse(id.substring('batch-'.length))
+    final number = id.startsWith(_batchPrefix)
+        ? int.tryParse(id.substring(_batchPrefix.length))
         : null;
     return SetCopy(
       id: id,
@@ -55,7 +54,8 @@ class SetCopy {
       // Layouts saved before the flag existed: an untouched batch keeps its
       // generated id and title.
       automatic:
-          json['automatic'] as bool? ?? (number != null && title == 'Set $number'),
+          json['automatic'] as bool? ??
+          (number != null && title == 'Set $number'),
     );
   }
 }
@@ -98,7 +98,7 @@ class CollectionOptions {
           sets.last.words.length >= size) {
         do {
           index++;
-        } while (sets.any((set) => set.id == 'batch-$index'));
+        } while (sets.any((set) => set.id == '$_batchPrefix$index'));
         sets.add(SetCopy.batch(index, []));
       }
       final last = sets.removeLast();
@@ -107,11 +107,12 @@ class CollectionOptions {
     return sets;
   }
 
-  static int _highestBatchNumber(List<SetCopy> sets) => sets.fold(0, (max, set) {
-    if (!set.id.startsWith('batch-')) return max;
-    final number = int.tryParse(set.id.substring('batch-'.length)) ?? 0;
-    return number > max ? number : max;
-  });
+  static int _highestBatchNumber(List<SetCopy> sets) =>
+      sets.fold(0, (max, set) {
+        if (!set.id.startsWith(_batchPrefix)) return max;
+        final number = int.tryParse(set.id.substring(_batchPrefix.length)) ?? 0;
+        return number > max ? number : max;
+      });
 
   CollectionOptions resized(int newSize, WordCollection collection) {
     if (layout == null) {
@@ -136,7 +137,7 @@ class CollectionOptions {
     for (var start = 0; start < regroup.length; start += newSize) {
       do {
         number++;
-      } while (used.contains('batch-$number'));
+      } while (used.contains('$_batchPrefix$number'));
       batches.add(
         SetCopy.batch(
           number,

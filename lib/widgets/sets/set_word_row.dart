@@ -5,6 +5,7 @@ import '../../data/captured_word.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 
+const _removeLabel = 'Remove from set';
 const _actionsWidth = 2 * kMinInteractiveDimension;
 
 class SetWordColumns extends StatelessWidget {
@@ -135,7 +136,7 @@ class _SetWordRowState extends State<SetWordRow> {
   @override
   Widget build(BuildContext context) => Semantics(
     customSemanticsActions: {
-      const CustomSemanticsAction(label: 'Remove from set'): widget.onRemove,
+      const CustomSemanticsAction(label: _removeLabel): widget.onRemove,
     },
     child: Dismissible(
       key: ValueKey(widget.word.identity),
@@ -147,7 +148,7 @@ class _SetWordRowState extends State<SetWordRow> {
         padding: const EdgeInsetsDirectional.only(end: 16),
         child: const Icon(
           Icons.remove_circle_outline,
-          semanticLabel: 'Remove from set',
+          semanticLabel: _removeLabel,
         ),
       ),
       confirmDismiss: (_) async {
@@ -176,7 +177,7 @@ class _SetWordRowState extends State<SetWordRow> {
                     onPressed: widget.onDuplicate,
                   ),
                   IconButton(
-                    tooltip: 'Remove from set',
+                    tooltip: _removeLabel,
                     icon: const Icon(Icons.delete_outline),
                     onPressed: widget.onRemove,
                   ),

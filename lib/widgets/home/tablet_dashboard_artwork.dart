@@ -23,6 +23,12 @@ class _TypingArtwork extends StatelessWidget {
   const _TypingArtwork({required this.color, required this.large});
 
   final Color color;
+
+  Color _stripeColor(bool eink, bool middle) {
+    if (eink) return middle ? Colors.black : Colors.white;
+    return color.withValues(alpha: middle ? .3 : .13);
+  }
+
   final bool large;
 
   @override
@@ -58,11 +64,7 @@ class _TypingArtwork extends StatelessWidget {
                   height: large ? 7 : 5,
                   margin: const EdgeInsets.symmetric(horizontal: 1),
                   decoration: BoxDecoration(
-                    color: eink
-                        ? index == 2
-                              ? Colors.black
-                              : Colors.white
-                        : color.withValues(alpha: index == 2 ? .3 : .13),
+                    color: _stripeColor(eink, index == 2),
                     border: eink ? Border.all(color: Colors.black) : null,
                     borderRadius: BorderRadius.circular(2),
                   ),
@@ -150,9 +152,9 @@ class _BooksArtwork extends StatelessWidget {
       children: [
         _BookSpine(height: 35, color: color),
         const SizedBox(width: 3),
-        _BookSpine(height: 43, color: coral),
+        const _BookSpine(height: 43, color: coral),
         const SizedBox(width: 3),
-        _BookSpine(height: 30, color: teal),
+        const _BookSpine(height: 30, color: teal),
       ],
     ),
   );

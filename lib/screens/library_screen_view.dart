@@ -23,6 +23,12 @@ class _LibraryBrowser extends StatefulWidget {
   State<_LibraryBrowser> createState() => _LibraryBrowserState();
 }
 
+int _readingStatus(LibraryBook book) {
+  if (book.percentRead >= 100) return 3;
+  if (book.lastOpenedAt != null || book.percentRead > 0) return 2;
+  return 1;
+}
+
 class _LibraryBrowserState extends State<_LibraryBrowser> {
   String _query = '';
   int _filter = 0;
@@ -35,12 +41,7 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
       final matches = '${book.title} ${book.author}'.toLowerCase().contains(
         _query.toLowerCase(),
       );
-      final status = book.percentRead >= 100
-          ? 3
-          : book.lastOpenedAt != null || book.percentRead > 0
-          ? 2
-          : 1;
-      return matches && (_filter == 0 || _filter == status);
+      return matches && (_filter == 0 || _filter == _readingStatus(book));
     }).toList();
     return Scaffold(
       backgroundColor: Colors.transparent,

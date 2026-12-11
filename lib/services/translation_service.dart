@@ -6,6 +6,8 @@ import 'package:html/parser.dart' show parseFragment;
 import '../utils/translation_text.dart';
 import '../utils/word_text.dart';
 
+const _noTranslation = 'No translation found.';
+
 class MissingTranslation extends FormatException {
   const MissingTranslation(super.message);
 }
@@ -60,11 +62,11 @@ class TranslationService {
     }
     final text = (json['responseData'] as Map?)?['translatedText'];
     if (text is! String || text.trim().isEmpty) {
-      throw const MissingTranslation('No translation found.');
+      throw const MissingTranslation(_noTranslation);
     }
     final translation = WordText.normalize(parseFragment(text).text ?? '');
     if (translation.isEmpty) {
-      throw const MissingTranslation('No translation found.');
+      throw const MissingTranslation(_noTranslation);
     }
     return translation;
   }
@@ -72,7 +74,7 @@ class TranslationService {
   static String usableTranslation(String word, String text) {
     final cleaned = cleanTranslation(word, text);
     if (cleaned == null) {
-      throw const MissingTranslation('No translation found.');
+      throw const MissingTranslation(_noTranslation);
     }
     validateTranslation(word, cleaned);
     return cleaned;

@@ -31,16 +31,19 @@ class Study {
     if (!(account.outbox?.isEmpty ?? true)) {
       try {
         final refused = await account.sync();
-        syncProblem.value = refused == 0
-            ? null
-            : '${counted(refused, 'word')} could not be saved to your account '
-                  'and ${refused == 1 ? 'was' : 'were'} left out.';
+        syncProblem.value = refused == 0 ? null : _refusedMessage(refused);
       } catch (_) {
       } finally {
         words.revision.value++;
       }
     }
     await translations.flush();
+  }
+
+  static String _refusedMessage(int refused) {
+    final verb = refused == 1 ? 'was' : 'were';
+    return '${counted(refused, 'word')} could not be saved to your account '
+        'and $verb left out.';
   }
 
   void close() {
