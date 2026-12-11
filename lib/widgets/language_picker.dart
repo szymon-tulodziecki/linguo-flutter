@@ -4,6 +4,10 @@ import '../services/language_settings.dart';
 import '../services/study_account.dart';
 import '../theme/app_theme.dart';
 
+const sameAsNative =
+    'This is your native language. Choose the language the book is written '
+    'in, or change your native language in Settings.';
+
 const nativeLanguageHelp =
     'New words are translated into this language. To practise a set in '
     'another language, use Change language in the set options.';
@@ -102,13 +106,19 @@ class _LanguagePickerState extends State<_LanguagePicker> {
             onPressed: _busy
                 ? null
                 : () async {
-                    final refusal = LanguageSettings.refusal(
-                      _from,
-                      _to,
-                      bookLanguage: widget.bookLanguage,
-                    );
+                    final refusal = _book
+                        ? LanguageSettings.refusal(
+                            _from,
+                            _to,
+                            bookLanguage: widget.bookLanguage,
+                          )
+                        : null;
                     if (refusal != null) {
-                      setState(() => _error = refusal);
+                      setState(
+                        () => _error = refusal == sameLanguages
+                            ? sameAsNative
+                            : refusal,
+                      );
                       return;
                     }
                     setState(() {
@@ -116,12 +126,14 @@ class _LanguagePickerState extends State<_LanguagePicker> {
                       _error = null;
                     });
                     try {
-                      await studyPreferences.setLanguages(
-                        from: _from,
-                        to: _to,
-                        bookId: widget.bookId,
-                        bookLanguage: widget.bookLanguage,
-                      );
+                      await (_book
+                          ? studyPreferences.setLanguages(
+                              from: _from,
+                              to: _to,
+                              bookId: widget.bookId,
+                              bookLanguage: widget.bookLanguage,
+                            )
+                          : studyPreferences.setNativeLanguage(_to));
                       if (context.mounted) Navigator.pop(context);
                     } catch (_) {
                       if (mounted) {

@@ -12,6 +12,8 @@ const languages = <String, String>{
 
 String languageLabel(String code) => languages[code] ?? code.toUpperCase();
 
+const sameLanguages = 'Choose two different languages.';
+
 class LanguageSettings {
   static const automatic = 'auto';
   static const defaultTarget = 'pl';
@@ -46,7 +48,7 @@ class LanguageSettings {
     final resolved = bookLanguage == null
         ? from
         : resolveSource(from, bookLanguage);
-    if (resolved == to) return 'Choose two different languages.';
+    if (resolved == to) return sameLanguages;
     return null;
   }
 }

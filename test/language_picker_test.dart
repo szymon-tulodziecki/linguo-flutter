@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
+import 'package:linguo/services/study_account.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/language_picker.dart';
 import 'package:linguo/widgets/sets/set_language_dialog.dart';
@@ -104,4 +105,46 @@ void main() {
       expect(change, (target: 'es', newSet: newSet));
     });
   }
+
+  testWidgets(
+    'the native language saves alone, even matching the reading default',
+    (tester) async {
+      onyx(tester);
+      activeStudy = StudyAccount.inMemory();
+      await studyPreferences.setLanguages(from: 'en', to: 'pl');
+      await tester.pumpWidget(
+        opener((context) => showLanguagePicker(context), 1.0),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('English').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(studyPreferences.targetLanguage, 'en');
+      expect(find.text('Native language'), findsNothing);
+    },
+  );
+
+  testWidgets('a book in the native language explains what to change', (
+    tester,
+  ) async {
+    onyx(tester);
+    activeStudy = StudyAccount.inMemory();
+    await studyPreferences.setLanguages(from: 'auto', to: 'en');
+    await tester.pumpWidget(
+      opener(
+        (context) =>
+            showLanguagePicker(context, bookId: 'book', bookLanguage: 'en'),
+        1.0,
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text(sameAsNative), findsOneWidget);
+  });
 }
