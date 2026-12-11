@@ -44,7 +44,6 @@ class ReaderControls extends StatelessWidget {
   );
 }
 
-/// Both toggles intentionally share active, hover and focus treatments.
 class ReaderToggle extends StatelessWidget {
   const ReaderToggle({
     super.key,

@@ -21,185 +21,204 @@ class FeaturedReadingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = book;
-    final eink = isEink(context);
-    final primaryText = eink ? Colors.black : cream;
-    final secondaryText = eink ? Colors.black87 : const Color(0xFFCFD9CB);
-    final eyebrow = Text(
-      current == null ? 'A PLACE TO BEGIN' : 'ON YOUR NIGHTSTAND',
-      style: TextStyle(
-        fontFamily: 'IBMPlexMono',
-        fontSize: tabletTextSize(context, 10),
-        letterSpacing: 1.6,
-        color: secondaryText,
-      ),
-    );
-    final action = SizedBox(
-      width: double.infinity,
-      child: FilledButton.icon(
-        style: FilledButton.styleFrom(
-          backgroundColor: eink ? Colors.black : cream,
-          foregroundColor: eink ? Colors.white : ink,
-        ),
-        onPressed: current == null ? onLibrary : onRead,
-        icon: Icon(current == null ? Icons.add : Icons.arrow_forward, size: 20),
-        label: Text(current == null ? 'Add EPUB' : 'Resume'),
-      ),
-    );
-    final title = current == null
-        ? null
-        : Text(
-            current.title,
-            maxLines: stacked ? 2 : 3,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: bookFont,
-              fontSize: tabletTextSize(context, stacked ? 21 : 23),
-              height: 1.2,
-              color: primaryText,
-            ),
-          );
-    final author = current == null
-        ? null
-        : Text(
-            current.author,
-            maxLines: stacked ? 1 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: secondaryText,
-              fontSize: tabletTextSize(context, 13),
-            ),
-          );
-    final progress = current == null
-        ? null
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${current.percentRead}% read · Chapter ${current.lastChapter + 1}',
-                style: TextStyle(
-                  fontSize: tabletTextSize(context, 12),
-                  color: secondaryText,
-                ),
-              ),
-              const SizedBox(height: 8),
-              LinearProgressIndicator(
-                value: current.percentRead / 100,
-                minHeight: 3,
-                color: eink ? Colors.black : sun,
-                backgroundColor: eink ? Colors.black12 : Colors.white24,
-              ),
-            ],
-          );
+    final look = _Look(context);
     final Widget content;
     if (current == null) {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              eyebrow,
-              const SizedBox(height: 18),
-              Text(
-                'Bring your first\nbook to the shelf.',
-                style: TextStyle(
-                  fontFamily: bookFont,
-                  fontSize: tabletTextSize(context, 27),
-                  height: 1.2,
-                  color: primaryText,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Choose an EPUB.',
-                style: TextStyle(
-                  color: secondaryText,
-                  height: 1.5,
-                  fontSize: tabletTextSize(context, 14),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          action,
-        ],
-      );
+      content = _empty(context, look);
     } else if (stacked) {
-      content = Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BookCover(
-            book: current,
-            width: 80,
-            height: 120,
-            fit: eink ? BoxFit.contain : BoxFit.cover,
-          ),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                eyebrow,
-                const SizedBox(height: 10),
-                title!,
-                const SizedBox(height: 4),
-                author!,
-                const SizedBox(height: 14),
-                progress!,
-                const SizedBox(height: 14),
-                action,
-              ],
-            ),
-          ),
-        ],
-      );
+      content = _stackedBook(context, look, current);
     } else {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              eyebrow,
-              const SizedBox(height: 18),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  BookCover(
-                    book: current,
-                    width: 96,
-                    height: 144,
-                    fit: eink ? BoxFit.contain : BoxFit.cover,
-                  ),
-                  const SizedBox(width: 18),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [title!, const SizedBox(height: 10), author!],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              progress!,
-            ],
-          ),
-          const SizedBox(height: 20),
-          action,
-        ],
-      );
+      content = _tallBook(context, look, current);
     }
     return Container(
       constraints: BoxConstraints(minHeight: stacked ? 0 : 300),
       padding: EdgeInsets.all(stacked ? 18 : 22),
       decoration: BoxDecoration(
-        color: eink ? Colors.white : coral,
+        color: look.eink ? Colors.white : coral,
         borderRadius: BorderRadius.circular(22),
-        border: eink ? Border.all(color: Colors.black) : null,
+        border: look.eink ? Border.all(color: Colors.black) : null,
       ),
       child: content,
     );
   }
+
+  Widget _eyebrow(BuildContext context, _Look look) => Text(
+    book == null ? 'A PLACE TO BEGIN' : 'ON YOUR NIGHTSTAND',
+    style: TextStyle(
+      fontFamily: 'IBMPlexMono',
+      fontSize: tabletTextSize(context, 10),
+      letterSpacing: 1.6,
+      color: look.secondary,
+    ),
+  );
+
+  Widget _action(_Look look) {
+    final empty = book == null;
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: look.eink ? Colors.black : cream,
+          foregroundColor: look.eink ? Colors.white : ink,
+        ),
+        onPressed: empty ? onLibrary : onRead,
+        icon: Icon(empty ? Icons.add : Icons.arrow_forward, size: 20),
+        label: Text(empty ? 'Add EPUB' : 'Resume'),
+      ),
+    );
+  }
+
+  Widget _title(BuildContext context, _Look look, LibraryBook current) => Text(
+    current.title,
+    maxLines: stacked ? 2 : 3,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(
+      fontFamily: bookFont,
+      fontSize: tabletTextSize(context, stacked ? 21 : 23),
+      height: 1.2,
+      color: look.primary,
+    ),
+  );
+
+  Widget _author(BuildContext context, _Look look, LibraryBook current) => Text(
+    current.author,
+    maxLines: stacked ? 1 : 2,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(
+      color: look.secondary,
+      fontSize: tabletTextSize(context, 13),
+    ),
+  );
+
+  Widget _progress(BuildContext context, _Look look, LibraryBook current) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${current.percentRead}% read · Chapter ${current.lastChapter + 1}',
+            style: TextStyle(
+              fontSize: tabletTextSize(context, 12),
+              color: look.secondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(
+            value: current.percentRead / 100,
+            minHeight: 3,
+            color: look.eink ? Colors.black : sun,
+            backgroundColor: look.eink ? Colors.black12 : Colors.white24,
+          ),
+        ],
+      );
+
+  Widget _cover(_Look look, LibraryBook current, double width) => BookCover(
+    book: current,
+    width: width,
+    height: width * 1.5,
+    fit: look.eink ? BoxFit.contain : BoxFit.cover,
+  );
+
+  Widget _empty(BuildContext context, _Look look) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _eyebrow(context, look),
+          const SizedBox(height: 18),
+          Text(
+            'Bring your first\nbook to the shelf.',
+            style: TextStyle(
+              fontFamily: bookFont,
+              fontSize: tabletTextSize(context, 27),
+              height: 1.2,
+              color: look.primary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Choose an EPUB.',
+            style: TextStyle(
+              color: look.secondary,
+              height: 1.5,
+              fontSize: tabletTextSize(context, 14),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      _action(look),
+    ],
+  );
+
+  Widget _stackedBook(BuildContext context, _Look look, LibraryBook current) =>
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _cover(look, current, 80),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _eyebrow(context, look),
+                const SizedBox(height: 10),
+                _title(context, look, current),
+                const SizedBox(height: 4),
+                _author(context, look, current),
+                const SizedBox(height: 14),
+                _progress(context, look, current),
+                const SizedBox(height: 14),
+                _action(look),
+              ],
+            ),
+          ),
+        ],
+      );
+
+  Widget _tallBook(BuildContext context, _Look look, LibraryBook current) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _eyebrow(context, look),
+              const SizedBox(height: 18),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _cover(look, current, 96),
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _title(context, look, current),
+                        const SizedBox(height: 10),
+                        _author(context, look, current),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _progress(context, look, current),
+            ],
+          ),
+          const SizedBox(height: 20),
+          _action(look),
+        ],
+      );
+}
+
+class _Look {
+  _Look(BuildContext context) : eink = isEink(context);
+
+  final bool eink;
+
+  Color get primary => eink ? Colors.black : cream;
+  Color get secondary => eink ? Colors.black87 : const Color(0xFFCFD9CB);
 }

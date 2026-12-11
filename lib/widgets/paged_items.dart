@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Whole rows, explicit page turns, and no animated scrolling on e-paper.
 class PagedItems extends StatefulWidget {
   const PagedItems({super.key, required this.items, required this.itemExtent});
 
@@ -34,8 +33,6 @@ class _PagedItemsState extends State<PagedItems> {
           Expanded(
             child: SingleChildScrollView(
               primary: false,
-              // Only needed when a keyboard or very large type leaves less
-              // room than a single row. Ordinary pages contain complete rows.
               child: Column(
                 children: [
                   for (final item in widget.items.skip(start).take(capacity))

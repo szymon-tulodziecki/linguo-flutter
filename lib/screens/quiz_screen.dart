@@ -97,89 +97,96 @@ class _QuizScreenState extends State<QuizScreen> {
     _prepare();
   });
 
+  String get _title {
+    if (_summary != null) return widget.title ?? 'Quick quiz';
+    final position = _words.isEmpty ? 0 : _index + 1;
+    return 'Quick quiz · $position / ${_words.length}';
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(
-        _summary != null
-            ? widget.title ?? 'Quick quiz'
-            : 'Quick quiz · ${_words.isEmpty ? 0 : _index + 1} / ${_words.length}',
-      ),
-    ),
-    body: _summary != null
-        ? SessionSummaryView(
-            summary: _summary!,
-            fromSets: widget.fromSets,
-            onPractiseAgain: () => _practiseAgain(_summary!.practiseAgain),
-          )
-        : _words.isEmpty
-        ? const Center(child: Text('Add translations to start a quiz.'))
-        : SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                LinearProgressIndicator(value: _index / _words.length),
-                const SizedBox(height: 16),
-                QuizPrompt(word: _words[_index], inContext: _inContext),
-                const SizedBox(height: 18),
-                Text(
-                  !_inContext || _words[_index].studySentence == null
-                      ? 'Choose the translation'
-                      : 'What does it mean here?',
-                ),
-                const SizedBox(height: 8),
-                if (_options.length < 2)
-                  const Text(
-                    'Add another translated word in this language pair to unlock the quiz.',
-                  )
-                else ...[
-                  for (final option in _options)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          alignment: AlignmentDirectional.centerStart,
-                          disabledForegroundColor: paperInk(context, ink),
-                          backgroundColor: isEink(context)
-                              ? Colors.white
-                              : glassFill,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: _answer != null
-                            ? null
-                            : () => setState(() => _answer = option),
-                        icon: Icon(
-                          _answer != null &&
-                                  option == _words[_index].translation!.trim()
-                              ? Icons.check_circle_outline
-                              : option == _answer
-                              ? Icons.cancel_outlined
-                              : Icons.radio_button_unchecked,
-                        ),
-                        label: Text(option),
-                      ),
-                    ),
-                  if (_answer != null) ...[
-                    Text(
-                      _answer == _words[_index].translation!.trim()
-                          ? 'Correct!'
-                          : 'Answer: ${_words[_index].translation}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: _busy ? null : _next,
-                      child: Text(_busy ? 'Saving…' : 'Next'),
-                    ),
-                  ],
-                ],
-              ],
-            ),
-          ),
+    appBar: AppBar(title: Text(_title)),
+    body: _body(context),
   );
+
+  Widget _body(BuildContext context) {
+    final summary = _summary;
+    if (summary != null) {
+      return SessionSummaryView(
+        summary: summary,
+        fromSets: widget.fromSets,
+        onPractiseAgain: () => _practiseAgain(summary.practiseAgain),
+      );
+    }
+    if (_words.isEmpty) {
+      return const Center(child: Text('Add translations to start a quiz.'));
+    }
+    final word = _words[_index];
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          LinearProgressIndicator(value: _index / _words.length),
+          const SizedBox(height: 16),
+          QuizPrompt(word: word, inContext: _inContext),
+          const SizedBox(height: 18),
+          Text(
+            !_inContext || word.studySentence == null
+                ? 'Choose the translation'
+                : 'What does it mean here?',
+          ),
+          const SizedBox(height: 8),
+          if (_options.length < 2)
+            const Text(
+              'Add another translated word in this language pair to unlock the quiz.',
+            )
+          else ...[
+            for (final option in _options) _option(context, option),
+            if (_answer != null) ..._result(word),
+          ],
+        ],
+      ),
+    );
+  }
+
+  IconData _optionIcon(String option) {
+    if (_answer == null) return Icons.radio_button_unchecked;
+    if (option == _words[_index].translation!.trim()) {
+      return Icons.check_circle_outline;
+    }
+    return option == _answer
+        ? Icons.cancel_outlined
+        : Icons.radio_button_unchecked;
+  }
+
+  Widget _option(BuildContext context, String option) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        alignment: AlignmentDirectional.centerStart,
+        disabledForegroundColor: paperInk(context, ink),
+        backgroundColor: isEink(context) ? Colors.white : glassFill,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      onPressed: _answer != null
+          ? null
+          : () => setState(() => _answer = option),
+      icon: Icon(_optionIcon(option)),
+      label: Text(option),
+    ),
+  );
+
+  List<Widget> _result(CapturedWord word) => [
+    Text(
+      _answer == word.translation!.trim()
+          ? 'Correct!'
+          : 'Answer: ${word.translation}',
+      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+    ),
+    const SizedBox(height: 20),
+    FilledButton(
+      onPressed: _busy ? null : _next,
+      child: Text(_busy ? 'Saving…' : 'Next'),
+    ),
+  ];
 }

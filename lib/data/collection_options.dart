@@ -30,7 +30,6 @@ class SetCopy {
         automatic: automatic ?? this.automatic,
       );
 
-  /// A same-language copy shares the words and their review history.
   SetCopy duplicate() =>
       SetCopy(id: newSetId(), title: copyTitle(title), words: [...words]);
 
@@ -51,8 +50,6 @@ class SetCopy {
       id: id,
       title: title,
       words: List<String>.from(json['words'] as List),
-      // Layouts saved before the flag existed: an untouched batch keeps its
-      // generated id and title.
       automatic:
           json['automatic'] as bool? ??
           (number != null && title == 'Set $number'),
@@ -176,7 +173,6 @@ class CollectionOptions {
     attach: attach,
   );
 
-  /// The word stays out of automatic sets until it is restored.
   CollectionOptions withoutSetWord(
     WordCollection collection,
     String setId,
@@ -217,8 +213,6 @@ class CollectionOptions {
     (set) => set.copyWith(words: {...set.words, identity}.toList()),
   );
 
-  /// A word deleted from the vocabulary leaves every set and may join
-  /// automatic sets again when it is captured anew.
   CollectionOptions withoutWord(WordCollection collection, String identity) =>
       _withSets(
         collection,
@@ -241,7 +235,6 @@ class CollectionOptions {
     (set) => set.copyWith(title: title.trim(), automatic: false),
   );
 
-  /// The set's words stay in the vocabulary but leave automatic sets.
   CollectionOptions withoutSet(WordCollection collection, String setId) {
     final removed = setsFor(collection).where((set) => set.id == setId);
     return _withSets(

@@ -58,7 +58,6 @@ void main() {
   for (final scale in [0.85, 1.0, 1.3]) {
     testWidgets('an e-ink reader at 489 dp keeps the artwork beside its text '
         '(scale $scale)', (tester) async {
-      // Onyx Boox Go 6 with a per-app 350 dpi override: 1072 px / 2.1875.
       tester.view.physicalSize = const Size(489, 585);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

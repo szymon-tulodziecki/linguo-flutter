@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 
-/// Paper surface shared by reading and learning screens.
 class Glass extends StatelessWidget {
   const Glass({
     super.key,
@@ -38,7 +37,6 @@ class Glass extends StatelessWidget {
   );
 }
 
-/// Native button provides focus, semantics, and pressed states.
 class ChunkyButton extends StatelessWidget {
   const ChunkyButton({
     super.key,

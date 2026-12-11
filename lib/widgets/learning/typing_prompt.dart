@@ -38,14 +38,17 @@ class TypingPrompt extends StatelessWidget {
   final String lastAttempt;
   final bool copying, correctionError;
 
+  Color _accent(BuildContext context, bool paper) {
+    if (paper) return Colors.black;
+    return correct == false ? Theme.of(context).colorScheme.error : coral;
+  }
+
+  bool get _locked => correct != null && !copying;
+
   @override
   Widget build(BuildContext context) {
     final paper = isEink(context);
-    final accent = paper
-        ? Colors.black
-        : correct == false
-        ? Theme.of(context).colorScheme.error
-        : coral;
+    final accent = _accent(context, paper);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -98,53 +101,8 @@ class TypingPrompt extends StatelessWidget {
                 if (copying) const Divider(height: 20),
                 Offstage(
                   key: const ValueKey('typing-answer'),
-                  offstage: correct != null && !copying,
-                  child: TextField(
-                    controller: input,
-                    focusNode: focus,
-                    autofocus: true,
-                    inputFormatters: [
-                      if ((correct != null && !copying) || busy)
-                        TextInputFormatter.withFunction(
-                          (oldValue, _) => oldValue,
-                        ),
-                    ],
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    textInputAction: TextInputAction.done,
-                    onEditingComplete: () {},
-                    onSubmitted: (_) => onSubmit(),
-                    onChanged: onEdit,
-                    cursorColor: paperInk(context, coral),
-                    style: TextStyle(
-                      fontFamily: bookFont,
-                      fontSize: paper ? 20 : 24,
-                      color: paperInk(context, ink),
-                    ),
-                    decoration: InputDecoration(
-                      labelText: copying
-                          ? 'Retype the correct word'
-                          : 'Write in ${languageLabel(word.sourceLanguage)}',
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      floatingLabelStyle: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: paperInk(context, coral),
-                      ),
-                      errorText: correctionError
-                          ? 'Copy the spelling shown above.'
-                          : null,
-                      errorMaxLines: 2,
-                      filled: false,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                      isDense: true,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                    ),
-                  ),
+                  offstage: _locked,
+                  child: _answerField(context, paper),
                 ),
               ],
             ),
@@ -153,4 +111,47 @@ class TypingPrompt extends StatelessWidget {
       ],
     );
   }
+
+  Widget _answerField(BuildContext context, bool paper) => TextField(
+    controller: input,
+    focusNode: focus,
+    autofocus: true,
+    inputFormatters: [
+      if (_locked || busy)
+        TextInputFormatter.withFunction((oldValue, _) => oldValue),
+    ],
+    autocorrect: false,
+    enableSuggestions: false,
+    textInputAction: TextInputAction.done,
+    onEditingComplete: () {},
+    onSubmitted: (_) => onSubmit(),
+    onChanged: onEdit,
+    cursorColor: paperInk(context, coral),
+    style: TextStyle(
+      fontFamily: bookFont,
+      fontSize: paper ? 20 : 24,
+      color: paperInk(context, ink),
+    ),
+    decoration: InputDecoration(
+      labelText: copying
+          ? 'Retype the correct word'
+          : 'Write in ${languageLabel(word.sourceLanguage)}',
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      floatingLabelStyle: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: paperInk(context, coral),
+      ),
+      errorText: correctionError ? 'Copy the spelling shown above.' : null,
+      errorMaxLines: 2,
+      filled: false,
+      contentPadding: const EdgeInsets.symmetric(vertical: 4),
+      isDense: true,
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+      errorBorder: InputBorder.none,
+      focusedErrorBorder: InputBorder.none,
+    ),
+  );
 }

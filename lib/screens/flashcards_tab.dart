@@ -24,6 +24,7 @@ part 'flashcards_tab_view.dart';
 part 'recent_study_sets.dart';
 part 'recent_study_set_card.dart';
 part 'study_set_picker_rows.dart';
+part 'study_mode_grid.dart';
 
 class FlashcardsTab extends StatelessWidget {
   const FlashcardsTab({
@@ -48,29 +49,31 @@ class FlashcardsTab extends StatelessWidget {
     }
   }
 
+  void _openPicker(BuildContext context, Study study, StudyMode mode) {
+    study.translateWaiting();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (pickerContext) => _StudySetPicker(
+          mode: mode,
+          loadWords: loadWords ?? study.words.load,
+          loadBooks: loadBooks ?? () => LibraryService.load(study.account),
+          onOpenLibrary: () {
+            if (onOpenLibrary != null) Navigator.pop(pickerContext);
+            _openLibrary(context);
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final study = StudyScope.of(context);
     Widget tile(StudyMode mode, {bool landscape = false}) => StudyModeTile(
       mode: mode,
       landscape: landscape,
-      onTap: () {
-        study.translateWaiting();
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (pickerContext) => _StudySetPicker(
-              mode: mode,
-              loadWords: loadWords ?? study.words.load,
-              loadBooks: loadBooks ?? () => LibraryService.load(study.account),
-              onOpenLibrary: () {
-                if (onOpenLibrary != null) Navigator.pop(pickerContext);
-                _openLibrary(context);
-              },
-            ),
-          ),
-        );
-      },
+      onTap: () => _openPicker(context, study, mode),
     );
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -88,55 +91,7 @@ class FlashcardsTab extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-              final minWidth = 190 * scale.clamp(1.0, 1.6);
-              final paper = isEink(context);
-              final gap = paper ? 8.0 : 14.0;
-              if (width >= 3 * minWidth + 2 * gap) {
-                return IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: gap,
-                    children: [
-                      for (final mode in StudyMode.values)
-                        Expanded(child: tile(mode)),
-                    ],
-                  ),
-                );
-              }
-              final columns = width >= 2 * minWidth + gap ? 2 : 1;
-              const modes = StudyMode.values;
-              Widget pair(List<StudyMode> row) => IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: gap,
-                  children: [
-                    for (final mode in row) Expanded(child: tile(mode)),
-                    if (row.length == 1) const Spacer(),
-                  ],
-                ),
-              );
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: gap,
-                children: [
-                  if (columns == 1)
-                    for (final mode in modes) tile(mode, landscape: true)
-                  else
-                    for (var i = 0; i < modes.length; i += 2)
-                      if (i + 1 < modes.length)
-                        pair([modes[i], modes[i + 1]])
-                      else if (paper)
-                        tile(modes[i], landscape: true)
-                      else
-                        pair([modes[i]]),
-                ],
-              );
-            },
-          ),
+          _ModeGrid(tile: tile),
           const WaitingTranslations(),
           SizedBox(height: isEink(context) ? 8 : 20),
           const Divider(height: 1),

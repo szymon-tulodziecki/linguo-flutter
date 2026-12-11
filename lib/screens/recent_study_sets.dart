@@ -50,90 +50,94 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
       }
       if (!snapshot.hasData) return const SizedBox.shrink();
       final words = snapshot.requireData;
-      if (words.isEmpty) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Save a word while reading to build your first practice set.',
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: widget.onOpenLibrary,
-              child: const Text('Open library'),
-            ),
-          ],
-        );
-      }
+      if (words.isEmpty) return _firstWordPrompt();
       return ListenableBuilder(
         listenable: _study.preferences,
-        builder: (context, _) {
-          final sets = _recentSets(words, _study.preferences);
-          if (sets.isEmpty) {
-            return const Text(
-              'Add translations in Sets to practise your saved words.',
-            );
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Recent sets',
-                style: TextStyle(
-                  fontFamily: bookFont,
-                  fontSize: 22,
-                  color: paperInk(context, ink),
-                ),
-              ),
-              const SizedBox(height: 8),
-              FutureBuilder<List<LibraryBook>>(
-                future: _books ??= widget.loadBooks(),
-                builder: (context, snapshot) {
-                  final books = snapshot.data ?? const <LibraryBook>[];
-                  return LayoutBuilder(
-                    builder: (context, constraints) {
-                      final width = constraints.maxWidth;
-                      final columns = (width / 270).floor().clamp(
-                        1,
-                        sets.length,
-                      );
-                      final tileWidth = (width - (columns - 1) * 8) / columns;
-                      if (width >= 480 && sets.length > columns) {
-                        return SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              for (final set in sets) ...[
-                                if (set != sets.first) const SizedBox(width: 8),
-                                SizedBox(
-                                  width: tileWidth - 12,
-                                  child: _recentSetButton(context, set, books),
-                                ),
-                              ],
-                            ],
-                          ),
-                        );
-                      }
-                      return Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        children: [
-                          for (final set in sets)
-                            SizedBox(
-                              width: tileWidth,
-                              child: _recentSetButton(context, set, books),
-                            ),
-                        ],
-                      );
-                    },
-                  );
-                },
-              ),
-            ],
-          );
-        },
+        builder: (context, _) =>
+            _sets(context, _recentSets(words, _study.preferences)),
       );
     },
+  );
+
+  Widget _firstWordPrompt() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text('Save a word while reading to build your first practice set.'),
+      const SizedBox(height: 12),
+      FilledButton(
+        onPressed: widget.onOpenLibrary,
+        child: const Text('Open library'),
+      ),
+    ],
+  );
+
+  Widget _sets(BuildContext context, List<_RecentSet> sets) {
+    if (sets.isEmpty) {
+      return const Text(
+        'Add translations in Sets to practise your saved words.',
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Recent sets',
+          style: TextStyle(
+            fontFamily: bookFont,
+            fontSize: 22,
+            color: paperInk(context, ink),
+          ),
+        ),
+        const SizedBox(height: 8),
+        FutureBuilder<List<LibraryBook>>(
+          future: _books ??= widget.loadBooks(),
+          builder: (context, snapshot) => LayoutBuilder(
+            builder: (context, constraints) => _recentSetLayout(
+              context,
+              constraints.maxWidth,
+              sets,
+              snapshot.data ?? const <LibraryBook>[],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Widget _recentSetLayout(
+  BuildContext context,
+  double width,
+  List<_RecentSet> sets,
+  List<LibraryBook> books,
+) {
+  final columns = (width / 270).floor().clamp(1, sets.length);
+  final tileWidth = (width - (columns - 1) * 8) / columns;
+  if (width < 480 || sets.length <= columns) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      children: [
+        for (final set in sets)
+          SizedBox(
+            width: tileWidth,
+            child: _recentSetButton(context, set, books),
+          ),
+      ],
+    );
+  }
+  return SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      spacing: 8,
+      children: [
+        for (final set in sets)
+          SizedBox(
+            width: tileWidth - 12,
+            child: _recentSetButton(context, set, books),
+          ),
+      ],
+    ),
   );
 }
 
@@ -155,14 +159,7 @@ List<_RecentSet> _recentSets(
       final batch = collection.select(set.words);
       final ready = batch.where((w) => w.hasTranslation).toList();
       if (ready.isEmpty) continue;
-      final updated = batch
-          .expand(
-            (word) => [
-              word.addedAt,
-              if (word.lastReview != null) word.lastReview!,
-            ],
-          )
-          .reduce((a, b) => a.isAfter(b) ? a : b);
+      final updated = _lastActivity(batch);
       sets.add((
         book: collection.title,
         title: set.title,
@@ -171,11 +168,17 @@ List<_RecentSet> _recentSets(
       ));
     }
   }
-  sets.sort((a, b) {
-    final date = b.updated.compareTo(a.updated);
-    if (date != 0) return date;
-    final book = a.book.compareTo(b.book);
-    return book != 0 ? book : a.title.compareTo(b.title);
-  });
+  sets.sort(_newestFirst);
   return sets.take(3).toList();
+}
+
+DateTime _lastActivity(List<CapturedWord> batch) => batch
+    .expand((word) => [word.addedAt, ?word.lastReview])
+    .reduce((a, b) => a.isAfter(b) ? a : b);
+
+int _newestFirst(_RecentSet a, _RecentSet b) {
+  final date = b.updated.compareTo(a.updated);
+  if (date != 0) return date;
+  final book = a.book.compareTo(b.book);
+  return book != 0 ? book : a.title.compareTo(b.title);
 }

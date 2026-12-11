@@ -79,11 +79,8 @@ class _StudySessionState extends State<StudySession> {
         LibraryService.revision.value++;
       },
     )..start();
-    try {
-      await LibraryService.adoptDeviceLibrary(account);
-    } on LibraryUnavailable {
-      // The library screen reports an unreadable index; study data still opens.
-    }
+    await LibraryService.adoptDeviceLibrary(account)
+        .catchError((_) {}, test: (error) => error is LibraryUnavailable);
     final previous = account.isNew && userId != null
         ? await LegacyStudyImport.find()
         : null;

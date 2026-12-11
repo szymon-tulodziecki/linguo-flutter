@@ -7,8 +7,6 @@ import '../data/captured_word.dart';
 import '../utils/word_text.dart';
 import 'study_account.dart';
 
-/// Study files written on this device by versions before account sync. They
-/// carry no owner, so whoever imports them first takes them.
 class LegacyStudyImport {
   LegacyStudyImport(this.words, this.preferences, this.languages);
   final File words;
@@ -30,7 +28,6 @@ class LegacyStudyImport {
     return null;
   }
 
-  /// Returns how many saved entries were not single words and were left out.
   Future<int> importInto(StudyAccount account) async {
     final records = [
       for (final entry in await _read(words) as List? ?? [])
