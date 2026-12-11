@@ -96,7 +96,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Knew it'), findsNothing);
+    expect(find.text('Knew it').hitTestable(), findsNothing);
 
     expect(find.text('skiff'), findsOneWidget);
     expect(find.text('łódka'), findsNothing);

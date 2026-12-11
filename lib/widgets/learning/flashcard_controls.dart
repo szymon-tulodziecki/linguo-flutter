@@ -22,8 +22,12 @@ class FlashcardControls extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (flipped)
-        Padding(
+      Visibility(
+        visible: flipped,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
           child: Row(
             spacing: 12,
@@ -49,6 +53,7 @@ class FlashcardControls extends StatelessWidget {
             ],
           ),
         ),
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(

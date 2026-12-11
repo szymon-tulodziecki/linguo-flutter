@@ -96,9 +96,12 @@ void main() {
       app([card('one'), card('two')], theme: buildEinkTheme(buildAppTheme())),
     );
     await tester.pumpAndSettle();
+    final front = tester.getRect(find.byTooltip('Next card'));
+    expect(find.text('Knew it').hitTestable(), findsNothing);
     await tester.tap(find.text('Flip card'));
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.text('Knew it')).height, greaterThan(0));
+    expect(tester.getRect(find.byTooltip('Next card')), front);
+    expect(find.text('Knew it').hitTestable(), findsOneWidget);
     expect(
       tester.getRect(find.widgetWithText(FilledButton, 'Knew it')).bottom,
       lessThanOrEqualTo(772),
