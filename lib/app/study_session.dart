@@ -7,6 +7,7 @@ import '../services/legacy_study_import.dart';
 import '../services/library_service.dart';
 import '../services/study_account.dart';
 import '../services/study_live_updates.dart';
+import '../services/study_outbox.dart';
 import '../services/translation_queue.dart';
 import '../services/word_service.dart';
 import '../utils/supabase/client.dart';
@@ -50,7 +51,7 @@ class _StudySessionState extends State<StudySession> {
     final userId = widget.userId;
     final account = userId == null
         ? StudyAccount.inMemory()
-        : StudyAccount(supabase, userId);
+        : StudyAccount(supabase, userId, outbox: await openOutbox(userId));
     activeStudy = account;
     await live?.stop();
     await account.load();

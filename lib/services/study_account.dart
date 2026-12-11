@@ -7,6 +7,8 @@ import '../data/captured_word.dart';
 import '../data/reading_progress.dart';
 import '../data/study_word_row.dart';
 import '../data/vocabulary.dart';
+import '../data/word_collection.dart';
+import 'study_outbox.dart';
 import 'study_preferences.dart';
 import 'word_store.dart';
 
@@ -16,10 +18,11 @@ typedef StudyEdit<T> = Future<T> Function(
 );
 
 class StudyAccount {
-  StudyAccount.inMemory() : client = null, userId = null;
-  StudyAccount(this.client, this.userId);
+  StudyAccount.inMemory() : client = null, userId = null, outbox = null;
+  StudyAccount(this.client, this.userId, {this.outbox});
   final SupabaseClient? client;
   final String? userId;
+  final StudyOutbox? outbox;
   bool _loaded = false;
   int _revision = 0;
   bool get isNew => _revision == 0 && _words.isEmpty;
@@ -63,15 +66,83 @@ class StudyAccount {
   }
 
   Future<void> saveProgress(ReadingProgress progress) async {
-    final database = client;
-    if (database != null) {
-      await database.from('reading_progress').upsert({
-        'user_id': userId,
-        ...progress.toRow(),
-      });
+    final box = outbox;
+    try {
+      await _upsertProgress(progress);
+    } catch (_) {
+      if (box == null) rethrow;
+      await box.putProgress(progress);
     }
     _progress[progress.bookKey] = progress;
   }
+
+  Future<void> _upsertProgress(ReadingProgress progress) async {
+    await client?.from('reading_progress').upsert({
+      'user_id': userId,
+      ...progress.toRow(),
+    });
+  }
+
+  Future<int>? _syncing;
+
+  Future<int> sync() =>
+      _syncing ??= _sync().whenComplete(() => _syncing = null);
+
+  Future<void> _addAll(List<CapturedWord> words) => edit((store, _) async {
+    for (final word in words) {
+      await store.add(word);
+    }
+  });
+
+  Future<int> _sync() async {
+    final box = outbox;
+    if (client == null || box == null || box.isEmpty) return 0;
+    if (!_loaded) await load();
+    final words = box.words;
+    var refused = 0;
+    if (words.isNotEmpty) {
+      try {
+        await _addAll(words);
+      } catch (error) {
+        if (!refusedForGood(error)) rethrow;
+        for (final word in words) {
+          try {
+            await _addAll([word]);
+          } catch (error) {
+            if (!refusedForGood(error)) rethrow;
+            refused++;
+          }
+        }
+      }
+      final undone = words.where((word) => !box.holds(word)).toList();
+      await box.removeWords(words);
+      if (undone.isNotEmpty) await _removeUndone(undone);
+    }
+    for (final progress in box.progress) {
+      final saved = _progress[progress.bookKey]?.openedAt;
+      final opened = progress.openedAt;
+      if (saved == null || opened == null || !saved.isAfter(opened)) {
+        await _upsertProgress(progress);
+        _progress[progress.bookKey] = progress;
+      }
+      await box.removeProgress(progress);
+    }
+    return refused;
+  }
+
+  Future<void> _removeUndone(List<CapturedWord> words) =>
+      edit((store, settings) async {
+        for (final word in words) {
+          final collection = WordCollection.find(
+            await store.load(),
+            word.collectionKey,
+          );
+          if (collection != null) {
+            await settings.removeWord(collection, word.identity);
+          }
+          await store.remove(word);
+        }
+      });
 
   Future<void> renameBook(String from, String to) async {
     await edit((store, settings) async {

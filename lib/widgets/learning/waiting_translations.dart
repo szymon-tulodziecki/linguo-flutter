@@ -21,6 +21,7 @@ class _WaitingTranslationsState extends State<WaitingTranslations> {
       _busy = true;
       _failed = false;
     });
+    await syncThenTranslate();
     await translationQueue.retry();
     if (!mounted) return;
     setState(() {
@@ -30,19 +31,31 @@ class _WaitingTranslationsState extends State<WaitingTranslations> {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: WordService.revision,
-    builder: (context, _, _) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      WordService.revision,
+      activeStudy.outbox,
+      syncProblem,
+    ]),
+    builder: (context, _) {
       final waiting = activeStudy.words
           .where((word) => word.needsTranslation)
           .length;
-      if (waiting == 0) return const SizedBox.shrink();
+      final offline = activeStudy.outbox?.words.length ?? 0;
+      final problem = syncProblem.value;
+      if (waiting == 0 && offline == 0 && problem == null) {
+        return const SizedBox.shrink();
+      }
       return Wrap(
         alignment: WrapAlignment.center,
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
         children: [
-          Text('${counted(waiting, 'word')} waiting for translation'),
+          if (problem != null) Text(problem),
+          if (offline > 0)
+            Text('${counted(offline, 'word')} waiting for connection'),
+          if (waiting > 0)
+            Text('${counted(waiting, 'word')} waiting for translation'),
           if (_failed) const Text('Could not translate. Try later.'),
           TextButton(
             onPressed: _busy ? null : _retry,

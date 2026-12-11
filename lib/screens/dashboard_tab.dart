@@ -75,9 +75,7 @@ class _DashboardTabState extends State<DashboardTab> {
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Reading offline: progress is not being saved.'),
-          ),
+          const SnackBar(content: Text('Could not save reading progress.')),
         );
       }
     }

@@ -48,7 +48,9 @@ existing Flutter tooling, not in this document.
   Vocabulary, collections, sets, edits, reading and study progress, settings
   and preferences belong in Supabase.
 - Supabase is the shared source of truth for mobile and the planned web app.
-  Do not add a persistent local copy or offline write queue without an explicit
+  The only offline write queue is the device outbox for captured words and
+  reading progress (see [`docs/data-contract.md`](docs/data-contract.md#device-outbox)).
+  Do not add another persistent local copy or queue without an explicit
   product decision.
 - In-memory state may support the active view, but it is not durable storage.
   Reload user data from Supabase after restart and surface connectivity and
