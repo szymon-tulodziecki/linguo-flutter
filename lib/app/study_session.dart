@@ -13,9 +13,20 @@ import 'study_scope.dart';
 import '../utils/supabase/client.dart';
 
 class StudySession extends StatefulWidget {
-  const StudySession({super.key, required this.userId, required this.child});
+  const StudySession({
+    super.key,
+    required this.userId,
+    required this.child,
+    this.openAccount = defaultAccount,
+  });
   final String? userId;
   final Widget child;
+  final Future<StudyAccount> Function(String? userId) openAccount;
+
+  static Future<StudyAccount> defaultAccount(String? userId) async =>
+      userId == null
+      ? StudyAccount.inMemory()
+      : StudyAccount(supabase, userId, outbox: await openOutbox(userId));
 
   @override
   State<StudySession> createState() => _StudySessionState();
@@ -52,13 +63,14 @@ class _StudySessionState extends State<StudySession> {
   }
 
   Future<void> open() async {
-    final userId = widget.userId;
-    final account = userId == null
-        ? StudyAccount.inMemory()
-        : StudyAccount(supabase, userId, outbox: await openOutbox(userId));
     study?.close();
+    study = null;
+    final previousLive = live;
+    live = null;
+    await previousLive?.stop();
+    final userId = widget.userId;
+    final account = await widget.openAccount(userId);
     final current = study = Study(account);
-    await live?.stop();
     await account.load();
     live = StudyLiveUpdates(
       account,
@@ -89,17 +101,25 @@ class _StudySessionState extends State<StudySession> {
   );
 
   @override
-  Widget build(BuildContext context) {
-    final current = study;
-    final content = sessionView(context);
-    return current == null
-        ? content
-        : StudyScope(study: current, child: content);
-  }
-
-  Widget sessionView(BuildContext context) => FutureBuilder<void>(
+  Widget build(BuildContext context) => FutureBuilder<void>(
     future: ready,
     builder: (context, snapshot) {
+      final current = study;
+      final view = sessionView(context, snapshot);
+      return current == null
+          ? view
+          : StudyScope(
+              study: current,
+              child: KeyedSubtree(key: ObjectKey(current), child: view),
+            );
+    },
+  );
+
+  Widget sessionView(
+    BuildContext context,
+    AsyncSnapshot<void> snapshot,
+  ) => Builder(
+    builder: (context) {
       if (snapshot.hasError) {
         return page(
           Builder(
@@ -108,7 +128,9 @@ class _StudySessionState extends State<StudySession> {
               children: [
                 const Text('Could not load study data.'),
                 FilledButton(
-                  onPressed: () => setState(() => ready = open()),
+                  onPressed: () => setState(() {
+                    ready = open();
+                  }),
                   child: const Text('Retry'),
                 ),
                 TextButton(

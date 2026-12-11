@@ -4,7 +4,7 @@ import 'auth_gate.dart';
 import '../services/auth_service.dart';
 import '../services/study_preferences.dart';
 import '../theme/app_theme.dart';
-import '../app/study_scope.dart';
+import 'study_scope.dart';
 
 class LinguoApp extends StatelessWidget {
   const LinguoApp({super.key, this.preferences, this.home, this.auth});
