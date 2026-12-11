@@ -81,7 +81,12 @@ class StudyAccount {
     });
   }
 
-  Future<void> sync() async {
+  Future<void>? _syncing;
+
+  Future<void> sync() =>
+      _syncing ??= _sync().whenComplete(() => _syncing = null);
+
+  Future<void> _sync() async {
     final box = outbox;
     if (client == null || box == null || box.isEmpty) return;
     if (!_loaded) await load();
