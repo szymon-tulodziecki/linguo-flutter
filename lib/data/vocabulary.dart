@@ -93,9 +93,11 @@ class Vocabulary {
       ]);
 
   Vocabulary withReview(CapturedWord reviewed) {
-    if (find(reviewed.identity) == null) {
+    final current = find(reviewed.identity);
+    if (current == null) {
       throw StateError('This word was removed.');
     }
+    if (current.reps >= reviewed.reps) return this;
     return Vocabulary([
       for (final item in words)
         item.identity == reviewed.identity

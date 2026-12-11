@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../screens/library_screen.dart';
 import '../services/legacy_study_import.dart';
 import '../services/library_service.dart';
 import '../services/study_account.dart';
+import '../services/study_live_updates.dart';
 import '../services/study_outbox.dart';
 import '../services/translation_queue.dart';
+import '../services/word_service.dart';
 import '../utils/supabase/client.dart';
 
 class StudySession extends StatefulWidget {
@@ -22,19 +26,24 @@ class _StudySessionState extends State<StudySession> {
   int? skippedWords;
   late Future<void> ready = open();
   late final AppLifecycleListener lifecycle;
+  StudyLiveUpdates? live;
 
   @override
   void initState() {
     super.initState();
     lifecycle = AppLifecycleListener(
       onHide: translateWaitingWords,
-      onResume: translateWaitingWords,
+      onResume: () {
+        translateWaitingWords();
+        unawaited(live?.refresh());
+      },
     );
   }
 
   @override
   void dispose() {
     lifecycle.dispose();
+    unawaited(live?.stop());
     super.dispose();
   }
 
@@ -44,7 +53,9 @@ class _StudySessionState extends State<StudySession> {
         ? StudyAccount.inMemory()
         : StudyAccount(supabase, userId, outbox: await openOutbox(userId));
     activeStudy = account;
+    await live?.stop();
     await account.load();
+    live = StudyLiveUpdates(account, onRefreshed: _refreshed)..start();
     try {
       await LibraryService.adoptDeviceLibrary(account);
     } on LibraryUnavailable {
@@ -55,6 +66,11 @@ class _StudySessionState extends State<StudySession> {
         : null;
     if (mounted) legacy = previous;
     translateWaitingWords();
+  }
+
+  void _refreshed() {
+    WordService.revision.value++;
+    LibraryService.revision.value++;
   }
 
   Future<void> importLegacy(LegacyStudyImport source) async {

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/captured_word.dart';
@@ -161,6 +162,23 @@ class StudyAccount {
         ),
       );
     }
+  }
+
+  bool isNews(String table, Map<String, dynamic> row) => switch (table) {
+    'study_accounts' => row['revision'] != _revision,
+    'study_words' =>
+      _versions[studyWordFromRow(row).identity] != row['version'],
+    'reading_progress' => !mapEquals(
+      _progress[row['book_key']]?.toRow(),
+      ReadingProgress.fromRow(row).toRow(),
+    ),
+    _ => false,
+  };
+
+  Future<void> refresh() {
+    final result = _pending.then((_) => load());
+    _pending = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return result;
   }
 
   Future<T> edit<T>(StudyEdit<T> operation) {

@@ -64,6 +64,23 @@ where `id` is the word's index; a word may be missing. `429` with `code: quota_u
 the account's revision (0 before the first settings change), its preferences
 and every word row in order, each with `identity` and `version`.
 
+## Live updates
+
+`study_accounts`, `study_words` and `reading_progress` are in the
+`supabase_realtime` publication. A running client subscribes to inserts and
+updates of its own rows (`user_id=eq.<user id>`). A row it has not seen yet,
+such as a newer revision, an unknown word version or different progress,
+reloads the account once, a second after the last change, after any edit in
+progress. Deletes are not subscribed: with RLS, Realtime cannot check who may
+see a deleted row, so another device's deletions are picked up by the reload
+when the app returns to the foreground.
+
+A reload can bring a review from another device while a session still holds
+the older card. A review is applied only when it is one review newer than the
+stored word (`reps`); otherwise the stored review stays and the stale answer
+is dropped. A word's identity is computed on the client from the row, because
+Realtime payloads may leave out the generated `identity` column.
+
 ## Saving
 
 Clients write only through
