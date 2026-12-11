@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Whole rows, explicit page turns, and no animated scrolling on e-paper.
 class PagedItems extends StatefulWidget {

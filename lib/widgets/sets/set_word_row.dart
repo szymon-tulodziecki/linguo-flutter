@@ -1,5 +1,5 @@
 import 'package:flutter/semantics.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/captured_word.dart';
 import '../../theme/app_theme.dart';

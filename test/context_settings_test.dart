@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/widgets/context_settings.dart';
