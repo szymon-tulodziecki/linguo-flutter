@@ -272,8 +272,9 @@ class _WordTile extends StatelessWidget {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () async {
+                  final words = StudyScope.of(context).words;
                   Navigator.pop(context);
-                  await StudyScope.of(context).words.remove(word);
+                  await words.remove(word);
                 },
                 icon: const Icon(Icons.delete_outline),
                 label: const Text('Remove word'),

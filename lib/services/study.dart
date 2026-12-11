@@ -43,5 +43,8 @@ class Study {
     await translations.flush();
   }
 
-  void close() => translations.close();
+  void close() {
+    translations.close();
+    account.close();
+  }
 }

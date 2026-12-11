@@ -50,20 +50,19 @@ class FlashcardsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final study = StudyScope.of(context);
     Widget tile(StudyMode mode, {bool landscape = false}) => StudyModeTile(
       mode: mode,
       landscape: landscape,
       onTap: () {
-        StudyScope.of(context).translateWaiting();
+        study.translateWaiting();
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (pickerContext) => _StudySetPicker(
               mode: mode,
-              loadWords: loadWords ?? StudyScope.of(context).words.load,
-              loadBooks:
-                  loadBooks ??
-                  () => LibraryService.load(StudyScope.of(context).account),
+              loadWords: loadWords ?? study.words.load,
+              loadBooks: loadBooks ?? () => LibraryService.load(study.account),
               onOpenLibrary: () {
                 if (onOpenLibrary != null) Navigator.pop(pickerContext);
                 _openLibrary(context);
@@ -143,10 +142,8 @@ class FlashcardsTab extends StatelessWidget {
           const Divider(height: 1),
           SizedBox(height: isEink(context) ? 8 : 16),
           _RecentStudySets(
-            load: loadWords ?? StudyScope.of(context).words.load,
-            loadBooks:
-                loadBooks ??
-                () => LibraryService.load(StudyScope.of(context).account),
+            load: loadWords ?? study.words.load,
+            loadBooks: loadBooks ?? () => LibraryService.load(study.account),
             onOpenLibrary: () => _openLibrary(context),
           ),
         ],
