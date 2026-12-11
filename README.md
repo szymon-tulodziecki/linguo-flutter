@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=flutter,dart,supabase,azure,githubactions" height="44" alt="Flutter, Dart, Supabase, Azure and GitHub Actions">
+  <img src="https://skillicons.dev/icons?i=flutter,dart,supabase,githubactions" height="44" alt="Flutter, Dart, Supabase and GitHub Actions">
 </p>
 
 ## What it does
@@ -59,24 +59,13 @@ flutter pub get --enforce-lockfile
 flutter run
 ```
 
-Add the Supabase publishable key to `.env` to enable sign-in. Without an
-account, the app starts an anonymous Supabase user.
+Add the Supabase publishable key to `.env`. There are no user accounts to
+create: **Start reading** on the welcome screen signs in an anonymous
+Supabase user.
 
 To install the latest `main` on a USB-connected device as an update that keeps
 its data, run `scripts/install-device.sh` (`--current` builds the checked-out
 code instead, `--help` lists the options).
-
-## Microsoft sign-in
-
-Authentication uses Microsoft Entra ID through Supabase Auth.
-
-| Configuration | Value |
-| --- | --- |
-| Mobile redirect URL | `com.linguo.linguo://login-callback/` |
-| Azure redirect URL | `https://zznzohagdugedmwekpcy.supabase.co/auth/v1/callback` |
-
-Keep the Azure client secret in Supabase. Never add it to `.env` or the
-repository.
 
 ## Translation in context
 
@@ -115,7 +104,7 @@ CI runs both commands for every push and pull request. All tests live in
 ### Study data
 
 Apply every file in `supabase/migrations/` in order before releasing the
-client, and enable **Anonymous sign-ins** and **Manual linking** under
+client, and enable **Anonymous sign-ins** under
 Authentication in the Supabase dashboard.
 
 - `study_accounts` holds one row per user: sets and preferences, including
@@ -130,10 +119,10 @@ Authentication in the Supabase dashboard.
   book per user, keyed by the book's EPUB identifier.
 - All tables are protected by RLS and scoped to `auth.uid()`.
 
-Continuing without an account signs in an anonymous Supabase user, so guest
-data is stored like any other account. Signing in with Microsoft from a guest
-account links the identity and keeps the data. Only imported EPUB files and
-their covers stay on the device.
+Each installation signs in an anonymous Supabase user, and its data is stored
+like any other account's. Signing out ends that user for good, so its words,
+sets and progress cannot be opened again. Only imported EPUB files and their
+covers stay on the device.
 
 On first opening an empty account, an installation from before account sync
 offers to import its device files or discard them. They may belong to whoever

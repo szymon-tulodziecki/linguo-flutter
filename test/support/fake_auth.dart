@@ -6,10 +6,8 @@ class FakeAuth implements AppAuth {
   final _changes = StreamController<String?>.broadcast();
   @override
   String? userId;
-  @override
-  bool isGuest = false;
-  int signInCalls = 0;
   int guestCalls = 0;
+  bool failGuest = false;
   int signOutCalls = 0;
 
   @override
@@ -18,13 +16,8 @@ class FakeAuth implements AppAuth {
   @override
   Future<void> continueAsGuest() async {
     guestCalls++;
-    isGuest = true;
+    if (failGuest) throw StateError('offline');
     _enter('guest');
-  }
-
-  @override
-  Future<void> signInWithMicrosoft() async {
-    signInCalls++;
   }
 
   @override
@@ -32,11 +25,6 @@ class FakeAuth implements AppAuth {
     signOutCalls++;
     userId = null;
     _changes.add(null);
-  }
-
-  void completeSignIn() {
-    isGuest = false;
-    _enter('member');
   }
 
   void _enter(String id) {
