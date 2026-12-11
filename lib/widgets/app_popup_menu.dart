@@ -42,7 +42,6 @@ class _AppPopupMenuState extends State<AppPopupMenu> {
     final last = math.max(_edge, screen - _edge - menuWidth);
     final origin = box.localToGlobal(Offset.zero);
     if (Directionality.of(context) == TextDirection.rtl) {
-      // MenuAnchor mirrors the offset: the menu ends at the trigger's right.
       final start = origin.dx + box.size.width - menuWidth;
       _shift = start - start.clamp(_edge, last);
     } else {

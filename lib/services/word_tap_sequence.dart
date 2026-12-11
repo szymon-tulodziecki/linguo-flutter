@@ -1,6 +1,5 @@
 import 'dart:async';
 
-/// Three completed taps on the same occurrence; drags and mode changes reset it.
 class WordTapSequence {
   Timer? _expiry;
   String? _occurrence;

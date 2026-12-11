@@ -82,8 +82,6 @@ class TranslationService {
 
   static void validateTranslation(String original, String translated) {
     if (original.trim().toLowerCase() == translated.trim().toLowerCase()) {
-      // Some cognates genuinely match, but require a manual confirmation rather
-      // than silently turning an unchanged machine response into a study card.
       throw const MissingTranslation(
         'The translation matches the original. Check the languages or confirm it manually.',
       );

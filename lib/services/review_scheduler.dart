@@ -3,7 +3,6 @@ import 'package:fsrs/fsrs.dart' as fsrs;
 import '../data/captured_word.dart';
 
 class ReviewScheduler {
-  // Local FSRS, also used by Anki. Shared defaults, not personalised weights.
   static final _scheduler = fsrs.Scheduler(desiredRetention: 0.9);
 
   static CapturedWord grade(CapturedWord word, bool known, {DateTime? at}) {

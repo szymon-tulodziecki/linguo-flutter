@@ -1,4 +1,3 @@
-/// One shared spelling policy for reader captures, storage and duplicate keys.
 class WordText {
   static final tokens = RegExp(
     r"[\p{L}\p{M}][\p{L}\p{M}\p{N}]*(?:['’\-‑][\p{L}\p{M}\p{N}]+)*",

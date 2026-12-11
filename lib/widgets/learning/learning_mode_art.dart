@@ -6,7 +6,6 @@ import '../../theme/app_artwork.dart';
 import '../../theme/eink_theme.dart';
 import 'card_design.dart';
 
-/// Native illustrations keep keyboard keys and quiz marks crisp at any size.
 class LearningModeArt extends StatelessWidget {
   const LearningModeArt({super.key, required this.mode});
   final StudyMode mode;
