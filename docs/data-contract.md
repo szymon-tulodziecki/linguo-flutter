@@ -75,6 +75,12 @@ progress. Deletes are not subscribed: with RLS, Realtime cannot check who may
 see a deleted row, so another device's deletions are picked up by the reload
 when the app returns to the foreground.
 
+A reload can bring a review from another device while a session still holds
+the older card. A review is applied only when it is one review newer than the
+stored word (`reps`); otherwise the stored review stays and the stale answer
+is dropped. A word's identity is computed on the client from the row, because
+Realtime payloads may leave out the generated `identity` column.
+
 ## Saving
 
 Clients write only through

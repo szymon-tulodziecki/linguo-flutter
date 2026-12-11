@@ -31,10 +31,6 @@ void main() {
     );
     expect(account.isNews('study_accounts', {'revision': 0}), isFalse);
     expect(account.isNews('study_accounts', {'revision': 4}), isTrue);
-    expect(
-      account.isNews('study_words', {'identity': 'x|en|pl|pear', 'version': 1}),
-      isTrue,
-    );
     const progress = ReadingProgress(bookKey: 'book', chapter: 2);
     await account.saveProgress(progress);
     expect(account.isNews('reading_progress', progress.toRow()), isFalse);
