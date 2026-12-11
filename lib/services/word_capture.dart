@@ -6,6 +6,7 @@ import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../utils/word_text.dart';
 import 'study_account.dart';
+import 'study_outbox.dart';
 import 'translation_queue.dart';
 import 'word_service.dart';
 import 'reader_highlight.dart';
@@ -33,7 +34,10 @@ class WordCapture extends ChangeNotifier {
 
   Future<void> load({List<String> chapters = const []}) async {
     if (saveWord != null && loadWords == null) return;
-    final words = await (loadWords ?? WordService.load)();
+    final words = [
+      ...await (loadWords ?? WordService.load)(),
+      if (saveWord == null) ...?activeStudy.outbox?.words,
+    ];
     if (_disposed) return;
     _saved.addAll(words.map((w) => w.identity));
     for (final word in words.where((w) => w.bookId == book.id)) {
@@ -70,8 +74,11 @@ class WordCapture extends ChangeNotifier {
     if (word == null || _pending.contains(word.identity)) return;
     _pending.add(word.identity);
     try {
+      final outbox = activeStudy.outbox;
       if (removeWord != null) {
         await removeWord!(word);
+      } else if (saveWord == null && outbox != null && outbox.holds(word)) {
+        await outbox.removeWords([word]);
       } else if (saveWord == null) {
         await WordService.remove(word);
       } else {
@@ -85,6 +92,19 @@ class WordCapture extends ChangeNotifier {
     } finally {
       _pending.remove(word.identity);
       if (!_disposed) notifyListeners();
+    }
+  }
+
+  Future<void> _queue(CapturedWord captured, String occurrence) async {
+    final outbox = saveWord == null ? activeStudy.outbox : null;
+    try {
+      if (outbox == null) throw StateError('No offline queue.');
+      await outbox.addWord(captured);
+      _saved.add(captured.identity);
+      marked.add(occurrence);
+      _added[occurrence] = captured;
+    } catch (_) {
+      _message('Could not save the word. Triple-tap it to try again.');
     }
   }
 
@@ -140,8 +160,12 @@ class WordCapture extends ChangeNotifier {
               : translationQueue.flushFullBatches(),
         );
       }
-    } catch (_) {
-      _message('Could not save the word. Triple-tap it to try again.');
+    } catch (error) {
+      if (refusedForGood(error)) {
+        _message('Could not save the word.');
+      } else {
+        await _queue(captured, occurrence);
+      }
     } finally {
       _pending.remove(captured.identity);
       if (!_disposed) notifyListeners();

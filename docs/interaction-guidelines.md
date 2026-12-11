@@ -19,6 +19,10 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   capture mode is on. Single and double taps do nothing; changing the word,
   page or mode resets the sequence. Triple-tap a word captured in this session
   to undo it; Reader options also offers **Undo last saved word**.
+- Capture works offline. A word that cannot be saved is kept on the device,
+  highlighted like any capture and saved when the app is back online; reading
+  progress is kept the same way. Learning shows how many words wait for a
+  connection. Only a failure to keep the word on the device is an error.
 - Keep word selection, capture and fullscreen controls distinct. Show successful
   captures as occurrence highlights, not repeated snackbars; keep real errors
   visible.

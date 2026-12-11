@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../data/captured_word.dart';
 import '../data/context_card.dart';
+import '../utils/plural.dart';
 import 'context_translation.dart';
 import 'study_account.dart';
 import 'translated_study_set.dart' show Translate;
@@ -190,5 +193,24 @@ class TranslationQueue {
 final translationQueue = TranslationQueue();
 
 void translateWaitingWords() {
-  if (activeStudy.isSynced) unawaited(translationQueue.flush());
+  if (activeStudy.isSynced) unawaited(syncThenTranslate());
+}
+
+final syncProblem = ValueNotifier<String?>(null);
+
+Future<void> syncThenTranslate({TranslationQueue? queue}) async {
+  final account = activeStudy;
+  if (!(account.outbox?.isEmpty ?? true)) {
+    try {
+      final refused = await account.sync();
+      syncProblem.value = refused == 0
+          ? null
+          : '${counted(refused, 'word')} could not be saved to your account '
+                'and ${refused == 1 ? 'was' : 'were'} left out.';
+    } catch (_) {
+    } finally {
+      WordService.revision.value++;
+    }
+  }
+  await (queue ?? translationQueue).flush();
 }
