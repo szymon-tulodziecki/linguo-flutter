@@ -3,7 +3,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/eink_theme.dart';
 
-/// One wordless emblem shared by app chrome and the Android launcher.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 40});
   final double size;

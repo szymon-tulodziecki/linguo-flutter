@@ -93,7 +93,6 @@ class _ReaderPageTextState extends State<ReaderPageText> {
       spans.add(TextSpan(text: text.substring(end)));
       return Text.rich(
         TextSpan(style: widget.style, children: spans),
-        // Do not inherit UI letter spacing/weight absent from pagination.
         style: widget.style.copyWith(inherit: false),
         textDirection: TextDirection.ltr,
         textWidthBasis: TextWidthBasis.parent,

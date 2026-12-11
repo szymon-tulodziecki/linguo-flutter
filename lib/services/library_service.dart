@@ -109,8 +109,6 @@ class LibraryService {
     return result;
   }
 
-  /// Files words filed under a book's old device id under its stable key, and
-  /// moves reading progress the old index kept on this device into [account].
   static Future<void> adoptDeviceLibrary(StudyAccount account) async {
     if (!account.isSynced) return;
     final books = await _loadDevice();
