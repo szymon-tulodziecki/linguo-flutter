@@ -4,6 +4,17 @@ These are product behavior rules for learning flows. Data persistence follows
 [`CODING_STANDARDS.md`](../CODING_STANDARDS.md); reader interactions are in
 [`interaction-guidelines.md`](interaction-guidelines.md).
 
+## Languages
+
+- **Settings → Native language** is the one target language for new captures.
+  Existing sets keep their language.
+- A book only chooses the language it is read in, from **Reader options →
+  Book language**; it is stored per book.
+- **Set options → Change language…** asks for the language, then whether to
+  create a new set in it (the original stays, the words get their own review
+  history) or convert this set. **Duplicate set** copies the set in the same
+  language.
+
 ## Practice
 
 - Typing shows the translation and asks for the source word. In context it also
@@ -75,14 +86,3 @@ These are product behavior rules for learning flows. Data persistence follows
 - Flashcards show single words without sentences and include every translated
   word in the selected set, whether due or not. Flip with tap/Space and move between cards with swipe or arrow keys;
   each new page starts on the word face.
-
-## Languages
-
-- **Settings → Native language** is the one target language for new captures.
-  Existing sets keep their language.
-- A book only chooses the language it is read in, from **Reader options →
-  Book language**; it is stored per book.
-- **Set options → Change language…** asks for the language, then whether to
-  create a new set in it (the original stays, the words get their own review
-  history) or convert this set. **Duplicate set** copies the set in the same
-  language.
