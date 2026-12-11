@@ -84,7 +84,6 @@ class ReaderViewportState extends State<ReaderViewport> {
       _paginate(
         Size(
           math.max(1, width - 40),
-          // A small rounding guard keeps the last baseline above the footer.
           math.max(1, constraints.maxHeight - top - 20),
         ),
         style,

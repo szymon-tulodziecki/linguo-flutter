@@ -18,7 +18,6 @@ void main() {
     final prefs = StudyPreferences();
     final boundaryKey = GlobalKey();
     for (final eink in [true, false]) {
-      // Rendering fixture only; persistence is covered separately.
       prefs.einkMode = eink;
       await tester.pumpWidget(
         RepaintBoundary(

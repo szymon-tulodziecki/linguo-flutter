@@ -49,7 +49,6 @@ class AdaptivePagedBody extends StatelessWidget {
                                     .clamp(0, constraints.maxHeight * .75))
                             .clamp(0, constraints.maxHeight),
                 ),
-                // Accessibility fallback for an open keyboard / enlarged type.
                 child: SingleChildScrollView(
                   primary: false,
                   child: Column(

@@ -32,8 +32,6 @@ class LibraryBook {
   final int lastOffset;
   final double? readProgress;
 
-  /// Ids this book had before ids came from the EPUB itself; accounts may
-  /// still file words under them.
   final List<String> legacyIds;
 
   String get filePath => '$directory/$fileName';

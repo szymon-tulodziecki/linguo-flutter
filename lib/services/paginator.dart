@@ -22,8 +22,6 @@ class Paginator {
 
     final pages = _byLines(painter, lines, text, size.height);
     painter.dispose();
-    // A slice is laid out independently by the reader. Its leading/line breaks
-    // can differ from the full chapter's metrics, so verify the actual slice.
     return [
       for (final candidate in pages.isEmpty ? [text] : pages)
         ..._fitSlices(candidate, style, size),

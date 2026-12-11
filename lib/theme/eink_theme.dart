@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Marks the explicit device preference, independently of OS accessibility.
 class EinkTheme extends ThemeExtension<EinkTheme> {
   const EinkTheme();
 
