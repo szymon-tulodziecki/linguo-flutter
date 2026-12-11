@@ -33,81 +33,94 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
   String _query = '';
   int _filter = 0;
 
+  bool _shows(LibraryBook book) {
+    final text = '${book.title} ${book.author}'.toLowerCase();
+    if (!text.contains(_query.toLowerCase())) return false;
+    return _filter == 0 || _filter == _readingStatus(book);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final tablet = isTabletSurface(context);
     final books = widget.books;
-    final visible = LibraryService.byRecentlyRead(books ?? []).where((book) {
-      final matches = '${book.title} ${book.author}'.toLowerCase().contains(
-        _query.toLowerCase(),
-      );
-      return matches && (_filter == 0 || _filter == _readingStatus(book));
-    }).toList();
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: widget.embedded ? null : AppBar(title: const Text('Library')),
       body: books == null
           ? const Center(child: CircularProgressIndicator())
-          : AdaptivePagedBody(
-              gridTileWidth: 215,
-              gridTileHeight: 334,
-              onRefresh: widget.onRefresh,
-              padding: EdgeInsets.fromLTRB(
-                20,
-                widget.embedded ? 0 : 8,
-                20,
-                isEink(context) ? 8 : 24,
-              ),
-              itemExtent: isEink(context) ? 112 : roomy(context, 144.0, 190.0),
-              pageKey: ValueKey('$_query/$_filter'),
-              header: [
-                EditorialMasthead(
-                  title: 'Your reading shelf.',
-                  subtitle: books.isEmpty
-                      ? 'Add your first book to start reading.'
-                      : '${books.length} ${books.length == 1 ? 'book' : 'books'} ready to read.',
-                  action: FilledButton.icon(
-                    onPressed: widget.importing ? null : widget.onImport,
-                    icon: const Icon(Icons.add, size: 18),
-                    label: Text(widget.importing ? 'Loading…' : 'Add EPUB'),
-                  ),
-                ),
-                if (books.isNotEmpty) ...[
-                  SizedBox(height: isEink(context) ? 8 : 16),
-                  _LibraryControls(
-                    resultCount: visible.length,
-                    selectedFilter: _filter,
-                    onQueryChanged: (value) => setState(() => _query = value),
-                    onFilterChanged: (value) => setState(() => _filter = value),
-                  ),
-                ],
-                SizedBox(height: isEink(context) ? 6 : 12),
-                if (books.isNotEmpty && visible.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Text('No books in this view. Try another filter.'),
-                  ),
-              ],
-              items: [
-                for (final book in visible)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: tablet
-                        ? ShelfBookCard(
-                            book: book,
-                            onOpen: () => widget.onOpen(book),
-                            onRemove: () => widget.onRemove(book),
-                          )
-                        : LibraryBookCard(
-                            book: book,
-                            onOpen: () => widget.onOpen(book),
-                            onRemove: () => widget.onRemove(book),
-                          ),
-                  ),
-              ],
-            ),
+          : _shelf(context, books),
     );
   }
+
+  Widget _shelf(BuildContext context, List<LibraryBook> books) {
+    final paper = isEink(context);
+    final visible = LibraryService.byRecentlyRead(books).where(_shows).toList();
+    return AdaptivePagedBody(
+      gridTileWidth: 215,
+      gridTileHeight: 334,
+      onRefresh: widget.onRefresh,
+      padding: EdgeInsets.fromLTRB(
+        20,
+        widget.embedded ? 0 : 8,
+        20,
+        paper ? 8 : 24,
+      ),
+      itemExtent: paper ? 112 : roomy(context, 144.0, 190.0),
+      pageKey: ValueKey('$_query/$_filter'),
+      header: _header(context, books, visible.length),
+      items: [for (final book in visible) _bookTile(context, book)],
+    );
+  }
+
+  List<Widget> _header(
+    BuildContext context,
+    List<LibraryBook> books,
+    int visibleCount,
+  ) {
+    final paper = isEink(context);
+    return [
+      EditorialMasthead(
+        title: 'Your reading shelf.',
+        subtitle: books.isEmpty
+            ? 'Add your first book to start reading.'
+            : '${counted(books.length, 'book')} ready to read.',
+        action: FilledButton.icon(
+          onPressed: widget.importing ? null : widget.onImport,
+          icon: const Icon(Icons.add, size: 18),
+          label: Text(widget.importing ? 'Loading…' : 'Add EPUB'),
+        ),
+      ),
+      if (books.isNotEmpty) ...[
+        SizedBox(height: paper ? 8 : 16),
+        _LibraryControls(
+          resultCount: visibleCount,
+          selectedFilter: _filter,
+          onQueryChanged: (value) => setState(() => _query = value),
+          onFilterChanged: (value) => setState(() => _filter = value),
+        ),
+      ],
+      SizedBox(height: paper ? 6 : 12),
+      if (books.isNotEmpty && visibleCount == 0)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: Text('No books in this view. Try another filter.'),
+        ),
+    ];
+  }
+
+  Widget _bookTile(BuildContext context, LibraryBook book) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: isTabletSurface(context)
+        ? ShelfBookCard(
+            book: book,
+            onOpen: () => widget.onOpen(book),
+            onRemove: () => widget.onRemove(book),
+          )
+        : LibraryBookCard(
+            book: book,
+            onOpen: () => widget.onOpen(book),
+            onRemove: () => widget.onRemove(book),
+          ),
+  );
 }
 
 class _LibraryControls extends StatelessWidget {
