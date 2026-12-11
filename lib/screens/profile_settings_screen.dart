@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_info.dart';
+import '../services/language_settings.dart';
 import '../services/study_preferences.dart';
 import '../services/study_account.dart';
 import '../theme/app_artwork.dart';
@@ -55,13 +56,18 @@ class ProfileSettingsScreen extends StatelessWidget {
           );
           final language = _SettingsSection(
             label: 'LANGUAGE',
-            title: 'Translation & licenses',
+            title: 'Language & licenses',
             child: Column(
               children: [
-                _LinkSetting(
-                  icon: Icons.translate,
-                  label: 'Translation languages',
-                  onTap: () => showLanguagePicker(context),
+                ListenableBuilder(
+                  listenable: studyPreferences,
+                  builder: (context, _) => _LinkSetting(
+                    icon: Icons.translate,
+                    label: 'Native language',
+                    detail:
+                        '${languageLabel(studyPreferences.targetLanguage)}. $nativeLanguageHelp',
+                    onTap: () => showLanguagePicker(context),
+                  ),
                 ),
                 const Divider(),
                 _LinkSetting(
@@ -381,11 +387,13 @@ class _LinkSetting extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.detail,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final String? detail;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -400,9 +408,22 @@ class _LinkSetting extends StatelessWidget {
             Icon(icon),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  if (detail != null)
+                    Text(
+                      detail!,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: paperInk(context, slate),
+                      ),
+                    ),
+                ],
               ),
             ),
             const Icon(Icons.arrow_forward_rounded, size: 19),

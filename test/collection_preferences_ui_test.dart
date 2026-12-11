@@ -26,12 +26,12 @@ void main() {
       expect(find.text('Display'), findsOneWidget);
       expect(find.byKey(const Key('settings-cluster')), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('Translation languages'),
+        find.text('Native language'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Translation languages'), findsOneWidget);
+      expect(find.text('Native language'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

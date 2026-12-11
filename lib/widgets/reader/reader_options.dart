@@ -32,7 +32,7 @@ class ReaderOptions extends StatelessWidget {
         ),
         AppMenuAction(
           icon: Icons.translate_rounded,
-          label: 'Translation languages',
+          label: 'Book language',
           opensScreen: true,
           onPressed: () => showLanguagePicker(
             context,

@@ -5,7 +5,6 @@ import '../../theme/compact_theme.dart';
 import '../app_popup_menu.dart';
 import '../../theme/surface_layout.dart';
 import '../brand_mark.dart';
-import '../language_picker.dart';
 
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({
@@ -45,7 +44,6 @@ class DashboardHeader extends StatelessWidget {
           ),
         ),
       ],
-      const LanguageButton(),
       _AccountMenuButton(onSettings: onSettings, onLogout: onLogout),
     ],
   );
