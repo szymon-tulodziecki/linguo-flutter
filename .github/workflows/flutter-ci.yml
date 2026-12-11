@@ -18,6 +18,8 @@ jobs:
     name: Analyze and test
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -64,4 +66,10 @@ jobs:
 
       - name: Run all tests
         if: steps.changes.outputs.code == 'true'
-        run: flutter test --no-pub --reporter expanded
+        run: flutter test --no-pub --coverage --reporter expanded
+
+      - name: Analyze with SonarQube Cloud
+        if: steps.changes.outputs.code == 'true' && env.HAS_SONAR_TOKEN == 'true'
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
