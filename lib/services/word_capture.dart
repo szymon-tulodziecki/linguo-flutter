@@ -5,20 +5,20 @@ import 'package:flutter/foundation.dart';
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../utils/word_text.dart';
-import 'study_account.dart';
+import 'study.dart';
 import 'study_outbox.dart';
-import 'translation_queue.dart';
-import 'word_service.dart';
 import 'reader_highlight.dart';
 
 class WordCapture extends ChangeNotifier {
   WordCapture({
+    required this.study,
     required this.book,
     required this.onMessage,
     this.saveWord,
     this.removeWord,
     this.loadWords,
   });
+  final Study study;
   final LibraryBook book;
   final ValueChanged<String> onMessage;
   final Future<void> Function(CapturedWord)? saveWord;
@@ -35,8 +35,8 @@ class WordCapture extends ChangeNotifier {
   Future<void> load({List<String> chapters = const []}) async {
     if (saveWord != null && loadWords == null) return;
     final words = [
-      ...await (loadWords ?? WordService.load)(),
-      if (saveWord == null) ...?activeStudy.outbox?.words,
+      ...await (loadWords ?? study.words.load)(),
+      if (saveWord == null) ...?study.account.outbox?.words,
     ];
     if (_disposed) return;
     _saved.addAll(words.map((w) => w.identity));
@@ -74,13 +74,13 @@ class WordCapture extends ChangeNotifier {
     if (word == null || _pending.contains(word.identity)) return;
     _pending.add(word.identity);
     try {
-      final outbox = activeStudy.outbox;
+      final outbox = study.account.outbox;
       if (removeWord != null) {
         await removeWord!(word);
       } else if (saveWord == null && outbox != null && outbox.holds(word)) {
         await outbox.removeWords([word]);
       } else if (saveWord == null) {
-        await WordService.remove(word);
+        await study.words.remove(word);
       } else {
         throw StateError('Custom capture storage must provide removal.');
       }
@@ -96,7 +96,7 @@ class WordCapture extends ChangeNotifier {
   }
 
   Future<void> _queue(CapturedWord captured, String occurrence) async {
-    final outbox = saveWord == null ? activeStudy.outbox : null;
+    final outbox = saveWord == null ? study.account.outbox : null;
     try {
       if (outbox == null) throw StateError('No offline queue.');
       await outbox.addWord(captured);
@@ -111,8 +111,8 @@ class WordCapture extends ChangeNotifier {
   Future<void> capture(String token, String occurrence, String sentence) async {
     final word = WordText.normalize(token);
     if (!WordText.isValid(word)) return;
-    final source = studyPreferences.sourceFor(book.id, book.language);
-    final target = studyPreferences.targetLanguage;
+    final source = study.preferences.sourceFor(book.id, book.language);
+    final target = study.preferences.targetLanguage;
     if (source == target) {
       if (_warnedLanguagePair != '$source|$target') {
         _message(
@@ -145,7 +145,7 @@ class WordCapture extends ChangeNotifier {
       if (saveWord != null) {
         await saveWord!(captured);
       } else {
-        added = await WordService.add(captured);
+        added = await study.words.add(captured);
       }
       _saved.add(captured.identity);
       if (!added) {
@@ -156,8 +156,8 @@ class WordCapture extends ChangeNotifier {
       if (saveWord == null) {
         unawaited(
           _disposed
-              ? translationQueue.flush()
-              : translationQueue.flushFullBatches(),
+              ? study.translations.flush()
+              : study.translations.flushFullBatches(),
         );
       }
     } catch (error) {

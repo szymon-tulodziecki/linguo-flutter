@@ -8,8 +8,8 @@ import '../services/library_service.dart';
 import '../services/study_account.dart';
 import '../services/study_live_updates.dart';
 import '../services/study_outbox.dart';
-import '../services/translation_queue.dart';
-import '../services/word_service.dart';
+import '../services/study.dart';
+import 'study_scope.dart';
 import '../utils/supabase/client.dart';
 
 class StudySession extends StatefulWidget {
@@ -27,14 +27,17 @@ class _StudySessionState extends State<StudySession> {
   late Future<void> ready = open();
   late final AppLifecycleListener lifecycle;
   StudyLiveUpdates? live;
+  Study? study;
+
+  void translateWaiting() => study?.translateWaiting();
 
   @override
   void initState() {
     super.initState();
     lifecycle = AppLifecycleListener(
-      onHide: translateWaitingWords,
+      onHide: translateWaiting,
       onResume: () {
-        translateWaitingWords();
+        translateWaiting();
         unawaited(live?.refresh());
       },
     );
@@ -44,6 +47,7 @@ class _StudySessionState extends State<StudySession> {
   void dispose() {
     lifecycle.dispose();
     unawaited(live?.stop());
+    study?.close();
     super.dispose();
   }
 
@@ -52,10 +56,17 @@ class _StudySessionState extends State<StudySession> {
     final account = userId == null
         ? StudyAccount.inMemory()
         : StudyAccount(supabase, userId, outbox: await openOutbox(userId));
-    activeStudy = account;
+    study?.close();
+    final current = study = Study(account);
     await live?.stop();
     await account.load();
-    live = StudyLiveUpdates(account, onRefreshed: _refreshed)..start();
+    live = StudyLiveUpdates(
+      account,
+      onRefreshed: () {
+        current.words.revision.value++;
+        LibraryService.revision.value++;
+      },
+    )..start();
     try {
       await LibraryService.adoptDeviceLibrary(account);
     } on LibraryUnavailable {
@@ -65,16 +76,11 @@ class _StudySessionState extends State<StudySession> {
         ? await LegacyStudyImport.find()
         : null;
     if (mounted) legacy = previous;
-    translateWaitingWords();
-  }
-
-  void _refreshed() {
-    WordService.revision.value++;
-    LibraryService.revision.value++;
+    current.translateWaiting();
   }
 
   Future<void> importLegacy(LegacyStudyImport source) async {
-    final skipped = await source.importInto(activeStudy);
+    final skipped = await source.importInto(study!.account);
     if (mounted && skipped > 0) setState(() => skippedWords = skipped);
   }
 
@@ -83,7 +89,15 @@ class _StudySessionState extends State<StudySession> {
   );
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<void>(
+  Widget build(BuildContext context) {
+    final current = study;
+    final content = sessionView(context);
+    return current == null
+        ? content
+        : StudyScope(study: current, child: content);
+  }
+
+  Widget sessionView(BuildContext context) => FutureBuilder<void>(
     future: ready,
     builder: (context, snapshot) {
       if (snapshot.hasError) {

@@ -6,13 +6,13 @@ import '../data/library_book.dart';
 import '../services/book_content.dart';
 import '../services/library_service.dart';
 import '../services/reader_pagination.dart';
-import '../services/translation_queue.dart';
 import '../services/word_capture.dart';
 import '../widgets/reader/reader_controls.dart';
 import '../widgets/language_picker.dart';
-import '../services/study_account.dart';
 import '../widgets/reader/reader_footer.dart';
 import '../widgets/reader/reader_viewport.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({
@@ -33,8 +33,10 @@ class ReaderScreen extends StatefulWidget {
 }
 
 class _ReaderScreenState extends State<ReaderScreen> {
+  late final Study _study = StudyScope.of(context);
   final _viewport = GlobalKey<ReaderViewportState>();
   late final _capture = WordCapture(
+    study: _study,
     book: widget.book,
     saveWord: widget.saveWord,
     removeWord: widget.removeWord,
@@ -56,7 +58,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   @override
   void dispose() {
     _capture.dispose();
-    translateWaitingWords();
+    _study.translateWaiting();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
@@ -89,8 +91,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Future<void> _toggleSelection() async {
     if (!_selecting &&
-        studyPreferences.sourceFor(widget.book.id, widget.book.language) ==
-            studyPreferences.targetLanguage) {
+        _study.preferences.sourceFor(widget.book.id, widget.book.language) ==
+            _study.preferences.targetLanguage) {
       await showLanguagePicker(
         context,
         bookId: widget.book.id,
@@ -118,6 +120,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _progress = _progress
         .then(
           (_) => LibraryService.updateProgress(
+            _study.account,
             widget.book,
             position.chapter,
             chapterCount: _document!.texts.length,

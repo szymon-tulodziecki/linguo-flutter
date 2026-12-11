@@ -13,6 +13,8 @@ import '../widgets/adaptive_paged_body.dart';
 import '../widgets/library/library_book_card.dart';
 export '../widgets/library/book_cover.dart';
 import 'reader_screen.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 part 'library_screen_view.dart';
 
@@ -27,6 +29,7 @@ class LibraryScreen extends StatefulWidget {
 }
 
 class _LibraryScreenState extends State<LibraryScreen> {
+  late final Study _study = StudyScope.of(context);
   List<LibraryBook>? _books;
   bool _importing = false;
 
@@ -45,7 +48,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Future<void> _reload() async {
     try {
-      final books = await (widget.loadBooks ?? LibraryService.load)();
+      final books =
+          await (widget.loadBooks ??
+              () => LibraryService.load(_study.account))();
       if (mounted) setState(() => _books = books);
     } on LibraryUnavailable {
       if (!mounted) return;
@@ -54,9 +59,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
-  void _tell(String message) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  void _tell(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _import() async {
     setState(() => _importing = true);
@@ -115,7 +120,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Future<void> _openBook(LibraryBook book) async {
     if (widget.loadBooks == null) {
       try {
-        await LibraryService.markOpened(book);
+        await LibraryService.markOpened(_study.account, book);
       } on Object {
         if (mounted) _tell('Could not save reading progress.');
       }

@@ -6,11 +6,13 @@ import 'package:linguo/screens/set_editor_screen.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/theme/app_theme.dart';
+import 'package:linguo/app/study_scope.dart';
+import 'package:linguo/services/study.dart';
 
 Future<WordCollection> seed(List<String> words) async {
-  activeStudy = StudyAccount.inMemory();
+  study = Study(StudyAccount.inMemory());
   for (final (index, word) in words.indexed) {
-    await activeStudy.edit(
+    await study.account.edit(
       (store, _) => store.add(
         CapturedWord(
           word: word,
@@ -24,23 +26,26 @@ Future<WordCollection> seed(List<String> words) async {
       ),
     );
   }
-  return WordCollection.group(activeStudy.words).single;
+  return WordCollection.group(study.account.words).single;
 }
 
 Future<void> open(WidgetTester tester, WordCollection collection) async {
   await tester.pumpWidget(
-    MaterialApp(
-      theme: buildAppTheme(eink: true),
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  SetEditorScreen(collection: collection, setId: 'batch-1'),
+    StudyScope(
+      study: study,
+      child: MaterialApp(
+        theme: buildAppTheme(eink: true),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    SetEditorScreen(collection: collection, setId: 'batch-1'),
+              ),
             ),
+            child: const Text('open'),
           ),
-          child: const Text('open'),
         ),
       ),
     ),
@@ -59,18 +64,19 @@ Future<void> undo(WidgetTester tester, int row) async {
   await tester.pumpAndSettle();
 }
 
-void main() {
-  tearDown(() => activeStudy = StudyAccount.inMemory());
+late Study study;
 
+void main() {
+  setUp(() => study = Study(StudyAccount.inMemory()));
   for (final custom in [false, true]) {
     testWidgets(
       'removing a word keeps the ${custom ? 'custom' : 'automatic'} set open',
       (tester) async {
         final collection = await seed(['one', 'two', 'three']);
         if (custom) {
-          await studyPreferences.renameSet(collection, 'batch-1', 'Mine');
+          await study.preferences.renameSet(collection, 'batch-1', 'Mine');
         }
-        List<String> members() => studyPreferences
+        List<String> members() => study.preferences
             .collection(collection.id)
             .setsFor(collection)
             .first

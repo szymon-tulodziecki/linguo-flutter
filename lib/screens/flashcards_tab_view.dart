@@ -18,6 +18,7 @@ class _StudySetPicker extends StatefulWidget {
 }
 
 class _StudySetPickerState extends State<_StudySetPicker> {
+  late final Study _study = StudyScope.of(context);
   late Future<List<CapturedWord>> _words;
   Future<List<LibraryBook>>? _books;
   final _search = TextEditingController();
@@ -31,7 +32,7 @@ class _StudySetPickerState extends State<_StudySetPicker> {
   void initState() {
     super.initState();
     _words = widget.loadWords();
-    WordService.revision.addListener(_reload);
+    _study.words.revision.addListener(_reload);
     LibraryService.revision.addListener(_refreshBooks);
   }
 
@@ -39,7 +40,7 @@ class _StudySetPickerState extends State<_StudySetPicker> {
 
   @override
   void dispose() {
-    WordService.revision.removeListener(_reload);
+    _study.words.revision.removeListener(_reload);
     LibraryService.revision.removeListener(_refreshBooks);
     _search.dispose();
     super.dispose();
@@ -86,14 +87,14 @@ class _StudySetPickerState extends State<_StudySetPicker> {
         return FutureBuilder<List<LibraryBook>>(
           future: _books ??= widget.loadBooks(),
           builder: (context, books) => ListenableBuilder(
-            listenable: studyPreferences,
+            listenable: _study.preferences,
             builder: (context, _) {
               final query = _search.text;
               final library = books.data ?? const <LibraryBook>[];
               final entries = buildCatalog(
                 snapshot.data!,
                 sort: SetSort.recent,
-                optionsFor: studyPreferences.collection,
+                optionsFor: _study.preferences.collection,
                 query: query,
                 books: library,
                 searchWords: true,

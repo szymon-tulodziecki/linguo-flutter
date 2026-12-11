@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../services/word_service.dart';
 import 'set_language_dialog.dart';
 import '../../data/collection_options.dart';
 import '../../data/word_collection.dart';
 import '../../services/study_preferences.dart';
-import '../../services/study_account.dart';
 import '../app_popup_menu.dart';
+import '../../app/study_scope.dart';
 
 class SetOptionsMenu extends StatelessWidget {
   const SetOptionsMenu({
@@ -53,7 +52,11 @@ class SetOptionsMenu extends StatelessWidget {
       ),
     );
     if (result != null && context.mounted) {
-      await save(() => studyPreferences.renameSet(collection, set.id, result));
+      await save(
+        () =>
+            StudyScope.of(context).preferences
+                .renameSet(collection, set.id, result),
+      );
     }
   }
 
@@ -76,14 +79,16 @@ class SetOptionsMenu extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    await save(() => studyPreferences.deleteSet(collection, set.id));
+    await save(
+      () => StudyScope.of(context).preferences.deleteSet(collection, set.id),
+    );
   }
 
   Future<void> changeLanguage(BuildContext context) async {
     final change = await chooseSetLanguage(context, collection.words.first);
     if (change == null || !context.mounted) return;
     await save(
-      () => WordService.translateSet(
+      () => StudyScope.of(context).words.translateSet(
         collection,
         set,
         change.target,
@@ -106,8 +111,10 @@ class SetOptionsMenu extends StatelessWidget {
       AppMenuAction(
         icon: Icons.copy_outlined,
         label: 'Duplicate set',
-        onPressed: () =>
-            save(() => studyPreferences.duplicateSet(collection, set)),
+        onPressed: () => save(
+          () =>
+              StudyScope.of(context).preferences.duplicateSet(collection, set),
+        ),
       ),
       if (set.words.isNotEmpty)
         AppMenuAction(

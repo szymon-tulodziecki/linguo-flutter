@@ -4,15 +4,14 @@ import 'package:flutter/services.dart';
 import '../data/captured_word.dart';
 import '../data/typing_hint.dart';
 import '../services/typing_session.dart';
-import '../services/translation_queue.dart';
-import '../services/word_service.dart';
-import '../services/study_account.dart';
 import '../theme/eink_theme.dart';
 import '../theme/surface_layout.dart';
 import '../widgets/learning/session_message.dart';
 import '../widgets/learning/session_summary_view.dart';
 import '../widgets/learning/typing_prompt.dart';
 import '../widgets/learning/typing_submit_button.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 const _roomyHeight = 380.0;
 const _counterHeight = 240.0;
@@ -37,23 +36,24 @@ class TypingReviewScreen extends StatefulWidget {
 }
 
 class _TypingReviewScreenState extends State<TypingReviewScreen> {
+  late final Study _study = StudyScope.of(context);
   final _input = TextEditingController();
   final _focus = FocusNode();
   TypingSession? _session;
-  final _inContext = studyPreferences.typingInContext;
+  late final _inContext = _study.preferences.typingInContext;
   bool _loadFailed = false;
   bool _correctionError = false;
 
   @override
   void initState() {
     super.initState();
-    if (widget.loadDue == null) translateWaitingWords();
+    if (widget.loadDue == null) _study.translateWaiting();
     _load();
   }
 
   Future<void> _load() async {
     try {
-      final words = await (widget.loadDue ?? WordService.due)();
+      final words = await (widget.loadDue ?? _study.words.due)();
       if (mounted) {
         _start(words);
       }
@@ -65,9 +65,9 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
   void _start(List<CapturedWord> words) => setState(
     () => _session = TypingSession(
       words,
-      save: widget.saveReview ?? WordService.saveReview,
+      save: widget.saveReview ?? _study.words.saveReview,
       requireCorrection:
-          widget.requireCorrection ?? studyPreferences.retypeMistakes,
+          widget.requireCorrection ?? _study.preferences.retypeMistakes,
       acceptsLemma: (word) => !_inContext || typingSentence(word) == null,
     ),
   );

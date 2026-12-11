@@ -4,12 +4,10 @@ import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../data/set_catalog.dart';
 import '../data/word_collection.dart';
-import '../services/study_account.dart';
 import '../services/library_service.dart';
-import '../services/translation_queue.dart';
+import '../services/study_preferences.dart';
 import '../widgets/sets/collection_cover.dart';
 import '../widgets/sets/set_catalog_rows.dart';
-import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/catalog_search.dart';
 import '../theme/eink_theme.dart';
@@ -19,6 +17,8 @@ import '../widgets/learning/study_mode_tile.dart';
 import '../widgets/learning/waiting_translations.dart';
 import 'library_screen.dart';
 import 'study_launcher.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 part 'flashcards_tab_view.dart';
 part 'recent_study_sets.dart';
@@ -54,14 +54,16 @@ class FlashcardsTab extends StatelessWidget {
       mode: mode,
       landscape: landscape,
       onTap: () {
-        translateWaitingWords();
+        StudyScope.of(context).translateWaiting();
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (pickerContext) => _StudySetPicker(
               mode: mode,
-              loadWords: loadWords ?? WordService.load,
-              loadBooks: loadBooks ?? LibraryService.load,
+              loadWords: loadWords ?? StudyScope.of(context).words.load,
+              loadBooks:
+                  loadBooks ??
+                  () => LibraryService.load(StudyScope.of(context).account),
               onOpenLibrary: () {
                 if (onOpenLibrary != null) Navigator.pop(pickerContext);
                 _openLibrary(context);
@@ -141,8 +143,10 @@ class FlashcardsTab extends StatelessWidget {
           const Divider(height: 1),
           SizedBox(height: isEink(context) ? 8 : 16),
           _RecentStudySets(
-            load: loadWords ?? WordService.load,
-            loadBooks: loadBooks ?? LibraryService.load,
+            load: loadWords ?? StudyScope.of(context).words.load,
+            loadBooks:
+                loadBooks ??
+                () => LibraryService.load(StudyScope.of(context).account),
             onOpenLibrary: () => _openLibrary(context),
           ),
         ],

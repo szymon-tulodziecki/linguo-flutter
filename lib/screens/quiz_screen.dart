@@ -6,12 +6,12 @@ import '../data/captured_word.dart';
 import '../data/quiz_question.dart';
 import '../data/session_summary.dart';
 import '../services/review_scheduler.dart';
-import '../services/study_account.dart';
-import '../services/word_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/learning/quiz_prompt.dart';
 import '../widgets/learning/session_summary_view.dart';
+import '../app/study_scope.dart';
+import '../services/study.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({
@@ -30,6 +30,7 @@ class QuizScreen extends StatefulWidget {
 }
 
 class _QuizScreenState extends State<QuizScreen> {
+  late final Study _study = StudyScope.of(context);
   final _random = Random();
   int _index = 0;
   final _answers = <AnswerRecord>[];
@@ -38,7 +39,7 @@ class _QuizScreenState extends State<QuizScreen> {
   bool _busy = false;
   late final _choices = widget.words.where((w) => w.hasTranslation).toList();
   late List<CapturedWord> _words = [..._choices]..shuffle(_random);
-  final _inContext = studyPreferences.quizInContext;
+  late final _inContext = _study.preferences.quizInContext;
   List<String> _options = [];
 
   @override
@@ -59,7 +60,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final correct = _answer == _words[_index].translation!.trim();
     try {
       final graded = ReviewScheduler.grade(_words[_index], correct);
-      await (widget.saveReview ?? WordService.saveReview)(graded);
+      await (widget.saveReview ?? _study.words.saveReview)(graded);
       if (!mounted) return;
       _answers.add(
         AnswerRecord(word: graded, wrongAnswers: [if (!correct) _answer!]),

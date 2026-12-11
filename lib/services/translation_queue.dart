@@ -1,10 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import '../data/captured_word.dart';
 import '../data/context_card.dart';
-import '../utils/plural.dart';
 import 'context_translation.dart';
 import 'study_account.dart';
 import 'translated_study_set.dart' show Translate;
@@ -20,19 +17,23 @@ const _suggestionTimeout = Duration(seconds: 20);
 const _maxFailedBatches = 2;
 
 class TranslationQueue {
-  TranslationQueue({
+  TranslationQueue(
+    this.words, {
     TranslateInContext? inContext,
     this.translateWord = TranslationService.translate,
     this.now = DateTime.now,
   }) : inContext =
            inContext ??
-           ((batch) => translateInContext(activeStudy.client, batch));
+           ((batch) => translateInContext(words.account.client, batch));
+
+  final WordService words;
+  StudyAccount get account => words.account;
+  bool _closed = false;
 
   final TranslateInContext inContext;
   final Translate translateWord;
   final DateTime Function() now;
 
-  StudyAccount? _account;
   final _postponed = <String, DateTime>{};
   final _askedAlone = <String>{};
   DateTime? _pausedUntil;
@@ -54,8 +55,7 @@ class TranslationQueue {
   }
 
   Future<void> flushFullBatches() async {
-    _follow(activeStudy);
-    final waiting = activeStudy.words.where(
+    final waiting = account.words.where(
       (word) =>
           word.needsTranslation && !_waitingLater.contains(word.captureKey),
     );
@@ -99,12 +99,7 @@ class TranslationQueue {
     );
   }
 
-  void _follow(StudyAccount account) {
-    if (identical(account, _account)) return;
-    _account = account;
-    _postponed.clear();
-    _askedAlone.clear();
-  }
+  void close() => _closed = true;
 
   Future<void> _drain() async {
     try {
@@ -118,19 +113,16 @@ class TranslationQueue {
   }
 
   Future<void> _run() async {
-    final account = activeStudy;
-    _follow(account);
+    if (_closed) return;
     try {
-      await _translateInContext(account);
-      await _translateAlone(account);
+      await _translateInContext();
+      await _translateAlone();
     } catch (_) {}
   }
 
-  Future<void> _translateInContext(StudyAccount account) async {
+  Future<void> _translateInContext() async {
     var failed = 0;
-    while (!_paused &&
-        failed < _maxFailedBatches &&
-        identical(account, activeStudy)) {
+    while (!_paused && failed < _maxFailedBatches && !_closed) {
       final batch = nextContextBatch(account.words, skip: _waitingLater);
       if (batch.isEmpty) return;
       final Map<String, ContextCard> cards;
@@ -146,7 +138,7 @@ class TranslationQueue {
       } catch (_) {
         return;
       }
-      if (!identical(account, activeStudy)) return;
+      if (_closed) return;
       final usable = <String, ContextCard>{};
       for (final word in batch) {
         final card = cards[word.captureKey];
@@ -157,7 +149,7 @@ class TranslationQueue {
           continue;
         }
       }
-      await WordService.edit((store, _) => store.applyContextCards(usable));
+      await words.edit((store, _) => store.applyContextCards(usable));
       _postpone(batch);
     }
   }
@@ -167,20 +159,20 @@ class TranslationQueue {
         TranslationService.usableTranslation(word.word, card.translation),
       );
 
-  Future<void> _translateAlone(StudyAccount account) async {
+  Future<void> _translateAlone() async {
     final waiting = account.words.where(
       (word) => word.needsTranslation && !_askedAlone.contains(word.captureKey),
     );
     for (final word in waiting.toList()) {
-      if (!identical(account, activeStudy)) return;
+      if (_closed) return;
       try {
         final translation = await translateWord(
           word.word,
           word.sourceLanguage,
           word.targetLanguage,
         );
-        if (!identical(account, activeStudy)) return;
-        await WordService.edit(
+        if (_closed) return;
+        await words.edit(
           (store, _) => store.applyWordTranslation(word, translation),
         );
       } on MissingTranslation {
@@ -188,29 +180,4 @@ class TranslationQueue {
       }
     }
   }
-}
-
-final translationQueue = TranslationQueue();
-
-void translateWaitingWords() {
-  if (activeStudy.isSynced) unawaited(syncThenTranslate());
-}
-
-final syncProblem = ValueNotifier<String?>(null);
-
-Future<void> syncThenTranslate({TranslationQueue? queue}) async {
-  final account = activeStudy;
-  if (!(account.outbox?.isEmpty ?? true)) {
-    try {
-      final refused = await account.sync();
-      syncProblem.value = refused == 0
-          ? null
-          : '${counted(refused, 'word')} could not be saved to your account '
-                'and ${refused == 1 ? 'was' : 'were'} left out.';
-    } catch (_) {
-    } finally {
-      WordService.revision.value++;
-    }
-  }
-  await (queue ?? translationQueue).flush();
 }

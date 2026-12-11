@@ -23,6 +23,10 @@ existing Flutter tooling, not in this document.
 - Services handle boundaries such as Supabase, files, platform APIs and
   network requests. Keep business rules, study flow and presentation logic
   outside services, in small, testable domain code.
+- The signed-in user's data is a `Study` (account, words, translation queue)
+  that `StudySession` creates and provides through `StudyScope`. Screens and
+  widgets read it from the scope; services receive the account or `Study`
+  they work on. Do not add global mutable state for user data.
 - Reuse shared rules instead of implementing the same behavior in multiple
   screens, widgets or services. Report integration and persistence failures
   explicitly; do not disguise them as empty data or successful operations.

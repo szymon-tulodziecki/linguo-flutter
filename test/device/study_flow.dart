@@ -6,7 +6,7 @@ import 'package:linguo/screens/reader_screen.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
 import 'package:linguo/services/book_content.dart';
 import 'package:linguo/services/study_account.dart';
-import 'package:linguo/services/word_service.dart';
+import 'package:linguo/services/study.dart';
 import 'package:linguo/utils/supabase/client.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -19,9 +19,9 @@ const chapters = [
   ),
 ];
 
-Future<CapturedWord> translated(String word) async {
+Future<CapturedWord> translated(Study study, String word) async {
   for (var i = 0; i < 120; i++) {
-    final saved = (await WordService.load()).where((w) => w.word == word);
+    final saved = (await study.words.load()).where((w) => w.word == word);
     if (saved.isNotEmpty && saved.single.hasTranslation) return saved.single;
     await Future<void>.delayed(const Duration(milliseconds: 500));
   }
@@ -49,9 +49,10 @@ void main() {
     ) async {
       final user = (await supabase.auth.signInAnonymously()).user!;
       addTearDown(supabase.auth.signOut);
-      activeStudy = StudyAccount(supabase, user.id);
-      await activeStudy.load();
-      await studyPreferences.setLanguages(
+      final study = Study(StudyAccount(supabase, user.id));
+      addTearDown(study.close);
+      await study.account.load();
+      await study.preferences.setLanguages(
         from: 'en',
         to: 'pl',
         bookId: sampleBook.id,
@@ -62,6 +63,7 @@ void main() {
         themed(
           ReaderScreen(book: sampleBook, loadChapters: (_) async => chapters),
           eink: eink,
+          study: study,
         ),
       );
       await tester.pumpAndSettle();
@@ -80,7 +82,7 @@ void main() {
       await screenshot(tester, '$mode-flow-reader');
 
       await tester.pumpWidget(const SizedBox());
-      final saved = await translated('skiff');
+      final saved = await translated(study, 'skiff');
       expect(saved.sentence, contains('skiff'));
       expect(saved.reps, 0);
 
@@ -92,6 +94,7 @@ void main() {
             requireCorrection: true,
           ),
           eink: eink,
+          study: study,
         ),
       );
       await tester.pumpAndSettle();
@@ -107,7 +110,7 @@ void main() {
       expect(reviewed.lastReview, isNotNull);
       expect(reviewed.due.isAfter(saved.due), isTrue);
 
-      await WordService.remove(reviewed);
+      await study.words.remove(reviewed);
     });
   }
 }

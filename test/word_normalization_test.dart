@@ -8,6 +8,8 @@ import 'package:linguo/services/word_store.dart';
 import 'package:linguo/utils/word_text.dart';
 import 'package:linguo/services/language_settings.dart';
 import 'package:linguo/services/translation_service.dart';
+import 'package:linguo/services/study.dart';
+import 'package:linguo/services/study_account.dart';
 
 void main() {
   test('language metadata resolves aliases and unchanged translations require review', () async {
@@ -84,6 +86,7 @@ void main() {
         chapterCount: 1,
       );
       final capture = WordCapture(
+        study: Study(StudyAccount.inMemory()),
         book: book,
         onMessage: messages.add,
         saveWord: (w) async => saved.add(w),
@@ -96,6 +99,7 @@ void main() {
       expect(capture.marked, {'one'});
       capture.dispose();
       final failed = WordCapture(
+        study: Study(StudyAccount.inMemory()),
         book: book,
         onMessage: messages.add,
         saveWord: (_) async => throw const FileSystemException('disk full'),

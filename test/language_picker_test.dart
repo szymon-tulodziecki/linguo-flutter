@@ -5,20 +5,25 @@ import 'package:linguo/services/study_account.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/language_picker.dart';
 import 'package:linguo/widgets/sets/set_language_dialog.dart';
+import 'package:linguo/app/study_scope.dart';
+import 'package:linguo/services/study.dart';
 
 Widget opener(Future<void> Function(BuildContext) open, double scale) =>
-    MaterialApp(
-      theme: buildAppTheme(),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(scale)),
-        child: child!,
-      ),
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: TextButton(
-            onPressed: () => open(context),
-            child: const Text('open'),
+    StudyScope(
+      study: study,
+      child: MaterialApp(
+        theme: buildAppTheme(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        ),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => open(context),
+              child: const Text('open'),
+            ),
           ),
         ),
       ),
@@ -30,7 +35,10 @@ void onyx(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+late Study study;
+
 void main() {
+  setUp(() => study = Study(StudyAccount.inMemory()));
   for (final scale in [0.85, 1.0, 1.3]) {
     testWidgets('a book asks only for its reading language at $scale', (
       tester,
@@ -110,8 +118,8 @@ void main() {
     'the native language saves alone, even matching the reading default',
     (tester) async {
       onyx(tester);
-      activeStudy = StudyAccount.inMemory();
-      await studyPreferences.setLanguages(from: 'en', to: 'pl');
+      study = Study(StudyAccount.inMemory());
+      await study.preferences.setLanguages(from: 'en', to: 'pl');
       await tester.pumpWidget(
         opener((context) => showLanguagePicker(context), 1.0),
       );
@@ -123,7 +131,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(studyPreferences.targetLanguage, 'en');
+      expect(study.preferences.targetLanguage, 'en');
       expect(find.text('Native language'), findsNothing);
     },
   );
@@ -132,8 +140,8 @@ void main() {
     tester,
   ) async {
     onyx(tester);
-    activeStudy = StudyAccount.inMemory();
-    await studyPreferences.setLanguages(from: 'auto', to: 'en');
+    study = Study(StudyAccount.inMemory());
+    await study.preferences.setLanguages(from: 'auto', to: 'en');
     await tester.pumpWidget(
       opener(
         (context) =>

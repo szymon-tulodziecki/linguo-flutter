@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/captured_word.dart';
-import '../services/translation_queue.dart';
 import 'quiz_screen.dart';
 import 'review_session_screen.dart';
 import 'typing_review_screen.dart';
+import '../app/study_scope.dart';
 
 enum StudyMode {
   typing('Typing'),
@@ -22,7 +22,7 @@ Future<void> launchStudy(
   String? title,
   bool fromSets = false,
 }) async {
-  translateWaitingWords();
+  StudyScope.of(context).translateWaiting();
   final ready = words.where((w) => w.hasTranslation).toList();
   if (ready.isEmpty) return;
   await Navigator.push(

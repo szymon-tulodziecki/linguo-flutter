@@ -8,7 +8,7 @@ import '../../utils/plural.dart';
 import 'collection_cover.dart';
 import 'collection_size_dialog.dart';
 import '../app_popup_menu.dart';
-import '../../services/word_service.dart';
+import '../../app/study_scope.dart';
 
 class CollectionTile extends StatelessWidget {
   const CollectionTile({
@@ -55,7 +55,7 @@ class CollectionTile extends StatelessWidget {
     if (confirmed != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await WordService.removeCollection(collection.id);
+      await StudyScope.of(context).words.removeCollection(collection.id);
     } catch (_) {
       if (messenger.mounted) {
         messenger.showSnackBar(
