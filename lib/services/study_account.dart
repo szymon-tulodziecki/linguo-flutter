@@ -6,6 +6,7 @@ import '../data/captured_word.dart';
 import '../data/reading_progress.dart';
 import '../data/study_word_row.dart';
 import '../data/vocabulary.dart';
+import 'study_outbox.dart';
 import 'study_preferences.dart';
 import 'word_store.dart';
 
@@ -15,10 +16,11 @@ typedef StudyEdit<T> = Future<T> Function(
 );
 
 class StudyAccount {
-  StudyAccount.inMemory() : client = null, userId = null;
-  StudyAccount(this.client, this.userId);
+  StudyAccount.inMemory() : client = null, userId = null, outbox = null;
+  StudyAccount(this.client, this.userId, {this.outbox});
   final SupabaseClient? client;
   final String? userId;
+  final StudyOutbox? outbox;
   bool _loaded = false;
   int _revision = 0;
   bool get isNew => _revision == 0 && _words.isEmpty;
@@ -62,14 +64,45 @@ class StudyAccount {
   }
 
   Future<void> saveProgress(ReadingProgress progress) async {
-    final database = client;
-    if (database != null) {
-      await database.from('reading_progress').upsert({
-        'user_id': userId,
-        ...progress.toRow(),
-      });
+    final box = outbox;
+    try {
+      await _upsertProgress(progress);
+    } catch (_) {
+      if (box == null) rethrow;
+      await box.putProgress(progress);
     }
     _progress[progress.bookKey] = progress;
+  }
+
+  Future<void> _upsertProgress(ReadingProgress progress) async {
+    await client?.from('reading_progress').upsert({
+      'user_id': userId,
+      ...progress.toRow(),
+    });
+  }
+
+  Future<void> sync() async {
+    final box = outbox;
+    if (client == null || box == null || box.isEmpty) return;
+    if (!_loaded) await load();
+    final words = box.words;
+    if (words.isNotEmpty) {
+      await edit((store, _) async {
+        for (final word in words) {
+          await store.add(word);
+        }
+      });
+      await box.removeWords(words);
+    }
+    for (final progress in box.progress) {
+      final saved = _progress[progress.bookKey]?.openedAt;
+      final opened = progress.openedAt;
+      if (saved == null || opened == null || !saved.isAfter(opened)) {
+        await _upsertProgress(progress);
+        _progress[progress.bookKey] = progress;
+      }
+      await box.removeProgress(progress);
+    }
   }
 
   Future<void> renameBook(String from, String to) async {

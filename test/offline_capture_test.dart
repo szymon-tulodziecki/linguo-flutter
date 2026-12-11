@@ -1,0 +1,121 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:linguo/data/library_book.dart';
+import 'package:linguo/data/reading_progress.dart';
+import 'package:linguo/services/study_account.dart';
+import 'package:linguo/services/study_outbox.dart';
+import 'package:linguo/services/word_capture.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'support/fake_study_server.dart';
+
+const book = LibraryBook(
+  id: 'offline',
+  title: 'Book',
+  author: '',
+  fileName: '',
+  directory: '/tmp',
+  chapterCount: 1,
+);
+
+void main() {
+  late Directory folder;
+  late FakeStudyServer fake;
+  late SupabaseClient client;
+  final messages = <String>[];
+
+  Future<StudyOutbox> restart() =>
+      StudyOutbox.open('user', directory: () async => folder);
+
+  Future<WordCapture> reader() async {
+    final capture = WordCapture(book: book, onMessage: messages.add);
+    await capture.load(chapters: ['An apple and a pear.']);
+    return capture;
+  }
+
+  setUp(() async {
+    folder = await Directory.systemTemp.createTemp('outbox');
+    fake = FakeStudyServer();
+    client = await fake.start();
+    messages.clear();
+  });
+
+  tearDown(() async {
+    activeStudy = StudyAccount.inMemory();
+    client.dispose();
+    await fake.server.close(force: true);
+    await folder.delete(recursive: true);
+  });
+
+  test(
+    'words captured offline reach the account once after a restart',
+    () async {
+      fake.offline = true;
+      final offline = StudyAccount(client, 'user', outbox: await restart());
+      await expectLater(offline.load(), throwsA(anything));
+      activeStudy = offline;
+      final capture = await reader();
+      await capture.capture('Apple', '0:3', 'An apple and a pear.');
+      await capture.capture('pear', '0:15', 'An apple and a pear.');
+      await capture.capture('apple', '0:30', 'Another apple.');
+      expect(messages, isEmpty);
+      expect(capture.marked, {'0:3', '0:15'});
+      expect(offline.outbox!.words.map((w) => w.word), ['apple', 'pear']);
+
+      fake.offline = false;
+      final outbox = await restart();
+      expect(outbox.words.map((w) => w.word), ['apple', 'pear']);
+      final online = StudyAccount(client, 'user', outbox: outbox);
+      activeStudy = online;
+      expect((await reader()).marked, {'0:3', '0:15'});
+      await online.sync();
+      await online.sync();
+
+      expect(fake.words.values.map((row) => row['word']), ['apple', 'pear']);
+      expect(fake.calls, hasLength(1));
+      expect(online.words.every((w) => w.needsTranslation), isTrue);
+      expect(outbox.isEmpty, isTrue);
+      expect((await restart()).isEmpty, isTrue);
+    },
+  );
+
+  test('a failed sync keeps the queued words', () async {
+    fake.offline = true;
+    final account = StudyAccount(client, 'user', outbox: await restart());
+    activeStudy = account;
+    await (await reader()).capture('apple', 'c0:1', 'An apple.');
+    await expectLater(account.sync(), throwsA(anything));
+    expect((await restart()).words, hasLength(1));
+    expect(fake.words, isEmpty);
+  });
+
+  test('undo removes a queued word from the queue', () async {
+    fake.offline = true;
+    final account = StudyAccount(client, 'user', outbox: await restart());
+    activeStudy = account;
+    final capture = await reader();
+    await capture.capture('apple', 'c0:1', 'An apple.');
+    expect(capture.canUndo, isTrue);
+    await capture.undoLast();
+    expect(capture.marked, isEmpty);
+    expect((await restart()).isEmpty, isTrue);
+    expect(messages, isEmpty);
+  });
+
+  test('reading progress is queued offline and newer progress wins', () async {
+    fake.offline = true;
+    final account = StudyAccount(client, 'user', outbox: await restart());
+    final opened = DateTime.utc(2026, 12, 1);
+    await account.saveProgress(
+      ReadingProgress(bookKey: 'offline', chapter: 3, openedAt: opened),
+    );
+    expect(account.progressFor('offline')?.chapter, 3);
+    expect((await restart()).progress.single.chapter, 3);
+
+    fake.offline = false;
+    await account.sync();
+    expect(fake.progress, hasLength(1));
+    expect((await restart()).isEmpty, isTrue);
+  });
+}

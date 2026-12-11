@@ -117,7 +117,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       try {
         await LibraryService.markOpened(book);
       } on Object {
-        if (mounted) _tell('Reading offline: progress is not being saved.');
+        if (mounted) _tell('Could not save reading progress.');
       }
     }
     if (!mounted) return;

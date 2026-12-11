@@ -190,5 +190,18 @@ class TranslationQueue {
 final translationQueue = TranslationQueue();
 
 void translateWaitingWords() {
-  if (activeStudy.isSynced) unawaited(translationQueue.flush());
+  if (activeStudy.isSynced) unawaited(syncThenTranslate());
+}
+
+Future<void> syncThenTranslate() async {
+  final account = activeStudy;
+  if (!(account.outbox?.isEmpty ?? true)) {
+    try {
+      await account.sync();
+    } catch (_) {
+    } finally {
+      WordService.revision.value++;
+    }
+  }
+  await translationQueue.flush();
 }
