@@ -37,6 +37,7 @@ Future<void> launchStudy(
         StudyMode.flashcards => ReviewSessionScreen(
           loadWords: () async => ready,
           title: title,
+          fromSets: fromSets,
         ),
         StudyMode.quiz => QuizScreen(
           words: ready,

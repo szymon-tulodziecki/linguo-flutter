@@ -87,6 +87,32 @@ class SessionSummary {
     );
   }
 
+  factory SessionSummary.flashcards(
+    List<CapturedWord> cards,
+    Map<int, bool> knew,
+  ) {
+    final unknown = [
+      for (final index in knew.keys.toList()..sort())
+        if (!knew[index]!) cards[index],
+    ];
+    final known = knew.length - unknown.length;
+    return SessionSummary(
+      headline: '$known / ${cards.length} known',
+      stats: [
+        ('knew it', known),
+        ('didn’t know', unknown.length),
+        if (knew.length < cards.length)
+          ('not checked', cards.length - knew.length),
+      ],
+      missed: [
+        for (final word in unknown)
+          MissedWord(prompt: word.word, answer: word.translation!),
+      ],
+      reviewed: const [],
+      practiseAgain: unknown,
+    );
+  }
+
   final String headline;
   final List<(String, int)> stats;
   final List<MissedWord> missed;

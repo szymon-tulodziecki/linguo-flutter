@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:linguo/data/captured_word.dart';
+import 'package:linguo/data/session_summary.dart';
+import 'package:linguo/screens/review_session_screen.dart';
+import 'package:linguo/services/word_service.dart';
+import 'package:linguo/theme/app_theme.dart';
+import 'package:linguo/theme/eink_theme.dart';
+
+CapturedWord card(String text) => CapturedWord(
+  word: text,
+  translation: 't-$text',
+  sentence: '',
+  addedAt: DateTime(2026),
+  due: DateTime(2026),
+);
+
+Future<void> grade(WidgetTester tester, String answer) async {
+  await tester.tap(find.text('Flip card'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(answer));
+  await tester.pumpAndSettle();
+}
+
+Widget app(List<CapturedWord> words, {ThemeData? theme}) => MaterialApp(
+  theme: theme ?? buildAppTheme(),
+  home: ReviewSessionScreen(loadWords: () async => words),
+);
+
+void main() {
+  test('flashcard summary counts known, unknown and unchecked cards', () {
+    final cards = [card('one'), card('two'), card('three'), card('four')];
+    final summary = SessionSummary.flashcards(cards, {
+      2: false,
+      0: true,
+      1: false,
+    });
+    expect(summary.headline, '1 / 4 known');
+    expect(summary.stats, [
+      ('knew it', 1),
+      ('didn’t know', 2),
+      ('not checked', 1),
+    ]);
+    expect(summary.missed.map((word) => word.answer), ['t-two', 't-three']);
+    expect(summary.practiseAgain, [cards[1], cards[2]]);
+    expect(summary.nextReviews(DateTime(2026)), isNull);
+  });
+
+  testWidgets('grading every card ends on the summary without saving', (
+    tester,
+  ) async {
+    final words = [card('one'), card('two'), card('three')];
+    final revision = WordService.revision.value;
+    await tester.pumpWidget(app(words));
+    await tester.pumpAndSettle();
+    await grade(tester, 'Knew it');
+    expect(find.text('2 of 3'), findsOneWidget);
+    await grade(tester, "Didn't know");
+    await grade(tester, 'Knew it');
+
+    expect(find.text('Set complete'), findsOneWidget);
+    expect(find.text('2 / 3 known'), findsOneWidget);
+    expect(find.text('t-two'), findsOneWidget);
+    expect(WordService.revision.value, revision);
+    expect(words.every((word) => word.reps == 0), isTrue);
+
+    await tester.tap(find.text('Practise these again'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 1'), findsOneWidget);
+    expect(find.text('two'), findsOneWidget);
+    await grade(tester, 'Knew it');
+    expect(find.text('1 / 1 known'), findsOneWidget);
+    expect(find.text('Practise these again'), findsNothing);
+  });
+
+  testWidgets('finish on the last card counts skipped cards as unchecked', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app([card('one'), card('two')]));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Next card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Finish'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 / 2 known'), findsOneWidget);
+    expect(find.text('not checked'), findsOneWidget);
+  });
+
+  testWidgets('self-check and summary fit an Onyx e-ink screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(572, 772);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app([card('one'), card('two')], theme: buildEinkTheme(buildAppTheme())),
+    );
+    await tester.pumpAndSettle();
+    final front = tester.getRect(find.byTooltip('Next card'));
+    expect(find.text('Knew it').hitTestable(), findsNothing);
+    await tester.tap(find.text('Flip card'));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byTooltip('Next card')), front);
+    expect(find.text('Knew it').hitTestable(), findsOneWidget);
+    expect(
+      tester.getRect(find.widgetWithText(FilledButton, 'Knew it')).bottom,
+      lessThanOrEqualTo(772),
+    );
+    await tester.tap(find.text("Didn't know"));
+    await tester.pumpAndSettle();
+    await grade(tester, "Didn't know");
+    expect(find.text('0 / 2 known'), findsOneWidget);
+    expect(find.text('Practise these again'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
