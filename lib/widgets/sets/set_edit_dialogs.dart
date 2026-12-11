@@ -68,56 +68,75 @@ Future<Set<String>?> chooseSetsToMerge(
   List<SetCopy> sets,
   String base,
   Set<String> currentIds,
-) {
-  final selected = {base};
-  return showDialog<Set<String>>(
-    context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, refresh) {
-        final words = {
-          for (final set in sets)
-            if (selected.contains(set.id))
-              ...set.words.where(currentIds.contains),
-        };
-        return AlertDialog(
-          title: const Text('Merge sets'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final set in sets)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(set.title),
-                    value: selected.contains(set.id),
-                    onChanged: set.id == base
-                        ? null
-                        : (v) => refresh(() {
-                            if (v == true) {
-                              selected.add(set.id);
-                            } else {
-                              selected.remove(set.id);
-                            }
-                          }),
-                  ),
-                Text('${words.length} unique words'),
-              ],
+) => showDialog<Set<String>>(
+  context: context,
+  builder: (context) =>
+      _MergeDialog(sets: sets, base: base, currentIds: currentIds),
+);
+
+class _MergeDialog extends StatefulWidget {
+  const _MergeDialog({
+    required this.sets,
+    required this.base,
+    required this.currentIds,
+  });
+
+  final List<SetCopy> sets;
+  final String base;
+  final Set<String> currentIds;
+
+  @override
+  State<_MergeDialog> createState() => _MergeDialogState();
+}
+
+class _MergeDialogState extends State<_MergeDialog> {
+  late final _selected = {widget.base};
+
+  int get _uniqueWords => {
+    for (final set in widget.sets)
+      if (_selected.contains(set.id))
+        ...set.words.where(widget.currentIds.contains),
+  }.length;
+
+  void _toggle(String id, bool? on) => setState(() {
+    if (on == true) {
+      _selected.add(id);
+    } else {
+      _selected.remove(id);
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Merge sets'),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final set in widget.sets)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(set.title),
+              value: _selected.contains(set.id),
+              onChanged: set.id == widget.base
+                  ? null
+                  : (on) => _toggle(set.id, on),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: selected.length > 1
-                  ? () => Navigator.pop(context, selected)
-                  : null,
-              child: const Text('Merge'),
-            ),
-          ],
-        );
-      },
+          Text('$_uniqueWords unique words'),
+        ],
+      ),
     ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: _selected.length > 1
+            ? () => Navigator.pop(context, _selected)
+            : null,
+        child: const Text('Merge'),
+      ),
+    ],
   );
 }

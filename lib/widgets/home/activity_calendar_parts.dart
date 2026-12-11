@@ -81,64 +81,67 @@ class _TrackDay extends StatelessWidget {
   final bool joinsLeft;
   final bool joinsRight;
 
-  @override
-  Widget build(BuildContext context) {
-    final eink = isEink(context);
-    final activeColor = day.read && day.learned
-        ? ink
-        : day.learned
-        ? coral
-        : teal;
-    const radius = Radius.circular(24);
+  Color get _activeColor {
+    if (day.read && day.learned) return ink;
+    return day.learned ? coral : teal;
+  }
 
-    return Semantics(
-      label:
-          '${day.date.day}${isToday ? ', today' : ''}, ${day.read ? 'reading complete' : 'no reading'}, ${day.learned ? 'practice complete' : 'no practice'}',
-      child: eink
-          ? _PaperDay(day: day, compact: compact, isToday: isToday)
-          : AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              height: double.infinity,
-              decoration: day.active
-                  ? BoxDecoration(
-                      color: activeColor,
-                      borderRadius: BorderRadius.horizontal(
-                        left: joinsLeft ? Radius.zero : radius,
-                        right: joinsRight ? Radius.zero : radius,
-                      ),
-                    )
-                  : null,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  if (isToday) _TodayRing(active: day.active, compact: compact),
-                  Text(
-                    '${day.date.day}',
-                    style: TextStyle(
-                      fontSize: compact ? 11 : tabletTextSize(context, 14),
-                      fontWeight: FontWeight.w800,
-                      color: day.active
-                          ? Colors.white
-                          : const Color(0xFF986C2F),
-                    ),
-                  ),
-                  if (day.active)
-                    Positioned(
-                      bottom: compact ? 2 : 4,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _SignalDot(on: day.read),
-                          const SizedBox(width: 3),
-                          _SignalDot(on: day.learned),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
+  String get _label {
+    final today = isToday ? ', today' : '';
+    final reading = day.read ? 'reading complete' : 'no reading';
+    final practice = day.learned ? 'practice complete' : 'no practice';
+    return '${day.date.day}$today, $reading, $practice';
+  }
+
+  BoxDecoration? get _fill {
+    if (!day.active) return null;
+    const radius = Radius.circular(24);
+    return BoxDecoration(
+      color: _activeColor,
+      borderRadius: BorderRadius.horizontal(
+        left: joinsLeft ? Radius.zero : radius,
+        right: joinsRight ? Radius.zero : radius,
+      ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: _label,
+    child: isEink(context)
+        ? _PaperDay(day: day, compact: compact, isToday: isToday)
+        : AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: double.infinity,
+            decoration: _fill,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (isToday) _TodayRing(active: day.active, compact: compact),
+                Text(
+                  '${day.date.day}',
+                  style: TextStyle(
+                    fontSize: compact ? 11 : tabletTextSize(context, 14),
+                    fontWeight: FontWeight.w800,
+                    color: day.active ? Colors.white : const Color(0xFF986C2F),
+                  ),
+                ),
+                if (day.active)
+                  Positioned(
+                    bottom: compact ? 2 : 4,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _SignalDot(on: day.read),
+                        const SizedBox(width: 3),
+                        _SignalDot(on: day.learned),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+  );
 }
 
 class _TodayRing extends StatelessWidget {
