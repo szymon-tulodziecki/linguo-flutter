@@ -101,102 +101,102 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.title ?? 'Flashcards')),
+    body: _body(),
+  );
+
+  Widget _body() {
+    final summary = _summary;
     final words = _words;
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.title ?? 'Flashcards')),
-      body: _summary != null
-          ? SessionSummaryView(
-              summary: _summary!,
-              fromSets: widget.fromSets,
-              onPractiseAgain: () => _practiseAgain(_summary!.practiseAgain),
-            )
-          : _loadFailed
-          ? const SessionMessage(
-              title: 'Could not load cards',
-              message: 'Go back and try opening this set again.',
-            )
-          : words == null
-          ? const Center(child: CircularProgressIndicator())
-          : words.isEmpty
-          ? const SessionMessage(
-              title: 'No cards yet',
-              message: 'Save a translated word while reading.',
-            )
-          : CallbackShortcuts(
-              bindings: {
-                const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
-                    _move(-1),
-                const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
-                    _move(1),
-                const SingleActivator(LogicalKeyboardKey.keyY): () {
-                  if (_flipped) _grade(true);
-                },
-                const SingleActivator(LogicalKeyboardKey.keyN): () {
-                  if (_flipped) _grade(false);
-                },
-                const SingleActivator(LogicalKeyboardKey.space): _flip,
-              },
-              child: Focus(
-                autofocus: true,
-                child: SafeArea(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                        child: Text(
-                          '${_index + 1} of ${words.length}',
-                          style: const TextStyle(color: slate),
-                        ),
-                      ),
-                      Expanded(
-                        child: PageView.builder(
-                          controller: _pages,
-                          itemCount: words.length,
-                          onPageChanged: (index) => setState(() {
-                            _index = index;
-                            _flipped = false;
-                          }),
-                          itemBuilder: (context, index) => Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-                            child: Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 380,
-                                ),
-                                child: AspectRatio(
-                                  aspectRatio: 2 / 3,
-                                  child: StudyCard(
-                                    word: words[index],
-                                    number: index + 1,
-                                    flipped: index == _index && _flipped,
-                                    design: _design,
-                                    onFlip: _flip,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const Text(
-                        'Tap to flip · swipe to browse without grading',
-                        style: TextStyle(color: slate, fontSize: 13),
-                      ),
-                      FlashcardControls(
-                        flipped: _flipped,
-                        last: _index == words.length - 1,
-                        onFlip: _flip,
-                        onGrade: _grade,
-                        onPrevious: _index == 0 ? null : () => _move(-1),
-                        onNext: _next,
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+    if (summary != null) {
+      return SessionSummaryView(
+        summary: summary,
+        fromSets: widget.fromSets,
+        onPractiseAgain: () => _practiseAgain(summary.practiseAgain),
+      );
+    }
+    if (_loadFailed) {
+      return const SessionMessage(
+        title: 'Could not load cards',
+        message: 'Go back and try opening this set again.',
+      );
+    }
+    if (words == null) return const Center(child: CircularProgressIndicator());
+    if (words.isEmpty) {
+      return const SessionMessage(
+        title: 'No cards yet',
+        message: 'Save a translated word while reading.',
+      );
+    }
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _move(-1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _move(1),
+        const SingleActivator(LogicalKeyboardKey.keyY): () {
+          if (_flipped) _grade(true);
+        },
+        const SingleActivator(LogicalKeyboardKey.keyN): () {
+          if (_flipped) _grade(false);
+        },
+        const SingleActivator(LogicalKeyboardKey.space): _flip,
+      },
+      child: Focus(autofocus: true, child: SafeArea(child: _deck(words))),
     );
   }
+
+  Widget _deck(List<CapturedWord> words) => Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+        child: Text(
+          '${_index + 1} of ${words.length}',
+          style: const TextStyle(color: slate),
+        ),
+      ),
+      Expanded(
+        child: PageView.builder(
+          controller: _pages,
+          itemCount: words.length,
+          onPageChanged: (index) => setState(() {
+            _index = index;
+            _flipped = false;
+          }),
+          itemBuilder: (context, index) => _card(words, index),
+        ),
+      ),
+      const Text(
+        'Tap to flip · swipe to browse without grading',
+        style: TextStyle(color: slate, fontSize: 13),
+      ),
+      FlashcardControls(
+        flipped: _flipped,
+        last: _index == words.length - 1,
+        onFlip: _flip,
+        onGrade: _grade,
+        onPrevious: _index == 0 ? null : () => _move(-1),
+        onNext: _next,
+      ),
+      const SizedBox(height: 16),
+    ],
+  );
+
+  Widget _card(List<CapturedWord> words, int index) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: AspectRatio(
+          aspectRatio: 2 / 3,
+          child: StudyCard(
+            word: words[index],
+            number: index + 1,
+            flipped: index == _index && _flipped,
+            design: _design,
+            onFlip: _flip,
+          ),
+        ),
+      ),
+    ),
+  );
 }
