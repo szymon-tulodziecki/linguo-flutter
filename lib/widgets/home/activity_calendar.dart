@@ -5,6 +5,7 @@ import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
+import '../../utils/plural.dart';
 
 part 'activity_calendar_paper.dart';
 part 'activity_calendar_parts.dart';
@@ -78,19 +79,63 @@ class ActivityCalendar extends StatelessWidget {
     'December',
   ];
 
+  Widget _summary(BuildContext context, DateTime reference, int activeDays) {
+    final streak = activeDays == 0
+        ? 'Begin your first streak'
+        : '${counted(activeDays, 'active day')} · keep the line going';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${_months[reference.month - 1]} ${reference.year}',
+                style: TextStyle(
+                  fontFamily: bookFont,
+                  fontSize: compact ? 18 : tabletTextSize(context, 23),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                streak,
+                style: TextStyle(
+                  color: paperInk(context, slate),
+                  fontSize: compact ? 10 : tabletTextSize(context, 12),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (!compact) const _ActivityKey(),
+      ],
+    );
+  }
+
+  List<Widget> _weeks(List<ActivityDay> visible, DateTime reference) {
+    final firstWeek = visible.take(7).toList();
+    final secondWeek = visible.skip(7).take(7).toList();
+    return [
+      if (firstWeek.isNotEmpty) ...[
+        _WeekdayLabels(days: firstWeek, compact: compact),
+        SizedBox(height: compact ? 4 : 6),
+        _WeekTrack(days: firstWeek, compact: compact, today: reference),
+      ],
+      if (secondWeek.isNotEmpty) ...[
+        SizedBox(height: compact ? 6 : 9),
+        _WeekTrack(days: secondWeek, compact: compact, today: reference),
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final eink = isEink(context);
-    final visibleDays = days.length > 14
-        ? days.sublist(days.length - 14)
-        : days;
-    final activeDays = visibleDays.where((day) => day.active).length;
-    final reference = visibleDays.isEmpty
-        ? DateTime.now()
-        : visibleDays.last.date;
-    final firstWeek = visibleDays.take(7).toList();
-    final secondWeek = visibleDays.skip(7).take(7).toList();
-
+    final visible = days.length > 14 ? days.sublist(days.length - 14) : days;
+    final activeDays = visible.where((day) => day.active).length;
+    final reference = visible.isEmpty ? DateTime.now() : visible.last.date;
     return Material(
       color: eink ? Colors.white : glassFill,
       shape: RoundedRectangleBorder(
@@ -102,47 +147,9 @@ class ActivityCalendar extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${_months[reference.month - 1]} ${reference.year}',
-                        style: TextStyle(
-                          fontFamily: bookFont,
-                          fontSize: compact ? 18 : tabletTextSize(context, 23),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        activeDays == 0
-                            ? 'Begin your first streak'
-                            : '$activeDays active ${activeDays == 1 ? 'day' : 'days'} · keep the line going',
-                        style: TextStyle(
-                          color: paperInk(context, slate),
-                          fontSize: compact ? 10 : tabletTextSize(context, 12),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (!compact) const _ActivityKey(),
-              ],
-            ),
+            _summary(context, reference, activeDays),
             SizedBox(height: compact ? 10 : 16),
-            if (firstWeek.isNotEmpty) ...[
-              _WeekdayLabels(days: firstWeek, compact: compact),
-              SizedBox(height: compact ? 4 : 6),
-              _WeekTrack(days: firstWeek, compact: compact, today: reference),
-            ],
-            if (secondWeek.isNotEmpty) ...[
-              SizedBox(height: compact ? 6 : 9),
-              _WeekTrack(days: secondWeek, compact: compact, today: reference),
-            ],
+            ..._weeks(visible, reference),
           ],
         ),
       ),
