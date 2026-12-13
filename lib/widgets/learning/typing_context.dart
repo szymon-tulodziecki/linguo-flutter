@@ -33,7 +33,6 @@ class TypingContext extends StatelessWidget {
     );
     final sentence = _sentence(context, style, cramped);
     final translated = cramped ? null : word.sentenceTranslation;
-    final fromBook = word.studySentence == word.sentence;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -52,20 +51,25 @@ class TypingContext extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
         ],
-        if (sentence != null && !cramped) ...[
-          if (!fromBook)
-            const ExampleLabel(textAlign: TextAlign.center)
-          else if (answered && word.bookTitle != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              word.bookTitle!,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: paperInk(context, slate)),
-            ),
-          ],
-        ],
+        if (sentence != null && !cramped) ..._source(context),
       ],
     );
+  }
+
+  List<Widget> _source(BuildContext context) {
+    if (word.studySentence != word.sentence) {
+      return const [ExampleLabel(textAlign: TextAlign.center)];
+    }
+    final title = word.bookTitle;
+    if (!answered || title == null) return const [];
+    return [
+      const SizedBox(height: 6),
+      Text(
+        title,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 13, color: paperInk(context, slate)),
+      ),
+    ];
   }
 
   TextSpan? _sentence(BuildContext context, TextStyle style, bool cramped) {

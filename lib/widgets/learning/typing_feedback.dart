@@ -15,12 +15,20 @@ class TypingFeedback extends StatelessWidget {
   final bool correct, copying;
   final String answer, attempt;
 
+  String get _verdict {
+    if (correct) return 'Correct';
+    return attempt.isEmpty ? 'Word to remember' : 'Incorrect answer';
+  }
+
+  Color _accent(BuildContext context, bool paper) {
+    if (paper) return Colors.black;
+    return correct ? coral : Theme.of(context).colorScheme.error;
+  }
+
   @override
   Widget build(BuildContext context) {
     final paper = isEink(context);
-    final accent = paper
-        ? Colors.black
-        : (correct ? coral : Theme.of(context).colorScheme.error);
+    final accent = _accent(context, paper);
     return Semantics(
       liveRegion: true,
       child: Column(
@@ -36,11 +44,7 @@ class TypingFeedback extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  correct
-                      ? 'Correct'
-                      : attempt.isEmpty
-                      ? 'Word to remember'
-                      : 'Incorrect answer',
+                  _verdict,
                   style: TextStyle(color: accent, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -51,40 +55,42 @@ class TypingFeedback extends StatelessWidget {
             const SizedBox(height: 6),
             Text('Saved as “$answer”'),
           ],
-          if (!correct) ...[
-            const SizedBox(height: 8),
-            if (attempt.isNotEmpty)
-              Text(
-                attempt,
-                style: TextStyle(
-                  color: accent,
-                  decoration: TextDecoration.lineThrough,
-                  decorationColor: accent,
-                ),
-              ),
-            Semantics(
-              label: 'Correct answer: $answer',
-              excludeSemantics: true,
-              child: Text(
-                answer,
-                style: TextStyle(
-                  fontFamily: bookFont,
-                  fontSize: paper ? 26 : 30,
-                  height: 1.2,
-                  color: paperInk(context, ink),
-                ),
-              ),
-            ),
-            if (!copying) ...[
-              const SizedBox(height: 6),
-              Text(
-                'You’ll practise this word again.',
-                style: TextStyle(color: paperInk(context, slate)),
-              ),
-            ],
-          ],
+          if (!correct) ..._correction(context, paper, accent),
         ],
       ),
     );
   }
+
+  List<Widget> _correction(BuildContext context, bool paper, Color accent) => [
+    const SizedBox(height: 8),
+    if (attempt.isNotEmpty)
+      Text(
+        attempt,
+        style: TextStyle(
+          color: accent,
+          decoration: TextDecoration.lineThrough,
+          decorationColor: accent,
+        ),
+      ),
+    Semantics(
+      label: 'Correct answer: $answer',
+      excludeSemantics: true,
+      child: Text(
+        answer,
+        style: TextStyle(
+          fontFamily: bookFont,
+          fontSize: paper ? 26 : 30,
+          height: 1.2,
+          color: paperInk(context, ink),
+        ),
+      ),
+    ),
+    if (!copying) ...[
+      const SizedBox(height: 6),
+      Text(
+        'You’ll practise this word again.',
+        style: TextStyle(color: paperInk(context, slate)),
+      ),
+    ],
+  ];
 }
