@@ -42,11 +42,9 @@ class _DictionaryTabState extends State<DictionaryTab> {
     if (mounted) setState(() => _words = words);
   }
 
-  bool _matches(CapturedWord word) {
-    final query = _query.toLowerCase();
-    return word.word.toLowerCase().contains(query) ||
-        (word.translation ?? '').toLowerCase().contains(query);
-  }
+  static bool _matches(CapturedWord word, String query) =>
+      word.word.toLowerCase().contains(query) ||
+      (word.translation ?? '').toLowerCase().contains(query);
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -72,7 +70,8 @@ class _DictionaryTabState extends State<DictionaryTab> {
     final all = _words;
     if (all == null) return const Center(child: CircularProgressIndicator());
     if (all.isEmpty) return const _NoWords();
-    final words = all.where(_matches).toList();
+    final query = _query.toLowerCase();
+    final words = all.where((word) => _matches(word, query)).toList();
     if (words.isEmpty) return const Center(child: Text('Nothing matches.'));
     if (!isEink(context)) {
       return ListView.separated(
