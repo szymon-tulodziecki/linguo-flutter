@@ -108,21 +108,43 @@ class WordCapture extends ChangeNotifier {
     }
   }
 
+  bool _sameLanguage(String source, String target) {
+    final pair = '$source|$target';
+    if (source != target) {
+      _warnedLanguagePair = null;
+      return false;
+    }
+    if (_warnedLanguagePair != pair) {
+      _message(
+        'This book is in your native language. Change it in Reader options → Book language, or your native language in Settings.',
+      );
+    }
+    _warnedLanguagePair = pair;
+    return true;
+  }
+
+  Future<bool> _store(CapturedWord captured) async {
+    final save = saveWord;
+    if (save == null) return study.words.add(captured);
+    await save(captured);
+    return true;
+  }
+
+  void _translateSoon() {
+    if (saveWord != null) return;
+    unawaited(
+      _disposed
+          ? study.translations.flush()
+          : study.translations.flushFullBatches(),
+    );
+  }
+
   Future<void> capture(String token, String occurrence, String sentence) async {
     final word = WordText.normalize(token);
     if (!WordText.isValid(word)) return;
     final source = study.preferences.sourceFor(book.id, book.language);
     final target = study.preferences.targetLanguage;
-    if (source == target) {
-      if (_warnedLanguagePair != '$source|$target') {
-        _message(
-          'This book is in your native language. Change it in Reader options → Book language, or your native language in Settings.',
-        );
-      }
-      _warnedLanguagePair = '$source|$target';
-      return;
-    }
-    _warnedLanguagePair = null;
+    if (_sameLanguage(source, target)) return;
     final now = DateTime.now();
     final captured = CapturedWord(
       word: word,
@@ -135,31 +157,16 @@ class WordCapture extends ChangeNotifier {
       sourceLanguage: source,
       targetLanguage: target,
     );
-    if (_saved.contains(captured.identity) ||
-        _pending.contains(captured.identity)) {
-      return;
-    }
-    _pending.add(captured.identity);
+    final identity = captured.identity;
+    if (_saved.contains(identity) || _pending.contains(identity)) return;
+    _pending.add(identity);
     try {
-      var added = true;
-      if (saveWord != null) {
-        await saveWord!(captured);
-      } else {
-        added = await study.words.add(captured);
-      }
-      _saved.add(captured.identity);
-      if (!added) {
-        return;
-      }
+      final added = await _store(captured);
+      _saved.add(identity);
+      if (!added) return;
       marked.add(occurrence);
       _added[occurrence] = captured;
-      if (saveWord == null) {
-        unawaited(
-          _disposed
-              ? study.translations.flush()
-              : study.translations.flushFullBatches(),
-        );
-      }
+      _translateSoon();
     } catch (error) {
       if (refusedForGood(error)) {
         _message('Could not save the word.');
@@ -167,7 +174,7 @@ class WordCapture extends ChangeNotifier {
         await _queue(captured, occurrence);
       }
     } finally {
-      _pending.remove(captured.identity);
+      _pending.remove(identity);
       if (!_disposed) notifyListeners();
     }
   }
