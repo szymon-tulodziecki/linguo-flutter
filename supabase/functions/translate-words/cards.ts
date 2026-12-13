@@ -157,6 +157,35 @@ export function isMarkedTranslation(
     !containsWord(value.replaceAll("*", ""), word, language);
 }
 
+function readCard(
+  id: number,
+  raw: Record<string, unknown>,
+  asked: WordRequest,
+  request: TranslationRequest,
+): Card | null {
+  const { l, p, t, ok, s, x } = raw;
+  if (!isText(t, 100) || !t.trim() || !isText(l, 200) || !l.trim()) {
+    return null;
+  }
+  const useSentence = ok === true && !asked.rewrite;
+  const usable = !useSentence && isText(s, 300) &&
+    comparable(s.trim()) !== comparable(asked.sentence.trim()) &&
+    containsWord(s, asked.word, request.source);
+  const translated = (useSentence || usable) &&
+    isMarkedTranslation(x, asked.word, request.target);
+  return {
+    id,
+    lemma: l.trim(),
+    partOfSpeech: typeof p === "string" && partsOfSpeech.includes(p)
+      ? p
+      : "other",
+    translation: t.trim(),
+    useSentence,
+    example: usable ? s.trim() : null,
+    sentenceTranslation: translated ? (x as string).trim() : null,
+  };
+}
+
 export function readCards(
   content: unknown,
   request: TranslationRequest,
@@ -164,26 +193,12 @@ export function readCards(
   const parsed = typeof content === "string" ? JSON.parse(content) : content;
   if (!Array.isArray(parsed?.cards)) throw new Error("The model sent no cards");
   const cards = new Map<number, Card>();
-  for (const { id, l, p, t, ok, s, x } of parsed.cards) {
+  for (const raw of parsed.cards) {
+    const { id } = raw;
     const asked = Number.isInteger(id) ? request.words[id] : undefined;
     if (!asked || cards.has(id)) continue;
-    if (!isText(t, 100) || !t.trim() || !isText(l, 200) || !l.trim()) continue;
-    const useSentence = ok === true && !asked.rewrite;
-    const usable = !useSentence && isText(s, 300) &&
-      comparable(s.trim()) !== comparable(asked.sentence.trim()) &&
-      containsWord(s, asked.word, request.source);
-    cards.set(id, {
-      id,
-      lemma: l.trim(),
-      partOfSpeech: partsOfSpeech.includes(p) ? p : "other",
-      translation: t.trim(),
-      useSentence,
-      example: usable ? s.trim() : null,
-      sentenceTranslation: (useSentence || usable) &&
-          isMarkedTranslation(x, asked.word, request.target)
-        ? x.trim()
-        : null,
-    });
+    const card = readCard(id, raw, asked, request);
+    if (card) cards.set(id, card);
   }
   return [...cards.values()];
 }
