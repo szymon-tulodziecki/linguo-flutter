@@ -60,84 +60,89 @@ class _StudySetPickerState extends State<_StudySetPicker> {
             ),
           );
         }
-        if (!snapshot.hasData) {
+        final words = snapshot.data;
+        if (words == null) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (snapshot.data!.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'Save words from a book to start practising.',
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: widget.onOpenLibrary,
-                    child: const Text('Open library'),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
+        if (words.isEmpty) return _noWords();
         return FutureBuilder<List<LibraryBook>>(
           future: _books ??= widget.loadBooks(),
           builder: (context, books) => ListenableBuilder(
             listenable: _study.preferences,
-            builder: (context, _) {
-              final query = _search.text;
-              final library = books.data ?? const <LibraryBook>[];
-              final entries = buildCatalog(
-                snapshot.data!,
-                sort: SetSort.recent,
-                optionsFor: _study.preferences.collection,
-                query: query,
-                books: library,
-                searchWords: true,
-              );
-              final rows = setCatalogRows(
-                entries: entries,
-                query: query,
-                toggled: _toggled,
-                showOptions: false,
-                books: library,
-                onToggle: (id) {
-                  FocusScope.of(context).unfocus();
-                  setState(() {
-                    if (!_toggled.remove(id)) _toggled.add(id);
-                  });
-                },
-                setRow: (entry, set) => _setRow(
-                  context,
-                  widget.mode,
-                  set.title,
-                  entry.wordsIn(set),
-                ),
-              );
-              return AdaptivePagedBody(
-                header: [
-                  CatalogSearch(
-                    label: 'SETS',
-                    hint: 'Search books or sets',
-                    resultCount: matchingSetCount(entries),
-                    controller: _search,
-                    onQueryChanged: _searchChanged,
-                  ),
-                  const SizedBox(height: 12),
-                  if (rows.isEmpty) const Text('No matching books or sets.'),
-                ],
-                pageKey: ValueKey(query),
-                itemExtent: setCatalogRowExtent,
-                items: rows,
-              );
-            },
+            builder: (context, _) =>
+                _catalog(context, words, books.data ?? const <LibraryBook>[]),
           ),
         );
       },
     ),
   );
+
+  Widget _noWords() => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Save words from a book to start practising.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: widget.onOpenLibrary,
+            child: const Text('Open library'),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  void _toggle(BuildContext context, String id) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      if (!_toggled.remove(id)) _toggled.add(id);
+    });
+  }
+
+  Widget _catalog(
+    BuildContext context,
+    List<CapturedWord> words,
+    List<LibraryBook> library,
+  ) {
+    final query = _search.text;
+    final entries = buildCatalog(
+      words,
+      sort: SetSort.recent,
+      optionsFor: _study.preferences.collection,
+      query: query,
+      books: library,
+      searchWords: true,
+    );
+    final rows = setCatalogRows(
+      entries: entries,
+      query: query,
+      toggled: _toggled,
+      showOptions: false,
+      books: library,
+      onToggle: (id) => _toggle(context, id),
+      setRow: (entry, set) =>
+          _setRow(context, widget.mode, set.title, entry.wordsIn(set)),
+    );
+    return AdaptivePagedBody(
+      header: [
+        CatalogSearch(
+          label: 'SETS',
+          hint: 'Search books or sets',
+          resultCount: matchingSetCount(entries),
+          controller: _search,
+          onQueryChanged: _searchChanged,
+        ),
+        const SizedBox(height: 12),
+        if (rows.isEmpty) const Text('No matching books or sets.'),
+      ],
+      pageKey: ValueKey(query),
+      itemExtent: setCatalogRowExtent,
+      items: rows,
+    );
+  }
 }
