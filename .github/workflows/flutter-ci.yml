@@ -68,6 +68,21 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         run: flutter test --no-pub --coverage --reporter expanded
 
+      - name: Set up Node.js
+        if: steps.changes.outputs.code == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Test the Edge Function
+        if: steps.changes.outputs.code == 'true'
+        run: >-
+          node --test --experimental-test-coverage
+          --test-coverage-include='supabase/**'
+          --test-reporter=lcov --test-reporter-destination=coverage/functions.lcov
+          --test-reporter=spec --test-reporter-destination=stdout
+          test/functions/translate_words.test.ts
+
       - name: Analyze with SonarQube Cloud
         if: steps.changes.outputs.code == 'true' && env.HAS_SONAR_TOKEN == 'true'
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
