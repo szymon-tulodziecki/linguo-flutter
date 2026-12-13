@@ -47,45 +47,47 @@ class _ReaderPageTextState extends State<ReaderPageText> {
     super.dispose();
   }
 
+  TapGestureRecognizer? _recognizer(
+    ReadingPage page,
+    String id,
+    RegExpMatch match,
+  ) {
+    if (!widget.selecting) return null;
+    final word = match.group(0)!;
+    return _recognizers.putIfAbsent(id, TapGestureRecognizer.new)
+      ..onTapCancel = _taps.reset
+      ..onTap = () {
+        if (!_taps.tap(id)) return;
+        widget.capture.toggle(
+          word,
+          id,
+          widget.document.sentenceAt(page, match.start, word.length),
+        );
+      };
+  }
+
+  TextStyle _markedStyle(BuildContext context) => widget.style.copyWith(
+    backgroundColor: wordMarkColor(context),
+    decoration: isEink(context) ? TextDecoration.underline : null,
+  );
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.capture,
     builder: (context, _) {
       final page = widget.page;
+      final marked = _markedStyle(context);
       final spans = <InlineSpan>[];
       var end = 0;
       final text = page.text.trimRight();
       for (final match in WordText.tokens.allMatches(text)) {
         spans.add(TextSpan(text: page.text.substring(end, match.start)));
         final id = '${page.chapter}:${page.offset + match.start}';
-        final recognizer = widget.selecting
-            ? (_recognizers.putIfAbsent(id, TapGestureRecognizer.new)
-                ..onTapCancel = _taps.reset
-                ..onTap = () {
-                  if (!_taps.tap(id)) return;
-                  widget.capture.toggle(
-                    match.group(0)!,
-                    id,
-                    widget.document.sentenceAt(
-                      page,
-                      match.start,
-                      match.group(0)!.length,
-                    ),
-                  );
-                })
-            : null;
         spans.add(
           TextSpan(
             text: match.group(0),
-            recognizer: recognizer,
-            style: widget.capture.marked.contains(id)
-                ? widget.style.copyWith(
-                    backgroundColor: wordMarkColor(context),
-                    decoration: isEink(context)
-                        ? TextDecoration.underline
-                        : null,
-                  )
-                : widget.style,
+            recognizer: _recognizer(page, id, match),
+            style: widget.capture.marked.contains(id) ? marked : widget.style,
           ),
         );
         end = match.end;
