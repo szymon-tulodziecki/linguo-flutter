@@ -197,34 +197,38 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
             ),
             if (words.isNotEmpty) ...[
               const SizedBox(height: 14),
-              SetWordTable(
-                words: words,
-                row: (word) => !set.words.contains(word.identity)
-                    ? RemovedWordRow(
-                        key: ValueKey('removed-${word.identity}'),
-                        word: word,
-                        onUndo: () => restore(word),
-                      )
-                    : SetWordRow(
-                        key: ValueKey(word.identity),
-                        word: word,
-                        onDuplicate: () => addWord(word),
-                        onRemove: () => remove(word),
-                        onSave: (translation) async {
-                          await _study.words.setTranslation(word, translation);
-                          if (!mounted) return;
-                          setState(
-                            () => collection = collection.withWord(
-                              word.withManualTranslation(translation),
-                            ),
-                          );
-                        },
-                      ),
-              ),
+              SetWordTable(words: words, row: (word) => _row(set, word)),
             ],
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _saveTranslation(CapturedWord word, String translation) async {
+    await _study.words.setTranslation(word, translation);
+    if (!mounted) return;
+    setState(
+      () => collection = collection.withWord(
+        word.withManualTranslation(translation),
+      ),
+    );
+  }
+
+  Widget _row(SetCopy set, CapturedWord word) {
+    if (!set.words.contains(word.identity)) {
+      return RemovedWordRow(
+        key: ValueKey('removed-${word.identity}'),
+        word: word,
+        onUndo: () => restore(word),
+      );
+    }
+    return SetWordRow(
+      key: ValueKey(word.identity),
+      word: word,
+      onDuplicate: () => addWord(word),
+      onRemove: () => remove(word),
+      onSave: (translation) => _saveTranslation(word, translation),
     );
   }
 }

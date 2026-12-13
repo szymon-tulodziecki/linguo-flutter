@@ -67,8 +67,9 @@ class TabletDashboard extends StatelessWidget {
 
   Widget _readingRow(double width) {
     final stacked = width < 650;
+    final loadingHeight = stacked ? 220.0 : 300.0;
     final reading = loading
-        ? _LoadingReadingCard(minHeight: stacked ? 220 : 300)
+        ? _LoadingReadingCard(minHeight: loadingHeight)
         : FeaturedReadingCard(
             book: book,
             onRead: onRead,
