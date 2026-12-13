@@ -67,17 +67,20 @@ class _SetsScreenState extends State<SetsScreen> {
     if (mounted) setState(() => _books = books);
   }
 
+  void _open(Widget screen) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+
   @override
   Widget build(BuildContext context) {
-    if (_words == null) return const Center(child: CircularProgressIndicator());
+    final words = _words;
+    if (words == null) return const Center(child: CircularProgressIndicator());
     final entries = buildCatalog(
-      _words!,
+      words,
       sort: _sort,
       optionsFor: _preferences.collection,
       query: _query.text,
       books: _books,
     );
-    final count = matchingSetCount(entries);
     final rows = setCatalogRows(
       entries: entries,
       query: _query.text,
@@ -90,72 +93,67 @@ class _SetsScreenState extends State<SetsScreen> {
         title: set.title,
         subtitle: counted(entry.wordCount(set), 'word'),
         icon: Icons.chevron_right,
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) =>
-                SetEditorScreen(collection: entry.collection, setId: set.id),
-          ),
-        ),
+        onTap: () =>
+            _open(SetEditorScreen(collection: entry.collection, setId: set.id)),
       ),
     );
+    final welcome = words.isEmpty && isTabletSurface(context);
     return AdaptivePagedBody(
       onRefresh: _reload,
       itemExtent: setCatalogRowExtent,
       pageKey: ValueKey('${_query.text}/$_sort'),
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      header: [
-        if (_words!.isEmpty && isTabletSurface(context))
-          CollectionWelcome(
-            title: 'Your first collection starts with a book.',
-            onOpenLibrary: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => LibraryScreen(loadBooks: widget.loadBooks),
+      header: welcome
+          ? [
+              CollectionWelcome(
+                title: 'Your first collection starts with a book.',
+                onOpenLibrary: () =>
+                    _open(LibraryScreen(loadBooks: widget.loadBooks)),
               ),
-            ),
-          )
-        else ...[
-          CatalogSearch(
-            label: 'SETS',
-            hint: 'Search books or sets',
-            resultCount: count,
-            resultLabel: counted(count, 'set'),
-            controller: _query,
-            onQueryChanged: (_) => setState(_expanded.clear),
-            headerAction: TextButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => DictionaryTab(loadWords: widget.loadWords),
-                ),
-              ),
-              child: const Text('Vocabulary'),
-            ),
-            searchAction: AppPopupMenu(
-              tooltip: 'Sort collections',
-              heading: 'SORT BY',
-              icon: Icons.sort,
-              actions: [
-                for (final (sort, label) in [
-                  (SetSort.recent, 'Recently added'),
-                  (SetSort.title, 'Book title · A–Z'),
-                  (SetSort.due, 'Most words due'),
-                ])
-                  AppMenuAction(
-                    icon: sort == _sort ? Icons.check : Icons.sort,
-                    label: label,
-                    onPressed: () => setState(() => _sort = sort),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (rows.isEmpty)
-            Text(_words!.isEmpty ? 'No sets yet' : 'No matching books or sets'),
-        ],
-      ],
+            ]
+          : _searchHeader(matchingSetCount(entries), rows.isEmpty, words),
       items: rows,
     );
   }
+
+  List<Widget> _searchHeader(
+    int count,
+    bool noRows,
+    List<CapturedWord> words,
+  ) => [
+    CatalogSearch(
+      label: 'SETS',
+      hint: 'Search books or sets',
+      resultCount: count,
+      resultLabel: counted(count, 'set'),
+      controller: _query,
+      onQueryChanged: (_) => setState(_expanded.clear),
+      headerAction: TextButton(
+        onPressed: () => _open(DictionaryTab(loadWords: widget.loadWords)),
+        child: const Text('Vocabulary'),
+      ),
+      searchAction: _sortMenu(),
+    ),
+    const SizedBox(height: 12),
+    if (noRows)
+      Text(words.isEmpty ? 'No sets yet' : 'No matching books or sets'),
+  ];
+
+  Widget _sortMenu() => AppPopupMenu(
+    tooltip: 'Sort collections',
+    heading: 'SORT BY',
+    icon: Icons.sort,
+    actions: [
+      for (final (sort, label) in [
+        (SetSort.recent, 'Recently added'),
+        (SetSort.title, 'Book title · A–Z'),
+        (SetSort.due, 'Most words due'),
+      ])
+        AppMenuAction(
+          icon: sort == _sort ? Icons.check : Icons.sort,
+          label: label,
+          onPressed: () => setState(() => _sort = sort),
+        ),
+    ],
+  );
 }

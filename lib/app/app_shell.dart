@@ -102,92 +102,84 @@ class _AppShellState extends State<AppShell> {
         return Scaffold(
           body: Row(
             children: [
-              if (wide) ...[
-                NavigationRail(
-                  backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                  extended: true,
-                  minExtendedWidth: 200,
-                  selectedIndex: _index,
-                  onDestinationSelected: _goTo,
-                  indicatorColor: isEink(context)
-                      ? const Color(0xFFDDDDDD)
-                      : coral.withValues(alpha: 0.10),
-                  leading: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 32),
-                    child: Column(
-                      children: [
-                        BrandMark(size: 64),
-                        SizedBox(height: 8),
-                        Text(
-                          'linguo',
-                          style: TextStyle(
-                            fontFamily: bookFont,
-                            fontSize: 28,
-                            color: ink,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  destinations: [
-                    for (final (icon, label) in _destinations)
-                      NavigationRailDestination(
-                        icon: Icon(icon),
-                        label: Text(label),
-                      ),
-                  ],
-                ),
-                const VerticalDivider(width: 1),
-              ],
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1000),
-                    child: SafeArea(
-                      bottom: false,
-                      child: Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                            child: DashboardHeader(
-                              onSettings: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const ProfileSettingsScreen(),
-                                ),
-                              ),
-                              onLogout: _logout,
-                            ),
-                          ),
-                          Expanded(child: content),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              if (wide) ...[_rail(context), const VerticalDivider(width: 1)],
+              Expanded(child: _page(context, content)),
             ],
           ),
-          bottomNavigationBar: wide
-              ? null
-              : DecoratedBox(
-                  decoration: const BoxDecoration(
-                    border: Border(top: BorderSide(color: rule)),
-                  ),
-                  child: NavigationBar(
-                    animationDuration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : null,
-                    selectedIndex: _index,
-                    onDestinationSelected: _goTo,
-                    destinations: [
-                      for (final (icon, label) in _destinations)
-                        NavigationDestination(icon: Icon(icon), label: label),
-                    ],
-                  ),
-                ),
+          bottomNavigationBar: wide ? null : _bottomBar(context),
         );
       },
     );
   }
+
+  Widget _rail(BuildContext context) => NavigationRail(
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    extended: true,
+    minExtendedWidth: 200,
+    selectedIndex: _index,
+    onDestinationSelected: _goTo,
+    indicatorColor: isEink(context)
+        ? const Color(0xFFDDDDDD)
+        : coral.withValues(alpha: 0.10),
+    leading: const Padding(
+      padding: EdgeInsets.symmetric(vertical: 32),
+      child: Column(
+        children: [
+          BrandMark(size: 64),
+          SizedBox(height: 8),
+          Text(
+            'linguo',
+            style: TextStyle(fontFamily: bookFont, fontSize: 28, color: ink),
+          ),
+        ],
+      ),
+    ),
+    destinations: [
+      for (final (icon, label) in _destinations)
+        NavigationRailDestination(icon: Icon(icon), label: Text(label)),
+    ],
+  );
+
+  Widget _page(BuildContext context, Widget content) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1000),
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: DashboardHeader(
+                onSettings: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ProfileSettingsScreen(),
+                  ),
+                ),
+                onLogout: _logout,
+              ),
+            ),
+            Expanded(child: content),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _bottomBar(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      border: Border(top: BorderSide(color: rule)),
+    ),
+    child: NavigationBar(
+      animationDuration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : null,
+      selectedIndex: _index,
+      onDestinationSelected: _goTo,
+      destinations: [
+        for (final (icon, label) in _destinations)
+          NavigationDestination(icon: Icon(icon), label: label),
+      ],
+    ),
+  );
 }
