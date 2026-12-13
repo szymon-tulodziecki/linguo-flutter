@@ -14,6 +14,8 @@ existing Flutter tooling, not in this document.
   screens into large collections of unrelated UI and domain logic.
 - Share components and behavior when they are reused. Keep each abstraction
   focused; do not extract trivial one-off elements without a clear benefit.
+- Do not write code comments or doc comments. Name things and split methods
+  so the code explains itself; keep the reasoning in commits and PRs.
 
 ## Responsibilities
 
