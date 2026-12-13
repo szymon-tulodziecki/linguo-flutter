@@ -42,58 +42,52 @@ class _DictionaryTabState extends State<DictionaryTab> {
     if (mounted) setState(() => _words = words);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final all = _words;
-    final q = _query.toLowerCase();
-    final words = all == null
-        ? <CapturedWord>[]
-        : all
-              .where(
-                (w) =>
-                    w.word.toLowerCase().contains(q) ||
-                    (w.translation ?? '').toLowerCase().contains(q),
-              )
-              .toList();
+  bool _matches(CapturedWord word) {
+    final query = _query.toLowerCase();
+    return word.word.toLowerCase().contains(query) ||
+        (word.translation ?? '').toLowerCase().contains(query);
+  }
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Words')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-            child: SearchBar(
-              hintText: 'Search words',
-              leading: const Icon(Icons.search),
-              elevation: const WidgetStatePropertyAll(0),
-              onChanged: (v) => setState(() => _query = v),
-            ),
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.transparent,
+    appBar: AppBar(title: const Text('Words')),
+    body: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+          child: SearchBar(
+            hintText: 'Search words',
+            leading: const Icon(Icons.search),
+            elevation: const WidgetStatePropertyAll(0),
+            onChanged: (v) => setState(() => _query = v),
           ),
-          Expanded(
-            child: all == null
-                ? const Center(child: CircularProgressIndicator())
-                : all.isEmpty
-                ? const _NoWords()
-                : words.isEmpty
-                ? const Center(child: Text('Nothing matches.'))
-                : isEink(context)
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: PagedItems(
-                      key: ValueKey(_query),
-                      itemExtent: 88,
-                      items: [for (final word in words) _WordTile(word: word)],
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    itemCount: words.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, i) => _WordTile(word: words[i]),
-                  ),
-          ),
-        ],
+        ),
+        Expanded(child: _list(context)),
+      ],
+    ),
+  );
+
+  Widget _list(BuildContext context) {
+    final all = _words;
+    if (all == null) return const Center(child: CircularProgressIndicator());
+    if (all.isEmpty) return const _NoWords();
+    final words = all.where(_matches).toList();
+    if (words.isEmpty) return const Center(child: Text('Nothing matches.'));
+    if (!isEink(context)) {
+      return ListView.separated(
+        padding: const EdgeInsets.only(bottom: 24),
+        itemCount: words.length,
+        separatorBuilder: (_, _) => const Divider(height: 1),
+        itemBuilder: (context, i) => _WordTile(word: words[i]),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: PagedItems(
+        key: ValueKey(_query),
+        itemExtent: 88,
+        items: [for (final word in words) _WordTile(word: word)],
       ),
     );
   }
