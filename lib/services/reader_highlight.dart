@@ -41,17 +41,29 @@ class ReaderHighlight {
         .where((m) => WordText.normalize(m.group(0)!) == word.word)
         .toList();
     if (tokens.length != 1) return null;
-    final matches = [
-      for (var chapter = 0; chapter < chapters.length; chapter++)
-        for (final offset in _sentenceStarts(chapters[chapter], sentence))
-          if (_wordAt(
-            chapters[chapter],
-            offset + tokens.single.start,
-            word.word,
-          ))
-            '$chapter:${offset + tokens.single.start}',
-    ];
+    final offsetInSentence = tokens.single.start;
+    final matches = _sentenceMatches(
+      chapters,
+      sentence,
+      offsetInSentence,
+      word.word,
+    ).take(2).toList();
     return matches.length == 1 ? matches.single : null;
+  }
+
+  static Iterable<String> _sentenceMatches(
+    List<String> chapters,
+    String sentence,
+    int offsetInSentence,
+    String word,
+  ) sync* {
+    for (var chapter = 0; chapter < chapters.length; chapter++) {
+      final text = chapters[chapter];
+      for (final start in _sentenceStarts(text, sentence)) {
+        final offset = start + offsetInSentence;
+        if (_wordAt(text, offset, word)) yield '$chapter:$offset';
+      }
+    }
   }
 
   static Iterable<int> _sentenceStarts(String text, String sentence) sync* {
