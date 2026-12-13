@@ -12,10 +12,13 @@
   <a href="https://github.com/szymon-tulodziecki/linguo-flutter/actions/workflows/flutter-ci.yml">
     <img src="https://github.com/szymon-tulodziecki/linguo-flutter/actions/workflows/flutter-ci.yml/badge.svg" alt="Flutter CI">
   </a>
+  <a href="https://sonarcloud.io/summary/new_code?id=szymon-tulodziecki_linguo-flutter">
+    <img src="https://sonarcloud.io/api/project_badges/quality_gate?project=szymon-tulodziecki_linguo-flutter" alt="Quality gate">
+  </a>
 </p>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=flutter,dart,supabase,githubactions" height="44" alt="Flutter, Dart, Supabase and GitHub Actions">
+  <img src="https://skillicons.dev/icons?i=flutter,dart,supabase,cloudflare,githubactions" height="44" alt="Flutter, Dart, Supabase, Cloudflare and GitHub Actions">
 </p>
 
 ## What it does
@@ -49,7 +52,7 @@
 
 ## Code style
 
-Keep Dart source files focused on one responsibility. Split them when a widget or another responsibility can stand on its own. Use the full 250-line limit only when the file has no natural split.
+Keep Dart source files focused on one responsibility. Split them when a widget or another responsibility can stand on its own. Use the full 250-line limit only when the file has no natural split. Code carries no comments. The full rules are in [`CODING_STANDARDS.md`](CODING_STANDARDS.md).
 
 ## Run locally
 
@@ -91,16 +94,26 @@ Without the function or its quota, words are translated alone by MyMemory.
 ```sh
 flutter analyze --no-pub
 flutter test --no-pub
+node --test test/functions/translate_words.test.ts
 ```
 
-CI runs both commands for every push and pull request. All tests live in
-`test/`:
+All tests live in `test/`:
 
 | Tests | Command |
 | --- | --- |
 | `test/*_test.dart`: unit and widget tests | `flutter test --no-pub` |
 | `test/functions/`: Edge Function, Node 24 or later | `node --test test/functions/translate_words.test.ts` |
 | `test/device/`: on a USB-connected Android device | `scripts/device-test.sh` |
+
+CI runs the analyzer, the Flutter and Edge Function tests with coverage, and a
+[SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=szymon-tulodziecki_linguo-flutter)
+analysis for every pull request and every push to `main`. Pull requests that
+change only documentation skip these steps. Merging needs that job, a
+conventional PR title and conventional commit subjects to pass.
+
+SonarQube settings live in `sonar-project.properties`. Start-up and Supabase
+wiring are left out of coverage, and applied migrations are left out of
+duplication checks, because they must not change.
 
 ### Study data
 
