@@ -75,6 +75,13 @@ Future<void> _catch(WidgetTester tester, String word) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _waitFor(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 100 && finder.evaluate().isEmpty; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await tester.pumpAndSettle();
+}
+
 Future<List<CapturedWord>> _translated(Study study, Set<String> words) async {
   for (var i = 0; i < 100; i++) {
     final saved = await study.words.load();
@@ -154,7 +161,7 @@ void main() {
 
       for (final book in sampleLibrary) {
         await tester.tap(find.text('Add EPUB'));
-        await tester.pumpAndSettle();
+        await _waitFor(tester, find.text(book.title));
         expect(find.text(book.title), findsWidgets);
       }
       expect(

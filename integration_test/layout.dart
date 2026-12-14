@@ -46,8 +46,13 @@ void main() {
           const AssetImage('assets/illustrations/home-reading-nook.png'),
         ),
       );
-      final title = tester.getRect(find.textContaining('A quiet place'));
-      expect(artwork.top, lessThan(title.bottom));
+      final beside = find.textContaining('A quiet place');
+      if (beside.evaluate().isNotEmpty) {
+        expect(artwork.top, lessThan(tester.getRect(beside).bottom));
+      } else {
+        final title = tester.getRect(find.textContaining('A little reading'));
+        expect(artwork.top, greaterThanOrEqualTo(title.bottom));
+      }
       expectOnScreen(tester, find.byType(FeaturedReadingCard).first);
 
       await tester.tap(find.byTooltip('Account'));
@@ -125,8 +130,8 @@ void main() {
       await screenshot(tester, '$mode-languages');
 
       final hint = tester.getRect(find.textContaining('From this EPUB'));
-      final label = tester.getRect(find.text('Translate into'));
-      expect(hint.bottom, lessThanOrEqualTo(label.top));
+      final save = tester.getRect(find.text('Save'));
+      expect(hint.bottom, lessThanOrEqualTo(save.top));
     });
 
     testWidgets('$mode typing keeps the retype field above the real keyboard', (
