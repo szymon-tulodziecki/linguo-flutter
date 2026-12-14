@@ -33,9 +33,9 @@ These are product behavior rules for learning flows. Data persistence follows
   Wrong options come from the learner's words, first those with the same part
   of speech. Another form of the asked word is offered only when there is
   nothing else.
-- Both use the book's sentence when it is complete and makes sense, otherwise a
-  generated example marked as not from the book. Without either they show the
-  word alone.
+- Both use the book's sentence when it is complete, makes sense and has at most
+  20 words (40 characters in Japanese), otherwise a shorter generated example
+  marked as not from the book. Without either they show the word alone.
 - **Settings → Answers** turns context on or off for Quiz and Typing
   separately. Off means single words only. Both are on by default.
 - A correct answer leaves the session queue; a miss returns to its end.

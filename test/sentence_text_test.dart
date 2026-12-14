@@ -90,6 +90,13 @@ void main() {
     expect(isCompleteSentence('"Where is the queen now?"', 'en'), isTrue);
     expect(isCompleteSentence('Łódka płynie po rzece.', 'pl'), isTrue);
     expect(isCompleteSentence('He sat down.', 'en'), isTrue);
+    expect(
+      isCompleteSentence(
+        '${List.filled(longestStudySentence, 'Word').join(' ')}.',
+        'en',
+      ),
+      isTrue,
+    );
     expect(isCompleteSentence('„Wo ist die Königin jetzt?“', 'de'), isTrue);
     expect(isCompleteSentence('「女王はどこにいますか？」', 'ja'), isTrue);
     for (final broken in [
@@ -100,7 +107,7 @@ void main() {
       'CHAPTER IV. THE OLD BRIDGE.',
       'and then she went home again.',
       'She went to the',
-      '${List.filled(31, 'Word').join(' ')}.',
+      '${List.filled(longestStudySentence + 1, 'Word').join(' ')}.',
     ]) {
       expect(isCompleteSentence(broken, 'en'), isFalse, reason: broken);
     }
