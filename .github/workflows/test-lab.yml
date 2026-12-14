@@ -121,6 +121,7 @@ jobs:
             if ! gcloud storage cp "${device}test_result_*.xml" "results/$name/" --quiet; then
               echo "::warning::No test results were pulled from $name."
             fi
+            gcloud storage cp "${device}logcat" "results/$name/logcat" --quiet || true
           done
           find screenshots -name '*.png' | sort
 
@@ -148,7 +149,7 @@ jobs:
             sed -n '/OUTCOME/,$p' test-lab.log
             echo '```'
             echo
-            python3 scripts/test-lab-failures.py results
+            python3 scripts/test-lab-failures.py results || echo "The failed tests could not be listed."
             count="$(find screenshots -name '*.png' 2>/dev/null | wc -l)"
             if [ "$count" -gt 0 ]; then
               echo "$count screenshots are in the **test-lab-screenshots** artifact."
@@ -159,9 +160,12 @@ jobs:
           cat test-lab-summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Report failures in an issue
-        if: always() && steps.run.outcome != 'skipped' && steps.run.outcome != ''
+        if: >-
+          !cancelled() &&
+          (steps.apks.outputs.run == 'true' || steps.apks.outcome == 'failure')
         env:
-          OUTCOME: ${{ steps.run.outcome }}
+          OUTCOME: ${{ job.status }}
+          TESTED: ${{ steps.run.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           TITLE: Test Lab devices are failing
         run: |
@@ -175,6 +179,9 @@ jobs:
           {
             echo "Run: $RUN_URL"
             echo
+            if [ "$TESTED" != success ] && [ "$TESTED" != failure ]; then
+              echo "The devices were not tested: a step before Run on Test Lab failed."
+            fi
             [ -f test-lab-summary.md ] && cat test-lab-summary.md
           } > issue.md
           if [ -n "$issue" ]; then

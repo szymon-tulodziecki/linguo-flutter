@@ -173,9 +173,11 @@ caught and quizzed. The run's summary page links to the Test Lab report with
 logs and videos, and the screenshots are kept as the run's
 `test-lab-screenshots` artifact. It needs the `FIREBASE_SERVICE_ACCOUNT` secret,
 a service account key of the `FIREBASE_PROJECT` variable's project, and is
-skipped without them. When a run fails, the summary, failures included, goes into a "Test Lab
-devices are failing" issue, which the next passing run closes. Each device
-counts as one of the five no-cost runs a day.
+skipped without them. When a run fails, its summary, with each failed test,
+its message and the Flutter exceptions from the device log, goes into a "Test
+Lab devices are failing" issue, which the next passing run closes. The GitHub
+app in Google Chat follows the repository's issues, so failures reach the chat.
+Each device counts as one of the five no-cost runs a day.
 The suites use generated data and never reach Supabase. Test Lab has no e-ink
 devices, so e-ink is still checked on a Boox.
 
