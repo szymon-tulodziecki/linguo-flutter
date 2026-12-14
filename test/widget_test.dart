@@ -40,6 +40,11 @@ void main() {
     await tester.pumpWidget(app(WelcomeScreen(auth: auth)));
 
     expect(find.textContaining('Microsoft'), findsNothing);
+    expect(
+      find.textContaining('The limits of my', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
     await tester.ensureVisible(find.text('Start reading'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start reading'));
