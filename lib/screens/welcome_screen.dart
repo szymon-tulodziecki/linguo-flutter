@@ -6,11 +6,52 @@ import '../services/auth_service.dart';
 import '../widgets/playful.dart';
 import '../widgets/brand_mark.dart';
 
-const _steps = [
-  (Icons.menu_book_rounded, 'Read your own EPUB books.'),
-  (Icons.touch_app_rounded, 'Tap a word you don’t know to keep it.'),
-  (Icons.style_rounded, 'Practise it until it sticks.'),
-];
+class _MarkedQuote extends StatelessWidget {
+  const _MarkedQuote();
+
+  @override
+  Widget build(BuildContext context) {
+    final style = bookTextStyle(context).copyWith(
+      fontSize: 21,
+      height: 1.5,
+      fontStyle: FontStyle.italic,
+      color: Theme.of(context).colorScheme.onSurface,
+    );
+    return Column(
+      children: [
+        Text.rich(
+          TextSpan(
+            style: style,
+            children: [
+              const TextSpan(text: '“The limits of my '),
+              TextSpan(
+                text: 'language',
+                style: style.copyWith(
+                  fontStyle: FontStyle.normal,
+                  fontWeight: FontWeight.w600,
+                  backgroundColor: wordMarkColor(context),
+                  decoration: isEink(context) ? TextDecoration.underline : null,
+                ),
+              ),
+              const TextSpan(text: ' mean the limits of my world.”'),
+            ],
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'LUDWIG WITTGENSTEIN',
+          style: TextStyle(
+            fontFamily: 'IBMPlexMono',
+            fontSize: 11,
+            letterSpacing: 1.6,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key, this.auth});
@@ -83,25 +124,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  for (final (icon, text) in _steps)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: Row(
-                        children: [
-                          Icon(icon, color: eink ? Colors.black : coral),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Text(
-                              text,
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: scheme.onSurface,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  const _MarkedQuote(),
+                  const SizedBox(height: 14),
                   const SizedBox(height: 22),
                   if (_error != null) ...[
                     Text(
@@ -115,7 +139,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     label: _busy
                         ? 'Getting your shelf ready…'
                         : 'Start reading',
-                    icon: _busy ? null : Icons.arrow_forward_rounded,
                     onPressed: _busy ? null : _start,
                   ),
                   const SizedBox(height: 14),
