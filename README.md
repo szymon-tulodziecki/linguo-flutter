@@ -154,9 +154,10 @@ subjects follow [Conventional Commits](https://www.conventionalcommits.org).
 `main` takes rebase merges only.
 
 The **Release** workflow builds from `main` every night when there are new
-commits, and on demand. It publishes a `nightly` pre-release with
+commits, and on demand from `main`. It publishes a `nightly` pre-release with
 `Linguo-VERSION.apk` to install and two test APKs for BrowserStack. A `v*` tag
-publishes a release with the app APK only. It needs the `SUPABASE_URL` and
+matching the `pubspec.yaml` version publishes a release with the app APK
+only, and must be signed with the release key. It needs the `SUPABASE_URL` and
 `SUPABASE_PUBLISHABLE_KEY` secrets. With `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` the
 APK is signed with that key, so it updates an installed Linguo. In CI, Gradle
@@ -164,7 +165,7 @@ downloads Maven Central artifacts from Google's mirror, set in
 `.github/gradle/central-mirror.gradle`.
 
 The **BrowserStack devices** workflow runs after each new nightly release, and
-on demand for any release and device list. It takes the test APKs from the
+on demand for any device list. It takes the test APKs from the nightly
 release and runs the layout suite and the reader flow on real Android phones
 and tablets through
 [App Automate](https://www.browserstack.com/docs/app-automate/flutter/getting-started):

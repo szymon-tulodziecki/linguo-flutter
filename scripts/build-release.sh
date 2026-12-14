@@ -46,6 +46,9 @@ retry flutter build apk --release
 cp build/app/outputs/flutter-apk/app-release.apk "dist/Linguo-$version.apk"
 
 if (( tests )); then
+  mv .env .env.release
+  trap 'mv .env.release .env' EXIT
+  cp .env.example .env
   retry flutter build apk --debug --target=integration_test/app_test.dart
   retry assemble_tests
   cp build/app/outputs/apk/debug/app-debug.apk "dist/Linguo-$version-test-app.apk"

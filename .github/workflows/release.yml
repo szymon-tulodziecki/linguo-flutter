@@ -11,12 +11,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref_type == 'tag' && github.ref || 'nightly' }}
   cancel-in-progress: false
 
 jobs:
   release:
     name: Build and publish
+    if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -31,21 +32,29 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Skip a night without new commits
-        id: changes
+      - name: Decide what to build
+        id: fresh
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          code=true
-          built="$(git rev-parse -q --verify 'refs/tags/nightly^{commit}' || true)"
-          if [ "$EVENT" = schedule ] && [ "$built" = "$(git rev-parse HEAD)" ]; then
-            code=false
-            echo "The nightly release already holds $built; nothing to build."
+          build=true
+          if [ "$NIGHTLY" = true ]; then
+            built="$(git rev-parse -q --verify 'refs/tags/nightly^{commit}' || true)"
+            if [ "$EVENT" = schedule ] && [ "$built" = "$(git rev-parse HEAD)" ]; then
+              build=false
+              echo "The nightly release already holds $built; nothing to build."
+            fi
+          else
+            version="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)"
+            if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match pubspec version $version."
+              exit 1
+            fi
           fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
-        if: steps.changes.outputs.code == 'true'
+        if: steps.fresh.outputs.build == 'true'
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -53,13 +62,13 @@ jobs:
           cache: gradle
 
       - name: Use a Maven Central mirror
-        if: steps.changes.outputs.code == 'true'
+        if: steps.fresh.outputs.build == 'true'
         run: |
           mkdir -p ~/.gradle/init.d
           cp .github/gradle/central-mirror.gradle ~/.gradle/init.d/
 
       - name: Set up Flutter
-        if: steps.changes.outputs.code == 'true'
+        if: steps.fresh.outputs.build == 'true'
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.50.3'
@@ -67,7 +76,7 @@ jobs:
           cache: true
 
       - name: Write the app configuration
-        if: steps.changes.outputs.code == 'true'
+        if: steps.fresh.outputs.build == 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
@@ -80,19 +89,30 @@ jobs:
             "$SUPABASE_URL" "$SUPABASE_PUBLISHABLE_KEY" > .env
 
       - name: Unpack the signing key
-        if: steps.changes.outputs.code == 'true'
+        if: steps.fresh.outputs.build == 'true'
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE" ]; then
+            if [ "$NIGHTLY" != true ]; then
+              echo "::error::Add the ANDROID_KEYSTORE_BASE64 secret to sign a tagged release."
+              exit 1
+            fi
             echo "::warning::No ANDROID_KEYSTORE_BASE64 secret; the APK cannot update an installed Linguo."
             exit 0
+          fi
+          if [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Add ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD."
+            exit 1
           fi
           echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/linguo.keystore"
           echo "LINGUO_KEYSTORE=$RUNNER_TEMP/linguo.keystore" >> "$GITHUB_ENV"
 
       - name: Build
-        if: steps.changes.outputs.code == 'true'
+        if: steps.fresh.outputs.build == 'true'
         env:
           LINGUO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           LINGUO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -100,7 +120,7 @@ jobs:
         run: scripts/build-release.sh $([ "$NIGHTLY" = true ] || echo --prod-only)
 
       - name: Publish the nightly pre-release
-        if: steps.changes.outputs.code == 'true' && env.NIGHTLY == 'true'
+        if: steps.fresh.outputs.build == 'true' && env.NIGHTLY == 'true'
         run: |
           version="$(cat dist/VERSION)"
           gh release delete nightly --cleanup-tag --yes 2>/dev/null || true
@@ -111,8 +131,9 @@ jobs:
             --notes "Built from $GITHUB_SHA. Linguo-$version.apk installs on a device; the test APKs are for BrowserStack."
 
       - name: Publish the tagged release
-        if: steps.changes.outputs.code == 'true' && env.NIGHTLY != 'true'
+        if: steps.fresh.outputs.build == 'true' && env.NIGHTLY != 'true'
         run: |
-          gh release create "$GITHUB_REF_NAME" "dist/Linguo-$(cat dist/VERSION).apk" \
-            --title "Linguo $(cat dist/VERSION)" \
+          version="$(cat dist/VERSION)"
+          gh release create "$GITHUB_REF_NAME" "dist/Linguo-$version.apk" \
+            --title "Linguo $version" \
             --generate-notes
