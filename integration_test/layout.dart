@@ -4,6 +4,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:linguo/app/app_shell.dart';
 import 'package:linguo/screens/study_launcher.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
+import 'package:linguo/theme/surface_layout.dart';
+import 'package:linguo/widgets/home/dashboard_cards.dart';
 import 'package:linguo/widgets/home/featured_reading_card.dart';
 import 'package:linguo/widgets/language_picker.dart';
 import 'package:linguo/widgets/learning/study_mode_tile.dart';
@@ -46,14 +48,16 @@ void main() {
           const AssetImage('assets/illustrations/home-reading-nook.png'),
         ),
       );
-      final beside = find.textContaining('A quiet place');
-      if (beside.evaluate().isNotEmpty) {
-        expect(artwork.top, lessThan(tester.getRect(beside).bottom));
+      final context = tester.element(find.byType(Scaffold).first);
+      if (eink || isTabletSurface(context)) {
+        final title = tester.getRect(find.textContaining('A quiet place'));
+        expect(artwork.top, lessThan(title.bottom));
+        expectOnScreen(tester, find.byType(FeaturedReadingCard).first);
       } else {
         final title = tester.getRect(find.textContaining('A little reading'));
         expect(artwork.top, greaterThanOrEqualTo(title.bottom));
+        expectOnScreen(tester, find.byType(ContinueCard).first);
       }
-      expectOnScreen(tester, find.byType(FeaturedReadingCard).first);
 
       await tester.tap(find.byTooltip('Account'));
       await tester.pumpAndSettle();
@@ -129,9 +133,12 @@ void main() {
       await tester.pumpAndSettle();
       await screenshot(tester, '$mode-languages');
 
+      final choice = tester.getRect(find.textContaining('English if unknown'));
       final hint = tester.getRect(find.textContaining('From this EPUB'));
       final save = tester.getRect(find.text('Save'));
+      expect(hint.top, greaterThanOrEqualTo(choice.bottom));
       expect(hint.bottom, lessThanOrEqualTo(save.top));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('$mode typing keeps the retype field above the real keyboard', (

@@ -88,14 +88,35 @@ Rect visibleArea(WidgetTester tester) {
   return Rect.fromLTRB(0, 0, size.width, size.height - insets.bottom);
 }
 
-Future<void> waitForKeyboard(WidgetTester tester) async {
-  for (var i = 0; i < 50; i++) {
+Future<void> waitUntil(
+  WidgetTester tester,
+  bool Function() done,
+  String what, {
+  int seconds = 5,
+}) async {
+  for (var i = 0; i < seconds * 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
-    final context = tester.element(find.byType(Scaffold).first);
-    if (MediaQuery.viewInsetsOf(context).bottom > 0) {
+    if (done()) {
       await tester.pumpAndSettle();
       return;
     }
   }
-  fail('The device keyboard did not open within 5 seconds.');
+  fail('$what within $seconds seconds.');
 }
+
+Future<void> waitForKeyboard(WidgetTester tester) => waitUntil(
+  tester,
+  () =>
+      MediaQuery.viewInsetsOf(tester.element(find.byType(Scaffold).first))
+          .bottom >
+      0,
+  'The device keyboard did not open',
+);
+
+Future<void> waitFor(WidgetTester tester, Finder finder, {int seconds = 10}) =>
+    waitUntil(
+      tester,
+      () => finder.evaluate().isNotEmpty,
+      'Nothing matched $finder',
+      seconds: seconds,
+    );
