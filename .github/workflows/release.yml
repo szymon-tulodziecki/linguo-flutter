@@ -1,0 +1,118 @@
+name: Release
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NIGHTLY: ${{ github.ref_type != 'tag' }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Skip a night without new commits
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true
+          built="$(git rev-parse -q --verify 'refs/tags/nightly^{commit}' || true)"
+          if [ "$EVENT" = schedule ] && [ "$built" = "$(git rev-parse HEAD)" ]; then
+            code=false
+            echo "The nightly release already holds $built; nothing to build."
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java
+        if: steps.changes.outputs.code == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Use a Maven Central mirror
+        if: steps.changes.outputs.code == 'true'
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/gradle/central-mirror.gradle ~/.gradle/init.d/
+
+      - name: Set up Flutter
+        if: steps.changes.outputs.code == 'true'
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Write the app configuration
+        if: steps.changes.outputs.code == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Add the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY secrets."
+            exit 1
+          fi
+          printf 'SUPABASE_URL=%s\nSUPABASE_PUBLISHABLE_KEY=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_PUBLISHABLE_KEY" > .env
+
+      - name: Unpack the signing key
+        if: steps.changes.outputs.code == 'true'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret; the APK cannot update an installed Linguo."
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/linguo.keystore"
+          echo "LINGUO_KEYSTORE=$RUNNER_TEMP/linguo.keystore" >> "$GITHUB_ENV"
+
+      - name: Build
+        if: steps.changes.outputs.code == 'true'
+        env:
+          LINGUO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          LINGUO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          LINGUO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: scripts/build-release.sh $([ "$NIGHTLY" = true ] || echo --prod-only)
+
+      - name: Publish the nightly pre-release
+        if: steps.changes.outputs.code == 'true' && env.NIGHTLY == 'true'
+        run: |
+          version="$(cat dist/VERSION)"
+          gh release delete nightly --cleanup-tag --yes 2>/dev/null || true
+          gh release create nightly dist/*.apk \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Linguo $version nightly $(date -u +%Y-%m-%d)" \
+            --notes "Built from $GITHUB_SHA. Linguo-$version.apk installs on a device; the test APKs are for BrowserStack."
+
+      - name: Publish the tagged release
+        if: steps.changes.outputs.code == 'true' && env.NIGHTLY != 'true'
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/Linguo-$(cat dist/VERSION).apk" \
+            --title "Linguo $(cat dist/VERSION)" \
+            --generate-notes

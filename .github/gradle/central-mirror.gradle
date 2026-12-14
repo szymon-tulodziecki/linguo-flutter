@@ -1,0 +1,25 @@
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def preferMirror = { RepositoryHandler repositories ->
+    if (repositories.findByName('CentralMirror') != null) return
+    def first = repositories.maven {
+        name = 'CentralMirror'
+        url = mirror
+    }
+    repositories.remove(first)
+    repositories.addFirst(first)
+}
+
+beforeSettings { settings ->
+    def plugins = settings.pluginManagement.repositories
+    if (plugins.isEmpty()) plugins.gradlePluginPortal()
+    preferMirror(plugins)
+    preferMirror(settings.buildscript.repositories)
+    preferMirror(settings.dependencyResolutionManagement.repositories)
+}
+
+allprojects { project ->
+    preferMirror(project.buildscript.repositories)
+    def mode = project.gradle.settings.dependencyResolutionManagement.repositoriesMode.get()
+    if (mode == RepositoriesMode.PREFER_PROJECT) preferMirror(project.repositories)
+}

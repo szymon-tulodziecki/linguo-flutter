@@ -11,7 +11,8 @@ Automate, run them on real devices and wait for the result.
 Usage: scripts/browserstack-run.sh [--build]
   --build  build both APKs from integration_test/app_test.dart first
 Needs BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY. DEVICES is a
-comma-separated device list; BROWSERSTACK_TIMEOUT caps the wait in seconds.
+comma-separated device list; APP_APK and SUITE_APK point at prebuilt APKs;
+BROWSERSTACK_TIMEOUT caps the wait in seconds.
 The build and a Markdown summary are saved to build/browserstack/.
 TEXT
 }
@@ -31,8 +32,8 @@ done
 api="${API:-https://api-cloud.browserstack.com/app-automate/flutter-integration-tests/v2/android}"
 devices="${DEVICES:-Google Pixel 8-14.0,Samsung Galaxy S23-13.0,Samsung Galaxy Tab S9-13.0}"
 timeout="${BROWSERSTACK_TIMEOUT:-2400}"
-app=build/app/outputs/apk/debug/app-debug.apk
-suite=build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+app="${APP_APK:-build/app/outputs/apk/debug/app-debug.apk}"
+suite="${SUITE_APK:-build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk}"
 for tool in curl jq; do
   command -v "$tool" >/dev/null || { echo "$tool not found in PATH" >&2; exit 1; }
 done
