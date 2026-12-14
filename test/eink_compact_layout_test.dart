@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/app/linguo_app.dart';
 import 'package:linguo/data/captured_word.dart';
@@ -129,27 +130,30 @@ void main() {
           scale: 1.3,
         ),
       );
-      List<IconData?> icons(String label) => tester
-          .widgetList<Icon>(
+      String asset(SvgPicture picture) =>
+          (picture.bytesLoader as SvgAssetLoader).assetName.split('/').last;
+      List<String> icons(String label) => tester
+          .widgetList<SvgPicture>(
             find.descendant(
               of: find.byWidgetPredicate(
                 (widget) =>
                     widget is Semantics &&
                     (widget.properties.label?.startsWith(label) ?? false),
               ),
-              matching: find.byType(Icon),
+              matching: find.byType(SvgPicture),
             ),
           )
-          .map((icon) => icon.icon)
+          .map(asset)
           .toList();
-      expect(icons('1, '), [Icons.import_contacts]);
-      expect(icons('2, '), [Icons.school]);
-      expect(icons('3, '), [Icons.import_contacts, Icons.school]);
+      expect(icons('1, '), ['reading.svg']);
+      expect(icons('2, '), ['vocabulary.svg']);
+      expect(icons('3, '), ['reading_vocabulary.svg']);
       expect(icons('4, '), isEmpty);
-      expect(
-        find.byIcon(Icons.import_contacts),
-        findsNWidgets(compact ? 2 : 3),
-      );
+      final keys = tester
+          .widgetList<SvgPicture>(find.byType(SvgPicture))
+          .map(asset)
+          .where((name) => name == 'reading.svg');
+      expect(keys, hasLength(compact ? 1 : 2));
       expect(tester.takeException(), isNull);
     });
   }

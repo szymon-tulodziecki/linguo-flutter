@@ -75,6 +75,7 @@ flutter:
     - assets/logo/
     - assets/illustrations/
     - assets/icons/icons8-translator-pulsar-gradient/
+    - assets/icons/activity/eink/
 
   fonts:
     # Literata — designed for long-form reading on screen. Carries every piece
