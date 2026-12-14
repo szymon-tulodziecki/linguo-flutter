@@ -1,0 +1,30 @@
+Copyright (c) 2026 Szymon Tułodziecki. All rights reserved.
+
+This repository and everything in it, including the source code, the
+interface, the artwork, the icons, the illustrations and the documentation,
+are proprietary. The repository is public so that its code can be read and
+reviewed. Being able to read it gives no permission to use it.
+
+No licence is granted to copy, modify, merge, publish, distribute,
+sublicense, sell, run as a service, or create derivative works from any part
+of this repository, in source or compiled form, without the prior written
+permission of the copyright holder. Forking the repository on GitHub, as
+allowed by GitHub's Terms of Service, does not give any of these rights.
+
+Exceptions:
+
+1. The review scheduling algorithm in lib/services/review_scheduler.dart is
+   licensed under the MIT License in LICENSE-MIT.
+
+2. Third-party components remain under their own licences and are not
+   covered by this notice. They include:
+   - the fsrs package (MIT License, Copyright (c) 2022 Open Spaced
+     Repetition) and the other packages listed in pubspec.yaml;
+   - the Literata, Nunito and IBM Plex Mono fonts in assets/fonts/ (SIL Open
+     Font License 1.1);
+   - the Icons8 icons in the assets/icons/icons8-* folders (Icons8 licence).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR ITS USE.
