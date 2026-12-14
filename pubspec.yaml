@@ -80,6 +80,7 @@ flutter:
     - assets/icons/activity/eink/
     - assets/icons/study/color/
     - assets/icons/study/eink/
+    - assets/icons/nav/
 
   fonts:
     # Literata — designed for long-form reading on screen. Carries every piece
