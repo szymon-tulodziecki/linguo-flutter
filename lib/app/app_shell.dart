@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/captured_word.dart';
@@ -13,11 +14,41 @@ import '../widgets/home/dashboard_header.dart';
 import '../screens/profile_settings_screen.dart';
 
 const _destinations = [
-  (Icons.space_dashboard_outlined, 'Home'),
-  (Icons.auto_stories_outlined, 'Library'),
-  (Icons.style_outlined, 'Learning'),
-  (Icons.collections_bookmark_outlined, 'Sets'),
+  ('home', 'Home'),
+  ('library', 'Library'),
+  ('learning', 'Learning'),
+  ('sets', 'Sets'),
 ];
+
+class _NavIcon extends StatelessWidget {
+  const _NavIcon(this.name, {this.selected = false});
+
+  final String name;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    final size = theme.size ?? 24;
+    if (selected) {
+      final variant = isEink(context) ? '_selected_eink' : '_selected';
+      return SvgPicture.asset(
+        'assets/icons/nav/$name$variant.svg',
+        width: size,
+        height: size,
+      );
+    }
+    return SvgPicture.asset(
+      'assets/icons/nav/$name.svg',
+      width: size,
+      height: size,
+      colorFilter: ColorFilter.mode(
+        theme.color ?? Colors.black,
+        BlendMode.srcIn,
+      ),
+    );
+  }
+}
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -136,7 +167,11 @@ class _AppShellState extends State<AppShell> {
     ),
     destinations: [
       for (final (icon, label) in _destinations)
-        NavigationRailDestination(icon: Icon(icon), label: Text(label)),
+        NavigationRailDestination(
+          icon: _NavIcon(icon),
+          selectedIcon: _NavIcon(icon, selected: true),
+          label: Text(label),
+        ),
     ],
   );
 
@@ -178,7 +213,11 @@ class _AppShellState extends State<AppShell> {
       onDestinationSelected: _goTo,
       destinations: [
         for (final (icon, label) in _destinations)
-          NavigationDestination(icon: Icon(icon), label: label),
+          NavigationDestination(
+            icon: _NavIcon(icon),
+            selectedIcon: _NavIcon(icon, selected: true),
+            label: label,
+          ),
       ],
     ),
   );
