@@ -7,10 +7,11 @@ usage() {
   cat <<'TEXT'
 Run the integration tests on a USB-connected device, then put a release build back.
 
-Usage: scripts/device-test.sh [--serial SERIAL] [layout|flow|all]
+Usage: scripts/device-test.sh [--serial SERIAL] [layout|reader|flow|all]
   layout  screen checks with sample data, no network
+  reader  add three generated EPUBs, read, enlarge text, catch words, quiz
   flow    read, save, translate and review against Supabase as a throwaway guest
-  all     both (default)
+  all     all three (default)
 Screenshots are saved to build/device-screenshots/.
 TEXT
 }
@@ -20,7 +21,7 @@ suite=all
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --serial) serial="${2:?--serial needs a value}"; shift ;;
-    layout|flow|all) suite="$1" ;;
+    layout|reader|flow|all) suite="$1" ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
@@ -45,8 +46,9 @@ fi
 
 case "$suite" in
   layout) targets=(integration_test/layout.dart) ;;
+  reader) targets=(integration_test/reader_flow.dart) ;;
   flow) targets=(integration_test/study_flow.dart) ;;
-  all) targets=(integration_test/layout.dart integration_test/study_flow.dart) ;;
+  all) targets=(integration_test/layout.dart integration_test/reader_flow.dart integration_test/study_flow.dart) ;;
 esac
 
 restore() {

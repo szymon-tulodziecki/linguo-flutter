@@ -9,10 +9,10 @@ Upload the debug app and its integration test suite to BrowserStack App
 Automate, run them on real devices and wait for the result.
 
 Usage: scripts/browserstack-run.sh [--build]
-  --build  build both APKs from integration_test/layout.dart first
+  --build  build both APKs from integration_test/app_test.dart first
 Needs BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY. DEVICES is a
 comma-separated device list; BROWSERSTACK_TIMEOUT caps the wait in seconds.
-The build summary is saved to build/browserstack/build.json.
+The build and a Markdown summary are saved to build/browserstack/.
 TEXT
 }
 
@@ -38,8 +38,8 @@ for tool in curl jq; do
 done
 
 if (( build )); then
-  flutter build apk --debug --target=integration_test/layout.dart
-  (cd android && ./gradlew app:assembleAndroidTest -Ptarget="$PWD/../integration_test/layout.dart")
+  flutter build apk --debug --target=integration_test/app_test.dart
+  (cd android && ./gradlew app:assembleAndroidTest -Ptarget="$PWD/../integration_test/app_test.dart")
 fi
 for file in "$app" "$suite"; do
   [[ -f "$file" ]] || { echo "Missing $file; pass --build" >&2; exit 1; }
@@ -78,7 +78,13 @@ while :; do
 done
 
 report=build/browserstack/build.json
-jq -r '.devices[]? | "\(.device) \(.os_version): \(.sessions[0].status // "no session")"' "$report"
+mkdir -p build/browserstack/sessions
+for session in $(jq -r '.devices[]?.sessions[]?.id // empty' "$report"); do
+  call "$api/builds/$build_id/sessions/$session" \
+    > "build/browserstack/sessions/$session.json" 2>/dev/null || true
+done
+scripts/browserstack-summary.sh "$build_id" > build/browserstack/summary.md
+cat build/browserstack/summary.md
 echo "Build $build_id finished: $status"
 jq -e '[.devices[]?.sessions[]?] as $runs
   | ($runs | length) > 0

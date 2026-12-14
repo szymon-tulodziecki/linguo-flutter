@@ -140,7 +140,7 @@ The full rules are in [`CODING_STANDARDS.md`](CODING_STANDARDS.md).
 | `test/*_test.dart`: unit and widget tests | `flutter test --no-pub` |
 | `test/functions/`: Edge Function, Node 24 or later | `node --test test/functions/translate_words.test.ts` |
 | `integration_test/`: on a USB-connected Android device | `scripts/device-test.sh` |
-| `integration_test/layout.dart`: on BrowserStack phones and tablets | `scripts/browserstack-run.sh --build` |
+| `integration_test/app_test.dart`: layout and reader flow on BrowserStack phones and tablets | `scripts/browserstack-run.sh --build` |
 
 ### Continuous integration
 
@@ -153,14 +153,16 @@ A pull request can be merged when that job passes and its title and commit
 subjects follow [Conventional Commits](https://www.conventionalcommits.org).
 `main` takes rebase merges only.
 
-The **BrowserStack devices** workflow runs the layout suite on real Android
-phones and tablets through
-[App Automate](https://www.browserstack.com/docs/app-automate/flutter/getting-started)
-every night when code on `main` changed during the day, and on demand with a
-device list to choose from. It builds both APKs, uploads them itself and keeps them as run
-artifacts for 14 days. It needs the
-`BROWSERSTACK_USERNAME` and `BROWSERSTACK_ACCESS_KEY` repository secrets and is
-skipped without them. The suite uses sample data and never reaches Supabase.
+The **BrowserStack devices** workflow runs the layout suite and the reader
+flow on real Android phones and tablets through
+[App Automate](https://www.browserstack.com/docs/app-automate/flutter/getting-started):
+three generated EPUBs are added, one is read, its text enlarged, two words
+caught and quizzed. It runs every night when code on `main` changed during the
+day, and on demand with a device list to choose from. It builds and uploads
+both APKs itself, keeps them as run artifacts for 14 days and shows a results
+table on the run's summary page. It needs the `BROWSERSTACK_USERNAME` and
+`BROWSERSTACK_ACCESS_KEY` repository secrets and is skipped without them. The
+suites use generated data and never reach Supabase.
 E-ink devices are not offered there, so e-ink is still checked on a Boox.
 
 SonarQube settings live in `sonar-project.properties`. Start-up and Supabase

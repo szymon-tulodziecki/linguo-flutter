@@ -68,7 +68,6 @@ jobs:
           channel: stable
           cache: true
 
-      # The layout suite uses sample data and never starts main() or Supabase.
       - name: Prepare credential-free configuration
         if: steps.changes.outputs.code == 'true'
         run: cp .env.example .env
@@ -77,9 +76,9 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         run: |
           flutter pub get --enforce-lockfile
-          flutter build apk --debug --no-pub --target=integration_test/layout.dart
+          flutter build apk --debug --no-pub --target=integration_test/app_test.dart
           cd android
-          ./gradlew app:assembleAndroidTest -Ptarget="$PWD/../integration_test/layout.dart"
+          ./gradlew app:assembleAndroidTest -Ptarget="$PWD/../integration_test/app_test.dart"
 
       - name: Keep the APKs
         if: steps.changes.outputs.code == 'true'
@@ -97,6 +96,13 @@ jobs:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: scripts/browserstack-run.sh
+
+      - name: Show the results
+        if: always() && steps.changes.outputs.code == 'true'
+        run: |
+          if [ -f build/browserstack/summary.md ]; then
+            cat build/browserstack/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Keep the BrowserStack report
         if: always() && steps.changes.outputs.code == 'true'
