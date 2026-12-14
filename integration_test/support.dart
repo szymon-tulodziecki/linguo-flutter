@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -6,6 +8,7 @@ import 'package:linguo/data/library_book.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/app/study_scope.dart';
 import 'package:linguo/services/study.dart';
+import 'package:path_provider/path_provider.dart';
 
 final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 var _surfaceReady = false;
@@ -14,9 +17,20 @@ Future<void> screenshot(WidgetTester tester, String name) async {
   if (!_surfaceReady) {
     await binding.convertFlutterSurfaceToImage();
     _surfaceReady = true;
+    addTearDown(() => _surfaceReady = false);
   }
   await tester.pumpAndSettle();
-  await binding.takeScreenshot(name);
+  final bytes = await binding.takeScreenshot(name);
+  await _keep(name, bytes);
+}
+
+Future<void> _keep(String name, List<int> bytes) async {
+  if (!Platform.isAndroid) return;
+  final storage = await getExternalStorageDirectory();
+  if (storage == null) return;
+  final file = File('${storage.path}/screenshots/$name.png');
+  await file.parent.create(recursive: true);
+  await file.writeAsBytes(bytes);
 }
 
 Widget themed(Widget home, {required bool eink, Study? study}) => StudyScope(
