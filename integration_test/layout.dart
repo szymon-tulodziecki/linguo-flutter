@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
 import 'package:linguo/app/app_shell.dart';
 import 'package:linguo/screens/study_launcher.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
@@ -29,6 +30,7 @@ void expectOnScreen(WidgetTester tester, Finder finder, {double margin = 0}) {
 }
 
 void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   for (final eink in [true, false]) {
     final mode = eink ? 'eink' : 'colour';
 

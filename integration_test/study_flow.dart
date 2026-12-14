@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/reader_screen.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
@@ -29,6 +30,7 @@ Future<CapturedWord> translated(Study study, String word) async {
 }
 
 void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     await dotenv.load(fileName: '.env');
     await Supabase.initialize(
