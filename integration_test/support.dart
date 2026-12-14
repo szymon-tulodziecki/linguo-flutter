@@ -21,13 +21,15 @@ Future<void> screenshot(WidgetTester tester, String name) async {
   }
   await tester.pumpAndSettle();
   final bytes = await binding.takeScreenshot(name);
-  await _keep(name, bytes);
+  await _saveOnDevice(name, bytes);
 }
 
-Future<void> _keep(String name, List<int> bytes) async {
+Future<void> _saveOnDevice(String name, List<int> bytes) async {
   if (!Platform.isAndroid) return;
   final storage = await getExternalStorageDirectory();
-  if (storage == null) return;
+  if (storage == null) {
+    throw StateError('No external storage to save the $name screenshot');
+  }
   final file = File('${storage.path}/screenshots/$name.png');
   await file.parent.create(recursive: true);
   await file.writeAsBytes(bytes);

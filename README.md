@@ -155,9 +155,9 @@ subjects follow [Conventional Commits](https://www.conventionalcommits.org).
 
 The **Release** workflow builds from `main` every night when there are new
 commits, and on demand from `main`. It publishes a `nightly` pre-release with
-`Linguo-VERSION.apk` to install and two test APKs for Firebase Test Lab. A
-`v*` tag matching the `pubspec.yaml` version publishes a release with the app
-APK only, and must be signed with the release key. It needs the `SUPABASE_URL` and
+`Linguo-VERSION.apk` to install and two test APKs for Firebase Test Lab. A `v*`
+tag matching the `pubspec.yaml` version publishes a release with the app APK
+only, and must be signed with the release key. It needs the `SUPABASE_URL` and
 `SUPABASE_PUBLISHABLE_KEY` secrets. With `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` the
 APK is signed with that key, so it updates an installed Linguo. In CI, Gradle
@@ -171,10 +171,10 @@ suite and the reader flow on a real Pixel 8 and Pixel Tablet in
 three generated EPUBs are added, one is read, its text enlarged, two words
 caught and quizzed. The run's summary page links to the Test Lab report with
 logs and videos, and the screenshots are kept as the run's
-`test-lab-screenshots` artifact. It needs the `FIREBASE_SERVICE_ACCOUNT` secret, a service
-account key of the `FIREBASE_PROJECT` variable's project, and is skipped
-without them. Each device counts as one of the five no-cost runs a day. The
-suites use generated data and never reach Supabase. Test Lab has no e-ink
+`test-lab-screenshots` artifact. It needs the `FIREBASE_SERVICE_ACCOUNT` secret,
+a service account key of the `FIREBASE_PROJECT` variable's project, and is
+skipped without them. Each device counts as one of the five no-cost runs a day.
+The suites use generated data and never reach Supabase. Test Lab has no e-ink
 devices, so e-ink is still checked on a Boox.
 
 SonarQube settings live in `sonar-project.properties`. Start-up and Supabase
