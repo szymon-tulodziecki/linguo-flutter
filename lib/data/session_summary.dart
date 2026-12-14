@@ -77,8 +77,8 @@ class SessionSummary {
       missed: [
         for (final record in missed)
           MissedWord(
-            prompt: record.word.word,
-            answer: record.word.translation!,
+            prompt: record.word.translation!,
+            answer: record.word.word,
             given: record.wrongAnswers,
           ),
       ],

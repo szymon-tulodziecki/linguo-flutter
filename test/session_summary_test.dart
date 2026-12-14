@@ -89,9 +89,9 @@ void main() {
         ),
       );
       Future<void> choose({required bool wrong}) async {
-        final asked = find.text('one').evaluate().isNotEmpty ? 'one' : 'two';
+        final asked = find.text('t-one').evaluate().isNotEmpty ? 'one' : 'two';
         final other = asked == 'one' ? 'two' : 'one';
-        await tester.tap(find.text('t-${wrong ? other : asked}'));
+        await tester.tap(find.text(wrong ? other : asked));
         await tester.pump();
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();

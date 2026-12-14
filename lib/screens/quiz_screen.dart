@@ -57,7 +57,7 @@ class _QuizScreenState extends State<QuizScreen> {
   Future<void> _next() async {
     if (_busy || _answer == null) return;
     setState(() => _busy = true);
-    final correct = _answer == _words[_index].translation!.trim();
+    final correct = _answer == _words[_index].word;
     try {
       final graded = ReviewScheduler.grade(_words[_index], correct);
       await (widget.saveReview ?? _study.words.saveReview)(graded);
@@ -128,12 +128,16 @@ class _QuizScreenState extends State<QuizScreen> {
         children: [
           LinearProgressIndicator(value: _index / _words.length),
           const SizedBox(height: 16),
-          QuizPrompt(word: word, inContext: _inContext),
+          QuizPrompt(
+            word: word,
+            inContext: _inContext,
+            answered: _answer != null,
+          ),
           const SizedBox(height: 18),
           Text(
-            !_inContext || word.studySentence == null
-                ? 'Choose the translation'
-                : 'What does it mean here?',
+            quizSentence(word, inContext: _inContext) == null
+                ? 'Choose the word'
+                : 'Which word fits here?',
           ),
           const SizedBox(height: 8),
           if (_options.length < 2)
@@ -151,7 +155,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   IconData _optionIcon(String option) {
     if (_answer == null) return Icons.radio_button_unchecked;
-    if (option == _words[_index].translation!.trim()) {
+    if (option == _words[_index].word) {
       return Icons.check_circle_outline;
     }
     return option == _answer
@@ -178,9 +182,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   List<Widget> _result(CapturedWord word) => [
     Text(
-      _answer == word.translation!.trim()
-          ? 'Correct!'
-          : 'Answer: ${word.translation}',
+      _answer == word.word ? 'Correct!' : 'Answer: ${word.word}',
       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
     ),
     const SizedBox(height: 20),

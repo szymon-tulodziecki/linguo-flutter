@@ -45,25 +45,65 @@ void main() {
     ];
     for (var seed = 0; seed < 20; seed++) {
       expect(quizOptions(card, words, Random(seed)).toSet(), {
-        'iść',
-        'biec',
-        'widzieć',
-        'jeść',
+        'go',
+        'run',
+        'see',
+        'eat',
       });
     }
     expect(
       quizOptions(words[5], words, Random(1)),
-      containsAll(['królowa', 'rzeka']),
+      containsAll(['queen', 'river']),
     );
+  });
+
+  test('a word with the same translation is not a wrong option', () {
+    final big = word('big', 'duży');
+    final words = [big, word('large', 'duży'), word('small', 'mały')];
+    expect(quizOptions(big, words, Random(1)).toSet(), {'big', 'small'});
   });
 
   test('forms of one word are offered when nothing else is left', () {
     final went = word('went', 'iść', lemma: 'go');
     final goes = word('goes', 'chodzić', lemma: 'go');
     expect(quizOptions(went, [went, goes], Random(1)).toSet(), {
-      'iść',
-      'chodzić',
+      'went',
+      'goes',
     });
+  });
+
+  testWidgets('the answer reveals the book sentence', (tester) async {
+    const quote = 'They went home.';
+    final went = word(
+      'went',
+      'iść',
+      lemma: 'go',
+      sentence: quote,
+      studySentence: quote,
+    );
+    await tester.pumpWidget(
+      StudyScope(
+        study: study,
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: QuizScreen(
+            words: [went, word('river', 'rzeka')],
+            saveReview: (_) async {},
+          ),
+        ),
+      ),
+    );
+    if (find.text('rzeka').evaluate().isNotEmpty) {
+      await tester.tap(find.text('river'));
+      await tester.pump();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('They iść home.', findRichText: true), findsOneWidget);
+    await tester.tap(find.text('went'));
+    await tester.pump();
+    expect(find.text(quote, findRichText: true), findsOneWidget);
+    expect(find.text('Correct!'), findsOneWidget);
   });
 
   for (final (size, eink) in [
@@ -89,13 +129,17 @@ void main() {
       );
 
       const quote = 'The old queen ruled the country for forty years.';
-      const gap = 'The old _____ ruled the country for forty years.';
-      await open(
-        word('queen', 'królowa', sentence: quote, studySentence: quote),
+      const asked = 'The old królowa ruled the country for forty years.';
+      final queen = word(
+        'queen',
+        'królowa',
+        sentence: quote,
+        studySentence: quote,
       );
-      expect(find.text('queen'), findsOneWidget);
-      expect(find.text(gap, findRichText: true), findsOneWidget);
-      expect(find.text('What does it mean here?'), findsOneWidget);
+      await open(queen);
+      expect(find.text('queen'), findsNothing);
+      expect(find.text(asked, findRichText: true), findsOneWidget);
+      expect(find.text('Which word fits here?'), findsOneWidget);
       expect(find.text('Example, not from the book'), findsNothing);
 
       await open(
@@ -104,15 +148,13 @@ void main() {
       expect(find.text('Example, not from the book'), findsOneWidget);
 
       await open(word('queen', 'hetman', sentence: quote));
-      expect(find.text(gap, findRichText: true), findsNothing);
-      expect(find.text('Choose the translation'), findsOneWidget);
+      expect(find.text('hetman'), findsOneWidget);
+      expect(find.text('Choose the word'), findsOneWidget);
       await study.preferences.setQuizInContext(false);
-      await open(
-        word('queen', 'królowa', sentence: quote, studySentence: quote),
-      );
-      expect(find.text('queen'), findsOneWidget);
-      expect(find.text(gap, findRichText: true), findsNothing);
-      expect(find.text('Choose the translation'), findsOneWidget);
+      await open(queen);
+      expect(find.text('królowa'), findsOneWidget);
+      expect(find.text(asked, findRichText: true), findsNothing);
+      expect(find.text('Choose the word'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
