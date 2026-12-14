@@ -98,7 +98,7 @@ class _KeySwatch extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _activityIcon(context, icon, 16),
+      _activityIcon(context, icon, isEink(context) ? 16 : 22),
       const SizedBox(width: 4),
       Text(
         label,
