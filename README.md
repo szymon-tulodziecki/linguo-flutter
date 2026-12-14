@@ -153,16 +153,25 @@ A pull request can be merged when that job passes and its title and commit
 subjects follow [Conventional Commits](https://www.conventionalcommits.org).
 `main` takes rebase merges only.
 
-The **BrowserStack devices** workflow runs the layout suite and the reader
-flow on real Android phones and tablets through
+The **Release** workflow builds from `main` every night when there are new
+commits, and on demand. It publishes a `nightly` pre-release with
+`Linguo-VERSION.apk` to install and two test APKs for BrowserStack. A `v*` tag
+publishes a release with the app APK only. It needs the `SUPABASE_URL` and
+`SUPABASE_PUBLISHABLE_KEY` secrets. With `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` the
+APK is signed with that key, so it updates an installed Linguo. In CI, Gradle
+downloads Maven Central artifacts from Google's mirror, set in
+`.github/gradle/central-mirror.gradle`.
+
+The **BrowserStack devices** workflow runs after each new nightly release, and
+on demand for any release and device list. It takes the test APKs from the
+release and runs the layout suite and the reader flow on real Android phones
+and tablets through
 [App Automate](https://www.browserstack.com/docs/app-automate/flutter/getting-started):
 three generated EPUBs are added, one is read, its text enlarged, two words
-caught and quizzed. It runs every night when code on `main` changed during the
-day, and on demand with a device list to choose from. It builds and uploads
-both APKs itself, keeps them as run artifacts for 14 days and shows a results
-table on the run's summary page. It needs the `BROWSERSTACK_USERNAME` and
-`BROWSERSTACK_ACCESS_KEY` repository secrets and is skipped without them. The
-suites use generated data and never reach Supabase.
+caught and quizzed. A results table appears on the run's summary page. It needs
+the `BROWSERSTACK_USERNAME` and `BROWSERSTACK_ACCESS_KEY` secrets and is
+skipped without them. The suites use generated data and never reach Supabase.
 E-ink devices are not offered there, so e-ink is still checked on a Boox.
 
 SonarQube settings live in `sonar-project.properties`. Start-up and Supabase

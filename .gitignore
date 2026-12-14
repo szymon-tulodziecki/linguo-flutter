@@ -53,3 +53,5 @@ app.*.map.json
 # Gradle build outputs
 android/build/
 android/.gradle/
+android/.kotlin/
+dist/
