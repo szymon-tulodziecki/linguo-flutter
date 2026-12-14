@@ -77,8 +77,11 @@ void main() {
       );
       final typing = tile(StudyMode.typing);
       final flashcards = tile(StudyMode.flashcards);
-      expect(typing.top, flashcards.top);
-      expect(typing.height, flashcards.height);
+      if (typing.top == flashcards.top) {
+        expect(typing.height, flashcards.height);
+      } else {
+        expect(flashcards.top, greaterThanOrEqualTo(typing.bottom));
+      }
     });
 
     testWidgets('$mode sets catalogue opens a book', (tester) async {

@@ -1,0 +1,83 @@
+name: BrowserStack devices
+
+on:
+  workflow_dispatch:
+    inputs:
+      devices:
+        description: BrowserStack devices, comma-separated
+        required: true
+        default: Google Pixel 8-14.0,Samsung Galaxy S23-13.0,Samsung Galaxy Tab S9-13.0
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  API: https://api-cloud.browserstack.com/app-automate/flutter-integration-tests/v2/android
+  DEVICES: ${{ inputs.devices || 'Google Pixel 8-14.0,Samsung Galaxy S23-13.0,Samsung Galaxy Tab S9-13.0' }}
+
+jobs:
+  layout:
+    name: Layout on real devices
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      HAS_BROWSERSTACK: ${{ secrets.BROWSERSTACK_USERNAME != '' && secrets.BROWSERSTACK_ACCESS_KEY != '' }}
+    steps:
+      - name: Skip without BrowserStack credentials
+        if: env.HAS_BROWSERSTACK != 'true'
+        run: echo "Add BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY to run on devices."
+
+      - name: Check out source
+        if: env.HAS_BROWSERSTACK == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        if: env.HAS_BROWSERSTACK == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        if: env.HAS_BROWSERSTACK == 'true'
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      # The layout suite uses sample data and never starts main() or Supabase.
+      - name: Prepare credential-free configuration
+        if: env.HAS_BROWSERSTACK == 'true'
+        run: cp .env.example .env
+
+      - name: Build the app and the test suite
+        if: env.HAS_BROWSERSTACK == 'true'
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build apk --debug --no-pub --target=integration_test/layout.dart
+          cd android
+          ./gradlew app:assembleAndroidTest -Ptarget="$PWD/../integration_test/layout.dart"
+
+      - name: Run on BrowserStack
+        if: env.HAS_BROWSERSTACK == 'true'
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+        run: scripts/browserstack-run.sh
+
+      - name: Keep the BrowserStack report
+        if: always() && env.HAS_BROWSERSTACK == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browserstack-report
+          path: build/browserstack/
+          if-no-files-found: ignore
