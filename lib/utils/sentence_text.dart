@@ -1,5 +1,7 @@
 import 'word_text.dart';
 
+const longestStudySentence = 20;
+const _longestJapaneseSentence = 40;
 const _closers = '"\'”“’»›)]」』';
 const _titles =
     'mr|mrs|ms|dr|prof|st|vs|capt|col|gen|lt|sgt|rev|hon|messrs|jr|sr|cf|'
@@ -112,9 +114,13 @@ bool isCompleteSentence(String sentence, String language) {
   if (text.endsWith('.') && _isAbbreviated(text, text.length - 1)) {
     return false;
   }
-  if (language == 'ja') return text.length >= 6 && text.length <= 80;
+  if (language == 'ja') {
+    return text.length >= 6 && text.length <= _longestJapaneseSentence;
+  }
   final words = WordText.tokens.allMatches(text).length;
-  return words >= 3 && words <= 30 && text != text.toUpperCase();
+  return words >= 3 &&
+      words <= longestStudySentence &&
+      text != text.toUpperCase();
 }
 
 String clipAround(String sentence, String word, int length) {
