@@ -1,0 +1,109 @@
+name: Test Lab devices
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      device:
+        description: Test Lab device, as model=ID,version=API
+        required: true
+        default: model=oriole,version=33
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  DEVICE: ${{ inputs.device || 'model=oriole,version=33' }}
+  PROJECT: ${{ vars.FIREBASE_PROJECT }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  devices:
+    name: Layout and reader flow on a real device
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      HAS_TEST_LAB: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' && vars.FIREBASE_PROJECT != '' }}
+    steps:
+      - name: Skip without Test Lab credentials
+        if: env.HAS_TEST_LAB != 'true'
+        run: echo "Add the FIREBASE_SERVICE_ACCOUNT secret and the FIREBASE_PROJECT variable to run on devices."
+
+      - name: Take the test APKs from the nightly release
+        id: apks
+        if: env.HAS_TEST_LAB == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          TRIGGERED: ${{ github.event.workflow_run.created_at }}
+          REPO: ${{ github.repository }}
+        run: |
+          if ! published="$(gh release view nightly -R "$REPO" --json publishedAt --jq .publishedAt 2>&1)"; then
+            if [[ "$published" == *"release not found"* ]]; then
+              echo "No nightly release yet; nothing to test."
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::$published"
+            exit 1
+          fi
+          if [ "$EVENT" = workflow_run ] && [[ "$published" < "$TRIGGERED" ]]; then
+            echo "The Release run published nothing new; Test Lab is skipped."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh release download nightly -R "$REPO" --pattern '*-test-*.apk' --dir dist
+          for kind in app suite; do
+            matches=(dist/*-test-"$kind".apk)
+            if [ "${#matches[@]}" -ne 1 ] || [ ! -f "${matches[0]}" ]; then
+              echo "::error::Expected one *-test-$kind.apk in the nightly release."
+              exit 1
+            fi
+          done
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Sign in to Google Cloud
+        if: steps.apks.outputs.run == 'true'
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SERVICE_ACCOUNT" > "$RUNNER_TEMP/service-account.json"
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/service-account.json" --quiet
+          rm "$RUNNER_TEMP/service-account.json"
+          gcloud config set project "$PROJECT" --quiet
+
+      - name: Run on Test Lab
+        if: steps.apks.outputs.run == 'true'
+        run: |
+          set -o pipefail
+          gcloud firebase test android run \
+            --type instrumentation \
+            --app dist/*-test-app.apk \
+            --test dist/*-test-suite.apk \
+            --device "$DEVICE" \
+            --timeout 20m \
+            --no-use-orchestrator \
+            --quiet 2>&1 | tee test-lab.log
+
+      - name: Show the results
+        if: always() && steps.apks.outputs.run == 'true'
+        run: |
+          [ -f test-lab.log ] || exit 0
+          {
+            echo "## Test Lab devices"
+            echo
+            echo "Device: \`$DEVICE\`"
+            echo
+            grep -oE 'https://console\.firebase\.google\.com/[^ \]]+' test-lab.log | head -1 | sed 's/^/Report: /'
+            echo
+            echo '```'
+            sed -n '/OUTCOME/,$p' test-lab.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

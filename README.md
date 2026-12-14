@@ -164,16 +164,22 @@ APK is signed with that key, so it updates an installed Linguo. In CI, Gradle
 downloads Maven Central artifacts from Google's mirror, set in
 `.github/gradle/central-mirror.gradle`.
 
-The **BrowserStack devices** workflow runs after each new nightly release, and
-on demand for any device list. It takes the test APKs from the nightly
-release and runs the layout suite and the reader flow on real Android phones
-and tablets through
-[App Automate](https://www.browserstack.com/docs/app-automate/flutter/getting-started):
+The **Test Lab devices** workflow runs after each new nightly release, and on
+demand for any device. It takes the test APKs from the nightly release and runs
+the layout suite and the reader flow on a real Android phone in
+[Firebase Test Lab](https://firebase.google.com/docs/test-lab/flutter/integration-testing-with-flutter):
 three generated EPUBs are added, one is read, its text enlarged, two words
-caught and quizzed. A results table appears on the run's summary page. It needs
-the `BROWSERSTACK_USERNAME` and `BROWSERSTACK_ACCESS_KEY` secrets and is
-skipped without them. The suites use generated data and never reach Supabase.
-E-ink devices are not offered there, so e-ink is still checked on a Boox.
+caught and quizzed. The run's summary page links to the Test Lab report with
+logs and videos. It needs the `FIREBASE_SERVICE_ACCOUNT` secret, a service
+account key of the `FIREBASE_PROJECT` variable's project, and is skipped
+without them. The no-cost plan allows five runs a day on real devices.
+
+The **BrowserStack devices** workflow runs the same APKs on demand through
+[App Automate](https://www.browserstack.com/docs/app-automate/flutter/getting-started),
+on a Google Pixel 8 unless other devices are given, with a results table on the
+run's summary page. It needs the `BROWSERSTACK_USERNAME` and
+`BROWSERSTACK_ACCESS_KEY` secrets and is skipped without them. The suites use
+generated data and never reach Supabase. E-ink devices are not offered there, so e-ink is still checked on a Boox.
 
 SonarQube settings live in `sonar-project.properties`. Start-up and Supabase
 wiring are left out of coverage, and applied migrations are left out of
