@@ -70,11 +70,18 @@ class CollectionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final language = collection.words.first;
+    final eink = isEink(context);
     return Material(
-      color: isEink(context) ? Colors.white : glassFill,
+      color: eink
+          ? Colors.white
+          : expanded
+          ? const Color(0xFFE7EDE4)
+          : glassFill,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: paperInk(context, rule)),
+        side: expanded
+            ? BorderSide(color: eink ? Colors.black : coral, width: 2)
+            : BorderSide(color: paperInk(context, rule)),
       ),
       child: ListTile(
         dense: true,
