@@ -165,7 +165,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           TITLE: Test Lab devices are failing
         run: |
-          issue="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)"
+          issue="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)"
           if [ "$OUTCOME" = success ]; then
             if [ -n "$issue" ]; then
               gh issue close "$issue" --repo "$GITHUB_REPOSITORY" --comment "Passing again in $RUN_URL"
