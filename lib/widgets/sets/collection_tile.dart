@@ -72,11 +72,7 @@ class CollectionTile extends StatelessWidget {
     final language = collection.words.first;
     final eink = isEink(context);
     return Material(
-      color: eink
-          ? Colors.white
-          : expanded
-          ? const Color(0xFFE7EDE4)
-          : glassFill,
+      color: eink ? Colors.white : glassFill,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: expanded
