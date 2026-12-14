@@ -104,7 +104,7 @@ class CardFace extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: EdgeInsets.symmetric(
-          horizontal: back && paper ? 50 : 14,
+          horizontal: back && paper ? 22 : 14,
           vertical: 22,
         ),
         decoration: back && !paper
@@ -123,16 +123,7 @@ class CardFace extends StatelessWidget {
               style: TextStyle(fontSize: 11, letterSpacing: 2, color: accent),
             ),
             const SizedBox(height: 12),
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: bookFont,
-                fontSize: 32,
-                height: 1.25,
-                color: paper ? Colors.black : ink,
-              ),
-            ),
+            _CardText(text: text, color: paper ? Colors.black : ink),
             const SizedBox(height: 18),
             Icon(
               back ? Icons.auto_awesome_outlined : Icons.spa_outlined,
@@ -159,5 +150,56 @@ class _Corner extends StatelessWidget {
       ),
       Icon(Icons.spa_outlined, size: 15, color: color),
     ],
+  );
+}
+
+class _CardText extends StatelessWidget {
+  const _CardText({required this.text, required this.color});
+  final String text;
+  final Color color;
+
+  static const _largest = 32.0;
+  static const _smallest = 14.0;
+  static const _slack = .94;
+
+  double _fittingSize(BuildContext context, double width) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final widest = text
+        .split(RegExp(r'\s+'))
+        .map((word) => _width(word, scaler))
+        .fold(0.0, (widest, next) => next > widest ? next : widest);
+    final room = width * _slack;
+    if (widest <= room) return _largest;
+    return (_largest * room / widest).floorToDouble().clamp(
+      _smallest,
+      _largest,
+    );
+  }
+
+  double _width(String word, TextScaler scaler) {
+    final painter = TextPainter(
+      text: TextSpan(text: word, style: _style(_largest)),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  TextStyle _style(double size) => TextStyle(
+    fontFamily: bookFont,
+    fontSize: size,
+    height: 1.25,
+    color: color,
+  );
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Text(
+      text,
+      textAlign: TextAlign.center,
+      style: _style(_fittingSize(context, constraints.maxWidth)),
+    ),
   );
 }
