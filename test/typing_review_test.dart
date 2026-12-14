@@ -60,10 +60,10 @@ void main() {
       expect(find.text('skiff'), findsOneWidget);
       await tester.tap(find.text('Confirm correction'));
       await tester.pumpAndSettle();
-      expect(find.text('Copy the spelling shown above.'), findsOneWidget);
+      expect(find.text('Copy the spelling shown below.'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'skiff');
       await tester.pump();
-      expect(find.text('Copy the spelling shown above.'), findsNothing);
+      expect(find.text('Copy the spelling shown below.'), findsNothing);
       await tester.tap(find.text('Confirm correction'));
       await tester.pumpAndSettle();
       expect(find.text('Set complete'), findsOneWidget);

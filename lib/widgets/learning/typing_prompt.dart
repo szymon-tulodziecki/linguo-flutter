@@ -72,23 +72,32 @@ class TypingPrompt extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (correct != null)
-                  TypingFeedback(
-                    correct: correct!,
-                    answer: word.word,
-                    attempt: lastAttempt,
-                    copying: copying,
+                Text(
+                  copying
+                      ? 'Retype the correct word'
+                      : 'Write in ${languageLabel(word.sourceLanguage)}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: paperInk(context, coral),
                   ),
-                if (copying) const Divider(height: 20),
-                Offstage(
-                  key: const ValueKey('typing-answer'),
-                  offstage: _locked,
-                  child: _answerField(context, paper),
                 ),
+                const SizedBox(height: 4),
+                _answerField(context, paper),
               ],
             ),
           ),
         ),
+        if (correct != null) ...[
+          SizedBox(height: compact ? 12 : 20),
+          TypingFeedback(
+            correct: correct!,
+            answer: word.word,
+            attempt: lastAttempt,
+            copying: copying,
+          ),
+        ],
       ],
     );
   }
@@ -107,6 +116,7 @@ class TypingPrompt extends StatelessWidget {
     onEditingComplete: () {},
     onSubmitted: (_) => onSubmit(),
     onChanged: onEdit,
+    textAlign: TextAlign.center,
     cursorColor: paperInk(context, coral),
     style: TextStyle(
       fontFamily: bookFont,
@@ -114,16 +124,7 @@ class TypingPrompt extends StatelessWidget {
       color: paperInk(context, ink),
     ),
     decoration: InputDecoration(
-      labelText: copying
-          ? 'Retype the correct word'
-          : 'Write in ${languageLabel(word.sourceLanguage)}',
-      floatingLabelBehavior: FloatingLabelBehavior.always,
-      floatingLabelStyle: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        color: paperInk(context, coral),
-      ),
-      errorText: correctionError ? 'Copy the spelling shown above.' : null,
+      errorText: correctionError ? 'Copy the spelling shown below.' : null,
       errorMaxLines: 2,
       filled: false,
       contentPadding: const EdgeInsets.symmetric(vertical: 4),
