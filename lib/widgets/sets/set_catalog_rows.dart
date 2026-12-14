@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/collection_options.dart';
 import '../../data/library_book.dart';
 import '../../data/set_catalog.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/eink_theme.dart';
 import 'collection_tile.dart';
 import 'study_set_icon.dart';
 
@@ -50,14 +52,34 @@ class SetTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    dense: true,
-    enabled: onTap != null,
-    contentPadding: const EdgeInsetsDirectional.only(start: 28, end: 12),
-    leading: const StudySetIcon(),
-    title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-    subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-    trailing: onTap == null ? null : Icon(icon),
-    onTap: onTap,
-  );
+  Widget build(BuildContext context) {
+    final eink = isEink(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 18),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: BorderDirectional(
+            start: BorderSide(
+              color: eink ? Colors.black : coral,
+              width: eink ? 2 : 3,
+            ),
+          ),
+        ),
+        child: ListTile(
+          dense: true,
+          enabled: onTap != null,
+          contentPadding: const EdgeInsetsDirectional.only(start: 14, end: 12),
+          leading: const StudySetIcon(),
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(
+            subtitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: onTap == null ? null : Icon(icon),
+          onTap: onTap,
+        ),
+      ),
+    );
+  }
 }
