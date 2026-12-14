@@ -35,6 +35,12 @@ jobs:
         if: env.HAS_TEST_LAB != 'true'
         run: echo "Add the FIREBASE_SERVICE_ACCOUNT secret and the FIREBASE_PROJECT variable to run on devices."
 
+      - name: Check out source
+        if: env.HAS_TEST_LAB == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Take the test APKs from the nightly release
         id: apks
         if: env.HAS_TEST_LAB == 'true'
@@ -109,6 +115,10 @@ jobs:
             if ! gcloud storage cp "${device}artifacts/**.png" "screenshots/$name/" --quiet; then
               echo "::warning::No screenshots were pulled from $name."
             fi
+            mkdir -p "results/$name"
+            if ! gcloud storage cp "${device}test_result_*.xml" "results/$name/" --quiet; then
+              echo "::warning::No test results were pulled from $name."
+            fi
           done
           find screenshots -name '*.png' | sort
 
@@ -135,6 +145,8 @@ jobs:
             echo '```'
             sed -n '/OUTCOME/,$p' test-lab.log
             echo '```'
+            echo
+            python3 scripts/test-lab-failures.py results
             count="$(find screenshots -name '*.png' 2>/dev/null | wc -l)"
             echo
             if [ "$count" -gt 0 ]; then
