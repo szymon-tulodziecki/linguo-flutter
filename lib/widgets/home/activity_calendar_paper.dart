@@ -1,7 +1,7 @@
 part of 'activity_calendar.dart';
 
-const _readIcon = Icons.menu_book;
-const _practiceIcon = Icons.edit;
+const _readIcon = Icons.import_contacts;
+const _practiceIcon = Icons.school;
 
 class _PaperDay extends StatelessWidget {
   const _PaperDay({

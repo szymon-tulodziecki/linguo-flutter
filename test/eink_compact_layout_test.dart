@@ -142,11 +142,14 @@ void main() {
           )
           .map((icon) => icon.icon)
           .toList();
-      expect(icons('1, '), [Icons.menu_book]);
-      expect(icons('2, '), [Icons.edit]);
-      expect(icons('3, '), [Icons.menu_book, Icons.edit]);
+      expect(icons('1, '), [Icons.import_contacts]);
+      expect(icons('2, '), [Icons.school]);
+      expect(icons('3, '), [Icons.import_contacts, Icons.school]);
       expect(icons('4, '), isEmpty);
-      expect(find.byIcon(Icons.menu_book), findsNWidgets(compact ? 2 : 3));
+      expect(
+        find.byIcon(Icons.import_contacts),
+        findsNWidgets(compact ? 2 : 3),
+      );
       expect(tester.takeException(), isNull);
     });
   }
