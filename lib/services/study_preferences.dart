@@ -19,7 +19,6 @@ class StudyPreferences extends ChangeNotifier {
   String cardDesign = 'botanical';
   bool retypeMistakes = true;
   bool quizInContext = true;
-  bool typingInContext = true;
   bool einkMode = false;
   bool compactInterface = false;
   String sourceLanguage = LanguageSettings.automatic;
@@ -40,7 +39,6 @@ class StudyPreferences extends ChangeNotifier {
     'cardDesign': cardDesign,
     'retypeMistakes': retypeMistakes,
     'quizInContext': quizInContext,
-    'typingInContext': typingInContext,
     'einkMode': einkMode,
     'compactInterface': compactInterface,
     'languages': {
@@ -57,7 +55,6 @@ class StudyPreferences extends ChangeNotifier {
     final design = data['cardDesign'];
     retypeMistakes = data['retypeMistakes'] as bool? ?? true;
     quizInContext = data['quizInContext'] as bool? ?? true;
-    typingInContext = data['typingInContext'] as bool? ?? true;
     einkMode = data['einkMode'] as bool? ?? false;
     compactInterface = data['compactInterface'] as bool? ?? false;
     cardDesign = design == 'celestial' ? 'celestial' : 'botanical';
@@ -116,9 +113,6 @@ class StudyPreferences extends ChangeNotifier {
 
   Future<void> setQuizInContext(bool value) =>
       _change((draft) => draft.quizInContext = value);
-
-  Future<void> setTypingInContext(bool value) =>
-      _change((draft) => draft.typingInContext = value);
 
   Future<void> setEinkMode(bool value) =>
       _change((draft) => draft.einkMode = value);

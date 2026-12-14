@@ -15,7 +15,7 @@ CapturedWord word(String text, {String? translation = 'translation'}) =>
     );
 
 void main() {
-  test('copying a shown correction is not a successful recall or another FSRS grade', () async {
+  test('a copied correction finishes the word once, still missed', () async {
     var writes = 0;
     final session = TypingSession(
       [word('apple'), word('pear')],
@@ -35,14 +35,12 @@ void main() {
     session.next();
     expect(session.current!.word, 'pear');
     expect(writes, 1);
-    expect(session.completed, 0);
+    expect(session.completed, 1);
     await session.submit('pear');
     session.next();
-    expect(session.current!.word, 'apple');
-    await session.submit('apple');
-    session.next();
     expect(session.finished, isTrue);
-    expect(writes, 3);
+    expect(writes, 2);
+    expect(session.summary.practiseAgain.single.word, 'apple');
   });
   test(
     'unknown reveals a failed answer and repeats instead of finishing',

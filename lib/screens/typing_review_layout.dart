@@ -1,8 +1,5 @@
 part of 'typing_review_screen.dart';
 
-const _roomyHeight = 380.0;
-const _counterHeight = 240.0;
-
 bool _tight(BuildContext context) =>
     isEink(context) ||
     MediaQuery.viewInsetsOf(context).bottom > 0 ||

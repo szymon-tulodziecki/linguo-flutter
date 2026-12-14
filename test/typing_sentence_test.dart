@@ -68,15 +68,16 @@ void main() {
   }
 
   for (final eink in [false, true]) {
-    testWidgets('Typing hides the word until the answer, e-ink $eink', (
-      tester,
-    ) async {
+    testWidgets('Typing shows only the translation and the answer field, '
+        'e-ink $eink', (tester) async {
       study = Study(StudyAccount.inMemory());
       const size = Size(632, 840);
       await open(tester, fields(), size, 0, eink: eink);
       expect(find.text('pole'), findsOneWidget);
-      expect(rich(mixed), findsOneWidget);
-      expect(rich(translated), findsOneWidget);
+      expect(find.byType(TextField), findsOneWidget);
+      for (final sentence in [mixed, translated, original]) {
+        expect(rich(sentence), findsNothing);
+      }
       expect(find.textContaining('fields', findRichText: true), findsNothing);
       expect(find.text('The Farm'), findsNothing);
 
@@ -84,17 +85,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Check'));
       await tester.pumpAndSettle();
-      expect(rich(original), findsOneWidget);
-      expect(rich(mixed), findsNothing);
-      expect(find.text('The Farm'), findsOneWidget);
-
-      await open(tester, fields(sentence: 'fields 1'), size, 0, eink: eink);
-      expect(find.text('Example, not from the book'), findsOneWidget);
-
-      await study.preferences.setTypingInContext(false);
-      await open(tester, fields(), size, 0, eink: eink);
-      expect(find.text('pole'), findsOneWidget);
-      expect(rich(mixed), findsNothing);
+      expect(rich(original), findsNothing);
       expect(rich(translated), findsNothing);
     });
   }
@@ -106,37 +97,36 @@ void main() {
     (const Size(632, 840), 320.0),
     (const Size(840, 632), 300.0),
   ]) {
-    testWidgets('a long sentence fits above the keyboard at $size', (
-      tester,
-    ) async {
-      study = Study(StudyAccount.inMemory());
-      final plate = CapturedWord(
-        word: 'plate',
-        translation: 'tabliczka',
-        sentence: long,
-        studySentence: long,
-        sentenceTranslation:
-            'Na drzwiach domu była jasna mosiężna *tabliczka* z '
-            'wygrawerowanym nazwiskiem W. Rabbit.',
-        addedAt: DateTime(2026),
-        due: DateTime(2026),
-      );
-      await open(tester, plate, size, keyboard);
-      final scroll = tester.state<ScrollableState>(
-        find
-            .descendant(
-              of: find.byType(SingleChildScrollView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      expect(scroll.position.maxScrollExtent, 0);
-      expect(
-        find.textContaining('brass tabliczka on', findRichText: true),
-        findsOneWidget,
-      );
-      expect(find.byType(TextField).hitTestable(), findsOneWidget);
-    });
+    testWidgets(
+      'a word from a long sentence fits above the keyboard at $size',
+      (tester) async {
+        study = Study(StudyAccount.inMemory());
+        final plate = CapturedWord(
+          word: 'plate',
+          translation: 'tabliczka',
+          sentence: long,
+          studySentence: long,
+          sentenceTranslation:
+              'Na drzwiach domu była jasna mosiężna *tabliczka* z '
+              'wygrawerowanym nazwiskiem W. Rabbit.',
+          addedAt: DateTime(2026),
+          due: DateTime(2026),
+        );
+        await open(tester, plate, size, keyboard);
+        final scroll = tester.state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(SingleChildScrollView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(scroll.position.maxScrollExtent, 0);
+        expect(find.text('tabliczka'), findsOneWidget);
+        expect(find.textContaining('brass', findRichText: true), findsNothing);
+        expect(find.byType(TextField).hitTestable(), findsOneWidget);
+      },
+    );
   }
 
   testWidgets('Flashcards show no sentence', (tester) async {

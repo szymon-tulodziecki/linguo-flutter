@@ -16,12 +16,6 @@ class ContextSettings extends StatelessWidget {
         value: preferences.quizInContext,
         save: preferences.setQuizInContext,
       ),
-      _ContextSwitch(
-        icon: Icons.short_text,
-        title: 'Typing in context',
-        value: preferences.typingInContext,
-        save: preferences.setTypingInContext,
-      ),
     ],
   );
 }

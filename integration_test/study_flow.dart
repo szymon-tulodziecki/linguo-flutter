@@ -91,7 +91,6 @@ void main() {
       await tester.pumpWidget(
         themed(
           TypingReviewScreen(
-            title: 'Device flow',
             loadDue: () async => [saved],
             requireCorrection: true,
           ),
