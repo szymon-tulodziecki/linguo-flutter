@@ -59,6 +59,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Set up Flutter
         if: steps.changes.outputs.code == 'true'
@@ -76,9 +77,15 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         run: |
           flutter pub get --enforce-lockfile
-          flutter build apk --debug --no-pub --target=integration_test/app_test.dart
-          cd android
-          ./gradlew app:assembleAndroidTest -Ptarget="$PWD/../integration_test/app_test.dart"
+          for attempt in 1 2 3; do
+            if flutter build apk --debug --no-pub --target=integration_test/app_test.dart \
+              && (cd android && ./gradlew app:assembleAndroidTest -Ptarget="$PWD/../integration_test/app_test.dart"); then
+              exit 0
+            fi
+            echo "Build attempt $attempt failed; retrying in $((attempt * 60)) s"
+            sleep $((attempt * 60))
+          done
+          exit 1
 
       - name: Keep the APKs
         if: steps.changes.outputs.code == 'true'
