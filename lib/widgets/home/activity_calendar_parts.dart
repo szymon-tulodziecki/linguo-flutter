@@ -202,7 +202,7 @@ class _KeySwatch extends StatelessWidget {
   });
 
   final Color color;
-  final IconData icon;
+  final String icon;
   final String label;
 
   @override
@@ -210,7 +210,7 @@ class _KeySwatch extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       if (isEink(context))
-        Icon(icon, size: 16, color: Colors.black)
+        _activityIcon(icon, 16)
       else
         Container(
           width: 14,

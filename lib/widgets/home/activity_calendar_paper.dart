@@ -1,7 +1,12 @@
 part of 'activity_calendar.dart';
 
-const _readIcon = Icons.import_contacts;
-const _practiceIcon = Icons.school;
+const _icons = 'assets/icons/activity/eink';
+const _readIcon = '$_icons/reading.svg';
+const _practiceIcon = '$_icons/vocabulary.svg';
+const _bothIcon = '$_icons/reading_vocabulary.svg';
+
+Widget _activityIcon(String asset, double size) =>
+    SvgPicture.asset(asset, width: size, height: size);
 
 class _PaperDay extends StatelessWidget {
   const _PaperDay({
@@ -14,9 +19,14 @@ class _PaperDay extends StatelessWidget {
   final bool compact;
   final bool isToday;
 
+  String get _icon {
+    if (day.read && day.learned) return _bothIcon;
+    return day.read ? _readIcon : _practiceIcon;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final iconSize = compact ? 13.0 : 16.0;
+    final iconSize = compact ? 16.0 : 20.0;
     return Container(
       height: double.infinity,
       alignment: Alignment.center,
@@ -41,17 +51,7 @@ class _PaperDay extends StatelessWidget {
                 color: Colors.black,
               ),
             ),
-            if (day.active)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 2,
-                children: [
-                  if (day.read)
-                    Icon(_readIcon, size: iconSize, color: Colors.black),
-                  if (day.learned)
-                    Icon(_practiceIcon, size: iconSize, color: Colors.black),
-                ],
-              ),
+            if (day.active) _activityIcon(_icon, iconSize),
           ],
         ),
       ),
