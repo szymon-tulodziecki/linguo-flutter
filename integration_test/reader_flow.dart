@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
 import 'package:linguo/app/app_shell.dart';
 import 'package:linguo/app/study_scope.dart';
 import 'package:linguo/screens/study_launcher.dart';
@@ -124,6 +125,7 @@ Future<void> _quiz(WidgetTester tester, String mode) async {
 }
 
 void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   for (final eink in [false, true]) {
     final mode = eink ? 'eink' : 'colour';
 
