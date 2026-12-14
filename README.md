@@ -193,3 +193,13 @@ duplication checks, because they must not change.
 | [`docs/interaction-guidelines.md`](docs/interaction-guidelines.md) | Reader interactions, responsive UI, e-ink and compact mode |
 | [`docs/learning.md`](docs/learning.md) | Learning modes, study queues, review scheduling and sets |
 | [`docs/data-contract.md`](docs/data-contract.md) | Stored tables and the save call |
+
+## License
+
+Linguo is proprietary: all rights reserved, see [`LICENSE`](LICENSE). The
+repository is public so the code can be read, but it may not be copied,
+modified, distributed or run as a service without written permission.
+
+The review scheduling algorithm in `lib/services/review_scheduler.dart` is
+available under the MIT License, see [`LICENSE-MIT`](LICENSE-MIT). The `fsrs`
+package it builds on, the fonts and the Icons8 icons keep their own licences.
