@@ -43,7 +43,7 @@ class StudyModeTile extends StatelessWidget {
   String get _description => switch (mode) {
     StudyMode.typing => 'Type the original word from memory.',
     StudyMode.flashcards => 'Flip each card to check its meaning.',
-    StudyMode.quiz => 'Choose the matching translation.',
+    StudyMode.quiz => 'Choose the word that fits.',
   };
 
   Widget _art(BuildContext context, bool compact, bool paper) => Container(

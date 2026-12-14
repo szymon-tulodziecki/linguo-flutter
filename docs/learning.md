@@ -28,11 +28,13 @@ These are product behavior rules for learning flows. Data persistence follows
   correct spelling and accents. Without a sentence the dictionary form (`go` for
   `went`) is also correct. Edit ambiguous translations under
   **Sets → Vocabulary**.
-- Quiz shows the word and its sentence with a gap in place of the word, and asks
-  what the word means there. The options are translations of single words.
+- Quiz shows the source sentence with the word replaced by its translated form
+  (`They poszli home`), as Typing does, and asks which word fits. Without a
+  sentence it shows the translation alone. The options are words in the source
+  language, as captured; after the answer the original sentence is shown.
   Wrong options come from the learner's words, first those with the same part
-  of speech. Another form of the asked word is offered only when there is
-  nothing else.
+  of speech, never another word with the same translation. Another form of the
+  asked word is offered only when there is nothing else.
 - Both use the book's sentence when it is complete and makes sense, otherwise a
   generated example marked as not from the book. Without either they show the
   word alone.
