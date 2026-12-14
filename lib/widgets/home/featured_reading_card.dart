@@ -52,20 +52,22 @@ class FeaturedReadingCard extends StatelessWidget {
     ),
   );
 
-  Widget _action(_Look look) {
+  Widget _action(_Look look, {bool compact = false}) {
     final empty = book == null;
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton.icon(
-        style: FilledButton.styleFrom(
-          backgroundColor: look.eink ? Colors.black : cream,
-          foregroundColor: look.eink ? Colors.white : ink,
-        ),
-        onPressed: empty ? onLibrary : onRead,
-        icon: Icon(empty ? Icons.add : Icons.arrow_forward, size: 20),
-        label: Text(empty ? 'Add EPUB' : 'Resume'),
+    final button = FilledButton.icon(
+      style: FilledButton.styleFrom(
+        backgroundColor: look.eink ? Colors.black : cream,
+        foregroundColor: look.eink ? Colors.white : ink,
+        side: look.eink ? const BorderSide(color: Colors.black) : null,
+        minimumSize: compact ? const Size(0, 40) : null,
+        padding: compact ? const EdgeInsets.symmetric(horizontal: 18) : null,
+        visualDensity: compact ? VisualDensity.compact : null,
       ),
+      onPressed: empty ? onLibrary : onRead,
+      icon: Icon(empty ? Icons.add : Icons.arrow_forward, size: 18),
+      label: Text(empty ? 'Add EPUB' : 'Resume'),
     );
+    return compact ? button : SizedBox(width: double.infinity, child: button);
   }
 
   Widget _title(BuildContext context, _Look look, LibraryBook current) => Text(
@@ -153,28 +155,37 @@ class FeaturedReadingCard extends StatelessWidget {
   );
 
   Widget _stackedBook(BuildContext context, _Look look, LibraryBook current) =>
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _cover(look, current, 80),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _eyebrow(context, look),
-                const SizedBox(height: 10),
-                _title(context, look, current),
-                const SizedBox(height: 4),
-                _author(context, look, current),
-                const SizedBox(height: 14),
-                _progress(context, look, current),
-                const SizedBox(height: 14),
-                _action(look),
-              ],
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: 2 / 3,
+              child: FittedBox(
+                fit: BoxFit.cover,
+                clipBehavior: Clip.hardEdge,
+                child: _cover(look, current, 80),
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _eyebrow(context, look),
+                  const SizedBox(height: 8),
+                  _title(context, look, current),
+                  const SizedBox(height: 4),
+                  _author(context, look, current),
+                  const SizedBox(height: 12),
+                  _progress(context, look, current),
+                  const SizedBox(height: 12),
+                  _action(look, compact: true),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
 
   Widget _tallBook(BuildContext context, _Look look, LibraryBook current) =>
