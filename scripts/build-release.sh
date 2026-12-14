@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 
 usage() {
   cat <<'TEXT'
-Build the prod APK and, unless --prod-only, the BrowserStack test APKs into
+Build the prod APK and, unless --prod-only, the Firebase Test Lab test APKs into
 dist/: Linguo-VERSION.apk, Linguo-VERSION-test-app.apk and
 Linguo-VERSION-test-suite.apk. Each Gradle build is retried up to three times.
 

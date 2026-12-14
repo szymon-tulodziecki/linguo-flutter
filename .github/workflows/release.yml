@@ -128,7 +128,7 @@ jobs:
             --prerelease \
             --target "$GITHUB_SHA" \
             --title "Linguo $version nightly $(date -u +%Y-%m-%d)" \
-            --notes "Built from $GITHUB_SHA. Linguo-$version.apk installs on a device; the test APKs are for BrowserStack."
+            --notes "Built from $GITHUB_SHA. Linguo-$version.apk installs on a device; the test APKs are for Firebase Test Lab."
 
       - name: Publish the tagged release
         if: steps.fresh.outputs.build == 'true' && env.NIGHTLY != 'true'

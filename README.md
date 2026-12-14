@@ -140,7 +140,7 @@ The full rules are in [`CODING_STANDARDS.md`](CODING_STANDARDS.md).
 | `test/*_test.dart`: unit and widget tests | `flutter test --no-pub` |
 | `test/functions/`: Edge Function, Node 24 or later | `node --test test/functions/translate_words.test.ts` |
 | `integration_test/`: on a USB-connected Android device | `scripts/device-test.sh` |
-| `integration_test/app_test.dart`: layout and reader flow on BrowserStack phones and tablets | `scripts/browserstack-run.sh --build` |
+| `integration_test/app_test.dart`: layout and reader flow on a Firebase Test Lab phone | `scripts/build-release.sh`, then the **Test Lab devices** workflow |
 
 ### Continuous integration
 
@@ -155,9 +155,9 @@ subjects follow [Conventional Commits](https://www.conventionalcommits.org).
 
 The **Release** workflow builds from `main` every night when there are new
 commits, and on demand from `main`. It publishes a `nightly` pre-release with
-`Linguo-VERSION.apk` to install and two test APKs for BrowserStack. A `v*` tag
-matching the `pubspec.yaml` version publishes a release with the app APK
-only, and must be signed with the release key. It needs the `SUPABASE_URL` and
+`Linguo-VERSION.apk` to install and two test APKs for Firebase Test Lab. A
+`v*` tag matching the `pubspec.yaml` version publishes a release with the app
+APK only, and must be signed with the release key. It needs the `SUPABASE_URL` and
 `SUPABASE_PUBLISHABLE_KEY` secrets. With `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` the
 APK is signed with that key, so it updates an installed Linguo. In CI, Gradle
@@ -172,14 +172,9 @@ three generated EPUBs are added, one is read, its text enlarged, two words
 caught and quizzed. The run's summary page links to the Test Lab report with
 logs and videos. It needs the `FIREBASE_SERVICE_ACCOUNT` secret, a service
 account key of the `FIREBASE_PROJECT` variable's project, and is skipped
-without them. The no-cost plan allows five runs a day on real devices.
-
-The **BrowserStack devices** workflow runs the same APKs on demand through
-[App Automate](https://www.browserstack.com/docs/app-automate/flutter/getting-started),
-on a Google Pixel 8 unless other devices are given, with a results table on the
-run's summary page. It needs the `BROWSERSTACK_USERNAME` and
-`BROWSERSTACK_ACCESS_KEY` secrets and is skipped without them. The suites use
-generated data and never reach Supabase. E-ink devices are not offered there, so e-ink is still checked on a Boox.
+without them. The no-cost plan allows five runs a day on real devices. The
+suites use generated data and never reach Supabase. Test Lab has no e-ink
+devices, so e-ink is still checked on a Boox.
 
 SonarQube settings live in `sonar-project.properties`. Start-up and Supabase
 wiring are left out of coverage, and applied migrations are left out of
