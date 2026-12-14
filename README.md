@@ -155,8 +155,10 @@ subjects follow [Conventional Commits](https://www.conventionalcommits.org).
 
 The **BrowserStack devices** workflow runs the layout suite on real Android
 phones and tablets through
-[App Automate](https://www.browserstack.com/docs/app-automate/flutter/getting-started),
-every Monday and on demand, with a device list to choose from. It needs the
+[App Automate](https://www.browserstack.com/docs/app-automate/flutter/getting-started)
+after every push to `main` that changes code, and on demand with a device list
+to choose from. It builds both APKs, uploads them itself and keeps them as run
+artifacts for 14 days. It needs the
 `BROWSERSTACK_USERNAME` and `BROWSERSTACK_ACCESS_KEY` repository secrets and is
 skipped without them. The suite uses sample data and never reaches Supabase.
 E-ink devices are not offered there, so e-ink is still checked on a Boox.

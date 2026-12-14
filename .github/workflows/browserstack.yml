@@ -7,8 +7,11 @@ on:
         description: BrowserStack devices, comma-separated
         required: true
         default: Google Pixel 8-14.0,Samsung Galaxy S23-13.0,Samsung Galaxy Tab S9-13.0
-  schedule:
-    - cron: '0 3 * * 1'
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
 
 permissions:
   contents: read
@@ -66,6 +69,16 @@ jobs:
           flutter build apk --debug --no-pub --target=integration_test/layout.dart
           cd android
           ./gradlew app:assembleAndroidTest -Ptarget="$PWD/../integration_test/layout.dart"
+
+      - name: Keep the APKs
+        if: env.HAS_BROWSERSTACK == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linguo-device-test-apks
+          path: |
+            build/app/outputs/apk/debug/app-debug.apk
+            build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          retention-days: 14
 
       - name: Run on BrowserStack
         if: env.HAS_BROWSERSTACK == 'true'
