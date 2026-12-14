@@ -36,6 +36,8 @@ class MissedWord {
 
 class SessionSummary {
   const SessionSummary({
+    required this.correct,
+    required this.total,
     required this.headline,
     required this.stats,
     required this.missed,
@@ -48,7 +50,10 @@ class SessionSummary {
     final missed = records.where((record) => record.missed).toList();
     final unknown = records.where((record) => record.unknown).length;
     return SessionSummary(
-      headline: _words(records.length),
+      correct: records.length - missed.length,
+      total: records.length,
+      headline:
+          '${records.length - missed.length} / ${records.length} first try',
       stats: [
         ('first try', records.length - missed.length),
         ('after a correction', missed.length - unknown),
@@ -72,6 +77,8 @@ class SessionSummary {
     final missed = records.where((record) => record.missed).toList();
     final correct = records.length - missed.length;
     return SessionSummary(
+      correct: correct,
+      total: records.length,
       headline: '$correct / ${records.length} correct',
       stats: [('correct', correct), ('wrong', missed.length)],
       missed: [
@@ -97,6 +104,8 @@ class SessionSummary {
     ];
     final known = knew.length - unknown.length;
     return SessionSummary(
+      correct: known,
+      total: cards.length,
       headline: '$known / ${cards.length} known',
       stats: [
         ('knew it', known),
@@ -113,8 +122,20 @@ class SessionSummary {
     );
   }
 
+  final int correct;
+  final int total;
   final String headline;
   final List<(String, int)> stats;
+
+  double get score => total == 0 ? 0 : correct / total;
+
+  String get verdict {
+    if (total == 0) return 'Nothing was checked this time.';
+    if (score >= .9) return 'Beautifully done. These words are yours.';
+    if (score >= .6) return 'Good progress. A few need another pass.';
+    return 'These words need another pass. That is how they stick.';
+  }
+
   final List<MissedWord> missed;
   final List<CapturedWord> reviewed;
   final List<CapturedWord> practiseAgain;

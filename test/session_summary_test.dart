@@ -42,7 +42,7 @@ void main() {
 
     final summary = session.summary;
     expect(session.finished, isTrue);
-    expect(summary.headline, '3 words');
+    expect(summary.headline, '1 / 3 first try');
     expect(summary.stats.map((stat) => stat.$2), [1, 1, 1]);
     expect(summary.missed.map((word) => word.answer), ['two', 'three']);
     expect(summary.missed.first.given, ['tow']);
@@ -207,8 +207,12 @@ void main() {
           ),
         ),
       );
+      await tester.scrollUntilVisible(
+        find.text('skiff'),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
       if (eink) {
-        await tester.ensureVisible(find.text('skiff'));
         await tester.tap(find.text('skiff'));
         await tester.pumpAndSettle();
       }
