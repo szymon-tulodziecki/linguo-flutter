@@ -139,7 +139,8 @@ The full rules are in [`CODING_STANDARDS.md`](CODING_STANDARDS.md).
 | Analyzer | `flutter analyze --no-pub` |
 | `test/*_test.dart`: unit and widget tests | `flutter test --no-pub` |
 | `test/functions/`: Edge Function, Node 24 or later | `node --test test/functions/translate_words.test.ts` |
-| `test/device/`: on a USB-connected Android device | `scripts/device-test.sh` |
+| `integration_test/`: on a USB-connected Android device | `scripts/device-test.sh` |
+| `integration_test/layout.dart`: on BrowserStack phones and tablets | `scripts/browserstack-run.sh --build` |
 
 ### Continuous integration
 
@@ -151,6 +152,14 @@ analysis. Pull requests that change only documentation skip these steps.
 A pull request can be merged when that job passes and its title and commit
 subjects follow [Conventional Commits](https://www.conventionalcommits.org).
 `main` takes rebase merges only.
+
+The **BrowserStack devices** workflow runs the layout suite on real Android
+phones and tablets through
+[App Automate](https://www.browserstack.com/docs/app-automate/flutter/getting-started),
+every Monday and on demand, with a device list to choose from. It needs the
+`BROWSERSTACK_USERNAME` and `BROWSERSTACK_ACCESS_KEY` repository secrets and is
+skipped without them. The suite uses sample data and never reaches Supabase.
+E-ink devices are not offered there, so e-ink is still checked on a Boox.
 
 SonarQube settings live in `sonar-project.properties`. Start-up and Supabase
 wiring are left out of coverage, and applied migrations are left out of
