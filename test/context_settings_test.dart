@@ -4,9 +4,7 @@ import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/widgets/context_settings.dart';
 
 void main() {
-  testWidgets('Quiz and Typing context are switched separately', (
-    tester,
-  ) async {
+  testWidgets('only Quiz can be switched to context', (tester) async {
     final preferences = StudyPreferences();
     addTearDown(preferences.dispose);
     await tester.pumpWidget(
@@ -19,15 +17,14 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Word in a sentence.'), findsNWidgets(2));
-    await tester.tap(find.text('Typing in context'));
+    expect(find.text('Typing in context'), findsNothing);
+    expect(find.text('Word in a sentence.'), findsOneWidget);
+    await tester.tap(find.text('Quiz in context'));
     await tester.pumpAndSettle();
     expect(find.text('Single word only.'), findsOneWidget);
-    expect(preferences.quizInContext, isTrue);
-    expect(preferences.typingInContext, isFalse);
+    expect(preferences.quizInContext, isFalse);
     final restored = StudyPreferences()..restore(preferences.toJson());
     addTearDown(restored.dispose);
-    expect(restored.typingInContext, isFalse);
-    expect(restored.quizInContext, isTrue);
+    expect(restored.quizInContext, isFalse);
   });
 }

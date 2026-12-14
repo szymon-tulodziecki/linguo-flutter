@@ -17,42 +17,38 @@ These are product behavior rules for learning flows. Data persistence follows
 
 ## Practice
 
-- Typing shows the translation and asks for the source word. In context it also
-  shows the source sentence with the word replaced by its translated form
-  (`They poszli home`), and the whole sentence translated. A sentence that would
-  still show another form of the answer is left out. After the answer it shows
-  the original sentence (`They went home`) and the book title.
-- When little height is left above the keyboard, Typing shortens the sentence
-  and leaves out its translation until the answer.
+- Typing shows only the word's translation, chosen for its sentence in the
+  book, and a field for the answer in the language being learned. It shows no
+  sentence, since the sentence or its translation can give the answer away.
 - Match typed answers case-insensitively after trimming whitespace, but require
-  correct spelling and accents. Without a sentence the dictionary form (`go` for
-  `went`) is also correct. Edit ambiguous translations under
-  **Sets → Vocabulary**.
+  correct spelling and accents. The dictionary form (`go` for `went`) is also
+  correct. Edit ambiguous translations under **Sets → Vocabulary**.
 - Quiz shows the source sentence with the word replaced by its translated form
-  (`They poszli home`), as Typing does, and asks which word fits. Without a
+  (`They poszli home`) and asks which word fits. Without a
   sentence it shows the translation alone. The options are words in the source
   language, as captured; after the answer the original sentence is shown.
   Wrong options come from the learner's words, first those with the same part
   of speech, never another word with the same translation. Another form of the
   asked word is offered only when there is nothing else.
-- Both use the book's sentence when it is complete, makes sense and has at most
+- Quiz uses the book's sentence when it is complete, makes sense and has at most
   20 words (40 characters in Japanese), otherwise a shorter generated example
-  marked as not from the book. Without either they show the word alone.
-- **Settings → Answers** turns context on or off for Quiz and Typing
-  separately. Off means single words only. Both are on by default.
-- A correct answer leaves the session queue; a miss returns to its end.
-  Continue until every included word has been recalled correctly. Exclude words
+  marked as not from the book. Without either it shows the word alone.
+- **Settings → Answers** turns context on or off for Quiz. Off means single
+  words only. It is on by default.
+- A correct answer leaves the session queue; a miss returns to its end,
+  unless retyping is on and the shown answer was copied.
+  Continue until every included word has been answered. Exclude words
   without translations and collapse duplicate identities.
 - Incorrect answers show a readable correction and require acknowledgment
   (optionally after retyping it). Copying a shown answer is not a successful
-  recall. A failed save leaves the question retryable.
+  recall: the word stays missed and graded **Again**. A failed save leaves the question retryable.
 - Typing, Quiz and Flashcards end on the same summary: the result, the missed words with
   the answers given, the next review dates, and **Practise these again** for
   the missed words only. That extra practice is graded like any other session.
   The session never closes by itself.
 - Correct typing and quiz answers grade **Good**; incorrect answers grade
-  **Again**. Flashcard self-checks do not change review dates. The in-session retry queue is
-  independent of review due dates; FSRS targets 0.90 desired retention, not a
+  **Again**. Flashcard self-checks do not change review dates. The in-session retry queue is independent of review
+  due dates; FSRS targets 0.90 desired retention, not a
   guarantee of recall.
 
 ## Collections, sets and cards

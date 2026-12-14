@@ -149,7 +149,6 @@ void main() {
       await tester.pumpWidget(
         themed(
           TypingReviewScreen(
-            title: 'Device test',
             loadDue: () async => [sampleWords.first],
             saveReview: (_) async {},
             requireCorrection: true,

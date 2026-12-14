@@ -5,8 +5,6 @@ import '../../data/captured_word.dart';
 import '../../services/language_settings.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
-import '../language_pair.dart';
-import 'typing_context.dart';
 import 'typing_feedback.dart';
 
 class TypingPrompt extends StatelessWidget {
@@ -19,8 +17,6 @@ class TypingPrompt extends StatelessWidget {
     required this.busy,
     required this.onSubmit,
     required this.compact,
-    required this.inContext,
-    required this.short,
     this.lastAttempt = '',
     this.copying = false,
     this.correctionError = false,
@@ -32,7 +28,6 @@ class TypingPrompt extends StatelessWidget {
   final bool? correct;
   final bool busy;
   final bool compact;
-  final bool inContext, short;
   final VoidCallback onSubmit;
   final ValueChanged<String>? onEdit;
   final String lastAttempt;
@@ -52,12 +47,6 @@ class TypingPrompt extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LanguagePair(
-          source: word.targetLanguage,
-          target: word.sourceLanguage,
-          alignment: WrapAlignment.center,
-        ),
-        SizedBox(height: compact ? 8 : 16),
         Text(
           word.translation!.trim(),
           textAlign: TextAlign.center,
@@ -67,14 +56,6 @@ class TypingPrompt extends StatelessWidget {
             height: 1.2,
           ),
         ),
-        if (inContext)
-          TypingContext(
-            word: word,
-            compact: compact,
-            short: short,
-            answered: correct != null,
-            copying: copying,
-          ),
         SizedBox(height: compact ? 12 : 22),
         DecoratedBox(
           decoration: BoxDecoration(

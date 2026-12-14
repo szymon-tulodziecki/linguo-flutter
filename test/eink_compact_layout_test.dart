@@ -47,7 +47,6 @@ void main() {
       await tester.pumpWidget(
         app(
           TypingReviewScreen(
-            title: 'Set 1',
             loadDue: () async => [word(0)],
             saveReview: (_) async {},
             requireCorrection: true,

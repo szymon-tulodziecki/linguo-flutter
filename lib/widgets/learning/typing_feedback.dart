@@ -36,24 +36,52 @@ class TypingFeedback extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                correct ? Icons.check_circle_outline : Icons.error_outline,
-                size: 18,
-                color: accent,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: paper ? Colors.white : accent,
+                  border: paper ? Border.all(width: 2) : null,
+                ),
+                child: Icon(
+                  correct ? Icons.check_rounded : Icons.close_rounded,
+                  size: 22,
+                  color: paper ? Colors.black : Colors.white,
+                ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   _verdict,
-                  style: TextStyle(color: accent, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    fontFamily: bookFont,
+                    fontSize: 22,
+                    color: accent,
+                  ),
                 ),
               ),
             ],
           ),
-          if (correct &&
-              WordText.normalize(attempt) != WordText.normalize(answer)) ...[
-            const SizedBox(height: 6),
-            Text('Saved as “$answer”'),
+          if (correct) ...[
+            const SizedBox(height: 10),
+            Text(
+              answer,
+              style: TextStyle(
+                fontFamily: bookFont,
+                fontSize: paper ? 26 : 30,
+                height: 1.2,
+                color: paperInk(context, ink),
+              ),
+            ),
+            if (WordText.normalize(attempt) != WordText.normalize(answer))
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Saved as “$answer”',
+                  style: TextStyle(color: paperInk(context, slate)),
+                ),
+              ),
           ],
           if (!correct) ..._correction(context, paper, accent),
         ],
@@ -62,7 +90,7 @@ class TypingFeedback extends StatelessWidget {
   }
 
   List<Widget> _correction(BuildContext context, bool paper, Color accent) => [
-    const SizedBox(height: 8),
+    const SizedBox(height: 10),
     if (attempt.isNotEmpty)
       Text(
         attempt,

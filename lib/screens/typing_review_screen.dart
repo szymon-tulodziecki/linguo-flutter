@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../data/captured_word.dart';
-import '../data/typing_hint.dart';
 import '../services/typing_session.dart';
 import '../theme/eink_theme.dart';
 import '../theme/surface_layout.dart';
@@ -20,13 +19,11 @@ class TypingReviewScreen extends StatefulWidget {
     super.key,
     this.loadDue,
     this.saveReview,
-    this.title,
     this.requireCorrection,
     this.fromSets = false,
   });
   final Future<List<CapturedWord>> Function()? loadDue;
   final Future<void> Function(CapturedWord)? saveReview;
-  final String? title;
   final bool? requireCorrection;
   final bool fromSets;
 
@@ -39,7 +36,6 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
   final _input = TextEditingController();
   final _focus = FocusNode();
   TypingSession? _session;
-  late final _inContext = _study.preferences.typingInContext;
   bool _loadFailed = false;
   bool _correctionError = false;
 
@@ -67,7 +63,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
       save: widget.saveReview ?? _study.words.saveReview,
       requireCorrection:
           widget.requireCorrection ?? _study.preferences.retypeMistakes,
-      acceptsLemma: (word) => !_inContext || typingSentence(word) == null,
+      acceptsLemma: (_) => true,
     ),
   );
 
@@ -144,7 +140,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     final session = _session;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.title ?? 'Type it out'),
+        title: const Text('Typing'),
         bottom: _progressBar(session),
       ),
       body: _body(context, session),
@@ -185,13 +181,11 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: LayoutBuilder(
-                  builder: (context, area) => SingleChildScrollView(
-                    padding: tight
-                        ? const EdgeInsets.fromLTRB(24, 8, 24, 8)
-                        : const EdgeInsets.all(24),
-                    child: _prompt(context, session, area, tight),
-                  ),
+                child: SingleChildScrollView(
+                  padding: tight
+                      ? const EdgeInsets.fromLTRB(24, 8, 24, 8)
+                      : const EdgeInsets.all(24),
+                  child: _prompt(session, tight),
                 ),
               ),
               Padding(
@@ -211,24 +205,11 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     );
   }
 
-  Widget _prompt(
-    BuildContext context,
-    TypingSession session,
-    BoxConstraints area,
-    bool tight,
-  ) => Column(
+  Widget _prompt(TypingSession session, bool tight) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (area.maxHeight >= _counterHeight) ...[
-        Text('${session.completed} / ${session.total} words learned'),
-        SizedBox(height: tight ? 8 : 20),
-      ],
       TypingPrompt(
         word: session.current!,
-        inContext: _inContext,
-        short:
-            area.maxHeight <
-            MediaQuery.textScalerOf(context).scale(_roomyHeight),
         compact: tight,
         input: _input,
         focus: _focus,

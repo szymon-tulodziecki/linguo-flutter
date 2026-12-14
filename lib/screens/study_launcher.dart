@@ -30,7 +30,6 @@ Future<void> launchStudy(
     MaterialPageRoute(
       builder: (_) => switch (mode) {
         StudyMode.typing => TypingReviewScreen(
-          title: title,
           loadDue: () async => ready,
           fromSets: fromSets,
         ),

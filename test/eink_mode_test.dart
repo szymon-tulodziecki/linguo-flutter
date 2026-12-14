@@ -127,7 +127,7 @@ void main() {
     );
     expect(find.text('Incorrect answer'), findsOneWidget);
     expect(find.text('apple'), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
     final attempt = tester.widget<Text>(find.text('pineapple'));
     expect(attempt.style!.color, Colors.black);
     expect(attempt.style!.decoration, TextDecoration.lineThrough);

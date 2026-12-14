@@ -77,7 +77,7 @@ class TypingSession {
     if (saving || correct == null) return;
     if (correct == false && requireCorrection && !correctionCopied) return;
     final reviewed = _queue.removeAt(0);
-    if (correct!) {
+    if (correct! || correctionCopied) {
       completed++;
     } else {
       _queue.add(reviewed);
