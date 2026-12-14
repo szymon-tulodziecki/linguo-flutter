@@ -156,10 +156,11 @@ void main() {
         findsOneWidget,
       );
       await tester.scrollUntilVisible(
-        find.text('From the page to memory'),
+        find.text('word_'),
         300,
         scrollable: homeScroll,
       );
+      expect(find.text('From the page to memory'), findsOneWidget);
       expect(find.text('word_'), findsOneWidget);
       expect(find.text('Flashcards'), findsOneWidget);
       expect(find.text('Your collections'), findsOneWidget);

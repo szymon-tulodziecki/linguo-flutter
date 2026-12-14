@@ -81,11 +81,6 @@ class _TrackDay extends StatelessWidget {
   final bool joinsLeft;
   final bool joinsRight;
 
-  Color get _activeColor {
-    if (day.read && day.learned) return ink;
-    return day.learned ? coral : teal;
-  }
-
   String get _label {
     final today = isToday ? ', today' : '';
     final reading = day.read ? 'reading complete' : 'no reading';
@@ -97,7 +92,7 @@ class _TrackDay extends StatelessWidget {
     if (!day.active) return null;
     const radius = Radius.circular(24);
     return BoxDecoration(
-      color: _activeColor,
+      color: teal,
       borderRadius: BorderRadius.horizontal(
         left: joinsLeft ? Radius.zero : radius,
         right: joinsRight ? Radius.zero : radius,
@@ -126,18 +121,6 @@ class _TrackDay extends StatelessWidget {
                     color: day.active ? Colors.white : const Color(0xFF986C2F),
                   ),
                 ),
-                if (day.active)
-                  Positioned(
-                    bottom: compact ? 2 : 4,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _SignalDot(on: day.read),
-                        const SizedBox(width: 3),
-                        _SignalDot(on: day.learned),
-                      ],
-                    ),
-                  ),
               ],
             ),
           ),
@@ -162,22 +145,6 @@ class _TodayRing extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SignalDot extends StatelessWidget {
-  const _SignalDot({required this.on});
-
-  final bool on;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 3,
-    height: 3,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: on ? Colors.white : Colors.white38,
-    ),
-  );
 }
 
 class _ActivityKey extends StatelessWidget {
