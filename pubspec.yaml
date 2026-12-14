@@ -76,6 +76,7 @@ flutter:
     - assets/logo/
     - assets/illustrations/
     - assets/icons/icons8-translator-pulsar-gradient/
+    - assets/icons/activity/color/
     - assets/icons/activity/eink/
 
   fonts:
