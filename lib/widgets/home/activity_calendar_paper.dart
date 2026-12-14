@@ -41,28 +41,28 @@ class _PaperDay extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
             )
           : null,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '${day.date.day}',
-              style: TextStyle(
-                fontSize: compact ? 11 : 14,
-                height: 1.2,
-                fontWeight: day.active ? FontWeight.w800 : FontWeight.w500,
-                color: eink
-                    ? Colors.black
-                    : day.active
-                    ? ink
-                    : const Color(0xFF986C2F),
+      child: !eink && day.active
+          ? _activityIcon(context, _icon, compact ? 26 : 36)
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${day.date.day}',
+                    style: TextStyle(
+                      fontSize: compact ? 11 : 14,
+                      height: 1.2,
+                      fontWeight: day.active
+                          ? FontWeight.w800
+                          : FontWeight.w500,
+                      color: eink ? Colors.black : const Color(0xFF986C2F),
+                    ),
+                  ),
+                  if (day.active) _activityIcon(context, _icon, iconSize),
+                ],
               ),
             ),
-            if (day.active) _activityIcon(context, _icon, iconSize),
-          ],
-        ),
-      ),
     );
   }
 }
