@@ -8,6 +8,7 @@ import '../data/session_summary.dart';
 import '../services/review_scheduler.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
+import '../widgets/learning/answer_verdict.dart';
 import '../widgets/learning/quiz_prompt.dart';
 import '../widgets/learning/session_summary_view.dart';
 import '../app/study_scope.dart';
@@ -153,37 +154,46 @@ class _QuizScreenState extends State<QuizScreen> {
     );
   }
 
-  IconData _optionIcon(String option) {
-    if (_answer == null) return Icons.radio_button_unchecked;
-    if (option == _words[_index].word) {
-      return Icons.check_circle_outline;
-    }
-    return option == _answer
-        ? Icons.cancel_outlined
-        : Icons.radio_button_unchecked;
+  bool? _verdictOf(String option) {
+    if (_answer == null) return null;
+    if (option == _words[_index].word) return true;
+    return option == _answer ? false : null;
   }
 
-  Widget _option(BuildContext context, String option) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(
-        alignment: AlignmentDirectional.centerStart,
-        disabledForegroundColor: paperInk(context, ink),
-        backgroundColor: isEink(context) ? Colors.white : glassFill,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  Widget _option(BuildContext context, String option) {
+    final verdict = _verdictOf(option);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          alignment: AlignmentDirectional.centerStart,
+          disabledForegroundColor: paperInk(context, ink),
+          backgroundColor: isEink(context) ? Colors.white : glassFill,
+          side: verdict == null
+              ? null
+              : BorderSide(color: answerAccent(context, verdict), width: 2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        onPressed: _answer != null
+            ? null
+            : () => setState(() => _answer = option),
+        icon: verdict == null
+            ? const Icon(Icons.radio_button_unchecked)
+            : AnswerMark(correct: verdict, size: 24),
+        label: Text(option),
       ),
-      onPressed: _answer != null
-          ? null
-          : () => setState(() => _answer = option),
-      icon: Icon(_optionIcon(option)),
-      label: Text(option),
-    ),
-  );
+    );
+  }
 
   List<Widget> _result(CapturedWord word) => [
-    Text(
-      _answer == word.word ? 'Correct!' : 'Answer: ${word.word}',
-      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+    const SizedBox(height: 8),
+    Center(
+      child: AnswerVerdict(
+        correct: _answer == word.word,
+        label: _answer == word.word ? 'Correct' : 'Incorrect answer',
+      ),
     ),
     const SizedBox(height: 20),
     FilledButton(

@@ -115,7 +115,7 @@ Future<void> _quiz(WidgetTester tester, String mode) async {
         : 'tower';
     await tester.tap(find.text(asked));
     await tester.pumpAndSettle();
-    expect(find.text('Correct!'), findsOneWidget);
+    expect(find.text('Correct'), findsOneWidget);
     if (question == 0) await screenshot(tester, '$mode-flow-8-quiz-answer');
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();

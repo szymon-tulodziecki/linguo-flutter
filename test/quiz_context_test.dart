@@ -103,7 +103,7 @@ void main() {
     await tester.tap(find.text('went'));
     await tester.pump();
     expect(find.text(quote, findRichText: true), findsOneWidget);
-    expect(find.text('Correct!'), findsOneWidget);
+    expect(find.text('Correct'), findsOneWidget);
   });
 
   for (final (size, eink) in [
