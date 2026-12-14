@@ -13,7 +13,7 @@ List<String> _navIcons(WidgetTester tester) => tester
 void main() {
   for (final eink in [false, true]) {
     for (final size in [const Size(412, 800), const Size(1000, 700)]) {
-      testWidgets('navigation fills only the selected icon '
+      testWidgets('navigation always shows the filled icons '
           '(e-ink: $eink, ${size.width} dp)', (tester) async {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
@@ -29,14 +29,12 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final selected = eink ? '_selected_eink' : '_selected';
+        final variant = eink ? '_eink' : '';
         expect(
           _navIcons(tester),
           unorderedEquals([
-            'assets/icons/nav/home.svg',
-            'assets/icons/nav/library$selected.svg',
-            'assets/icons/nav/learning.svg',
-            'assets/icons/nav/sets.svg',
+            for (final name in ['home', 'library', 'learning', 'sets'])
+              'assets/icons/nav/$name$variant.svg',
           ]),
         );
       });
