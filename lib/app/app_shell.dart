@@ -21,31 +21,18 @@ const _destinations = [
 ];
 
 class _NavIcon extends StatelessWidget {
-  const _NavIcon(this.name, {this.selected = false});
+  const _NavIcon(this.name);
 
   final String name;
-  final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    final theme = IconTheme.of(context);
-    final size = theme.size ?? 24;
-    if (selected) {
-      final variant = isEink(context) ? '_selected_eink' : '_selected';
-      return SvgPicture.asset(
-        'assets/icons/nav/$name$variant.svg',
-        width: size,
-        height: size,
-      );
-    }
+    final size = IconTheme.of(context).size ?? 24;
+    final variant = isEink(context) ? '_eink' : '';
     return SvgPicture.asset(
-      'assets/icons/nav/$name.svg',
+      'assets/icons/nav/$name$variant.svg',
       width: size,
       height: size,
-      colorFilter: ColorFilter.mode(
-        theme.color ?? Colors.black,
-        BlendMode.srcIn,
-      ),
     );
   }
 }
@@ -167,11 +154,7 @@ class _AppShellState extends State<AppShell> {
     ),
     destinations: [
       for (final (icon, label) in _destinations)
-        NavigationRailDestination(
-          icon: _NavIcon(icon),
-          selectedIcon: _NavIcon(icon, selected: true),
-          label: Text(label),
-        ),
+        NavigationRailDestination(icon: _NavIcon(icon), label: Text(label)),
     ],
   );
 
@@ -213,11 +196,7 @@ class _AppShellState extends State<AppShell> {
       onDestinationSelected: _goTo,
       destinations: [
         for (final (icon, label) in _destinations)
-          NavigationDestination(
-            icon: _NavIcon(icon),
-            selectedIcon: _NavIcon(icon, selected: true),
-            label: label,
-          ),
+          NavigationDestination(icon: _NavIcon(icon), label: label),
       ],
     ),
   );
