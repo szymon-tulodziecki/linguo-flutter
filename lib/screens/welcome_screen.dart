@@ -120,7 +120,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'No sign-up, no password. Free and open source.',
+                    'No sign-up, no password. Free to use.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
