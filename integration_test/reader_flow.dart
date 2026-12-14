@@ -65,7 +65,9 @@ Widget _app(
 Future<void> _catch(WidgetTester tester, String word) async {
   for (var i = 0; i < 3; i++) {
     await tester.tapOnText(
-      find.textRange.ofSubstring(word, descendentOf: find.byType(PageView)),
+      find.textRange
+          .ofSubstring(word, descendentOf: find.byType(PageView))
+          .first,
     );
     await tester.pump(const Duration(milliseconds: 80));
   }
@@ -80,6 +82,14 @@ Future<List<CapturedWord>> _translated(Study study, Set<String> words) async {
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
   fail('$words were not translated within 10 seconds.');
+}
+
+final _sampleTitles = {for (final book in sampleLibrary) book.title};
+
+Future<void> _removeSamples(Study study) async {
+  for (final book in await LibraryService.load(study.account)) {
+    if (_sampleTitles.contains(book.title)) await LibraryService.remove(book);
+  }
 }
 
 Future<void> _quiz(WidgetTester tester, String mode) async {
@@ -122,17 +132,17 @@ void main() {
     ) async {
       final folder = await Directory.systemTemp.createTemp('linguo-books');
       addTearDown(() => folder.delete(recursive: true));
+      final picker = FilePickerPlatform.instance;
+      addTearDown(() => FilePickerPlatform.instance = picker);
       FilePickerPlatform.instance = QueuedFilePicker(
         await writeSampleEpubs(folder),
       );
       final study = _offlineStudy();
       addTearDown(study.close);
+      await _removeSamples(study);
+      addTearDown(() => _removeSamples(study));
+      final before = (await LibraryService.load(study.account)).length;
       final scale = ValueNotifier(1.0);
-      addTearDown(() async {
-        for (final book in await LibraryService.load(study.account)) {
-          await LibraryService.remove(book);
-        }
-      });
 
       await tester.pumpWidget(_app(study, eink: eink, scale: scale));
       await tester.pumpAndSettle();
@@ -145,7 +155,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(book.title), findsWidgets);
       }
-      expect(await LibraryService.load(study.account), hasLength(3));
+      expect(
+        await LibraryService.load(study.account),
+        hasLength(before + sampleLibrary.length),
+      );
       await screenshot(tester, '$mode-flow-2-library');
 
       final added = await LibraryService.load(study.account);
