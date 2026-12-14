@@ -16,6 +16,9 @@ concurrency:
 
 env:
   SCREENSHOTS: /sdcard/Android/data/com.linguo.linguo/files/screenshots
+  RESULTS: linguo-${{ github.run_id }}-${{ github.run_attempt }}
+  PHONE: model=shiba,version=34
+  TABLET: model=tangorpro,version=33
   PROJECT: ${{ vars.FIREBASE_PROJECT }}
   GH_TOKEN: ${{ github.token }}
 
@@ -82,10 +85,10 @@ jobs:
             --type instrumentation \
             --app dist/*-test-app.apk \
             --test dist/*-test-suite.apk \
-            --device model=shiba,version=34 \
-            --device model=tangorpro,version=33 \
+            --device "$PHONE" \
+            --device "$TABLET" \
             --directories-to-pull "$SCREENSHOTS" \
-            --results-dir "linguo-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --results-dir "$RESULTS" \
             --timeout 20m \
             --no-use-orchestrator \
             --quiet 2>&1 | tee test-lab.log
@@ -94,12 +97,18 @@ jobs:
         if: always() && steps.apks.outputs.run == 'true'
         run: |
           bucket="$(grep -oE 'storage/browser/[^/]+' test-lab.log | head -1 | cut -d/ -f3)"
-          [ -n "$bucket" ] || exit 0
+          if [ -z "$bucket" ]; then
+            echo "::warning::No Test Lab results bucket in the log; no screenshots collected."
+            exit 0
+          fi
+          devices="$(gcloud storage ls "gs://$bucket/$RESULTS/")"
           mkdir -p screenshots
-          for device in $(gcloud storage ls "gs://$bucket/linguo-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/"); do
+          for device in $devices; do
             name="$(basename "$device")"
             mkdir -p "screenshots/$name"
-            gcloud storage cp "${device}artifacts/**.png" "screenshots/$name/" --quiet 2>/dev/null || true
+            if ! gcloud storage cp "${device}artifacts/**.png" "screenshots/$name/" --quiet; then
+              echo "::warning::No screenshots were pulled from $name."
+            fi
           done
           find screenshots -name '*.png' | sort
 
@@ -119,7 +128,7 @@ jobs:
           {
             echo "## Test Lab devices"
             echo
-            echo "Google Pixel 8 (Android 14) and Google Pixel Tablet (Android 13)"
+            echo "Phone \`$PHONE\`, tablet \`$TABLET\`"
             echo
             grep -oE 'https://console\.firebase\.google\.com/[^ \]]+' test-lab.log | head -1 | sed 's/^/Report with videos: /'
             echo
@@ -128,5 +137,9 @@ jobs:
             echo '```'
             count="$(find screenshots -name '*.png' 2>/dev/null | wc -l)"
             echo
-            echo "$count screenshots are in the **test-lab-screenshots** artifact."
+            if [ "$count" -gt 0 ]; then
+              echo "$count screenshots are in the **test-lab-screenshots** artifact."
+            else
+              echo "No screenshots were collected."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
