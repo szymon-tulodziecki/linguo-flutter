@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: ${{ github.workflow }}
@@ -84,6 +85,7 @@ jobs:
           gcloud config set project "$PROJECT" --quiet
 
       - name: Run on Test Lab
+        id: run
         if: steps.apks.outputs.run == 'true'
         run: |
           set -o pipefail
@@ -148,10 +150,35 @@ jobs:
             echo
             python3 scripts/test-lab-failures.py results
             count="$(find screenshots -name '*.png' 2>/dev/null | wc -l)"
-            echo
             if [ "$count" -gt 0 ]; then
               echo "$count screenshots are in the **test-lab-screenshots** artifact."
             else
               echo "No screenshots were collected."
             fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          } > test-lab-summary.md
+          cat test-lab-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report failures in an issue
+        if: always() && steps.run.outcome != 'skipped' && steps.run.outcome != ''
+        env:
+          OUTCOME: ${{ steps.run.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: Test Lab devices are failing
+        run: |
+          issue="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)"
+          if [ "$OUTCOME" = success ]; then
+            if [ -n "$issue" ]; then
+              gh issue close "$issue" --repo "$GITHUB_REPOSITORY" --comment "Passing again in $RUN_URL"
+            fi
+            exit 0
+          fi
+          {
+            echo "Run: $RUN_URL"
+            echo
+            [ -f test-lab-summary.md ] && cat test-lab-summary.md
+          } > issue.md
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --repo "$GITHUB_REPOSITORY" --body-file issue.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file issue.md
+          fi
