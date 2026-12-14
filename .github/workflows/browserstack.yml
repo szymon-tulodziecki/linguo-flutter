@@ -7,11 +7,8 @@ on:
         description: BrowserStack devices, comma-separated
         required: true
         default: Google Pixel 8-14.0,Samsung Galaxy S23-13.0,Samsung Galaxy Tab S9-13.0
-  push:
-    branches: [main]
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
+  schedule:
+    - cron: '0 2 * * *'
 
 permissions:
   contents: read
@@ -41,16 +38,30 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Skip a night without code changes
+        id: changes
+        if: env.HAS_BROWSERSTACK == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true
+          if [ "$EVENT" = schedule ] && [ -z "$(git log --since='24 hours ago' --format=%H -- . ':!*.md' ':!docs')" ]; then
+            code=false
+            echo "No code changed in the last 24 hours; BrowserStack is skipped."
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
-        if: env.HAS_BROWSERSTACK == 'true'
+        if: steps.changes.outputs.code == 'true'
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Flutter
-        if: env.HAS_BROWSERSTACK == 'true'
+        if: steps.changes.outputs.code == 'true'
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.50.3'
@@ -59,11 +70,11 @@ jobs:
 
       # The layout suite uses sample data and never starts main() or Supabase.
       - name: Prepare credential-free configuration
-        if: env.HAS_BROWSERSTACK == 'true'
+        if: steps.changes.outputs.code == 'true'
         run: cp .env.example .env
 
       - name: Build the app and the test suite
-        if: env.HAS_BROWSERSTACK == 'true'
+        if: steps.changes.outputs.code == 'true'
         run: |
           flutter pub get --enforce-lockfile
           flutter build apk --debug --no-pub --target=integration_test/layout.dart
@@ -71,7 +82,7 @@ jobs:
           ./gradlew app:assembleAndroidTest -Ptarget="$PWD/../integration_test/layout.dart"
 
       - name: Keep the APKs
-        if: env.HAS_BROWSERSTACK == 'true'
+        if: steps.changes.outputs.code == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linguo-device-test-apks
@@ -81,14 +92,14 @@ jobs:
           retention-days: 14
 
       - name: Run on BrowserStack
-        if: env.HAS_BROWSERSTACK == 'true'
+        if: steps.changes.outputs.code == 'true'
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: scripts/browserstack-run.sh
 
       - name: Keep the BrowserStack report
-        if: always() && env.HAS_BROWSERSTACK == 'true'
+        if: always() && steps.changes.outputs.code == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browserstack-report
