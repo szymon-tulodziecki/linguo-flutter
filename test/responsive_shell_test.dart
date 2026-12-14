@@ -5,7 +5,6 @@ import 'package:linguo/data/library_book.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/editorial_masthead.dart';
 import 'package:linguo/widgets/sets/collection_welcome.dart';
-import 'package:linguo/widgets/catalog_search.dart';
 
 const book = LibraryBook(
   id: 'preview',
@@ -48,12 +47,7 @@ void main() {
       for (final (label, start) in [
         ('Library', find.byType(EditorialMasthead)),
         ('Learning', find.text('Choose an activity')),
-        (
-          'Sets',
-          size.width >= 900
-              ? find.byType(CollectionWelcome)
-              : find.byType(CatalogSearch),
-        ),
+        ('Sets', find.byType(CollectionWelcome)),
       ]) {
         await tester.tap(find.text(label).last);
         await tester.pumpAndSettle();

@@ -7,6 +7,7 @@ import '../data/set_catalog.dart';
 import '../data/word_collection.dart';
 import '../services/library_service.dart';
 import '../services/study_preferences.dart';
+import '../widgets/sets/collection_welcome.dart';
 import '../widgets/sets/collection_cover.dart';
 import '../widgets/sets/set_catalog_rows.dart';
 import '../theme/app_theme.dart';

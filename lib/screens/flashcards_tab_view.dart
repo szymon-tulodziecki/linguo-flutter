@@ -77,22 +77,14 @@ class _StudySetPickerState extends State<_StudySetPicker> {
     ),
   );
 
-  Widget _noWords() => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text(
-            'Save words from a book to start practising.',
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: widget.onOpenLibrary,
-            child: const Text('Open library'),
-          ),
-        ],
+  Widget _noWords() => Padding(
+    padding: const EdgeInsets.all(20),
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: CollectionWelcome(
+        title: 'Nothing to practise yet.',
+        message: 'Save words from a book to start practising.',
+        onOpenLibrary: widget.onOpenLibrary,
       ),
     ),
   );

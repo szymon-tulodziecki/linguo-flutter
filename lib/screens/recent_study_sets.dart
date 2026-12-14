@@ -59,16 +59,10 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
     },
   );
 
-  Widget _firstWordPrompt() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Text('Save a word while reading to build your first practice set.'),
-      const SizedBox(height: 12),
-      FilledButton(
-        onPressed: widget.onOpenLibrary,
-        child: const Text('Open library'),
-      ),
-    ],
+  Widget _firstWordPrompt() => CollectionWelcome(
+    title: 'Your first practice set starts with a book.',
+    message: 'Save a word while reading to build your first practice set.',
+    onOpenLibrary: widget.onOpenLibrary,
   );
 
   Widget _sets(BuildContext context, List<_RecentSet> sets) {

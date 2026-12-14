@@ -8,7 +8,6 @@ import '../data/word_collection.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
 
-import '../theme/surface_layout.dart';
 import '../utils/plural.dart';
 import '../widgets/sets/collection_welcome.dart';
 import 'library_screen.dart';
@@ -97,7 +96,7 @@ class _SetsScreenState extends State<SetsScreen> {
             _open(SetEditorScreen(collection: entry.collection, setId: set.id)),
       ),
     );
-    final welcome = words.isEmpty && isTabletSurface(context);
+    final welcome = words.isEmpty;
     return AdaptivePagedBody(
       onRefresh: _reload,
       itemExtent: setCatalogRowExtent,
@@ -111,16 +110,12 @@ class _SetsScreenState extends State<SetsScreen> {
                     _open(LibraryScreen(loadBooks: widget.loadBooks)),
               ),
             ]
-          : _searchHeader(matchingSetCount(entries), rows.isEmpty, words),
+          : _searchHeader(matchingSetCount(entries), rows.isEmpty),
       items: rows,
     );
   }
 
-  List<Widget> _searchHeader(
-    int count,
-    bool noRows,
-    List<CapturedWord> words,
-  ) => [
+  List<Widget> _searchHeader(int count, bool noRows) => [
     CatalogSearch(
       label: 'SETS',
       hint: 'Search books or sets',
@@ -135,8 +130,7 @@ class _SetsScreenState extends State<SetsScreen> {
       searchAction: _sortMenu(),
     ),
     const SizedBox(height: 12),
-    if (noRows)
-      Text(words.isEmpty ? 'No sets yet' : 'No matching books or sets'),
+    if (noRows) const Text('No matching books or sets'),
   ];
 
   Widget _sortMenu() => AppPopupMenu(
