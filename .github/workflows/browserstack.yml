@@ -4,17 +4,13 @@ on:
   workflow_run:
     workflows: [Release]
     types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       devices:
         description: BrowserStack devices, comma-separated
         required: true
         default: Google Pixel 8-14.0,Samsung Galaxy S23-13.0,Samsung Galaxy Tab S9-13.0
-      release:
-        description: Release whose test APKs to run
-        required: true
-        default: nightly
-
 permissions:
   contents: read
 
@@ -25,7 +21,6 @@ concurrency:
 env:
   API: https://api-cloud.browserstack.com/app-automate/flutter-integration-tests/v2/android
   DEVICES: ${{ inputs.devices || 'Google Pixel 8-14.0,Samsung Galaxy S23-13.0,Samsung Galaxy Tab S9-13.0' }}
-  RELEASE: ${{ inputs.release || 'nightly' }}
   GH_TOKEN: ${{ github.token }}
 
 jobs:
@@ -47,27 +42,39 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Take the test APKs from the release
+      - name: Take the test APKs from the nightly release
         id: apks
         if: env.HAS_BROWSERSTACK == 'true'
         env:
           EVENT: ${{ github.event_name }}
           TRIGGERED: ${{ github.event.workflow_run.created_at }}
         run: |
-          published="$(gh release view "$RELEASE" --json publishedAt --jq .publishedAt 2>/dev/null || true)"
-          if [ -z "$published" ]; then
-            echo "No $RELEASE release yet; nothing to test."
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          if ! published="$(gh release view nightly --json publishedAt --jq .publishedAt 2>&1)"; then
+            if [[ "$published" == *"release not found"* ]]; then
+              echo "No nightly release yet; nothing to test."
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::$published"
+            exit 1
           fi
           if [ "$EVENT" = workflow_run ] && [[ "$published" < "$TRIGGERED" ]]; then
             echo "The Release run published nothing new; BrowserStack is skipped."
             echo "run=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          gh release download "$RELEASE" --pattern '*-test-*.apk' --dir dist
-          echo "APP_APK=$(ls dist/*-test-app.apk)" >> "$GITHUB_ENV"
-          echo "SUITE_APK=$(ls dist/*-test-suite.apk)" >> "$GITHUB_ENV"
+          gh release download nightly --pattern '*-test-*.apk' --dir dist
+          for kind in app suite; do
+            matches=(dist/*-test-"$kind".apk)
+            if [ "${#matches[@]}" -ne 1 ] || [ ! -f "${matches[0]}" ]; then
+              echo "::error::Expected one *-test-$kind.apk in the nightly release."
+              exit 1
+            fi
+          done
+          app=(dist/*-test-app.apk)
+          suite=(dist/*-test-suite.apk)
+          echo "APP_APK=${app[0]}" >> "$GITHUB_ENV"
+          echo "SUITE_APK=${suite[0]}" >> "$GITHUB_ENV"
           echo "run=true" >> "$GITHUB_OUTPUT"
 
       - name: Run on BrowserStack
