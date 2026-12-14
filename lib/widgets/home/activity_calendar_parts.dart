@@ -50,14 +50,15 @@ class _WeekTrack extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (var index = 0; index < days.length; index++)
+          for (final day in days)
             Expanded(
-              child: _TrackDay(
-                day: days[index],
-                compact: compact,
-                isToday: days[index].date == today,
-                joinsLeft: index > 0 && days[index - 1].active,
-                joinsRight: index < days.length - 1 && days[index + 1].active,
+              child: Semantics(
+                label: _dayLabel(day, isToday: day.date == today),
+                child: _PaperDay(
+                  day: day,
+                  compact: compact,
+                  isToday: day.date == today,
+                ),
               ),
             ),
         ],
@@ -66,85 +67,11 @@ class _WeekTrack extends StatelessWidget {
   }
 }
 
-class _TrackDay extends StatelessWidget {
-  const _TrackDay({
-    required this.day,
-    required this.compact,
-    required this.isToday,
-    required this.joinsLeft,
-    required this.joinsRight,
-  });
-
-  final ActivityDay day;
-  final bool compact;
-  final bool isToday;
-  final bool joinsLeft;
-  final bool joinsRight;
-
-  String get _label {
-    final today = isToday ? ', today' : '';
-    final reading = day.read ? 'reading complete' : 'no reading';
-    final practice = day.learned ? 'practice complete' : 'no practice';
-    return '${day.date.day}$today, $reading, $practice';
-  }
-
-  BoxDecoration? get _fill {
-    if (!day.active) return null;
-    const radius = Radius.circular(24);
-    return BoxDecoration(
-      color: teal,
-      borderRadius: BorderRadius.horizontal(
-        left: joinsLeft ? Radius.zero : radius,
-        right: joinsRight ? Radius.zero : radius,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: _label,
-    child: isEink(context)
-        ? _PaperDay(day: day, compact: compact, isToday: isToday)
-        : AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            height: double.infinity,
-            decoration: _fill,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                if (isToday) _TodayRing(active: day.active, compact: compact),
-                Text(
-                  '${day.date.day}',
-                  style: TextStyle(
-                    fontSize: compact ? 11 : tabletTextSize(context, 14),
-                    fontWeight: FontWeight.w800,
-                    color: day.active ? Colors.white : const Color(0xFF986C2F),
-                  ),
-                ),
-              ],
-            ),
-          ),
-  );
-}
-
-class _TodayRing extends StatelessWidget {
-  const _TodayRing({required this.active, required this.compact});
-
-  final bool active;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active ? Colors.white : coral;
-    return Container(
-      width: compact ? 27 : 36,
-      height: compact ? 27 : 36,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: color, width: active ? 1.5 : 2),
-      ),
-    );
-  }
+String _dayLabel(ActivityDay day, {required bool isToday}) {
+  final today = isToday ? ', today' : '';
+  final reading = day.read ? 'reading complete' : 'no reading';
+  final practice = day.learned ? 'practice complete' : 'no practice';
+  return '${day.date.day}$today, $reading, $practice';
 }
 
 class _ActivityKey extends StatelessWidget {
@@ -154,21 +81,16 @@ class _ActivityKey extends StatelessWidget {
   Widget build(BuildContext context) => const Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _KeySwatch(color: teal, icon: _readIcon, label: 'READ'),
+      _KeySwatch(icon: _readIcon, label: 'READ'),
       SizedBox(width: 10),
-      _KeySwatch(color: coral, icon: _practiceIcon, label: 'PRACTICE'),
+      _KeySwatch(icon: _practiceIcon, label: 'PRACTICE'),
     ],
   );
 }
 
 class _KeySwatch extends StatelessWidget {
-  const _KeySwatch({
-    required this.color,
-    required this.icon,
-    required this.label,
-  });
+  const _KeySwatch({required this.icon, required this.label});
 
-  final Color color;
   final String icon;
   final String label;
 
@@ -176,17 +98,7 @@ class _KeySwatch extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      if (isEink(context))
-        _activityIcon(icon, 16)
-      else
-        Container(
-          width: 14,
-          height: 5,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
+      _activityIcon(context, icon, 16),
       const SizedBox(width: 4),
       Text(
         label,

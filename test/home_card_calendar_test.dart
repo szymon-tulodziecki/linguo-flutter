@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/library_book.dart';
 import 'package:linguo/theme/app_theme.dart';
@@ -77,20 +78,19 @@ void main() {
       ),
   ];
 
-  testWidgets('the colour calendar shows activity without a key or dots', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_home(ActivityCalendar(days: days), eink: false));
-    expect(find.text('READ'), findsNothing);
-    expect(find.text('PRACTICE'), findsNothing);
-    expect(find.bySemanticsLabel(RegExp('reading complete')), findsWidgets);
-  });
-
-  testWidgets('the e-ink calendar keeps its read and practice key', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_home(ActivityCalendar(days: days), eink: true));
-    expect(find.text('READ'), findsOneWidget);
-    expect(find.text('PRACTICE'), findsOneWidget);
-  });
+  for (final eink in [false, true]) {
+    testWidgets('the calendar marks days with activity icons '
+        '(e-ink: $eink)', (tester) async {
+      await tester.pumpWidget(_home(ActivityCalendar(days: days), eink: eink));
+      final folder = eink ? 'eink' : 'color';
+      final icons = tester
+          .widgetList<SvgPicture>(find.byType(SvgPicture))
+          .map((icon) => (icon.bytesLoader as SvgAssetLoader).assetName)
+          .toList();
+      expect(icons, isNotEmpty);
+      expect(icons, everyElement(contains('/activity/$folder/')));
+      expect(find.text('READ'), findsOneWidget);
+      expect(find.text('PRACTICE'), findsOneWidget);
+    });
+  }
 }

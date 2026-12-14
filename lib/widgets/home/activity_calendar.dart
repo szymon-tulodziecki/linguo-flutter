@@ -110,7 +110,7 @@ class ActivityCalendar extends StatelessWidget {
             ],
           ),
         ),
-        if (!compact && isEink(context)) const _ActivityKey(),
+        if (!compact) const _ActivityKey(),
       ],
     );
   }

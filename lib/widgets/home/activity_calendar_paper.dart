@@ -1,12 +1,15 @@
 part of 'activity_calendar.dart';
 
-const _icons = 'assets/icons/activity/eink';
-const _readIcon = '$_icons/reading.svg';
-const _practiceIcon = '$_icons/vocabulary.svg';
-const _bothIcon = '$_icons/reading_vocabulary.svg';
+const _readIcon = 'reading.svg';
+const _practiceIcon = 'vocabulary.svg';
+const _bothIcon = 'reading_vocabulary.svg';
 
-Widget _activityIcon(String asset, double size) =>
-    SvgPicture.asset(asset, width: size, height: size);
+Widget _activityIcon(BuildContext context, String icon, double size) =>
+    SvgPicture.asset(
+      'assets/icons/activity/${isEink(context) ? 'eink' : 'color'}/$icon',
+      width: size,
+      height: size,
+    );
 
 class _PaperDay extends StatelessWidget {
   const _PaperDay({
@@ -26,6 +29,7 @@ class _PaperDay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final eink = isEink(context);
     final iconSize = compact ? 16.0 : 20.0;
     return Container(
       height: double.infinity,
@@ -33,7 +37,7 @@ class _PaperDay extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 2),
       decoration: isToday
           ? BoxDecoration(
-              border: Border.all(width: 2),
+              border: Border.all(width: 2, color: eink ? Colors.black : coral),
               borderRadius: BorderRadius.circular(24),
             )
           : null,
@@ -48,10 +52,14 @@ class _PaperDay extends StatelessWidget {
                 fontSize: compact ? 11 : 14,
                 height: 1.2,
                 fontWeight: day.active ? FontWeight.w800 : FontWeight.w500,
-                color: Colors.black,
+                color: eink
+                    ? Colors.black
+                    : day.active
+                    ? ink
+                    : const Color(0xFF986C2F),
               ),
             ),
-            if (day.active) _activityIcon(_icon, iconSize),
+            if (day.active) _activityIcon(context, _icon, iconSize),
           ],
         ),
       ),
