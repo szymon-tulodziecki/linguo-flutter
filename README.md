@@ -140,7 +140,7 @@ The full rules are in [`CODING_STANDARDS.md`](CODING_STANDARDS.md).
 | `test/*_test.dart`: unit and widget tests | `flutter test --no-pub` |
 | `test/functions/`: Edge Function, Node 24 or later | `node --test test/functions/translate_words.test.ts` |
 | `integration_test/`: on a USB-connected Android device | `scripts/device-test.sh` |
-| `integration_test/app_test.dart`: layout and reader flow on a Firebase Test Lab phone | `scripts/build-release.sh`, then the **Test Lab devices** workflow |
+| `integration_test/app_test.dart`: layout and reader flow on a Firebase Test Lab phone and tablet | `scripts/build-release.sh`, then the **Test Lab devices** workflow |
 
 ### Continuous integration
 
@@ -165,14 +165,15 @@ downloads Maven Central artifacts from Google's mirror, set in
 `.github/gradle/central-mirror.gradle`.
 
 The **Test Lab devices** workflow runs after each new nightly release, and on
-demand for any device. It takes the test APKs from the nightly release and runs
-the layout suite and the reader flow on a real Android phone in
+demand. It takes the test APKs from the nightly release and runs the layout
+suite and the reader flow on a real Pixel 8 and Pixel Tablet in
 [Firebase Test Lab](https://firebase.google.com/docs/test-lab/flutter/integration-testing-with-flutter):
 three generated EPUBs are added, one is read, its text enlarged, two words
 caught and quizzed. The run's summary page links to the Test Lab report with
-logs and videos. It needs the `FIREBASE_SERVICE_ACCOUNT` secret, a service
+logs and videos, and the screenshots are kept as the run's
+`test-lab-screenshots` artifact. It needs the `FIREBASE_SERVICE_ACCOUNT` secret, a service
 account key of the `FIREBASE_PROJECT` variable's project, and is skipped
-without them. The no-cost plan allows five runs a day on real devices. The
+without them. Each device counts as one of the five no-cost runs a day. The
 suites use generated data and never reach Supabase. Test Lab has no e-ink
 devices, so e-ink is still checked on a Boox.
 
