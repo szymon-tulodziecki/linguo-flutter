@@ -140,19 +140,15 @@ class _ModeButton extends StatelessWidget {
   final double? width;
   final VoidCallback onPressed;
 
-  (IconData, Color, Color) get _look => switch (mode) {
-    StudyMode.typing => (
-      Icons.keyboard_rounded,
-      const Color(0xFFE3EBDF),
-      coral,
-    ),
+  (String, Color, Color) get _look => switch (mode) {
+    StudyMode.typing => ('typing', const Color(0xFFE3EBDF), coral),
     StudyMode.flashcards => (
-      Icons.style_rounded,
+      'flashcards',
       const Color(0xFFF2E8D5),
       const Color(0xFF78522E),
     ),
     StudyMode.quiz => (
-      Icons.fact_check_outlined,
+      'quiz',
       const Color(0xFFE3EBEF),
       const Color(0xFF39586E),
     ),
@@ -162,9 +158,16 @@ class _ModeButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final paper = isEink(context);
     final (glyph, fill, foreground) = _look;
-    final icon = Icon(glyph, size: 24);
+    final icon = Opacity(
+      opacity: enabled ? 1 : .35,
+      child: SvgPicture.asset(
+        'assets/icons/study/${paper ? 'eink' : 'color'}/$glyph.svg',
+        width: 34,
+        height: 34,
+      ),
+    );
     final style = OutlinedButton.styleFrom(
-      minimumSize: const Size(48, 48),
+      minimumSize: const Size(52, 52),
       padding: const EdgeInsets.symmetric(horizontal: 4),
       foregroundColor: paperInk(context, foreground),
       backgroundColor: paper ? Colors.white : fill,
