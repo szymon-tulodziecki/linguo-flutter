@@ -133,34 +133,6 @@ class _Stat extends StatelessWidget {
   );
 }
 
-class _NextReviews extends StatelessWidget {
-  const _NextReviews({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    decoration: _card(context, radius: 14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 2,
-      children: [
-        Text(
-          'NEXT REVIEWS',
-          style: TextStyle(
-            fontFamily: 'IBMPlexMono',
-            fontSize: 11,
-            letterSpacing: 1.6,
-            color: paperInk(context, slate),
-          ),
-        ),
-        Text(text, style: TextStyle(color: paperInk(context, ink))),
-      ],
-    ),
-  );
-}
-
 class _MissedRow extends StatelessWidget {
   const _MissedRow({required this.word});
 

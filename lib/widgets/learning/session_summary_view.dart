@@ -21,7 +21,6 @@ class SessionSummaryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final next = summary.nextReviews(DateTime.now());
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
@@ -53,10 +52,6 @@ class SessionSummaryView extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (next != null) ...[
-                      const SizedBox(height: 12),
-                      _NextReviews(text: next),
-                    ],
                     if (summary.missed.isNotEmpty) ...[
                       const SizedBox(height: 20),
                       Text(

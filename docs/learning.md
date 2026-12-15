@@ -43,7 +43,7 @@ These are product behavior rules for learning flows. Data persistence follows
   (optionally after retyping it). Copying a shown answer is not a successful
   recall: the word stays missed and graded **Again**. A failed save leaves the question retryable.
 - Typing, Quiz and Flashcards end on the same summary: the result, the missed words with
-  the answers given, the next review dates, and **Practise these again** for
+  the answers given, and **Practise these again** for
   the missed words only. That extra practice is graded like any other session.
   The session never closes by itself.
 - Correct typing and quiz answers grade **Good**; incorrect answers grade

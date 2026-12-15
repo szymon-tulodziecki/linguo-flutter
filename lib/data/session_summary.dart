@@ -1,4 +1,3 @@
-import '../utils/plural.dart';
 import 'captured_word.dart';
 
 class AnswerRecord {
@@ -41,7 +40,6 @@ class SessionSummary {
     required this.headline,
     required this.stats,
     required this.missed,
-    required this.reviewed,
     required this.practiseAgain,
   });
 
@@ -67,7 +65,6 @@ class SessionSummary {
             given: record.wrongAnswers,
           ),
       ],
-      reviewed: [for (final record in records) record.word],
       practiseAgain: [for (final record in missed) record.word],
     );
   }
@@ -89,7 +86,6 @@ class SessionSummary {
             given: record.wrongAnswers,
           ),
       ],
-      reviewed: [for (final record in records) record.word],
       practiseAgain: [for (final record in missed) record.word],
     );
   }
@@ -117,7 +113,6 @@ class SessionSummary {
         for (final word in unknown)
           MissedWord(prompt: word.word, answer: word.translation!),
       ],
-      reviewed: const [],
       practiseAgain: unknown,
     );
   }
@@ -137,34 +132,5 @@ class SessionSummary {
   }
 
   final List<MissedWord> missed;
-  final List<CapturedWord> reviewed;
   final List<CapturedWord> practiseAgain;
-
-  String? nextReviews(DateTime now) {
-    if (reviewed.isEmpty) return null;
-    final today = DateTime.utc(now.year, now.month, now.day);
-    final counts = <int, int>{};
-    for (final word in reviewed) {
-      final due = word.due.toLocal();
-      final days = DateTime.utc(
-        due.year,
-        due.month,
-        due.day,
-      ).difference(today).inDays.clamp(0, 100000);
-      counts[days] = (counts[days] ?? 0) + 1;
-    }
-    final days = counts.keys.toList()..sort();
-    return [
-      for (final day in days.take(3))
-        '${_words(counts[day]!)} ${switch (day) {
-          0 => 'today',
-          1 => 'tomorrow',
-          _ => 'in $day days',
-        }}',
-      if (days.length > 3)
-        '${_words(days.skip(3).fold(0, (sum, day) => sum + counts[day]!))} later',
-    ].join(' · ');
-  }
-
-  static String _words(int count) => counted(count, 'word');
 }
