@@ -43,7 +43,6 @@ void main() {
     ]);
     expect(summary.missed.map((word) => word.answer), ['t-two', 't-three']);
     expect(summary.practiseAgain, [cards[1], cards[2]]);
-    expect(summary.nextReviews(DateTime(2026)), isNull);
   });
 
   testWidgets('grading every card ends on the summary without saving', (

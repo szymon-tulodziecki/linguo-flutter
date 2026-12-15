@@ -7,12 +7,12 @@ import 'package:linguo/services/typing_session.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/learning/session_summary_view.dart';
 
-CapturedWord word(String spelling, {DateTime? due}) => CapturedWord(
+CapturedWord word(String spelling) => CapturedWord(
   word: spelling,
   translation: 't-$spelling',
   sentence: '',
   addedAt: DateTime(2026),
-  due: due ?? DateTime(2026),
+  due: DateTime(2026),
 );
 
 Future<void> answer(TypingSession session, String input) async {
@@ -57,23 +57,6 @@ void main() {
     expect(session.summary.practiseAgain, isEmpty);
   });
 
-  test('next reviews are grouped by calendar day', () {
-    final summary = SessionSummary.quiz([
-      for (final due in [
-        DateTime(2026, 12, 9),
-        DateTime(2026, 12, 10, 23, 59),
-        DateTime(2026, 12, 11, 0, 1),
-        DateTime(2026, 12, 14),
-        DateTime(2026, 12, 20),
-      ])
-        AnswerRecord(word: word('w', due: due)),
-    ]);
-    expect(
-      summary.nextReviews(DateTime(2026, 12, 10, 22)),
-      '2 words today · 1 word tomorrow · 1 word in 4 days · 1 word later',
-    );
-  });
-
   for (final mistake in [false, true]) {
     testWidgets('quiz ends on a summary, mistake: $mistake', (tester) async {
       onyx(tester);
@@ -105,6 +88,7 @@ void main() {
         find.text(mistake ? '1 / 2 correct' : '2 / 2 correct'),
         findsOneWidget,
       );
+      expect(find.text('NEXT REVIEWS'), findsNothing);
       final again = find.text('Practise these again');
       if (!mistake) {
         expect(again, findsNothing);
