@@ -116,7 +116,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
       setState(() {
         if (retype) _input.clear();
       });
-      if (retype) _showAnswerField();
+      if (session.correct == false) _showAnswerField();
       HapticFeedback.lightImpact();
     } catch (_) {
       if (!mounted) return;

@@ -22,7 +22,7 @@ write it.
 | `translation_source` | text? | `context`, `word` (translated without its sentence) or `manual`; null when unknown |
 | `lemma` | text? | Dictionary form of the word in its sentence |
 | `study_sentence` | text? | Sentence to practise with: a copy of `sentence` or a generated example; null means show the word alone |
-| `sentence_translation` | text? | `study_sentence` in the target language, with the translated word between `*` marks; Typing and Quiz use its marked form |
+| `sentence_translation` | text? | `study_sentence` in the target language, with the translated word between `*` marks; Quiz uses its marked form |
 | `sentence` | text | Context sentence from the book; clients clip it to 4000 characters |
 | `part_of_speech` | text? | Optional |
 | `book_id` | text? | Book key, see below |

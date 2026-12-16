@@ -4,6 +4,7 @@ import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/session_summary.dart';
 import 'package:linguo/screens/review_session_screen.dart';
 import 'package:linguo/services/study.dart';
+import 'package:linguo/widgets/learning/session_summary_view.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/theme/eink_theme.dart';
 
@@ -43,6 +44,52 @@ void main() {
     ]);
     expect(summary.missed.map((word) => word.answer), ['t-two', 't-three']);
     expect(summary.practiseAgain, [cards[1], cards[2]]);
+    expect(summary.score, .25);
+    expect(summary.verdict, '1 card still to check in this set.');
+  });
+
+  test('the verdict follows the score once every card is checked', () {
+    final cards = [for (var i = 0; i < 10; i++) card('w$i')];
+    String verdict(int known) => SessionSummary.flashcards(cards, {
+      for (var i = 0; i < 10; i++) i: i < known,
+    }).verdict;
+    expect(
+      SessionSummary.flashcards(cards, {}).verdict,
+      'Nothing was checked this time.',
+    );
+    expect(verdict(9), startsWith('Beautifully done'));
+    expect(verdict(6), startsWith('Good progress'));
+    expect(verdict(5), startsWith('These words need another pass'));
+  });
+
+  testWidgets('the score stays inside its ring with large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 740),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Scaffold(
+            body: SessionSummaryView(
+              summary: SessionSummary.flashcards([card('one')], {0: true}),
+              onPractiseAgain: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final ring = tester.getRect(find.byType(CircularProgressIndicator));
+    final score = tester.getRect(find.text('100%'));
+    expect(ring.contains(score.topLeft), isTrue);
+    expect(ring.contains(score.bottomRight), isTrue);
   });
 
   testWidgets('grading every card ends on the summary without saving', (

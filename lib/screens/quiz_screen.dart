@@ -196,9 +196,16 @@ class _QuizScreenState extends State<QuizScreen> {
     Center(
       child: Semantics(
         liveRegion: true,
-        child: AnswerVerdict(
-          correct: _answer == word.word,
-          label: _answer == word.word ? 'Correct' : 'Incorrect answer',
+        child: Column(
+          spacing: 6,
+          children: [
+            AnswerVerdict(
+              correct: _answer == word.word,
+              label: _answer == word.word ? 'Correct' : 'Incorrect answer',
+            ),
+            if (_answer != word.word)
+              Text('Answer: ${word.word}', textAlign: TextAlign.center),
+          ],
         ),
       ),
     ),

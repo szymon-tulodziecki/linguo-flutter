@@ -42,6 +42,7 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   alone, and the activity calendar marks reading and practice with icons.
 - E-ink mode and screens under 600 dp high use a lower app bar and 48 dp
   buttons. Typing keeps the prompt, answer and button above the keyboard.
+  After a miss on a short screen the correction takes priority over the prompt.
 - In e-ink mode, remove a word from a set with its button, not a swipe, which
   can collide with Android's back gesture.
 - Home is one page in e-ink mode. Use previous/next paging for other long lists
