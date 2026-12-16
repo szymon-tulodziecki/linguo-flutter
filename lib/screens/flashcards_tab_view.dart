@@ -36,7 +36,9 @@ class _StudySetPickerState extends State<_StudySetPicker> {
     LibraryService.revision.addListener(_refreshBooks);
   }
 
-  void _reload() => setState(() => _words = widget.loadWords());
+  void _reload() => setState(() {
+    _words = widget.loadWords();
+  });
 
   @override
   void dispose() {
