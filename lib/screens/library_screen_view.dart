@@ -43,7 +43,7 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
   Widget build(BuildContext context) {
     final books = widget.books;
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: widget.embedded ? Colors.transparent : null,
       appBar: widget.embedded ? null : AppBar(title: const Text('Library')),
       body: books == null
           ? const Center(child: CircularProgressIndicator())

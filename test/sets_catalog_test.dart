@@ -110,6 +110,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: SetsScreen(
+              onOpenLibrary: () {},
               loadBooks: () async => [],
               loadWords: () async => words,
             ),

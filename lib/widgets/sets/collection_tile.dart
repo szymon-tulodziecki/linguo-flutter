@@ -76,7 +76,7 @@ class CollectionTile extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: expanded
-            ? BorderSide(color: eink ? Colors.black : coral, width: 2)
+            ? BorderSide(color: paperInk(context, coral), width: 2)
             : BorderSide(color: paperInk(context, rule)),
       ),
       child: ListTile(

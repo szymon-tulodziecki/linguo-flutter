@@ -42,7 +42,11 @@ void main() {
       await tester.pumpWidget(
         app(
           eink,
-          SetsScreen(loadBooks: () async => [], loadWords: () async => list),
+          SetsScreen(
+            onOpenLibrary: () {},
+            loadBooks: () async => [],
+            loadWords: () async => list,
+          ),
         ),
       );
       await tester.pumpAndSettle();

@@ -111,7 +111,11 @@ class _AppShellState extends State<AppShell> {
           loadBooks: widget.loadBooks,
           onOpenLibrary: () => _goTo(1),
         ),
-        SetsScreen(loadWords: widget.loadWords, loadBooks: widget.loadBooks),
+        SetsScreen(
+          loadWords: widget.loadWords,
+          loadBooks: widget.loadBooks,
+          onOpenLibrary: () => _goTo(1),
+        ),
       ],
     );
     return LayoutBuilder(
@@ -136,9 +140,7 @@ class _AppShellState extends State<AppShell> {
     minExtendedWidth: 200,
     selectedIndex: _index,
     onDestinationSelected: _goTo,
-    indicatorColor: isEink(context)
-        ? const Color(0xFFDDDDDD)
-        : coral.withValues(alpha: 0.10),
+    indicatorColor: Theme.of(context).navigationBarTheme.indicatorColor,
     leading: const Padding(
       padding: EdgeInsets.symmetric(vertical: 32),
       child: Column(

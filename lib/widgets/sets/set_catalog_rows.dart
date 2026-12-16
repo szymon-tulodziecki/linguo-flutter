@@ -60,7 +60,7 @@ class SetTile extends StatelessWidget {
         decoration: BoxDecoration(
           border: BorderDirectional(
             start: BorderSide(
-              color: eink ? Colors.black : coral,
+              color: paperInk(context, coral),
               width: eink ? 2 : 3,
             ),
           ),
