@@ -1,3 +1,4 @@
+import '../utils/plural.dart';
 import 'captured_word.dart';
 
 class AnswerRecord {
@@ -41,6 +42,7 @@ class SessionSummary {
     required this.stats,
     required this.missed,
     required this.practiseAgain,
+    this.unchecked = 0,
   });
 
   factory SessionSummary.typing(Iterable<AnswerRecord> answers) {
@@ -102,6 +104,7 @@ class SessionSummary {
     return SessionSummary(
       correct: known,
       total: cards.length,
+      unchecked: cards.length - knew.length,
       headline: '$known / ${cards.length} known',
       stats: [
         ('knew it', known),
@@ -119,13 +122,17 @@ class SessionSummary {
 
   final int correct;
   final int total;
+  final int unchecked;
   final String headline;
   final List<(String, int)> stats;
 
   double get score => total == 0 ? 0 : correct / total;
 
   String get verdict {
-    if (total == 0) return 'Nothing was checked this time.';
+    if (unchecked == total) return 'Nothing was checked this time.';
+    if (unchecked > 0) {
+      return '${counted(unchecked, 'card')} still to check in this set.';
+    }
     if (score >= .9) return 'Beautifully done. These words are yours.';
     if (score >= .6) return 'Good progress. A few need another pass.';
     return 'These words need another pass. That is how they stick.';

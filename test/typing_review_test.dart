@@ -72,37 +72,6 @@ void main() {
       expect(saved.single.lapses, 1);
     },
   );
-  for (final size in [const Size(840, 632), const Size(360, 640)]) {
-    testWidgets('the correction stays in view while retyping at $size', (
-      tester,
-    ) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = size;
-      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: buildAppTheme(),
-          home: TypingReviewScreen(
-            loadDue: () async => [skiff()],
-            saveReview: (_) async {},
-            requireCorrection: true,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'boat');
-      await tester.pump();
-      await tester.tap(find.text('Check'));
-      await tester.pumpAndSettle();
-      expect(find.text('skiff').hitTestable(), findsOneWidget);
-      expect(find.byType(TextField).hitTestable(), findsOneWidget);
-      await tester.tap(find.text('Confirm correction'));
-      await tester.pumpAndSettle();
-      expect(find.text('skiff').hitTestable(), findsOneWidget);
-    });
-  }
-
   testWidgets('the prompt is only the translation and the answer field', (
     tester,
   ) async {

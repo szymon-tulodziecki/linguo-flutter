@@ -135,6 +135,7 @@ void main() {
       find.bySemanticsLabel(RegExp('Your answer\\s+$wrong')),
       findsOneWidget,
     );
+    expect(find.text('Answer: $right'), findsOneWidget);
     semantics.dispose();
   });
 

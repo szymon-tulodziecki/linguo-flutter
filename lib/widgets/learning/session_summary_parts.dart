@@ -16,7 +16,6 @@ class _ScoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final eink = isEink(context);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: _card(context, radius: 22),
@@ -27,22 +26,28 @@ class _ScoreCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                CircularProgressIndicator(
-                  value: summary.score,
-                  strokeWidth: 9,
-                  strokeCap: StrokeCap.round,
-                  color: eink ? Colors.black : coral,
-                  backgroundColor: eink
-                      ? const Color(0xFFDDDDDD)
-                      : const Color(0xFFE7EDE4),
+                ExcludeSemantics(
+                  child: CircularProgressIndicator(
+                    value: summary.score,
+                    strokeWidth: 9,
+                    strokeCap: StrokeCap.round,
+                    color: paperInk(context, coral),
+                    backgroundColor: isEink(context)
+                        ? const Color(0xFFDDDDDD)
+                        : const Color(0xFFE7EDE4),
+                  ),
                 ),
-                Center(
-                  child: Text(
-                    '${(summary.score * 100).round()}%',
-                    style: TextStyle(
-                      fontFamily: bookFont,
-                      fontSize: 24,
-                      color: paperInk(context, ink),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${(summary.score * 100).round()}%',
+                      style: TextStyle(
+                        fontFamily: bookFont,
+                        fontSize: 24,
+                        color: paperInk(context, ink),
+                      ),
                     ),
                   ),
                 ),
@@ -110,7 +115,7 @@ class _Stat extends StatelessWidget {
             width: 18,
             height: 4,
             decoration: BoxDecoration(
-              color: isEink(context) ? Colors.black : accent,
+              color: paperInk(context, accent),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -160,9 +165,7 @@ class _MissedRow extends StatelessWidget {
         word.given.isEmpty
             ? 'Didn’t know'
             : 'Your answer: ${word.given.join(', ')}',
-        quiet.copyWith(
-          color: isEink(context) ? Colors.black : const Color(0xFF986C2F),
-        ),
+        quiet.copyWith(color: paperInk(context, const Color(0xFF986C2F))),
       ),
     ];
   }
