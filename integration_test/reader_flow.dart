@@ -77,6 +77,7 @@ Future<void> _catch(WidgetTester tester, String word) async {
 
 Future<List<CapturedWord>> _translated(Study study, Set<String> words) async {
   for (var i = 0; i < 100; i++) {
+    await study.translations.flush();
     final saved = await study.words.load();
     final done = saved.where((w) => words.contains(w.word) && w.hasTranslation);
     if (done.length == words.length) return done.toList();
@@ -199,13 +200,13 @@ void main() {
       await _catch(tester, 'tower');
       await screenshot(tester, '$mode-flow-6-caught-words');
 
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       final words = await _translated(study, {'lantern', 'tower'});
       expect(
         words.map((w) => w.sentence),
         everyElement(contains('Every evening Ada')),
       );
-
-      await tester.pageBack();
       await tester.pumpAndSettle();
       await _quiz(tester, mode);
       expect(tester.takeException(), isNull);

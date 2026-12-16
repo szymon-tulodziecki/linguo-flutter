@@ -29,7 +29,9 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
     LibraryService.revision.addListener(_refreshCovers);
   }
 
-  void _reload() => setState(() => _words = widget.load());
+  void _reload() => setState(() {
+    _words = widget.load();
+  });
 
   @override
   void dispose() {
