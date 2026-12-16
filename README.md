@@ -170,8 +170,7 @@ suite and the reader flow on a real Pixel 8 and Pixel Tablet in
 [Firebase Test Lab](https://firebase.google.com/docs/test-lab/flutter/integration-testing-with-flutter):
 three generated EPUBs are added, one is read, its text enlarged, two words
 caught and quizzed. The run's summary page links to the Test Lab report with
-logs and videos, and the screenshots are kept as the run's
-`test-lab-screenshots` artifact. It needs the `FIREBASE_SERVICE_ACCOUNT` secret,
+logs and videos. It needs the `FIREBASE_SERVICE_ACCOUNT` secret,
 a service account key of the `FIREBASE_PROJECT` variable's project, and is
 skipped without them. When a run fails, its summary, with each failed test,
 its message and the Flutter exceptions from the device log, goes into a "Test

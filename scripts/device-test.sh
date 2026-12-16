@@ -12,7 +12,6 @@ Usage: scripts/device-test.sh [--serial SERIAL] [layout|reader|flow|all]
   reader  add three generated EPUBs, read, enlarge text, catch words, quiz
   flow    read, save, translate and review against Supabase as a throwaway guest
   all     all three (default)
-Screenshots are saved to build/device-screenshots/.
 TEXT
 }
 
@@ -58,7 +57,6 @@ restore() {
 }
 trap restore EXIT
 
-rm -rf build/device-screenshots
 status=0
 for target in "${targets[@]}"; do
   echo "Running $target on $serial"
@@ -69,5 +67,4 @@ for target in "${targets[@]}"; do
     status=1
   }
 done
-echo "Screenshots: build/device-screenshots/"
 exit "$status"

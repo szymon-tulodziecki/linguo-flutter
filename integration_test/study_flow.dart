@@ -81,7 +81,6 @@ void main() {
         await tester.pump(const Duration(milliseconds: 80));
       }
       await tester.pumpAndSettle();
-      await screenshot(tester, '$mode-flow-reader');
 
       await tester.pumpWidget(const SizedBox());
       final saved = await translated(study, 'skiff');
@@ -102,7 +101,6 @@ void main() {
       await tester.enterText(find.byType(TextField), 'skiff');
       await tester.tap(find.text('Check'));
       await tester.pumpAndSettle();
-      await screenshot(tester, '$mode-flow-typing');
 
       final reloaded = StudyAccount(supabase, user.id);
       await reloaded.load();

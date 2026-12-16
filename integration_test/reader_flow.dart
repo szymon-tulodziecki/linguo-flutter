@@ -107,7 +107,6 @@ Future<void> _quiz(WidgetTester tester, String mode) async {
     await tester.tap(find.text(lanternKeeper.title).first);
     await tester.pumpAndSettle();
   }
-  await screenshot(tester, '$mode-flow-7-quiz-sets');
   await tester.tap(find.text('Set 1').first);
   await tester.pumpAndSettle();
   for (var question = 0; question < 2; question++) {
@@ -117,12 +116,12 @@ Future<void> _quiz(WidgetTester tester, String mode) async {
     await tester.tap(find.text(asked));
     await tester.pumpAndSettle();
     expect(find.text('Correct'), findsOneWidget);
-    if (question == 0) await screenshot(tester, '$mode-flow-8-quiz-answer');
+    await tester.ensureVisible(find.text('Next'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
   }
   expect(find.text('2 / 2 correct'), findsOneWidget);
-  await screenshot(tester, '$mode-flow-9-quiz-summary');
 }
 
 void main() {
@@ -151,7 +150,6 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Library').last);
       await tester.pumpAndSettle();
-      await screenshot(tester, '$mode-flow-1-empty-library');
 
       for (final book in sampleLibrary) {
         await tester.tap(find.text('Add EPUB'));
@@ -162,7 +160,6 @@ void main() {
         await LibraryService.load(study.account),
         hasLength(before + sampleLibrary.length),
       );
-      await screenshot(tester, '$mode-flow-2-library');
 
       final added = await LibraryService.load(study.account);
       await study.preferences.setLanguages(
@@ -176,12 +173,10 @@ void main() {
       expect(find.textContaining('Every evening Ada'), findsOneWidget);
       final (first, pages) = _page(tester);
       expect(first, 1);
-      await screenshot(tester, '$mode-flow-3-reader');
 
       await tester.tap(find.byTooltip('Next page'));
       await tester.pumpAndSettle();
       expect(_page(tester), (2, pages));
-      await screenshot(tester, '$mode-flow-4-next-page');
 
       scale.value = 1.6;
       await tester.pumpAndSettle();
@@ -192,13 +187,11 @@ void main() {
         await tester.tap(find.byTooltip('Previous page'));
         await tester.pumpAndSettle();
       }
-      await screenshot(tester, '$mode-flow-5-larger-text');
 
       await tester.tap(find.byTooltip('Catch words'));
       await tester.pumpAndSettle();
       await _catch(tester, 'lantern');
       await _catch(tester, 'tower');
-      await screenshot(tester, '$mode-flow-6-caught-words');
 
       await tester.pageBack();
       await tester.pumpAndSettle();

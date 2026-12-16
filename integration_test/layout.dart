@@ -41,7 +41,6 @@ void main() {
     ) async {
       await tester.pumpWidget(shell(eink: eink));
       await tester.pumpAndSettle();
-      await screenshot(tester, '$mode-home');
 
       final artwork = tester.getRect(
         find.image(
@@ -61,7 +60,6 @@ void main() {
 
       await tester.tap(find.byTooltip('Account'));
       await tester.pumpAndSettle();
-      await screenshot(tester, '$mode-account-menu');
       for (final item in ['Settings', 'Sign out']) {
         expectOnScreen(
           tester,
@@ -81,7 +79,6 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Learning').last);
       await tester.pumpAndSettle();
-      await screenshot(tester, '$mode-learning');
 
       Rect tile(StudyMode mode) => tester.getRect(
         find.byWidgetPredicate((w) => w is StudyModeTile && w.mode == mode),
@@ -100,10 +97,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Sets').last);
       await tester.pumpAndSettle();
-      await screenshot(tester, '$mode-sets');
       await tester.tap(find.text(sampleBook.title).first);
       await tester.pumpAndSettle();
-      await screenshot(tester, '$mode-sets-expanded');
       expect(tester.takeException(), isNull);
     });
 
@@ -131,7 +126,6 @@ void main() {
       );
       await tester.tap(find.text('Open languages'));
       await tester.pumpAndSettle();
-      await screenshot(tester, '$mode-languages');
 
       final choice = tester.getRect(find.textContaining('English if unknown'));
       final hint = tester.getRect(find.textContaining('From this EPUB'));
@@ -159,11 +153,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(TextField));
       await waitForKeyboard(tester);
-      await screenshot(tester, '$mode-typing-keyboard');
 
       await tester.tap(find.text("I don't know"));
       await tester.pumpAndSettle();
-      await screenshot(tester, '$mode-typing-retype');
 
       final field = find.byType(TextField);
       expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
