@@ -6,7 +6,7 @@ bool _tight(BuildContext context) =>
     MediaQuery.sizeOf(context).height < shortScreenHeight;
 
 PreferredSizeWidget? _progressBar(TypingSession? session) {
-  if (session == null || session.total == 0) return null;
+  if (session == null || session.total == 0 || session.finished) return null;
   return PreferredSize(
     preferredSize: const Size.fromHeight(4),
     child: LinearProgressIndicator(

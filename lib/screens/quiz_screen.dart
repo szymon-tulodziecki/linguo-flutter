@@ -181,7 +181,11 @@ class _QuizScreenState extends State<QuizScreen> {
             : () => setState(() => _answer = option),
         icon: verdict == null
             ? const Icon(Icons.radio_button_unchecked)
-            : AnswerMark(correct: verdict, size: 24),
+            : AnswerMark(
+                correct: verdict,
+                size: 24,
+                semanticLabel: verdict ? 'Correct answer' : 'Your answer',
+              ),
         label: Text(option),
       ),
     );
@@ -190,9 +194,12 @@ class _QuizScreenState extends State<QuizScreen> {
   List<Widget> _result(CapturedWord word) => [
     const SizedBox(height: 8),
     Center(
-      child: AnswerVerdict(
-        correct: _answer == word.word,
-        label: _answer == word.word ? 'Correct' : 'Incorrect answer',
+      child: Semantics(
+        liveRegion: true,
+        child: AnswerVerdict(
+          correct: _answer == word.word,
+          label: _answer == word.word ? 'Correct' : 'Incorrect answer',
+        ),
       ),
     ),
     const SizedBox(height: 20),

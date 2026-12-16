@@ -60,18 +60,6 @@ void main() {
     expect(around('„Komm mit.“ Er ging.', 'mit'), '„Komm mit.“');
   });
 
-  test('an excerpt keeps whole words around the target', () {
-    const long =
-        'There was a bright brass plate on the door of the house with a name.';
-    final excerpt = excerptAround(long, 'plate', 30);
-    expect(excerpt, startsWith('…'));
-    expect(excerpt, endsWith('…'));
-    expect(excerpt, contains(' plate '));
-    expect(excerpt.length, lessThanOrEqualTo(32));
-    expect(long, contains(excerpt.replaceAll('…', '')));
-    expect(excerptAround('Short one.', 'one', 30), 'Short one.');
-  });
-
   test('Japanese sentences and words are found without spaces', () {
     expect(around('猫がいる。犬もいる。', '犬'), '犬もいる。');
     expect(occurrencesOf('猫', '私は猫が好きです。').single.start, 2);

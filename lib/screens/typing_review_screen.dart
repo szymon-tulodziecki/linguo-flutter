@@ -63,7 +63,6 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
       save: widget.saveReview ?? _study.words.saveReview,
       requireCorrection:
           widget.requireCorrection ?? _study.preferences.retypeMistakes,
-      acceptsLemma: (_) => true,
     ),
   );
 
@@ -79,7 +78,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final field = _focus.context;
       if (mounted && field != null && field.mounted) {
-        Scrollable.ensureVisible(field, alignment: 1);
+        Scrollable.ensureVisible(field);
       }
     });
   }
@@ -205,24 +204,19 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     );
   }
 
-  Widget _prompt(TypingSession session, bool tight) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      TypingPrompt(
-        word: session.current!,
-        compact: tight,
-        input: _input,
-        focus: _focus,
-        correct: session.correct,
-        busy: session.saving,
-        onSubmit: _submit,
-        lastAttempt: session.lastAttempt,
-        copying: session.correct == false && session.requireCorrection,
-        correctionError: _correctionError,
-        onEdit: _correctionError
-            ? (_) => setState(() => _correctionError = false)
-            : null,
-      ),
-    ],
+  Widget _prompt(TypingSession session, bool tight) => TypingPrompt(
+    word: session.current!,
+    compact: tight,
+    input: _input,
+    focus: _focus,
+    correct: session.correct,
+    busy: session.saving,
+    onSubmit: _submit,
+    lastAttempt: session.lastAttempt,
+    copying: session.correct == false && session.requireCorrection,
+    correctionError: _correctionError,
+    onEdit: _correctionError
+        ? (_) => setState(() => _correctionError = false)
+        : null,
   );
 }

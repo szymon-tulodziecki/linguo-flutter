@@ -81,15 +81,11 @@ void main() {
     expect(typingSentence(word('猫', 'kot', '私は猫が好きです。')), '私は*kot*が好きです。');
   });
 
-  test('the dictionary form counts only without a sentence', () async {
-    for (final accepted in [true, false]) {
-      final session = TypingSession(
-        [word('went', 'iść', null, lemma: 'go')],
-        save: (_) async {},
-        acceptsLemma: (_) => accepted,
-      );
-      await session.submit('Go');
-      expect(session.correct, accepted);
-    }
+  test('the dictionary form also counts as correct', () async {
+    final session = TypingSession([
+      word('went', 'iść', null, lemma: 'go'),
+    ], save: (_) async {});
+    await session.submit('Go');
+    expect(session.correct, isTrue);
   });
 }

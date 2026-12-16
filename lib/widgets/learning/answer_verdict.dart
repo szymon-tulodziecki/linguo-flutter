@@ -9,10 +9,16 @@ Color answerAccent(BuildContext context, bool correct) {
 }
 
 class AnswerMark extends StatelessWidget {
-  const AnswerMark({super.key, required this.correct, this.size = 32});
+  const AnswerMark({
+    super.key,
+    required this.correct,
+    this.size = 32,
+    this.semanticLabel,
+  });
 
   final bool correct;
   final double size;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +33,7 @@ class AnswerMark extends StatelessWidget {
       child: Icon(
         correct ? Icons.check_rounded : Icons.close_rounded,
         size: size * .62,
+        semanticLabel: semanticLabel,
         color: accent,
       ),
     );

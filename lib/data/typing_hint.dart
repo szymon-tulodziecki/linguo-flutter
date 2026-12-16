@@ -7,23 +7,20 @@ final _part = RegExp(r'[\p{L}\p{M}\p{N}]+', unicode: true);
 const _shortestStem = 3;
 const _longestEnding = 3;
 
-String? typingSentence(CapturedWord word, {int? maxLength}) {
+String? typingSentence(CapturedWord word) {
   final sentence = word.studySentence?.replaceAll('*', '');
   if (sentence == null || word.translation == null) return null;
   final hidden = _hiddenIn(word, sentence);
   if (hidden == null) return null;
-  final shown = maxLength == null
-      ? sentence
-      : excerptAround(sentence, word.word, maxLength);
   final buffer = StringBuffer();
   var end = 0;
-  for (final match in _answersIn(word, shown)) {
+  for (final match in _answersIn(word, sentence)) {
     buffer
-      ..write(shown.substring(end, match.$1))
+      ..write(sentence.substring(end, match.$1))
       ..write('*$hidden*');
     end = match.$2;
   }
-  return '$buffer${shown.substring(end)}';
+  return '$buffer${sentence.substring(end)}';
 }
 
 String? _hiddenIn(CapturedWord word, String sentence) {

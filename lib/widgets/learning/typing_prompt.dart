@@ -5,6 +5,7 @@ import '../../data/captured_word.dart';
 import '../../services/language_settings.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import 'answer_verdict.dart';
 import 'typing_feedback.dart';
 
 class TypingPrompt extends StatelessWidget {
@@ -33,17 +34,11 @@ class TypingPrompt extends StatelessWidget {
   final String lastAttempt;
   final bool copying, correctionError;
 
-  Color _accent(BuildContext context, bool paper) {
-    if (paper) return Colors.black;
-    return correct == false ? Theme.of(context).colorScheme.error : coral;
-  }
-
   bool get _locked => correct != null && !copying;
 
   @override
   Widget build(BuildContext context) {
     final paper = isEink(context);
-    final accent = _accent(context, paper);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -61,7 +56,9 @@ class TypingPrompt extends StatelessWidget {
           decoration: BoxDecoration(
             color: paper ? Colors.white : glassFill,
             border: Border.all(
-              color: paper || correct == false ? accent : rule,
+              color: correct == false
+                  ? answerAccent(context, false)
+                  : paperInk(context, rule),
             ),
             borderRadius: BorderRadius.circular(16),
           ),
@@ -69,24 +66,7 @@ class TypingPrompt extends StatelessWidget {
             padding: compact
                 ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8)
                 : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  copying
-                      ? 'Retype the correct word'
-                      : 'Write in ${languageLabel(word.sourceLanguage)}',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: paperInk(context, coral),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                _answerField(context, paper),
-              ],
-            ),
+            child: _answerField(context, paper),
           ),
         ),
         if (correct != null) ...[
@@ -124,6 +104,18 @@ class TypingPrompt extends StatelessWidget {
       color: paperInk(context, ink),
     ),
     decoration: InputDecoration(
+      label: Text(
+        copying
+            ? 'Retype the correct word'
+            : 'Write in ${languageLabel(word.sourceLanguage)}',
+      ),
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      floatingLabelAlignment: FloatingLabelAlignment.center,
+      floatingLabelStyle: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: paperInk(context, coral),
+      ),
       errorText: correctionError ? 'Copy the spelling shown below.' : null,
       errorMaxLines: 2,
       filled: false,
