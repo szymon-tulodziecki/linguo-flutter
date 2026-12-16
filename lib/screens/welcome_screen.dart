@@ -125,8 +125,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                   const SizedBox(height: 32),
                   const _MarkedQuote(),
-                  const SizedBox(height: 14),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 36),
                   if (_error != null) ...[
                     Text(
                       _error!,
