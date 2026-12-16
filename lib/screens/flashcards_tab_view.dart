@@ -77,15 +77,12 @@ class _StudySetPickerState extends State<_StudySetPicker> {
     ),
   );
 
-  Widget _noWords() => Padding(
+  Widget _noWords() => SingleChildScrollView(
     padding: const EdgeInsets.all(20),
-    child: Align(
-      alignment: Alignment.topCenter,
-      child: CollectionWelcome(
-        title: 'Nothing to practise yet.',
-        message: 'Save words from a book to start practising.',
-        onOpenLibrary: widget.onOpenLibrary,
-      ),
+    child: CollectionWelcome(
+      title: 'Nothing to practise yet.',
+      message: 'Save words from a book to start practising.',
+      onOpenLibrary: widget.onOpenLibrary,
     ),
   );
 

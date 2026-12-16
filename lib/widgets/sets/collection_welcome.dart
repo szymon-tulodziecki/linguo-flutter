@@ -12,7 +12,7 @@ class CollectionWelcome extends StatelessWidget {
   });
   final String title;
   final String message;
-  final VoidCallback? onOpenLibrary;
+  final VoidCallback onOpenLibrary;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -36,13 +36,11 @@ class CollectionWelcome extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(message, style: TextStyle(color: paperInk(context, slate))),
-        if (onOpenLibrary != null) ...[
-          const SizedBox(height: 28),
-          FilledButton(
-            onPressed: onOpenLibrary,
-            child: const Text('Open library'),
-          ),
-        ],
+        const SizedBox(height: 28),
+        FilledButton(
+          onPressed: onOpenLibrary,
+          child: const Text('Open library'),
+        ),
       ],
     ),
   );
