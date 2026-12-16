@@ -17,6 +17,31 @@ const book = LibraryBook(
 );
 
 void main() {
+  testWidgets('the rail fits above the keyboard on a landscape tablet', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(960, 600);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 360);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: AppShell(
+          loadBooks: () async => [book],
+          loadWords: () async => [],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Sets'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sets'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CollectionWelcome).hitTestable(), findsOneWidget);
+  });
+
   for (final size in [const Size(320, 740), const Size(1200, 900)]) {
     testWidgets('reading and navigation fit at ${size.width}', (tester) async {
       tester.view.physicalSize = size;

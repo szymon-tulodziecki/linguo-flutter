@@ -137,6 +137,7 @@ class _AppShellState extends State<AppShell> {
   Widget _rail(BuildContext context) => NavigationRail(
     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     extended: true,
+    scrollable: true,
     minExtendedWidth: 200,
     selectedIndex: _index,
     onDestinationSelected: _goTo,
