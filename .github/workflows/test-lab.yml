@@ -16,7 +16,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SCREENSHOTS: /sdcard/Android/data/com.linguo.linguo/files/screenshots
   RESULTS: linguo-${{ github.run_id }}-${{ github.run_attempt }}
   PHONE: model=shiba,version=34
   TABLET: model=tangorpro,version=33
@@ -95,44 +94,28 @@ jobs:
             --test dist/*-test-suite.apk \
             --device "$PHONE" \
             --device "$TABLET" \
-            --directories-to-pull "$SCREENSHOTS" \
             --results-dir "$RESULTS" \
             --timeout 20m \
             --no-use-orchestrator \
             --quiet 2>&1 | tee test-lab.log
 
-      - name: Collect the screenshots
+      - name: Collect the results
         if: always() && steps.apks.outputs.run == 'true'
         run: |
           bucket="$(grep -oE 'storage/browser/[^/]+' test-lab.log | head -1 | cut -d/ -f3)"
           if [ -z "$bucket" ]; then
-            echo "::warning::No Test Lab results bucket in the log; no screenshots collected."
+            echo "::warning::No Test Lab results bucket in the log; no results collected."
             exit 0
           fi
           devices="$(gcloud storage ls "gs://$bucket/$RESULTS/")"
-          mkdir -p screenshots
           for device in $devices; do
             name="$(basename "$device")"
-            mkdir -p "screenshots/$name"
-            if ! gcloud storage cp "${device}artifacts/**.png" "screenshots/$name/" --quiet; then
-              echo "::warning::No screenshots were pulled from $name."
-            fi
             mkdir -p "results/$name"
             if ! gcloud storage cp "${device}test_result_*.xml" "results/$name/" --quiet; then
               echo "::warning::No test results were pulled from $name."
             fi
             gcloud storage cp "${device}logcat" "results/$name/logcat" --quiet || true
           done
-          find screenshots -name '*.png' | sort
-
-      - name: Keep the screenshots
-        if: always() && steps.apks.outputs.run == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-lab-screenshots
-          path: screenshots/
-          if-no-files-found: ignore
-          retention-days: 30
 
       - name: Show the results
         if: always() && steps.apks.outputs.run == 'true'
@@ -150,12 +133,6 @@ jobs:
             echo '```'
             echo
             python3 scripts/test-lab-failures.py results || echo "The failed tests could not be listed."
-            count="$(find screenshots -name '*.png' 2>/dev/null | wc -l)"
-            if [ "$count" -gt 0 ]; then
-              echo "$count screenshots are in the **test-lab-screenshots** artifact."
-            else
-              echo "No screenshots were collected."
-            fi
           } > test-lab-summary.md
           cat test-lab-summary.md >> "$GITHUB_STEP_SUMMARY"
 
