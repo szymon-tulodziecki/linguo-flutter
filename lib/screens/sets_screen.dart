@@ -10,7 +10,6 @@ import '../services/library_service.dart';
 
 import '../utils/plural.dart';
 import '../widgets/sets/collection_welcome.dart';
-import 'library_screen.dart';
 import 'dictionary_tab.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../services/study_preferences.dart';
@@ -22,7 +21,13 @@ import '../app/study_scope.dart';
 import '../services/study.dart';
 
 class SetsScreen extends StatefulWidget {
-  const SetsScreen({super.key, this.loadWords, this.loadBooks});
+  const SetsScreen({
+    super.key,
+    required this.onOpenLibrary,
+    this.loadWords,
+    this.loadBooks,
+  });
+  final VoidCallback onOpenLibrary;
   final Future<List<CapturedWord>> Function()? loadWords;
   final Future<List<LibraryBook>> Function()? loadBooks;
   @override
@@ -106,8 +111,7 @@ class _SetsScreenState extends State<SetsScreen> {
           ? [
               CollectionWelcome(
                 title: 'Your first collection starts with a book.',
-                onOpenLibrary: () =>
-                    _open(LibraryScreen(loadBooks: widget.loadBooks)),
+                onOpenLibrary: widget.onOpenLibrary,
               ),
             ]
           : _searchHeader(matchingSetCount(entries), rows.isEmpty),

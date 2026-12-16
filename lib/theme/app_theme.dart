@@ -108,7 +108,7 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
     dividerTheme: const DividerThemeData(color: rule, space: 1, thickness: 1),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: cream,
-      indicatorColor: coral.withValues(alpha: 0.10),
+      indicatorColor: coral.withValues(alpha: 0.24),
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       height: 76,
@@ -120,12 +120,7 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
           color: ink,
         ),
       ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(
-          size: 23,
-          color: states.contains(WidgetState.selected) ? coral : slate,
-        ),
-      ),
+      iconTheme: const WidgetStatePropertyAll(IconThemeData(size: 23)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

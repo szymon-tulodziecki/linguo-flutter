@@ -13,7 +13,7 @@ List<String> _navIcons(WidgetTester tester) => tester
 void main() {
   for (final eink in [false, true]) {
     for (final size in [const Size(412, 800), const Size(1000, 700)]) {
-      testWidgets('navigation always shows the filled icons '
+      testWidgets('navigation shows the same icons when selected or not '
           '(e-ink: $eink, ${size.width} dp)', (tester) async {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
