@@ -106,6 +106,38 @@ void main() {
     expect(find.text('Correct'), findsOneWidget);
   });
 
+  testWidgets('a wrong answer names the right option for screen readers', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final words = {'river': 'rzeka', 'field': 'pole'};
+    await tester.pumpWidget(
+      StudyScope(
+        study: study,
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: QuizScreen(
+            words: [for (final w in words.entries) word(w.key, w.value)],
+            saveReview: (_) async {},
+          ),
+        ),
+      ),
+    );
+    final asksRiver = find.text('rzeka').evaluate().isNotEmpty;
+    final (right, wrong) = asksRiver ? ('river', 'field') : ('field', 'river');
+    await tester.tap(find.text(wrong));
+    await tester.pump();
+    expect(
+      find.bySemanticsLabel(RegExp('Correct answer\\s+$right')),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('Your answer\\s+$wrong')),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
   for (final (size, eink) in [
     (const Size(320, 480), false),
     (const Size(360, 480), true),

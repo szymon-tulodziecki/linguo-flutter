@@ -129,26 +129,3 @@ String clipAround(String sentence, String word, int length) {
   final from = (found - length ~/ 2).clamp(0, sentence.length - length);
   return sentence.substring(from, from + length);
 }
-
-String excerptAround(String sentence, String word, int length) {
-  if (sentence.length <= length) return sentence;
-  final found = occurrencesOf(word, sentence).firstOrNull;
-  final start = found?.start ?? 0;
-  final end = found?.end ?? 0;
-  var from = (start - (length - (end - start)) ~/ 2).clamp(
-    0,
-    sentence.length - length,
-  );
-  var to = from + length;
-  if (from > 0) {
-    final space = sentence.indexOf(' ', from);
-    from = space == -1 || space >= start ? start : space + 1;
-  }
-  if (to < sentence.length) {
-    final space = sentence.lastIndexOf(' ', to);
-    final fallback = end > 0 ? end : to;
-    to = space <= end ? fallback : space;
-  }
-  return '${from > 0 ? '…' : ''}${sentence.substring(from, to)}'
-      '${to < sentence.length ? '…' : ''}';
-}

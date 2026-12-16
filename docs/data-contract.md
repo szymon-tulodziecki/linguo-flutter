@@ -109,7 +109,7 @@ different words never conflict.
 | Field | Type |
 |---|---|
 | `cardDesign` | `botanical` or `celestial` |
-| `quizInContext`, `typingInContext` | bool, true when missing |
+| `quizInContext` | bool, true when missing |
 | `retypeMistakes`, `einkMode`, `compactInterface` | bool |
 | `languages` | `{source, target, books: {bookKey: source}}`; `source` may be `auto` |
 | `collections` | `{collectionId: {size, layout?, detached?, copies}}` |
