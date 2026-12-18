@@ -27,42 +27,43 @@ class _PaperDay extends StatelessWidget {
     return day.read ? _readIcon : _practiceIcon;
   }
 
+  BoxDecoration? _todayBorder(bool eink) => isToday
+      ? BoxDecoration(
+          border: Border.all(width: 2, color: eink ? Colors.black : coral),
+          borderRadius: BorderRadius.circular(24),
+        )
+      : null;
+
+  Widget _dateWithIcon(BuildContext context, bool eink) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '${day.date.day}',
+          style: TextStyle(
+            fontSize: compact ? 11 : 14,
+            height: 1.2,
+            fontWeight: day.active ? FontWeight.w800 : FontWeight.w500,
+            color: eink ? Colors.black : const Color(0xFF986C2F),
+          ),
+        ),
+        if (day.active) _activityIcon(context, _icon, compact ? 16 : 20),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final eink = isEink(context);
-    final iconSize = compact ? 16.0 : 20.0;
     return Container(
       height: double.infinity,
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 2),
-      decoration: isToday
-          ? BoxDecoration(
-              border: Border.all(width: 2, color: eink ? Colors.black : coral),
-              borderRadius: BorderRadius.circular(24),
-            )
-          : null,
+      decoration: _todayBorder(eink),
       child: !eink && day.active
           ? _activityIcon(context, _icon, compact ? 26 : 36)
-          : FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${day.date.day}',
-                    style: TextStyle(
-                      fontSize: compact ? 11 : 14,
-                      height: 1.2,
-                      fontWeight: day.active
-                          ? FontWeight.w800
-                          : FontWeight.w500,
-                      color: eink ? Colors.black : const Color(0xFF986C2F),
-                    ),
-                  ),
-                  if (day.active) _activityIcon(context, _icon, iconSize),
-                ],
-              ),
-            ),
+          : _dateWithIcon(context, eink),
     );
   }
 }
