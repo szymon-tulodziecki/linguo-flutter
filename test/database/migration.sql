@@ -1,0 +1,66 @@
+begin;
+create function pg_temp.check_true(ok boolean, label text)
+returns void language plpgsql as $$
+begin
+  if ok is distinct from true then raise exception '%', label; end if;
+end;
+$$;
+
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000101';
+create temporary table study as select public.load_study() as data;
+select pg_temp.check_true((data->>'revision')::int = 7, 'revision kept') from study;
+select pg_temp.check_true(data->'preferences' @> '{
+  "cardDesign": "celestial", "retypeMistakes": false, "einkMode": true,
+  "languages": {"source": "auto", "target": "de", "books": {"epub:dune": "en", "epub:solaris": "auto"}}
+}', 'profile and book languages kept') from study;
+select pg_temp.check_true(
+  data#>'{preferences,collections,epub:dune|en|de}' = '{
+    "size": 10,
+    "layout": [
+      {"id": "batch-1", "title": "Set 1", "words": ["epub:dune|en|de|spice"], "automatic": true},
+      {"id": "own", "title": "Favourites", "words": ["epub:dune|en|de|worm", "epub:dune|en|de|spice"], "automatic": false}
+    ],
+    "detached": ["epub:dune|en|de|sand"],
+    "copies": [{"id": "batch-2", "title": "Set 2", "words": ["epub:dune|en|de|worm"], "automatic": true}]
+  }', 'sets kept, unknown words dropped') from study;
+select pg_temp.check_true(
+  (select array_agg(w.value->>'identity' order by w.place) from jsonb_array_elements(data->'words') with ordinality as w (value, place))
+    = array['epub:dune|en|de|spice', 'epub:dune|en|de|worm', 'epub:dune|en|de|sand', 'Solaris|en|de|ocean'],
+  'words and identities kept in order') from study;
+select pg_temp.check_true(data->'words'->0 @> '{"book_id": "epub:dune", "book_title": "Dune", "translation": "Gewürz", "version": 3, "reps": 2}',
+  'word fields kept, title normalised to the book') from study;
+select pg_temp.check_true(data->'progress' @> '[{"book_key": "epub:dune", "chapter": 4, "progress": 0.25}]'
+  and jsonb_array_length(data->'progress') = 1, 'progress kept') from study;
+select pg_temp.check_true(count(*) = 2, 'one collection per book and pair') from public.collections;
+
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000102';
+select pg_temp.check_true(public.load_study() @> '{"revision": 0, "preferences": {}}'
+  and public.load_study()->'words'->0->>'identity' = 'unassigned|pl|en|kot'
+  and public.load_study()->'progress'->0->>'book_key' = 'epub:empty', 'account without settings kept');
+
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000101';
+select public.save_study_edit(7, (select data->'preferences' from study),
+  jsonb_build_array((select data->'words'->0 from study)
+    || '{"reps": 3, "lapses": 1, "fsrs_state": 3, "stability": 1.5, "last_review": "2026-12-18T10:00:00Z"}'),
+  '{}');
+select pg_temp.check_true(count(*) = 1 and bool_and(rating = 1 and reviewed_at = '2026-12-18T10:00:00Z'
+  and state_after = 3 and stability_after = 1.5), 'review recorded') from public.reviews;
+select pg_temp.check_true(public.load_study()#>'{preferences,collections,epub:dune|en|de}'
+  = (select data#>'{preferences,collections,epub:dune|en|de}' from study), 'settings round trip');
+
+select public.save_study_edit(8, (select data->'preferences' from study) || '{"collections": {}}', '[]', '{}');
+select pg_temp.check_true(public.load_study()->'preferences'->'collections' = '{}'
+  and (select count(*) from public.study_sets) = 0, 'cleared sets removed');
+
+select public.save_study_edit(9, null, '[]', array['epub:dune|en|de|worm']);
+select pg_temp.check_true(jsonb_array_length(public.load_study()->'words') = 3, 'word deleted by identity');
+
+create temporary table saved as
+  select public.save_reading_progress('{"book_key": "epub:new", "chapter": 2}') as book;
+select pg_temp.check_true(book = (select id from public.books where book_key = 'epub:new')
+  and (select chapter from public.reading_progress where book_id = book) = 2, 'progress creates its book')
+  from saved;
+rollback;
+delete from auth.users
+  where id in ('00000000-0000-0000-0000-000000000101', '00000000-0000-0000-0000-000000000102');

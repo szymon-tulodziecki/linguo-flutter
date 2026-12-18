@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
-import 'package:linguo/data/study_word_row.dart';
+import 'package:linguo/data/reading_progress.dart';
 import 'package:linguo/services/review_scheduler.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -28,13 +28,35 @@ void main() {
       await fake.server.close(force: true);
     });
 
-    test('a word row without its generated identity is matched', () async {
+    test('a word row is matched by its id', () async {
       final account = StudyAccount(client, 'user');
       await account.load();
       await account.edit((store, _) => store.add(apple));
-      final row = apple.toRow();
-      expect(account.isNews('study_words', {...row, 'version': 1}), isFalse);
-      expect(account.isNews('study_words', {...row, 'version': 2}), isTrue);
+      final id = fake.words.values.single['id'];
+      expect(account.isNews('words', {'id': id, 'version': 1}), isFalse);
+      expect(account.isNews('words', {'id': id, 'version': 2}), isTrue);
+      expect(account.isNews('words', {'id': 'other', 'version': 1}), isTrue);
+    });
+
+    test('progress is matched by its book id', () async {
+      final account = StudyAccount(client, 'user');
+      await account.load();
+      const progress = ReadingProgress(bookKey: 'book', chapter: 2);
+      await account.saveProgress(progress);
+      final row = {...progress.toRow(), 'book_id': 'book-book'}
+        ..remove('book_key');
+      expect(account.isNews('reading_progress', row), isFalse);
+      expect(
+        account.isNews('reading_progress', {...row, 'chapter': 3}),
+        isTrue,
+      );
+      expect(
+        account.isNews('reading_progress', {...row, 'book_id': 'other'}),
+        isTrue,
+      );
+      final reloaded = StudyAccount(client, 'user');
+      await reloaded.load();
+      expect(reloaded.isNews('reading_progress', row), isFalse);
     });
 
     test(

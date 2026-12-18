@@ -31,6 +31,9 @@ class StudyAccount {
   List<CapturedWord> _words = [];
   List<CapturedWord> get words => List.unmodifiable(_words);
   Map<String, int> _versions = {};
+  Map<String, String> _wordIds = {};
+  Map<String, int> _versionsById = {};
+  Map<String, String> _bookKeys = {};
   Map<String, dynamic> _options = {};
   Map<String, ReadingProgress> _progress = {};
   Future<void> _pending = Future.value();
@@ -59,15 +62,23 @@ class StudyAccount {
     final wordRows = (study['words'] as List).cast<Map<String, dynamic>>();
     _revision = study['revision'] as int;
     _words = [for (final wordRow in wordRows) studyWordFromRow(wordRow)];
-    _versions = {
-      for (final wordRow in wordRows)
-        wordRow['identity'] as String: wordRow['version'] as int,
-    };
+    _versions = {};
+    _wordIds = {};
+    _versionsById = {};
+    for (final wordRow in wordRows) {
+      _remember(
+        wordRow['identity'] as String,
+        wordRow['id'] as String,
+        wordRow['version'] as int,
+      );
+    }
     _options = study['preferences'] as Map<String, dynamic>;
-    final progressRows = await database
-        .from('reading_progress')
-        .select()
-        .eq('user_id', userId!);
+    final progressRows = (study['progress'] as List? ?? [])
+        .cast<Map<String, dynamic>>();
+    _bookKeys = {
+      for (final progressRow in progressRows)
+        progressRow['book_id'] as String: progressRow['book_key'] as String,
+    };
     _progress = {
       for (final progressRow in progressRows)
         progressRow['book_key'] as String: ReadingProgress.fromRow(progressRow),
@@ -89,10 +100,25 @@ class StudyAccount {
   }
 
   Future<void> _upsertProgress(ReadingProgress progress) async {
-    await client?.from('reading_progress').upsert({
-      'user_id': userId,
-      ...progress.toRow(),
-    });
+    final database = client;
+    if (database == null) return;
+    final book = await database.rpc<String>(
+      'save_reading_progress',
+      params: {'bookmark': progress.toRow()},
+    );
+    _bookKeys[book] = progress.bookKey;
+  }
+
+  void _remember(String identity, String id, int version) {
+    _versions[identity] = version;
+    _wordIds[identity] = id;
+    _versionsById[id] = version;
+  }
+
+  void _forget(String identity) {
+    _versions.remove(identity);
+    final id = _wordIds.remove(identity);
+    if (id != null) _versionsById.remove(id);
   }
 
   Future<int>? _syncing;
@@ -136,15 +162,20 @@ class StudyAccount {
   }
 
   bool isNews(String table, Map<String, dynamic> row) => switch (table) {
-    'study_accounts' => row['revision'] != _revision,
-    'study_words' =>
-      _versions[studyWordFromRow(row).identity] != row['version'],
-    'reading_progress' => !mapEquals(
-      _progress[row['book_key']]?.toRow(),
-      ReadingProgress.fromRow(row).toRow(),
-    ),
+    'profiles' => row['revision'] != _revision,
+    'words' => _versionsById[row['id']] != row['version'],
+    'reading_progress' => _isNewProgress(row),
     _ => false,
   };
+
+  bool _isNewProgress(Map<String, dynamic> row) {
+    final bookKey = _bookKeys[row['book_id']];
+    if (bookKey == null) return true;
+    return !mapEquals(
+      _progress[bookKey]?.toRow(),
+      ReadingProgress.fromRow({...row, 'book_key': bookKey}).toRow(),
+    );
+  }
 
   Future<void> refresh() {
     final result = _pending.then((_) => load());
@@ -172,8 +203,11 @@ class StudyAccount {
         },
       );
       _revision = saved['revision'] as int;
-      changes.deletes.forEach(_versions.remove);
-      _versions.addAll((saved['versions'] as Map).cast<String, int>());
+      changes.deletes.forEach(_forget);
+      final ids = (saved['ids'] as Map).cast<String, String>();
+      (saved['versions'] as Map).cast<String, int>().forEach(
+        (identity, version) => _remember(identity, ids[identity]!, version),
+      );
     } catch (_) {
       await load();
       rethrow;

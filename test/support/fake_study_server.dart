@@ -7,7 +7,8 @@ class FakeStudyServer {
   Map<String, dynamic>? account;
   final words = <String, Map<String, dynamic>>{};
   final calls = <Map<String, dynamic>>[];
-  final progress = <Object?>[];
+  final progress = <Map<String, dynamic>>[];
+  var _nextId = 0;
   bool offline = false;
   final refuse = <String>{};
   late final HttpServer server;
@@ -33,11 +34,15 @@ class FakeStudyServer {
       final path = request.uri.path;
       if (offline) {
         response.statusCode = 503;
-      } else if (path.endsWith('/reading_progress')) {
-        if (request.method == 'POST') {
-          progress.add(jsonDecode(await utf8.decoder.bind(request).join()));
-        }
-        response.write('[]');
+      } else if (path.endsWith('/rpc/save_reading_progress')) {
+        final params = jsonDecode(
+          await utf8.decoder.bind(request).join(),
+        ) as Map<String, dynamic>;
+        final row = params['bookmark'] as Map<String, dynamic>;
+        progress
+          ..removeWhere((saved) => saved['book_key'] == row['book_key'])
+          ..add({...row, 'book_id': 'book-${row['book_key']}'});
+        response.write(jsonEncode('book-${row['book_key']}'));
       } else if (path.endsWith('/rpc/load_study')) {
         final rows = words.values.toList()
           ..sort((a, b) => (a['added_at'] as String).compareTo(b['added_at']));
@@ -46,6 +51,7 @@ class FakeStudyServer {
             'revision': account?['revision'] ?? 0,
             'preferences': account?['preferences'] ?? {},
             'words': rows,
+            'progress': progress,
           }),
         );
       } else if (path.endsWith('/rpc/save_study_edit')) {
@@ -77,16 +83,26 @@ class FakeStudyServer {
           words.remove(identity);
         }
         final versions = <String, int>{};
+        final ids = <String, String>{};
         for (final row in upserts) {
           final identity = identityOf(row);
-          final version = (words[identity]?['version'] as int? ?? 0) + 1;
-          words[identity] = {...row, 'identity': identity, 'version': version};
+          final stored = words[identity];
+          final version = (stored?['version'] as int? ?? 0) + 1;
+          final id = stored?['id'] as String? ?? 'word-${_nextId++}';
+          words[identity] = {
+            ...row,
+            'id': id,
+            'identity': identity,
+            'version': version,
+          };
           versions[identity] = version;
+          ids[identity] = id;
         }
         response.write(
           jsonEncode({
             'revision': account?['revision'] ?? 0,
             'versions': versions,
+            'ids': ids,
           }),
         );
       }
