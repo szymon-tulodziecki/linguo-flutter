@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../data/captured_word.dart';
+import '../data/review_mode.dart';
 import '../data/session_summary.dart';
 import '../theme/app_theme.dart';
 import '../widgets/learning/card_design.dart';
@@ -10,6 +11,7 @@ import '../widgets/learning/session_message.dart';
 import '../widgets/learning/session_summary_view.dart';
 import '../widgets/learning/study_card.dart';
 import '../app/study_scope.dart';
+import '../services/review_scheduler.dart';
 import '../services/study.dart';
 
 class ReviewSessionScreen extends StatefulWidget {
@@ -18,8 +20,10 @@ class ReviewSessionScreen extends StatefulWidget {
     this.loadWords,
     this.title,
     this.fromSets = false,
+    this.saveReview,
   });
   final Future<List<CapturedWord>> Function()? loadWords;
+  final Future<void> Function(CapturedWord)? saveReview;
   final String? title;
   final bool fromSets;
 
@@ -35,6 +39,8 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   bool _flipped = false;
   bool _loadFailed = false;
   final _knew = <int, bool>{};
+  final _forgotten = <String>{};
+  bool _saving = false;
   SessionSummary? _summary;
   CardDesign get _design =>
       CardDesign.values.byName(_study.preferences.cardDesign);
@@ -64,10 +70,39 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
   void _flip() => setState(() => _flipped = !_flipped);
 
-  void _grade(bool knew) {
+  Future<void> _grade(bool knew) async {
+    if (_saving) return;
+    if (!knew && !await _saveForgotten(_index)) return;
+    if (!mounted) return;
     _knew[_index] = knew;
     _next();
   }
+
+  Future<bool> _saveForgotten(int index) async {
+    final words = _words!;
+    final word = words[index];
+    if (!_forgotten.add(word.identity)) return true;
+    setState(() => _saving = true);
+    try {
+      final graded = ReviewScheduler.grade(word, false);
+      await (widget.saveReview ?? _saveFlashcardReview)(graded);
+      words[index] = graded;
+      return true;
+    } catch (_) {
+      _forgotten.remove(word.identity);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save. Try again.')),
+        );
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _saveFlashcardReview(CapturedWord graded) =>
+      _study.words.saveReview(graded, ReviewMode.flashcards);
 
   void _next() {
     final words = _words!;
@@ -80,6 +115,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     setState(() {
       _words = [...words];
       _knew.clear();
+      _forgotten.clear();
       _summary = null;
       _index = 0;
       _flipped = false;

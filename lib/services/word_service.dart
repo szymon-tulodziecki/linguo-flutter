@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/captured_word.dart';
 import '../data/collection_options.dart';
+import '../data/review_mode.dart';
 import '../data/word_collection.dart';
 import 'study_account.dart';
 import 'study_preferences.dart';
@@ -17,17 +18,17 @@ class WordService {
 
   Future<List<CapturedWord>> load() async => account.words;
 
-  Future<T> edit<T>(StudyEdit<T> operation) async {
+  Future<T> edit<T>(StudyEdit<T> operation, {ReviewMode? reviewMode}) async {
     try {
-      return await account.edit(operation);
+      return await account.edit(operation, reviewMode: reviewMode);
     } finally {
       revision.value++;
     }
   }
 
   Future<bool> add(CapturedWord word) => edit((store, _) => store.add(word));
-  Future<void> saveReview(CapturedWord reviewed) =>
-      edit((store, _) => store.saveReview(reviewed));
+  Future<void> saveReview(CapturedWord reviewed, ReviewMode mode) =>
+      edit((store, _) => store.saveReview(reviewed), reviewMode: mode);
   Future<void> translateSet(
     WordCollection collection,
     SetCopy set,

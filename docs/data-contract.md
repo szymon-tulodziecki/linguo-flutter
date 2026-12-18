@@ -31,13 +31,13 @@ erDiagram
 | `words` | `id`; `(collection_id, word)` unique | One captured word: the columns below |
 | `study_sets` | `id`; `(collection_id, legacy_copy, set_key)` unique | An edited set: `set_key` (the client's id), `title`, `automatic`, `position`; `legacy_copy` marks sets saved before layouts existed |
 | `set_words` | `(set_id, word_id)` | A word's `position` in a set |
-| `reviews` | `id` | One review: `reviewed_at`, `rating` (FSRS: 1 forgotten, 3 remembered) and the card's state, stability, difficulty and due date before and after |
+| `reviews` | `id` | One review: `reviewed_at`, `rating` (FSRS: 1 forgotten, 3 remembered), the learning `mode` (`typing`, `quiz` or `flashcards`; null from older clients) and the card's state, stability, difficulty and due date before and after |
 | `reading_progress` | `book_id` | `chapter`, `chapter_offset`, `progress` (0–1), `chapter_count`, `opened_at` |
 
 Every row belongs to one user through `profiles`, `books` or `collections`.
 Clients can read only their own rows and cannot write any table: they use
-the functions below. A trigger adds a `reviews` row whenever a word's `reps`
-grows by one. Deleting a user deletes all of their rows.
+the functions below. `save_study_edit` adds a `reviews` row whenever an
+upsert raises a word's `reps` by one. Deleting a user deletes all of their rows.
 
 ## Word rows
 
@@ -128,7 +128,8 @@ which runs in a single transaction:
   `study_sets`, `set_words` and `words.detached`; set words that name no
   saved word are dropped.
 - Each row in `upserts` carries the columns above and the `version` the
-  client loaded, or null for a new word.
+  client loaded, or null for a new word. A graded word also carries
+  `review_mode`: `typing`, `quiz` or `flashcards`.
 - `deletes` lists identities to remove.
 - It returns `{revision, versions, ids}`: the profile's current revision and
   the new version and `id` of every upserted word.

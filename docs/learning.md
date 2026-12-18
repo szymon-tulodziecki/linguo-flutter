@@ -47,7 +47,8 @@ These are product behavior rules for learning flows. Data persistence follows
   the missed words only. That extra practice is graded like any other session.
   The session never closes by itself.
 - Correct typing and quiz answers grade **Good**; incorrect answers grade
-  **Again**. Flashcard self-checks do not change review dates. The in-session retry queue is independent of review
+  **Again**. A flashcard marked **Didn't know** grades **Again**; **Knew it**
+  does not change review dates. The in-session retry queue is independent of review
   due dates; FSRS targets 0.90 desired retention, not a
   guarantee of recall.
 
@@ -85,9 +86,12 @@ These are product behavior rules for learning flows. Data persistence follows
   word in the selected set, whether due or not. Flip with tap/Space and move between cards with swipe or arrow keys;
   each new page starts on the word face.
 - After flipping, **Knew it** (Y) and **Didn't know** (N) record a self-check
-  and move to the next card. It is kept for the session only: recognising a
-  card is weaker evidence than typing or choosing the answer, so it does not
-  change review dates. Previous and Next browse without grading.
+  and move to the next card. Admitting a card was not known is reliable, so
+  **Didn't know** grades the card **Again**, once per card in a session; a
+  failed save keeps the card so the user can retry. Recognising a card is
+  weaker evidence than typing or choosing the answer, so **Knew it** is kept
+  for the session only and does not change review dates. Previous and Next
+  browse without grading.
 - Grading the last card, or **Finish** on it, ends the session on the shared
   summary: how many cards were known, not known and not checked, the unknown
   words with their translations, and **Practise these again** for them. It

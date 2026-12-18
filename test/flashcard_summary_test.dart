@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/session_summary.dart';
 import 'package:linguo/screens/review_session_screen.dart';
-import 'package:linguo/services/study.dart';
 import 'package:linguo/widgets/learning/session_summary_view.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/theme/eink_theme.dart';
@@ -23,9 +22,16 @@ Future<void> grade(WidgetTester tester, String answer) async {
   await tester.pumpAndSettle();
 }
 
-Widget app(List<CapturedWord> words, {ThemeData? theme}) => MaterialApp(
+Widget app(
+  List<CapturedWord> words, {
+  ThemeData? theme,
+  List<CapturedWord>? saved,
+}) => MaterialApp(
   theme: theme ?? buildAppTheme(),
-  home: ReviewSessionScreen(loadWords: () async => words),
+  home: ReviewSessionScreen(
+    loadWords: () async => words,
+    saveReview: (word) async => saved?.add(word),
+  ),
 );
 
 void main() {
@@ -92,29 +98,34 @@ void main() {
     expect(ring.contains(score.bottomRight), isTrue);
   });
 
-  testWidgets('grading every card ends on the summary without saving', (
+  testWidgets('only an unknown card is saved, once, as forgotten', (
     tester,
   ) async {
     final words = [card('one'), card('two'), card('three')];
-    final revision = Study.detached.words.revision.value;
-    await tester.pumpWidget(app(words));
+    final saved = <CapturedWord>[];
+    await tester.pumpWidget(app(words, saved: saved));
     await tester.pumpAndSettle();
     await grade(tester, 'Knew it');
     expect(find.text('2 of 3'), findsOneWidget);
+    await grade(tester, "Didn't know");
+    await tester.tap(find.byTooltip('Previous card'));
+    await tester.pumpAndSettle();
     await grade(tester, "Didn't know");
     await grade(tester, 'Knew it');
 
     expect(find.text('Set complete'), findsOneWidget);
     expect(find.text('2 / 3 known'), findsOneWidget);
     expect(find.text('t-two'), findsOneWidget);
-    expect(Study.detached.words.revision.value, revision);
-    expect(words.every((word) => word.reps == 0), isTrue);
+    expect(saved.map((word) => word.word), ['two']);
+    expect(saved.single.reps, 1);
+    expect(saved.single.lapses, 1);
 
     await tester.tap(find.text('Practise these again'));
     await tester.pumpAndSettle();
     expect(find.text('1 of 1'), findsOneWidget);
     expect(find.text('two'), findsOneWidget);
     await grade(tester, 'Knew it');
+    expect(saved, hasLength(1));
     expect(find.text('1 / 1 known'), findsOneWidget);
     expect(find.text('Practise these again'), findsNothing);
   });

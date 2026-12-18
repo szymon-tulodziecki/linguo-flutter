@@ -42,10 +42,11 @@ select pg_temp.check_true(public.load_study() @> '{"revision": 0, "preferences":
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000101';
 select public.save_study_edit(7, (select data->'preferences' from study),
   jsonb_build_array((select data->'words'->0 from study)
-    || '{"reps": 3, "lapses": 1, "fsrs_state": 3, "stability": 1.5, "last_review": "2026-12-18T10:00:00Z"}'),
+    || '{"reps": 3, "lapses": 1, "fsrs_state": 3, "stability": 1.5, "last_review": "2026-12-18T10:00:00Z", "review_mode": "flashcards"}'),
   '{}');
-select pg_temp.check_true(count(*) = 1 and bool_and(rating = 1 and reviewed_at = '2026-12-18T10:00:00Z'
-  and state_after = 3 and stability_after = 1.5), 'review recorded') from public.reviews;
+select pg_temp.check_true(count(*) = 1 and bool_and(rating = 1 and mode = 'flashcards'
+  and reviewed_at = '2026-12-18T10:00:00Z' and state_before = 1 and state_after = 3
+  and stability_after = 1.5), 'review recorded with its mode') from public.reviews;
 select pg_temp.check_true(public.load_study()#>'{preferences,collections,epub:dune|en|de}'
   = (select data#>'{preferences,collections,epub:dune|en|de}' from study), 'settings round trip');
 

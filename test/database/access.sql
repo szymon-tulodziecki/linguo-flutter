@@ -80,6 +80,12 @@ select pg_temp.fails($q$select public.save_study_edit(1, null,
   '[{"word": "apple", "book_id": "book", "source_language": "en", "target_language": "pl", "added_at": "2026-12-01T00:00:00Z", "due": "2026-12-01T00:00:00Z"}]', '{}')$q$, '40001');
 select pg_temp.fails($q$select public.save_study_edit(1, null,
   '[{"word": "pear", "source_language": "en", "target_language": "xx", "added_at": "2026-12-01T00:00:00Z", "due": "2026-12-01T00:00:00Z"}]', '{}')$q$, '23503');
+select pg_temp.fails($q$select public.save_study_edit(1, null,
+  '[{"word": "apple", "book_id": "book", "source_language": "en", "target_language": "pl", "added_at": "2026-12-01T00:00:00Z", "due": "2026-12-02T00:00:00Z", "reps": 1, "version": 1, "review_mode": "guess"}]', '{}')$q$, '23514');
+select public.save_study_edit(1, null,
+  '[{"word": "apple", "book_id": "book", "source_language": "en", "target_language": "pl", "added_at": "2026-12-01T00:00:00Z", "due": "2026-12-02T00:00:00Z", "reps": 1, "version": 1}]', '{}');
+select pg_temp.check_true(count(*) = 1 and bool_and(mode is null and rating = 3), 'review from a client without modes')
+  from public.reviews;
 select public.save_study_edit(1, '{"own":true}', '[]', array['book|en|pl|apple']);
 select pg_temp.check_true(count(*) = 0, 'own word deleted') from public.words;
 

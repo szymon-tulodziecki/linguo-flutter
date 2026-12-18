@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/captured_word.dart';
 import '../data/quiz_question.dart';
+import '../data/review_mode.dart';
 import '../data/session_summary.dart';
 import '../services/review_scheduler.dart';
 import '../theme/app_theme.dart';
@@ -61,7 +62,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final correct = _answer == _words[_index].word;
     try {
       final graded = ReviewScheduler.grade(_words[_index], correct);
-      await (widget.saveReview ?? _study.words.saveReview)(graded);
+      await (widget.saveReview ?? _saveQuizReview)(graded);
       if (!mounted) return;
       _answers.add(
         AnswerRecord(word: graded, wrongAnswers: [if (!correct) _answer!]),
@@ -88,6 +89,9 @@ class _QuizScreenState extends State<QuizScreen> {
       }
     }
   }
+
+  Future<void> _saveQuizReview(CapturedWord graded) =>
+      _study.words.saveReview(graded, ReviewMode.quiz);
 
   void _practiseAgain(List<CapturedWord> words) => setState(() {
     _words = [...words]..shuffle(_random);

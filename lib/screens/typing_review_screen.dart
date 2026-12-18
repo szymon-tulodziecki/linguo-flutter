@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../data/captured_word.dart';
+import '../data/review_mode.dart';
 import '../services/typing_session.dart';
 import '../theme/eink_theme.dart';
 import '../theme/surface_layout.dart';
@@ -60,7 +61,9 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
   void _start(List<CapturedWord> words) => setState(
     () => _session = TypingSession(
       words,
-      save: widget.saveReview ?? _study.words.saveReview,
+      save:
+          widget.saveReview ??
+          (word) => _study.words.saveReview(word, ReviewMode.typing),
       requireCorrection:
           widget.requireCorrection ?? _study.preferences.retypeMistakes,
     ),
