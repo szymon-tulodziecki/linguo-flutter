@@ -14,7 +14,7 @@ class ReviewScheduler {
       step: word.step,
       stability: word.stability,
       difficulty: word.difficulty,
-      due: word.due.toUtc(),
+      due: word.fsrsDue.toUtc(),
       lastReview: word.lastReview?.toUtc(),
     );
 
@@ -35,6 +35,7 @@ class ReviewScheduler {
       lastReview: reviewed.lastReview?.toLocal() ?? now.toLocal(),
       reps: word.reps + 1,
       lapses: known ? word.lapses : word.lapses + 1,
+      sm2: word.sm2Card.graded(known, now.toLocal()),
     );
   }
 }

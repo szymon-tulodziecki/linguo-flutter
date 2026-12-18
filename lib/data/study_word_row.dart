@@ -1,4 +1,5 @@
 import 'captured_word.dart';
+import 'sm2_card.dart';
 
 const maxSentenceLength = 4000;
 const maxTranslationLength = 2000;
@@ -26,7 +27,7 @@ extension StudyWordRow on CapturedWord {
     'source_language': sourceLanguage,
     'target_language': targetLanguage,
     'added_at': addedAt.toUtc().toIso8601String(),
-    'due': due.toUtc().toIso8601String(),
+    'due': fsrsDue.toUtc().toIso8601String(),
     'fsrs_state': fsrsState,
     'step': step,
     'stability': stability,
@@ -34,6 +35,10 @@ extension StudyWordRow on CapturedWord {
     'last_review': lastReview?.toUtc().toIso8601String(),
     'reps': reps,
     'lapses': lapses,
+    'sm2_ease': sm2Card.ease,
+    'sm2_interval': sm2Card.interval,
+    'sm2_repetitions': sm2Card.repetitions,
+    'sm2_due': sm2?.due.toUtc().toIso8601String(),
   };
 }
 
@@ -64,4 +69,13 @@ CapturedWord studyWordFromRow(Map<String, dynamic> row) => CapturedWord(
   },
   reps: row['reps'] as int? ?? 0,
   lapses: row['lapses'] as int? ?? 0,
+  sm2: switch (row['sm2_due']) {
+    final String due => Sm2Card(
+      due: DateTime.parse(due).toLocal(),
+      ease: (row['sm2_ease'] as num?)?.toDouble() ?? sm2StartingEase,
+      interval: row['sm2_interval'] as int? ?? 0,
+      repetitions: row['sm2_repetitions'] as int? ?? 0,
+    ),
+    _ => null,
+  },
 );

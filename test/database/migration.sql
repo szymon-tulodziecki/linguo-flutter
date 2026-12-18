@@ -57,6 +57,18 @@ select pg_temp.check_true(public.load_study()->'preferences'->'collections' = '{
 select public.save_study_edit(9, null, '[]', array['epub:dune|en|de|worm']);
 select pg_temp.check_true(jsonb_array_length(public.load_study()->'words') = 3, 'word deleted by identity');
 
+select pg_temp.check_true(bool_and(algorithm = 'fsrs' and sm2_interval_after = 0), 'older clients keep SM-2 state')
+  from public.reviews;
+select public.save_study_edit(9, (select data->'preferences' from study) || '{"reviewAlgorithm": "sm2"}',
+  jsonb_build_array((select w from jsonb_array_elements(public.load_study()->'words') w where w->>'word' = 'sand')
+    || '{"reps": 1, "sm2_ease": 2.5, "sm2_interval": 1, "sm2_repetitions": 1, "sm2_due": "2026-12-19T10:00:00Z", "review_mode": "typing"}'),
+  '{}');
+select pg_temp.check_true(public.load_study()->'preferences'->>'reviewAlgorithm' = 'sm2', 'algorithm saved');
+select pg_temp.check_true(count(*) = 1, 'SM-2 review recorded') from public.reviews
+  where algorithm = 'fsrs' and mode = 'typing' and sm2_interval_before = 0 and sm2_interval_after = 1
+    and sm2_due_after = '2026-12-19T10:00:00Z';
+select pg_temp.check_true((select w->>'sm2_due' from jsonb_array_elements(public.load_study()->'words') w
+  where w->>'word' = 'sand')::timestamptz = '2026-12-19T10:00:00Z', 'SM-2 state loaded');
 create temporary table saved as
   select public.save_reading_progress('{"book_key": "epub:new", "chapter": 2}') as book;
 select pg_temp.check_true(book = (select id from public.books where book_key = 'epub:new')

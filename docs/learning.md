@@ -52,6 +52,23 @@ These are product behavior rules for learning flows. Data persistence follows
   due dates; FSRS targets 0.90 desired retention, not a
   guarantee of recall.
 
+## Scheduling
+
+- Settings choose the algorithm that plans reviews: FSRS (the default) or
+  classic SM-2. One choice applies to Typing, Quiz and Flashcards, because a
+  word has one review date.
+- Every graded answer advances both algorithms' card state, and the chosen one
+  sets the review date. Switching therefore loses no history: due words,
+  counts, the word's learning state and reminders follow the chosen algorithm
+  at once, on every device.
+- SM-2 uses quality 4 for **Good** and 1 for **Again**. With only these two
+  grades its ease factor stays at 2.5: intervals are 1 day, 6 days, then the
+  previous interval times 2.5. **Again** restarts the card with a 1-day
+  interval.
+- A word never graded under SM-2 keeps its FSRS review date while SM-2 is
+  chosen. A word counts as known once its interval reaches 21 days (FSRS: its
+  stability).
+
 ## Collections, sets and cards
 
 - Removing a word from a set keeps the editor open, even for the last word.
