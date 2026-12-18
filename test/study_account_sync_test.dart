@@ -94,13 +94,17 @@ void main() {
       await first.preferences.setEinkMode(true);
       await expectLater(
         second.preferences.setCompactInterface(true),
-        throwsA(isA<PostgrestException>()),
+        throwsA(
+          isA<PostgrestException>().having((e) => e.code, 'code', '40001'),
+        ),
       );
       expect(second.preferences.einkMode, isTrue);
       await second.preferences.setCompactInterface(true);
       await expectLater(
         first.preferences.setRetypeMistakes(false),
-        throwsA(isA<PostgrestException>()),
+        throwsA(
+          isA<PostgrestException>().having((e) => e.code, 'code', '40001'),
+        ),
       );
       expect(first.preferences.compactInterface, isTrue);
       await first.preferences.setRetypeMistakes(false);
@@ -125,7 +129,7 @@ void main() {
     final reviewed = second.words.single.copyWith(reps: 1);
     await expectLater(
       second.edit((store, _) => store.saveReview(reviewed)),
-      throwsA(isA<PostgrestException>()),
+      throwsA(isA<PostgrestException>().having((e) => e.code, 'code', '40001')),
     );
     expect(second.words.single.translation, 'książka');
     await second.edit(

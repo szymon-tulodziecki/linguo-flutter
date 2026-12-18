@@ -114,6 +114,8 @@ jobs:
       - name: Build
         if: steps.fresh.outputs.build == 'true'
         env:
+          BENCHMARK_SUPABASE_URL: ${{ secrets.BENCHMARK_SUPABASE_URL }}
+          BENCHMARK_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.BENCHMARK_SUPABASE_PUBLISHABLE_KEY }}
           LINGUO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           LINGUO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           LINGUO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}

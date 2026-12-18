@@ -136,6 +136,8 @@ The full rules are in [`CODING_STANDARDS.md`](CODING_STANDARDS.md).
 
 | Tests | Command |
 | --- | --- |
+| Database access policies (Docker, isolated PostgreSQL) | `scripts/test-rls.sh` |
+| Performance report parser | `python3 test/functions/performance_report_test.py` |
 | Analyzer | `flutter analyze --no-pub` |
 | `test/*_test.dart`: unit and widget tests | `flutter test --no-pub` |
 | `test/functions/`: Edge Function, Node 24 or later | `node --test test/functions/translate_words.test.ts` |
@@ -177,7 +179,25 @@ its message and the Flutter exceptions from the device log, goes into a "Test
 Lab devices are failing" issue, which the next passing run closes. The GitHub
 app in Google Chat follows the repository's issues, so failures reach the chat.
 Each device counts as one of the five no-cost runs a day.
-The suites use generated data and never reach Supabase. Test Lab has no e-ink
+The layout and reader suites use generated data and never reach Supabase.
+The performance suite also measures pagination and capture while translation is
+pending. Each run keeps raw samples in JSON and CSV, device logs and a Markdown
+summary in a 90-day GitHub Actions artifact. It posts the summary to a separate
+**Test Lab performance results** issue; failure reporting keeps its own issue.
+The APK commit and build mode are included: the current test APK is a debug
+build, so these numbers must not be described as release-build performance.
+
+For real save, account-refresh and translation round-trip measurements, set
+`BENCHMARK_SUPABASE_URL` and `BENCHMARK_SUPABASE_PUBLISHABLE_KEY` in GitHub
+Actions secrets to a dedicated test project with the migrations, anonymous
+sign-in and `translate-words` deployed. Only its public client key is bundled;
+never use a service-role key. Without these values, network metrics are
+explicitly marked skipped. Each device run creates an anonymous test account
+and removes its test words afterward; the auth account remains in the test
+project. Network failures produce error records and fail that test. Five
+samples are recorded per metric; pagination has one unreported warm-up.
+`capture_memory` checks the capture path independently of translation latency;
+`save_word` measures the real database write, and `sync` an account refresh. Test Lab has no e-ink
 devices, so e-ink is still checked on a Boox.
 
 SonarQube settings live in `sonar-project.properties`. Start-up and Supabase

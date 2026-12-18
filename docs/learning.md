@@ -92,3 +92,12 @@ These are product behavior rules for learning flows. Data persistence follows
   summary: how many cards were known, not known and not checked, the unknown
   words with their translations, and **Practise these again** for them. It
   shows no review dates.
+
+## Study reminders
+
+- On Android, ask for notification permission once vocabulary is available.
+- When the app goes into the background, schedule one reminder for the next
+  day, pointing to the set with the most translated words due at that time.
+  If none are due, do not schedule a reminder. Returning to the app cancels it.
+- Tapping the reminder opens practice for that set. A removed set is ignored;
+  signing out clears the scheduled reminder and pending navigation.
