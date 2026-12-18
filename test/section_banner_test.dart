@@ -16,9 +16,8 @@ void main() {
         MaterialApp(
           theme: buildAppTheme(),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: const TextScaler.linear(1.3)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.3)),
             child: child!,
           ),
           home: Scaffold(
@@ -27,8 +26,7 @@ void main() {
               children: const [
                 SectionBanner(
                   title: 'Your books. Your vocabulary.',
-                  subtitle:
-                      'Open a collection to study, resize or duplicate its sets.',
+                  subtitle: 'Open a collection to study, resize or duplicate its sets.',
                 ),
               ],
             ),

@@ -88,40 +88,37 @@ void main() {
     }
   }
 
-  testWidgets(
-    'the vocabulary list uses whole pages on Onyx',
-    (tester) async {
-      await shell(tester);
-      final vocabulary = List.generate(
-        45,
-        (i) => CapturedWord(
-          word: 'word$i',
-          sentence: '',
-          translation: 'słowo$i',
-          bookId: 'one',
-          bookTitle: 'One book',
-          addedAt: DateTime(2026),
-          due: DateTime(2026),
-        ),
-      );
-      Widget app(Widget child) => MaterialApp(
-        theme: buildAppTheme(eink: true, compact: true),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: const TextScaler.linear(.85)),
-          child: child!,
-        ),
-        home: child,
-      );
-      await tester.pumpWidget(
-        app(DictionaryTab(loadWords: () async => vocabulary)),
-      );
-      await tester.pumpAndSettle();
-      noVerticalScrolling(tester, 'Dictionary');
-      expect(find.byTooltip('Next page').hitTestable(), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('the vocabulary list uses whole pages on Onyx', (tester) async {
+    await shell(tester);
+    final vocabulary = List.generate(
+      45,
+      (i) => CapturedWord(
+        word: 'word$i',
+        sentence: '',
+        translation: 'słowo$i',
+        bookId: 'one',
+        bookTitle: 'One book',
+        addedAt: DateTime(2026),
+        due: DateTime(2026),
+      ),
+    );
+    Widget app(Widget child) => MaterialApp(
+      theme: buildAppTheme(eink: true, compact: true),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(.85)),
+        child: child!,
+      ),
+      home: child,
+    );
+    await tester.pumpWidget(
+      app(DictionaryTab(loadWords: () async => vocabulary)),
+    );
+    await tester.pumpAndSettle();
+    noVerticalScrolling(tester, 'Dictionary');
+    expect(find.byTooltip('Next page').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   for (final scale in [.85, 1.3]) {
     testWidgets('Onyx home and whole-row pages fit at text scale $scale', (

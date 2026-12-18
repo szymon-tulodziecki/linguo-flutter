@@ -41,7 +41,10 @@ void main() {
       );
       final collection = WordCollection.group(words).single;
       final prefs = StudyPreferences();
-      final firstSet = prefs.collection(collection.id).setsFor(collection).first;
+      final firstSet = prefs
+          .collection(collection.id)
+          .setsFor(collection)
+          .first;
       await prefs.duplicateSet(collection, firstSet);
       await prefs.renameSet(collection, 'batch-2', 'Keep these together');
       await prefs.setSize(collection, 10);

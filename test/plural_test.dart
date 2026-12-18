@@ -16,9 +16,18 @@ void main() {
   });
 
   test('verb agreement for the review counter', () {
-    expect(plural(1, 'słowo czeka', 'słowa czekają', 'słów czeka'), 'słowo czeka');
-    expect(plural(3, 'słowo czeka', 'słowa czekają', 'słów czeka'), 'słowa czekają');
-    expect(plural(5, 'słowo czeka', 'słowa czekają', 'słów czeka'), 'słów czeka');
+    expect(
+      plural(1, 'słowo czeka', 'słowa czekają', 'słów czeka'),
+      'słowo czeka',
+    );
+    expect(
+      plural(3, 'słowo czeka', 'słowa czekają', 'słów czeka'),
+      'słowa czekają',
+    );
+    expect(
+      plural(5, 'słowo czeka', 'słowa czekają', 'słów czeka'),
+      'słów czeka',
+    );
   });
 
   test('counts English nouns', () {

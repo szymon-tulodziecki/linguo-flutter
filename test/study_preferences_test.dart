@@ -67,22 +67,26 @@ void main() {
     );
   });
 
-  test('a book keeps its own reading language beside the account pair', () async {
-    final preferences = StudyAccount.inMemory().preferences;
-    await preferences.setLanguages(from: 'auto', to: 'de');
-    await preferences.setLanguages(from: 'fr', to: 'de', bookId: 'book');
-    final loaded = StudyPreferences()..restore(preferences.toJson());
-    addTearDown(loaded.dispose);
-    expect(loaded.targetLanguage, 'de');
-    expect(loaded.sourceFor('book', 'eng'), 'fr');
-    expect(loaded.sourceFor('other', 'eng'), 'en');
-  });
+  test(
+    'a book keeps its own reading language beside the account pair',
+    () async {
+      final preferences = StudyAccount.inMemory().preferences;
+      await preferences.setLanguages(from: 'auto', to: 'de');
+      await preferences.setLanguages(from: 'fr', to: 'de', bookId: 'book');
+      final loaded = StudyPreferences()..restore(preferences.toJson());
+      addTearDown(loaded.dispose);
+      expect(loaded.targetLanguage, 'de');
+      expect(loaded.sourceFor('book', 'eng'), 'fr');
+      expect(loaded.sourceFor('other', 'eng'), 'en');
+    },
+  );
 
   test('a language pair that resolves to one language is refused', () {
     final preferences = StudyPreferences();
     addTearDown(preferences.dispose);
     expect(
-      () => preferences.setLanguages(from: 'auto', to: 'en', bookLanguage: 'eng'),
+      () =>
+          preferences.setLanguages(from: 'auto', to: 'en', bookLanguage: 'eng'),
       throwsFormatException,
     );
   });
