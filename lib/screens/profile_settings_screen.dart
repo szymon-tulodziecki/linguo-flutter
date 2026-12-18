@@ -6,6 +6,7 @@ import '../services/study_preferences.dart';
 import '../theme/app_artwork.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
+import '../widgets/review_algorithm_setting.dart';
 import '../widgets/compact_setting.dart';
 import '../widgets/context_settings.dart';
 import '../widgets/eink_setting.dart';
@@ -47,6 +48,8 @@ class ProfileSettingsScreen extends StatelessWidget {
                 ContextSettings(preferences: settings),
                 const Divider(),
                 _RetypeSetting(preferences: settings),
+                const Divider(),
+                ReviewAlgorithmSetting(preferences: settings),
               ],
             ),
           );

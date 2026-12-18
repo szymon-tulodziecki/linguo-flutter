@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import 'language_settings.dart';
 
+import '../data/review_algorithm.dart';
+
 import '../data/collection_options.dart';
 import '../data/set_translation.dart';
 import '../data/word_collection.dart';
@@ -21,6 +23,7 @@ class StudyPreferences extends ChangeNotifier {
   bool quizInContext = true;
   bool einkMode = false;
   bool compactInterface = false;
+  ReviewAlgorithm reviewAlgorithm = ReviewAlgorithm.fsrs;
   String sourceLanguage = LanguageSettings.automatic;
   String targetLanguage = LanguageSettings.defaultTarget;
   Map<String, String> _bookSources = {};
@@ -41,6 +44,7 @@ class StudyPreferences extends ChangeNotifier {
     'quizInContext': quizInContext,
     'einkMode': einkMode,
     'compactInterface': compactInterface,
+    'reviewAlgorithm': reviewAlgorithm.name,
     'languages': {
       'source': sourceLanguage,
       'target': targetLanguage,
@@ -57,6 +61,7 @@ class StudyPreferences extends ChangeNotifier {
     quizInContext = data['quizInContext'] as bool? ?? true;
     einkMode = data['einkMode'] as bool? ?? false;
     compactInterface = data['compactInterface'] as bool? ?? false;
+    reviewAlgorithm = reviewAlgorithmNamed(data['reviewAlgorithm']);
     cardDesign = design == 'celestial' ? 'celestial' : 'botanical';
     final languageData = data['languages'] as Map? ?? {};
     final source = languageData['source'];
@@ -119,6 +124,9 @@ class StudyPreferences extends ChangeNotifier {
 
   Future<void> setCompactInterface(bool value) =>
       _change((draft) => draft.compactInterface = value);
+
+  Future<void> setReviewAlgorithm(ReviewAlgorithm value) =>
+      _change((draft) => draft.reviewAlgorithm = value);
 
   Future<void> renameBook(String from, String to) => _change((draft) {
     String rename(String key) => key.startsWith('$from|')

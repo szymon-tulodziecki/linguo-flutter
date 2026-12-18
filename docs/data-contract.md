@@ -25,13 +25,13 @@ erDiagram
 | Table | Key | Holds |
 |---|---|---|
 | `languages` | `code` | ISO 639-1 code and name of every supported language |
-| `profiles` | `user_id` | `revision` and the settings: `native_language`, `source_language` (null detects it from the book), `card_design`, `retype_mistakes`, `quiz_in_context`, `eink_mode`, `compact_interface` |
+| `profiles` | `user_id` | `revision` and the settings: `native_language`, `source_language` (null detects it from the book), `card_design`, `retype_mistakes`, `quiz_in_context`, `eink_mode`, `compact_interface`, `review_algorithm` (`fsrs` or `sm2`) |
 | `books` | `id`; `(user_id, book_key)` unique | `book_key`, `title` and the language chosen for the book: `source_language`, or `detect_language`; neither follows the profile |
 | `collections` | `id`; `(user_id, book_id, source_language, target_language)` unique | The words of one book and language pair; `book_id` is null for words without a book. `set_size` and `custom_layout` say how its sets are made |
 | `words` | `id`; `(collection_id, word)` unique | One captured word: the columns below |
 | `study_sets` | `id`; `(collection_id, legacy_copy, set_key)` unique | An edited set: `set_key` (the client's id), `title`, `automatic`, `position`; `legacy_copy` marks sets saved before layouts existed |
 | `set_words` | `(set_id, word_id)` | A word's `position` in a set |
-| `reviews` | `id` | One review: `reviewed_at`, `rating` (FSRS: 1 forgotten, 3 remembered), the learning `mode` (`typing`, `quiz` or `flashcards`; null from older clients) and the card's state, stability, difficulty and due date before and after |
+| `reviews` | `id` | One review: `reviewed_at`, `rating` (FSRS: 1 forgotten, 3 remembered), the learning `mode` (`typing`, `quiz` or `flashcards`; null from older clients), the `algorithm` chosen at the time, and the FSRS state, stability, difficulty and due date and the SM-2 interval and due date before and after |
 | `reading_progress` | `book_id` | `chapter`, `chapter_offset`, `progress` (0–1), `chapter_count`, `opened_at` |
 
 Every row belongs to one user through `profiles`, `books` or `collections`.
@@ -62,7 +62,8 @@ by `identity` in `deletes`, but never write either.
 | `reader_occurrence` | text? | `chapter:word` position of the capture |
 | `auto_batch` | bool | `false` keeps the word out of automatic sets |
 | `added_at`, `due`, `last_review` | timestamptz | Scheduling times, sent in UTC |
-| `fsrs_state`, `step`, `stability`, `difficulty`, `reps`, `lapses` | number | FSRS card state |
+| `fsrs_state`, `step`, `stability`, `difficulty`, `reps`, `lapses` | number | FSRS card state; `due` is the FSRS review date |
+| `sm2_ease`, `sm2_interval`, `sm2_repetitions`, `sm2_due` | number, timestamptz? | SM-2 card state; `sm2_due` is null until the first review, and then the FSRS `due` applies under SM-2 too. A row without `sm2_ease` keeps the stored SM-2 state |
 | `version` | integer | Starts at 1 and grows with every saved change |
 | `updated_at` | timestamptz | Time of the last saved change |
 
@@ -147,6 +148,7 @@ Functions exchange the preferences as one object:
 | Field | Type |
 |---|---|
 | `cardDesign` | `botanical` or `celestial` |
+| `reviewAlgorithm` | `fsrs` (default) or `sm2` |
 | `quizInContext` | bool, true when missing |
 | `retypeMistakes`, `einkMode`, `compactInterface` | bool |
 | `languages` | `{source, target, books: {bookKey: source}}`; `source` may be `auto` |

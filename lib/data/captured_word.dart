@@ -1,4 +1,8 @@
 import '../utils/word_text.dart';
+import 'review_algorithm.dart';
+import 'sm2_card.dart';
+
+part 'captured_word_json.dart';
 
 enum WordState { fresh, learning, known }
 
@@ -14,7 +18,7 @@ class CapturedWord {
     required String word,
     required this.sentence,
     required this.addedAt,
-    required this.due,
+    required DateTime due,
     String? translation,
     this.translationSource,
     this.lemma,
@@ -34,7 +38,10 @@ class CapturedWord {
     this.lastReview,
     this.reps = 0,
     this.lapses = 0,
-  }) : _spelling = word,
+    this.sm2,
+    this.algorithm = ReviewAlgorithm.fsrs,
+  }) : fsrsDue = due,
+       _spelling = word,
        _translationText = translation;
 
   final String _spelling;
@@ -61,7 +68,9 @@ class CapturedWord {
   final String sourceLanguage;
   final String targetLanguage;
   final DateTime addedAt;
-  final DateTime due;
+  final DateTime fsrsDue;
+  final Sm2Card? sm2;
+  final ReviewAlgorithm algorithm;
   final int fsrsState;
   final int step;
   final double? stability;
@@ -71,6 +80,13 @@ class CapturedWord {
   final int lapses;
 
   String get key => word;
+
+  Sm2Card get sm2Card => sm2 ?? Sm2Card(due: fsrsDue);
+
+  DateTime get due => algorithm == ReviewAlgorithm.sm2 ? sm2Card.due : fsrsDue;
+
+  CapturedWord scheduledBy(ReviewAlgorithm algorithm) =>
+      algorithm == this.algorithm ? this : copyWith(algorithm: algorithm);
 
   String get collectionKey =>
       '${bookId ?? bookTitle ?? 'unassigned'}|$sourceLanguage|$targetLanguage';
@@ -90,7 +106,9 @@ class CapturedWord {
   bool get isDue => !due.isAfter(DateTime.now());
 
   WordState get state {
-    final s = stability;
+    final s = algorithm == ReviewAlgorithm.sm2
+        ? sm2?.interval.toDouble()
+        : stability;
     if (s == null || reps == 0) return WordState.fresh;
     return s >= knownAfterDays ? WordState.known : WordState.learning;
   }
@@ -113,7 +131,8 @@ class CapturedWord {
   );
 
   CapturedWord withReviewFrom(CapturedWord reviewed) => copyWith(
-    due: reviewed.due,
+    due: reviewed.fsrsDue,
+    sm2: reviewed.sm2,
     fsrsState: reviewed.fsrsState,
     step: reviewed.step,
     stability: reviewed.stability,
@@ -151,6 +170,8 @@ class CapturedWord {
     int? reps,
     int? lapses,
     String? bookId,
+    Sm2Card? sm2,
+    ReviewAlgorithm? algorithm,
   }) => CapturedWord(
     word: word,
     sentence: sentence,
@@ -169,7 +190,7 @@ class CapturedWord {
     sourceLanguage: sourceLanguage,
     targetLanguage: targetLanguage,
     addedAt: addedAt,
-    due: due ?? this.due,
+    due: due ?? fsrsDue,
     fsrsState: fsrsState ?? this.fsrsState,
     step: step ?? this.step,
     stability: stability ?? this.stability,
@@ -177,58 +198,12 @@ class CapturedWord {
     lastReview: lastReview ?? this.lastReview,
     reps: reps ?? this.reps,
     lapses: lapses ?? this.lapses,
+    sm2: sm2 ?? this.sm2,
+    algorithm: algorithm ?? this.algorithm,
   );
 
-  Map<String, dynamic> toJson() => {
-    'word': word,
-    'sentence': sentence,
-    'translation': translation,
-    'translationSource': translationSource?.name,
-    'lemma': lemma,
-    'studySentence': studySentence,
-    'sentenceTranslation': sentenceTranslation,
-    'partOfSpeech': partOfSpeech,
-    'bookId': bookId,
-    'bookTitle': bookTitle,
-    'readerOccurrence': readerOccurrence,
-    if (!autoBatch) 'autoBatch': false,
-    'sourceLanguage': sourceLanguage,
-    'targetLanguage': targetLanguage,
-    'addedAt': addedAt.toIso8601String(),
-    'due': due.toIso8601String(),
-    'fsrsState': fsrsState,
-    'step': step,
-    'stability': stability,
-    'difficulty': difficulty,
-    'lastReview': lastReview?.toIso8601String(),
-    'reps': reps,
-    'lapses': lapses,
-  };
+  Map<String, dynamic> toJson() => _wordToJson(this);
 
-  factory CapturedWord.fromJson(Map<String, dynamic> json) => CapturedWord(
-    word: json['word'] as String,
-    sentence: json['sentence'] as String? ?? '',
-    translation: json['translation'] as String?,
-    translationSource: translationSourceNamed(json['translationSource']),
-    lemma: json['lemma'] as String?,
-    studySentence: json['studySentence'] as String?,
-    sentenceTranslation: json['sentenceTranslation'] as String?,
-    partOfSpeech: json['partOfSpeech'] as String?,
-    bookId: json['bookId'] as String?,
-    bookTitle: json['bookTitle'] as String?,
-    readerOccurrence: json['readerOccurrence'] as String?,
-    autoBatch: json['autoBatch'] as bool? ?? true,
-    sourceLanguage: json['sourceLanguage'] as String? ?? 'en',
-    targetLanguage: json['targetLanguage'] as String? ?? 'pl',
-    addedAt:
-        DateTime.tryParse(json['addedAt'] as String? ?? '') ?? DateTime.now(),
-    due: DateTime.tryParse(json['due'] as String? ?? '') ?? DateTime.now(),
-    fsrsState: json['fsrsState'] as int? ?? 1,
-    step: json['step'] as int? ?? 0,
-    stability: (json['stability'] as num?)?.toDouble(),
-    difficulty: (json['difficulty'] as num?)?.toDouble(),
-    lastReview: DateTime.tryParse(json['lastReview'] as String? ?? ''),
-    reps: json['reps'] as int? ?? 0,
-    lapses: json['lapses'] as int? ?? 0,
-  );
+  factory CapturedWord.fromJson(Map<String, dynamic> json) =>
+      _wordFromJson(json);
 }
