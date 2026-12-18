@@ -27,7 +27,7 @@ class ReviewScheduler {
         .card;
 
     return word.copyWith(
-      due: reviewed.due.toLocal(),
+      fsrsDue: reviewed.due.toLocal(),
       fsrsState: reviewed.state.value,
       step: reviewed.step ?? 0,
       stability: reviewed.stability,

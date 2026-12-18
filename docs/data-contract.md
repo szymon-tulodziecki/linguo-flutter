@@ -31,7 +31,7 @@ erDiagram
 | `words` | `id`; `(collection_id, word)` unique | One captured word: the columns below |
 | `study_sets` | `id`; `(collection_id, legacy_copy, set_key)` unique | An edited set: `set_key` (the client's id), `title`, `automatic`, `position`; `legacy_copy` marks sets saved before layouts existed |
 | `set_words` | `(set_id, word_id)` | A word's `position` in a set |
-| `reviews` | `id` | One review: `reviewed_at`, `rating` (FSRS: 1 forgotten, 3 remembered), the learning `mode` (`typing`, `quiz` or `flashcards`; null from older clients), the `algorithm` chosen at the time, and the FSRS state, stability, difficulty and due date and the SM-2 interval and due date before and after |
+| `reviews` | `id` | One review: `reviewed_at`, `rating` (FSRS: 1 forgotten, 3 remembered), the learning `mode` (`typing`, `quiz` or `flashcards`; null from older clients), the `algorithm` chosen at the time (`fsrs` when the client sent no SM-2 state), and the FSRS state, stability, difficulty and due date and the SM-2 interval and due date before and after |
 | `reading_progress` | `book_id` | `chapter`, `chapter_offset`, `progress` (0–1), `chapter_count`, `opened_at` |
 
 Every row belongs to one user through `profiles`, `books` or `collections`.
@@ -63,7 +63,7 @@ by `identity` in `deletes`, but never write either.
 | `auto_batch` | bool | `false` keeps the word out of automatic sets |
 | `added_at`, `due`, `last_review` | timestamptz | Scheduling times, sent in UTC |
 | `fsrs_state`, `step`, `stability`, `difficulty`, `reps`, `lapses` | number | FSRS card state; `due` is the FSRS review date |
-| `sm2_ease`, `sm2_interval`, `sm2_repetitions`, `sm2_due` | number, timestamptz? | SM-2 card state; `sm2_due` is null until the first review, and then the FSRS `due` applies under SM-2 too. A row without `sm2_ease` keeps the stored SM-2 state |
+| `sm2_ease`, `sm2_interval`, `sm2_repetitions`, `sm2_due` | number, timestamptz? | SM-2 card state; `sm2_due` is null until the first review graded with SM-2 state; until then clients continue SM-2 from the FSRS `due` and the interval since `last_review`. A row without `sm2_ease` keeps the stored SM-2 state |
 | `version` | integer | Starts at 1 and grows with every saved change |
 | `updated_at` | timestamptz | Time of the last saved change |
 
@@ -135,7 +135,7 @@ which runs in a single transaction:
 - It returns `{revision, versions, ids}`: the profile's current revision and
   the new version and `id` of every upserted word.
 
-Any stale state fails the whole edit with SQLSTATE `40001`: a settings
+Saves of one user run one at a time. Any stale state fails the whole edit with SQLSTATE `40001`: a settings
 revision that moved on, a profile that already exists, a word whose
 version changed, or a new word that already exists. The client then reloads
 and the user retries. Send only the words an edit changed: edits to
@@ -148,7 +148,7 @@ Functions exchange the preferences as one object:
 | Field | Type |
 |---|---|
 | `cardDesign` | `botanical` or `celestial` |
-| `reviewAlgorithm` | `fsrs` (default) or `sm2` |
+| `reviewAlgorithm` | `fsrs` (default) or `sm2`; leaving it out keeps the stored choice |
 | `quizInContext` | bool, true when missing |
 | `retypeMistakes`, `einkMode`, `compactInterface` | bool |
 | `languages` | `{source, target, books: {bookKey: source}}`; `source` may be `auto` |

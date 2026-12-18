@@ -1,16 +1,14 @@
 part of 'study_account.dart';
 
-extension _Versions on StudyAccount {
+extension _RemoteRows on StudyAccount {
   void _remember(String identity, String id, int version) {
-    _versions[identity] = version;
     _wordIds[identity] = id;
-    _versionsById[id] = version;
+    _versions[id] = version;
   }
 
   void _forget(String identity) {
-    _versions.remove(identity);
     final id = _wordIds.remove(identity);
-    if (id != null) _versionsById.remove(id);
+    if (id != null) _versions.remove(id);
   }
 
   bool _isNewProgress(Map<String, dynamic> row) {

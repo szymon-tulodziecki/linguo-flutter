@@ -72,10 +72,11 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
   Future<void> _grade(bool knew) async {
     if (_saving) return;
-    if (!knew && !await _saveForgotten(_index)) return;
+    final index = _index;
+    if (!knew && !await _saveForgotten(index)) return;
     if (!mounted) return;
-    _knew[_index] = knew;
-    _next();
+    _knew[index] = knew;
+    if (_index == index) _next();
   }
 
   Future<bool> _saveForgotten(int index) async {
@@ -105,6 +106,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
       _study.words.saveReview(graded, ReviewMode.flashcards);
 
   void _next() {
+    if (_saving) return;
     final words = _words!;
     if (_index < words.length - 1) return _move(1);
     setState(() => _summary = SessionSummary.flashcards(words, _knew));
@@ -123,6 +125,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   }
 
   void _move(int delta) {
+    if (_saving) return;
     final next = _index + delta;
     if (!_pages.hasClients || next < 0 || next >= (_words?.length ?? 0)) return;
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -194,6 +197,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
         child: PageView.builder(
           controller: _pages,
           itemCount: words.length,
+          physics: _saving ? const NeverScrollableScrollPhysics() : null,
           onPageChanged: (index) => setState(() {
             _index = index;
             _flipped = false;

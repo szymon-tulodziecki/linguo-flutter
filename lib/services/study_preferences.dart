@@ -2,9 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import 'language_settings.dart';
 
-import '../data/review_algorithm.dart';
-
 import '../data/collection_options.dart';
+import '../data/review_algorithm.dart';
 import '../data/set_translation.dart';
 import '../data/word_collection.dart';
 

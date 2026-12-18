@@ -15,7 +15,7 @@ void main() {
     'FSRS graduates learning, adapts later reviews and relearns a lapse',
     () {
       final now = DateTime.utc(2026, 9, 11);
-      final initial = fresh().copyWith(due: now);
+      final initial = fresh().copyWith(fsrsDue: now);
       final first = ReviewScheduler.grade(initial, true, at: now);
       expect(first.fsrsState, 1);
       expect(first.due.toUtc(), now.add(const Duration(minutes: 10)));
