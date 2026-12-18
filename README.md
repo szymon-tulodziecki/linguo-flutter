@@ -83,13 +83,20 @@ code instead, and `--help` lists the options.
 
 | Table or function | Holds |
 | --- | --- |
-| `study_accounts` | One row per user: sets and preferences, including translation languages. Every settings update must advance the revision the client read, so a stale device cannot overwrite newer settings. |
-| `study_words` | One row per captured word, so edits to different words never conflict. |
-| `reading_progress` | The chapter, position and last opening of each book, keyed by the book's EPUB identifier. |
+| `languages` | The supported languages; every language column refers to it. |
+| `profiles` | One row per user with their settings, including the native language. Every settings update must advance the revision the client read, so a stale device cannot overwrite newer settings. |
+| `books` | Each user's books, keyed by the book's EPUB identifier, with the language chosen for them. |
+| `collections` | A book and language pair that captured words belong to, with its set size. |
+| `words` | One row per captured word and its review state, so edits to different words never conflict. |
+| `study_sets`, `set_words` | Edited sets and the words in them, in order. |
+| `reviews` | Every review of a word, recorded by the database. |
+| `reading_progress` | The chapter, position and last opening of each book. |
 | `load_study` | Reads an account in one snapshot. |
-| `save_study_edit` | Saves an edit's words and settings in one transaction; the only way to write words. |
+| `save_study_edit` | Saves an edit's words and settings in one transaction; the only way to write them. |
+| `save_reading_progress` | Saves a book's reading progress. |
 
-All tables are protected by RLS and scoped to `auth.uid()`. The stored shapes
+All tables are protected by RLS and scoped to `auth.uid()`; clients may only
+read them and write through the functions. The stored shapes
 are in [`docs/data-contract.md`](docs/data-contract.md).
 
 ### Accounts and device data

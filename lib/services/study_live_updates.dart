@@ -5,7 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'study_account.dart';
 
-const liveTables = ['study_accounts', 'study_words', 'reading_progress'];
+const liveTables = ['profiles', 'words', 'reading_progress'];
+const _tablesWithOwner = {'profiles'};
 
 class StudyLiveUpdates {
   StudyLiveUpdates(
@@ -35,11 +36,13 @@ class StudyLiveUpdates {
           event: event,
           schema: 'public',
           table: table,
-          filter: PostgresChangeFilter(
-            type: PostgresChangeFilterType.eq,
-            column: 'user_id',
-            value: user,
-          ),
+          filter: _tablesWithOwner.contains(table)
+              ? PostgresChangeFilter(
+                  type: PostgresChangeFilterType.eq,
+                  column: 'user_id',
+                  value: user,
+                )
+              : null,
           callback: (change) => changed(table, change.newRecord),
         );
       }

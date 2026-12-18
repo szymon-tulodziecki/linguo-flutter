@@ -14,6 +14,10 @@ run_sql() {
 }
 run_sql test/database/bootstrap.sql
 for migration in supabase/migrations/*.sql; do
+  if [[ "$migration" == *_normalized_schema.sql ]]; then
+    run_sql test/database/legacy_data.sql
+  fi
   run_sql "$migration"
 done
+run_sql test/database/migration.sql
 run_sql test/database/access.sql

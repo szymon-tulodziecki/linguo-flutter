@@ -3,17 +3,48 @@
 Mobile and the planned web client read and write the same Supabase rows.
 Both must follow this document; the Dart models are one implementation of it.
 
-## `study_accounts`
+## Schema
 
-One row per user: `revision` and `preferences`. A settings change advances
-the revision the client read; a trigger refuses any other revision, so a
-stale client must reload and retry.
+```mermaid
+erDiagram
+  languages ||--o{ profiles : "native, source"
+  languages ||--o{ books : source
+  languages ||--o{ collections : "source, target"
+  profiles |o--|| users : ""
+  users ||--o{ books : owns
+  users ||--o{ collections : owns
+  books |o--o{ collections : "words from"
+  books ||--o| reading_progress : ""
+  collections ||--o{ words : holds
+  collections ||--o{ study_sets : groups
+  study_sets ||--o{ set_words : lists
+  words ||--o{ set_words : "listed in"
+  words ||--o{ reviews : "reviewed in"
+```
 
-## `study_words`
+| Table | Key | Holds |
+|---|---|---|
+| `languages` | `code` | ISO 639-1 code and name of every supported language |
+| `profiles` | `user_id` | `revision` and the settings: `native_language`, `source_language` (null detects it from the book), `card_design`, `retype_mistakes`, `quiz_in_context`, `eink_mode`, `compact_interface` |
+| `books` | `id`; `(user_id, book_key)` unique | `book_key`, `title` and the language chosen for the book: `source_language`, or `detect_language`; neither follows the profile |
+| `collections` | `id`; `(user_id, book_id, source_language, target_language)` unique | The words of one book and language pair; `book_id` is null for words without a book. `set_size` and `custom_layout` say how its sets are made |
+| `words` | `id`; `(collection_id, word)` unique | One captured word: the columns below |
+| `study_sets` | `id`; `(collection_id, legacy_copy, set_key)` unique | An edited set: `set_key` (the client's id), `title`, `automatic`, `position`; `legacy_copy` marks sets saved before layouts existed |
+| `set_words` | `(set_id, word_id)` | A word's `position` in a set |
+| `reviews` | `id` | One review: `reviewed_at`, `rating` (FSRS: 1 forgotten, 3 remembered) and the card's state, stability, difficulty and due date before and after |
+| `reading_progress` | `book_id` | `chapter`, `chapter_offset`, `progress` (0–1), `chapter_count`, `opened_at` |
 
-One row per word and user, keyed by `identity`, which the database derives
-from the other columns. Clients read it to name words in `deletes`, but never
-write it.
+Every row belongs to one user through `profiles`, `books` or `collections`.
+Clients can read only their own rows and cannot write any table: they use
+the functions below. A trigger adds a `reviews` row whenever a word's `reps`
+grows by one. Deleting a user deletes all of their rows.
+
+## Word rows
+
+Functions exchange words as rows with these fields. `book_id`, `book_title`,
+`source_language` and `target_language` come from the word's collection and
+book. Each row read also carries its `id` and `identity`; clients name words
+by `identity` in `deletes`, but never write either.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -25,8 +56,8 @@ write it.
 | `sentence_translation` | text? | `study_sentence` in the target language, with the translated word between `*` marks; Quiz uses its marked form |
 | `sentence` | text | Context sentence from the book; clients clip it to 4000 characters |
 | `part_of_speech` | text? | Optional |
-| `book_id` | text? | Book key, see below |
-| `book_title` | text? | Title at capture time |
+| `book_id` | text? | Book key, see below (not the `books.id`) |
+| `book_title` | text? | The book's title |
 | `source_language`, `target_language` | text | ISO 639-1 codes |
 | `reader_occurrence` | text? | `chapter:word` position of the capture |
 | `auto_batch` | bool | `false` keeps the word out of automatic sets |
@@ -36,7 +67,8 @@ write it.
 | `updated_at` | timestamptz | Time of the last saved change |
 
 `identity` is `book_id|source_language|target_language|word`, with
-`book_title`, then `unassigned`, standing in for a missing `book_id`. A word's
+`book_title`, then `unassigned`, standing in for a missing `book_id`. A word
+saved with only a `book_title` belongs to a book keyed by that title. A word's
 collection is the identity without the word.
 
 Words are ordered by `added_at`, then `identity`. Automatic sets follow this
@@ -60,17 +92,21 @@ where `id` is the word's index; a word may be missing. `429` with `code: quota_u
 
 ## Loading
 
-`load_study()` returns `{revision, preferences, words}` from one snapshot:
-the account's revision (0 before the first settings change), its preferences
-and every word row in order, each with `identity` and `version`.
+`load_study()` returns `{revision, preferences, words, progress}` from one
+snapshot: the profile's revision (0 before the first settings change), the
+preferences built from the tables, every word row in order, each with `id`,
+`identity` and `version`, and the reading progress of every book with its
+`book_id` and `book_key`.
 
 ## Live updates
 
-`study_accounts`, `study_words` and `reading_progress` are in the
-`supabase_realtime` publication. A running client subscribes to inserts and
-updates of its own rows (`user_id=eq.<user id>`). A row it has not seen yet,
-such as a newer revision, an unknown word version or different progress,
-reloads the account once, a second after the last change, after any edit in
+`profiles`, `words` and `reading_progress` are in the `supabase_realtime`
+publication. A running client subscribes to inserts and updates of its
+profile (`user_id=eq.<user id>`) and of words and progress, which RLS limits
+to its own. Every settings change advances the profile's revision, so it
+also covers books, collections and sets. A row it has not seen yet, such as a
+newer revision, an unknown word `id` or `version`, or different progress for
+a `book_id`, reloads the account once, a second after the last change, after any edit in
 progress. Deletes are not subscribed: with RLS, Realtime cannot check who may
 see a deleted row, so another device's deletions are picked up by the reload
 when the app returns to the foreground.
@@ -78,8 +114,7 @@ when the app returns to the foreground.
 A reload can bring a review from another device while a session still holds
 the older card. A review is applied only when it is one review newer than the
 stored word (`reps`); otherwise the stored review stays and the stale answer
-is dropped. A word's identity is computed on the client from the row, because
-Realtime payloads may leave out the generated `identity` column.
+is dropped.
 
 ## Saving
 
@@ -89,22 +124,24 @@ which runs in a single transaction:
 
 - `new_preferences`, when not null, replaces the preferences and advances
   `expected_revision` by one. With `expected_revision = 0` it creates the
-  account row.
+  profile. The preferences are stored in `profiles`, `books`, `collections`,
+  `study_sets`, `set_words` and `words.detached`; set words that name no
+  saved word are dropped.
 - Each row in `upserts` carries the columns above and the `version` the
   client loaded, or null for a new word.
 - `deletes` lists identities to remove.
-- It returns `{revision, versions}`: the account's current revision and the
-  new version of every upserted word.
+- It returns `{revision, versions, ids}`: the profile's current revision and
+  the new version and `id` of every upserted word.
 
 Any stale state fails the whole edit with SQLSTATE `40001`: a settings
-revision that moved on, an account row that already exists, a word whose
+revision that moved on, a profile that already exists, a word whose
 version changed, or a new word that already exists. The client then reloads
 and the user retries. Send only the words an edit changed: edits to
 different words never conflict.
 
 ## Preferences
 
-`preferences` is an object:
+Functions exchange the preferences as one object:
 
 | Field | Type |
 |---|---|
@@ -121,17 +158,18 @@ identities. New captures fill the last set only while it is `automatic`, and
 a resize regroups only automatic sets. `detached` lists identities kept out
 of automatic sets. `copies` holds sets saved before layouts existed.
 
-## `reading_progress`
+## Reading progress
 
-One row per user and book: `book_key`, `chapter`, `chapter_offset`,
-`progress` (0–1), `chapter_count`, `opened_at`.
+`save_reading_progress(bookmark)` takes `{book_key, chapter, chapter_offset,
+progress, chapter_count, opened_at}`, replaces the book's progress, creating
+the book if needed, and returns the book's `id`.
 
 ## Device outbox
 
 When a capture or a reading-progress save fails for any reason other than
 the server refusing it (SQLSTATE class 22, 23 or 54), the mobile client keeps it in
 a JSON file in the app support folder, `outbox/<user id>.json`:
-`{"words": [<study_words row>], "progress": [<reading_progress row>]}`, with
+`{"words": [<word row>], "progress": [<bookmark>]}`, with
 one word per identity and one progress row per book. It survives a restart.
 
 When the app starts or returns, before translating, the client loads the
