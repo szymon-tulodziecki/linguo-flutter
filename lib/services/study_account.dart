@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/captured_word.dart';
 import '../data/reading_progress.dart';
+import '../data/review_mode.dart';
 import '../data/study_word_row.dart';
 import '../data/vocabulary.dart';
 import '../data/word_collection.dart';
@@ -186,6 +187,7 @@ class StudyAccount {
   Future<void> _save(
     VocabularyChanges changes,
     Map<String, dynamic>? preferences,
+    ReviewMode? reviewMode,
   ) async {
     final database = client;
     if (database == null) return;
@@ -197,7 +199,11 @@ class StudyAccount {
           'new_preferences': preferences,
           'upserts': [
             for (final word in changes.upserts)
-              {...word.toRow(), 'version': _versions[word.identity]},
+              {
+                ...word.toRow(),
+                'version': _versions[word.identity],
+                'review_mode': ?reviewMode?.name,
+              },
           ],
           'deletes': changes.deletes,
         },
@@ -214,7 +220,7 @@ class StudyAccount {
     }
   }
 
-  Future<T> edit<T>(StudyEdit<T> operation) {
+  Future<T> edit<T>(StudyEdit<T> operation, {ReviewMode? reviewMode}) {
     final result = _pending.then((_) async {
       _ensureOpen();
       if (client != null && !_loaded) {
@@ -230,7 +236,7 @@ class StudyAccount {
         final optionsChanged = jsonEncode(options) != before;
         final changes = VocabularyChanges.between(_words, next);
         if (optionsChanged || !changes.isEmpty) {
-          await _save(changes, optionsChanged ? options : null);
+          await _save(changes, optionsChanged ? options : null, reviewMode);
         }
         _words = next;
         _options = options;
