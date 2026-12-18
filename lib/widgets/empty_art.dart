@@ -21,17 +21,11 @@ class EmptyArt extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: isEink(context)
-            ? Colors.white
-            : coral.withValues(alpha: 0.06),
+        color: isEink(context) ? Colors.white : coral.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(size * 0.28),
         border: Border.all(color: paperInk(context, rule)),
       ),
-      child: Icon(
-        fallback,
-        size: size * 0.42,
-        color: paperInk(context, coral),
-      ),
+      child: Icon(fallback, size: size * 0.42, color: paperInk(context, coral)),
     );
   }
 }

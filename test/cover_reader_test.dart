@@ -3,8 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:linguo/services/cover_reader.dart';
 
-List<int> pngBytes(int width) =>
-    img.encodePng(img.Image(width, 4));
+List<int> pngBytes(int width) => img.encodePng(img.Image(width, 4));
 
 EpubByteContentFile imageFile(int width) => EpubByteContentFile()
   ..Content = pngBytes(width)
@@ -38,7 +37,10 @@ void main() {
   test('an EPUB 3 cover-image property is picked up', () {
     final epub = bookWith(
       images: {'other.png': imageFile(1), 'cv.png': imageFile(7)},
-      manifest: [item('other.png'), item('cv.png', properties: 'cover-image')],
+      manifest: [
+        item('other.png'),
+        item('cv.png', properties: 'cover-image'),
+      ],
     );
 
     expect(CoverReader.find(epub)!.width, 7);
