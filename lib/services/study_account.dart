@@ -15,7 +15,7 @@ import 'study_preferences.dart';
 import 'word_store.dart';
 
 part 'study_account_sync.dart';
-part 'study_account_versions.dart';
+part 'study_account_rows.dart';
 
 typedef StudyEdit<T> = Future<T> Function(
   WordStore words,
@@ -33,9 +33,8 @@ class StudyAccount {
   bool get isNew => _revision == 0 && _words.isEmpty;
   List<CapturedWord> _words = [];
   List<CapturedWord> get words => List.unmodifiable(_words);
-  Map<String, int> _versions = {};
   Map<String, String> _wordIds = {};
-  Map<String, int> _versionsById = {};
+  Map<String, int> _versions = {};
   Map<String, String> _bookKeys = {};
   Map<String, dynamic> _options = {};
   Map<String, ReadingProgress> _progress = {};
@@ -71,9 +70,8 @@ class StudyAccount {
       for (final wordRow in wordRows)
         studyWordFromRow(wordRow).scheduledBy(algorithm),
     ];
-    _versions = {};
     _wordIds = {};
-    _versionsById = {};
+    _versions = {};
     for (final wordRow in wordRows) {
       _remember(
         wordRow['identity'] as String,
@@ -160,7 +158,7 @@ class StudyAccount {
 
   bool isNews(String table, Map<String, dynamic> row) => switch (table) {
     'profiles' => row['revision'] != _revision,
-    'words' => _versionsById[row['id']] != row['version'],
+    'words' => _versions[row['id']] != row['version'],
     'reading_progress' => _isNewProgress(row),
     _ => false,
   };
@@ -188,7 +186,7 @@ class StudyAccount {
             for (final word in changes.upserts)
               {
                 ...word.toRow(),
-                'version': _versions[word.identity],
+                'version': _versions[_wordIds[word.identity]],
                 'review_mode': ?reviewMode?.name,
               },
           ],

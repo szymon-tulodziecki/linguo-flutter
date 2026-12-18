@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../data/review_algorithm.dart';
 import '../utils/plural.dart';
 import 'study_account.dart';
 import 'study_preferences.dart';
@@ -12,6 +13,17 @@ class Study {
   Study(this.account, {TranslationQueue Function(WordService)? translations})
     : words = WordService(account) {
     this.translations = (translations ?? TranslationQueue.new)(words);
+    _algorithm = account.preferences.reviewAlgorithm;
+    account.preferences.addListener(_rescheduled);
+  }
+
+  late ReviewAlgorithm _algorithm;
+
+  void _rescheduled() {
+    final algorithm = account.preferences.reviewAlgorithm;
+    if (algorithm == _algorithm) return;
+    _algorithm = algorithm;
+    words.revision.value++;
   }
 
   static final detached = Study(StudyAccount.inMemory());
@@ -47,6 +59,7 @@ class Study {
   }
 
   void close() {
+    account.preferences.removeListener(_rescheduled);
     translations.close();
     account.close();
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
@@ -26,11 +28,12 @@ Widget app(
   List<CapturedWord> words, {
   ThemeData? theme,
   List<CapturedWord>? saved,
+  Future<void> Function(CapturedWord)? save,
 }) => MaterialApp(
   theme: theme ?? buildAppTheme(),
   home: ReviewSessionScreen(
     loadWords: () async => words,
-    saveReview: (word) async => saved?.add(word),
+    saveReview: save ?? (word) async => saved?.add(word),
   ),
 );
 
@@ -169,5 +172,61 @@ void main() {
     expect(find.text('0 / 2 known'), findsOneWidget);
     expect(find.text('Practise these again'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a failed save keeps the card so it can be graded again', (
+    tester,
+  ) async {
+    var fail = true;
+    final saved = <CapturedWord>[];
+    await tester.pumpWidget(
+      app(
+        [card('one'), card('two')],
+        save: (word) async {
+          if (fail) throw StateError('offline');
+          saved.add(word);
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    await grade(tester, "Didn't know");
+    expect(find.text('Could not save. Try again.'), findsOneWidget);
+    expect(find.text('1 of 2'), findsOneWidget);
+    fail = false;
+    await tester.tap(find.text("Didn't know"));
+    await tester.pumpAndSettle();
+    expect(saved.map((word) => word.word), ['one']);
+    expect(find.text('2 of 2'), findsOneWidget);
+  });
+
+  testWidgets('cards cannot move while a forgotten card is saving', (
+    tester,
+  ) async {
+    final pending = Completer<void>();
+    await tester.pumpWidget(
+      app([
+        card('one'),
+        card('two'),
+        card('three'),
+      ], save: (_) => pending.future),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Flip card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Didn't know"));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Next card'));
+    await tester.drag(find.byType(PageView), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 3'), findsOneWidget);
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 3'), findsOneWidget);
+    await tester.tap(find.byTooltip('Next card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Finish'));
+    await tester.pumpAndSettle();
+    expect(find.text('didn’t know'), findsOneWidget);
+    expect(find.text('t-one'), findsOneWidget);
   });
 }
