@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/captured_word.dart';
 import '../data/reading_progress.dart';
+import '../data/review_algorithm.dart';
 import '../data/review_mode.dart';
 import '../data/study_word_row.dart';
 import '../data/vocabulary.dart';
@@ -14,6 +15,7 @@ import 'study_preferences.dart';
 import 'word_store.dart';
 
 part 'study_account_sync.dart';
+part 'study_account_versions.dart';
 
 typedef StudyEdit<T> = Future<T> Function(
   WordStore words,
@@ -62,7 +64,13 @@ class StudyAccount {
     final study = await database.rpc<Map<String, dynamic>>('load_study');
     final wordRows = (study['words'] as List).cast<Map<String, dynamic>>();
     _revision = study['revision'] as int;
-    _words = [for (final wordRow in wordRows) studyWordFromRow(wordRow)];
+    final algorithm = reviewAlgorithmNamed(
+      (study['preferences'] as Map)['reviewAlgorithm'],
+    );
+    _words = [
+      for (final wordRow in wordRows)
+        studyWordFromRow(wordRow).scheduledBy(algorithm),
+    ];
     _versions = {};
     _wordIds = {};
     _versionsById = {};
@@ -108,18 +116,6 @@ class StudyAccount {
       params: {'bookmark': progress.toRow()},
     );
     _bookKeys[book] = progress.bookKey;
-  }
-
-  void _remember(String identity, String id, int version) {
-    _versions[identity] = version;
-    _wordIds[identity] = id;
-    _versionsById[id] = version;
-  }
-
-  void _forget(String identity) {
-    _versions.remove(identity);
-    final id = _wordIds.remove(identity);
-    if (id != null) _versionsById.remove(id);
   }
 
   Future<int>? _syncing;
@@ -168,15 +164,6 @@ class StudyAccount {
     'reading_progress' => _isNewProgress(row),
     _ => false,
   };
-
-  bool _isNewProgress(Map<String, dynamic> row) {
-    final bookKey = _bookKeys[row['book_id']];
-    if (bookKey == null) return true;
-    return !mapEquals(
-      _progress[bookKey]?.toRow(),
-      ReadingProgress.fromRow({...row, 'book_key': bookKey}).toRow(),
-    );
-  }
 
   Future<void> refresh() {
     final result = _pending.then((_) => load());
@@ -238,7 +225,9 @@ class StudyAccount {
         if (optionsChanged || !changes.isEmpty) {
           await _save(changes, optionsChanged ? options : null, reviewMode);
         }
-        _words = next;
+        _words = [
+          for (final word in next) word.scheduledBy(settings.reviewAlgorithm),
+        ];
         _options = options;
         preferences.restore(options);
         return value;
