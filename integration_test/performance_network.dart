@@ -67,18 +67,29 @@ Future<void> measureNetwork(RecordTiming record) async {
       });
     }
   } finally {
-    if (account != null) {
-      try {
-        await account.edit((store, _) async {
-          for (final word in account!.words) {
-            await store.remove(word);
-          }
-        });
-      } finally {
-        account.close();
-        await client.dispose();
+    account?.close();
+    try {
+      if (client.auth.currentUser != null) {
+        final clock = Stopwatch()..start();
+        try {
+          await client.rpc<void>('delete_anonymous_account');
+          clock.stop();
+          record('cleanup', {
+            'status': 'ok',
+            'elapsed_us': clock.elapsedMicroseconds,
+          });
+        } catch (error) {
+          clock.stop();
+          record('cleanup', {
+            'status': 'error',
+            'elapsed_us': clock.elapsedMicroseconds,
+            'error_type': error.runtimeType.toString(),
+            'user_id': client.auth.currentUser!.id,
+          });
+          rethrow;
+        }
       }
-    } else {
+    } finally {
       await client.dispose();
     }
   }

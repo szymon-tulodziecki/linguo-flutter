@@ -33,8 +33,24 @@ retry() {
   return 1
 }
 
+defines=(
+  "BENCHMARK_COMMIT=${GITHUB_SHA:-local}"
+  "BENCHMARK_SUPABASE_URL=${BENCHMARK_SUPABASE_URL:-}"
+  "BENCHMARK_SUPABASE_PUBLISHABLE_KEY=${BENCHMARK_SUPABASE_PUBLISHABLE_KEY:-}"
+)
+
+encoded_defines() {
+  local define encoded=()
+  for define in "${defines[@]}"; do
+    encoded+=("$(printf '%s' "$define" | base64 -w0)")
+  done
+  (IFS=,; echo "${encoded[*]}")
+}
+
 assemble_tests() {
-  (cd android && ./gradlew app:assembleAndroidTest -Ptarget="$PWD/../integration_test/app_test.dart")
+  (cd android && ./gradlew app:assembleAndroidTest \
+    -Ptarget="$PWD/../integration_test/app_test.dart" \
+    -Pdart-defines="$(encoded_defines)")
 }
 
 version="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)"
@@ -50,9 +66,7 @@ if (( tests )); then
   trap 'mv .env.release .env' EXIT
   cp .env.example .env
   retry flutter build apk --debug --target=integration_test/app_test.dart \
-    --dart-define="BENCHMARK_COMMIT=${GITHUB_SHA:-local}" \
-    --dart-define="BENCHMARK_SUPABASE_URL=${BENCHMARK_SUPABASE_URL:-}" \
-    --dart-define="BENCHMARK_SUPABASE_PUBLISHABLE_KEY=${BENCHMARK_SUPABASE_PUBLISHABLE_KEY:-}"
+    "${defines[@]/#/--dart-define=}"
   retry assemble_tests
   cp build/app/outputs/apk/debug/app-debug.apk "dist/Linguo-$version-test-app.apk"
   cp build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk \
