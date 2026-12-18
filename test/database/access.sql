@@ -1,7 +1,8 @@
 begin;
-insert into auth.users (id) values
-  ('00000000-0000-0000-0000-000000000001'),
-  ('00000000-0000-0000-0000-000000000002');
+insert into auth.users (id, is_anonymous) values
+  ('00000000-0000-0000-0000-000000000001', true),
+  ('00000000-0000-0000-0000-000000000002', false),
+  ('00000000-0000-0000-0000-000000000003', true);
 insert into public.study_accounts (user_id, revision, preferences)
   select id, 1, '{}' from auth.users;
 insert into public.study_words (
@@ -68,6 +69,26 @@ select pg_temp.check_true(count(*) = 1, 'RPC did not delete another user word') 
 select pg_temp.check_true(count(*) = 1 and min(chapter) = 1, 'other progress unchanged')
   from public.reading_progress;
 select pg_temp.check_true(jsonb_array_length(public.load_study()->'words') = 1, 'other user reads own word');
+select pg_temp.denied('select public.delete_anonymous_account()');
+
+reset role;
+insert into public.study_words (
+  user_id, word, translation, source_language, target_language, added_at, due
+) values ('00000000-0000-0000-0000-000000000001', 'pear', 'gruszka', 'en', 'pl', now(), now());
+set local role authenticated;
+set local request.jwt.claim.sub = '';
+select pg_temp.denied('select public.delete_anonymous_account()');
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select public.delete_anonymous_account();
+reset role;
+select pg_temp.check_true(count(*) = 2 and bool_and(id <> '00000000-0000-0000-0000-000000000001'),
+  'only the anonymous caller deleted') from auth.users;
+select pg_temp.check_true(count(*) = 2 and bool_and(user_id <> '00000000-0000-0000-0000-000000000001'),
+  'anonymous account rows deleted') from public.study_accounts;
+select pg_temp.check_true(count(*) = 2 and bool_and(user_id <> '00000000-0000-0000-0000-000000000001'),
+  'anonymous words deleted') from public.study_words;
+select pg_temp.check_true(count(*) = 2 and bool_and(user_id <> '00000000-0000-0000-0000-000000000001'),
+  'anonymous progress deleted') from public.reading_progress;
 
 set local role anon;
 set local request.jwt.claim.sub = '';
@@ -76,4 +97,5 @@ select pg_temp.denied('select * from public.study_words');
 select pg_temp.denied('select * from public.reading_progress');
 select pg_temp.denied('select public.load_study()');
 select pg_temp.denied($q$select public.save_study_edit(0, '{}', '[]', '{}')$q$);
+select pg_temp.denied('select public.delete_anonymous_account()');
 rollback;

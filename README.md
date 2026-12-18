@@ -192,9 +192,13 @@ For real save, account-refresh and translation round-trip measurements, set
 Actions secrets to a dedicated test project with the migrations, anonymous
 sign-in and `translate-words` deployed. Only its public client key is bundled;
 never use a service-role key. Without these values, network metrics are
-explicitly marked skipped. Each device run creates an anonymous test account
-and removes its test words afterward; the auth account remains in the test
-project. Network failures produce error records and fail that test. Five
+explicitly marked skipped. Each device run creates an anonymous test account and deletes that account
+in its cleanup step, cascading to its study data and reading progress. Apply
+`202612180001_delete_anonymous_account.sql` before running configured network
+benchmarks. Its RPC can delete only the authenticated caller, and only if that
+account is anonymous. A cleanup failure fails the test and is recorded in the
+performance report; a killed process or lost connection can still leave an
+account requiring cleanup. Network failures produce error records and fail that test. Five
 samples are recorded per metric; pagination has one unreported warm-up.
 `capture_memory` checks the capture path independently of translation latency;
 `save_word` measures the real database write, and `sync` an account refresh. Test Lab has no e-ink
