@@ -27,12 +27,14 @@ class _PaperDay extends StatelessWidget {
     return day.read ? _readIcon : _practiceIcon;
   }
 
-  BoxDecoration? _todayBorder(bool eink) => isToday
-      ? BoxDecoration(
-          border: Border.all(width: 2, color: eink ? Colors.black : coral),
-          borderRadius: BorderRadius.circular(24),
-        )
-      : null;
+  BoxDecoration? _todayBorder(bool eink) {
+    if (!isToday) return null;
+    final color = eink ? Colors.black : coral;
+    return BoxDecoration(
+      border: Border.all(width: 2, color: color),
+      borderRadius: BorderRadius.circular(24),
+    );
+  }
 
   Widget _dateWithIcon(BuildContext context, bool eink) => FittedBox(
     fit: BoxFit.scaleDown,
