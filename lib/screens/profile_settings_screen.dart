@@ -6,12 +6,13 @@ import '../services/study_preferences.dart';
 import '../theme/app_artwork.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
-import '../widgets/review_algorithm_setting.dart';
 import '../widgets/compact_setting.dart';
 import '../widgets/context_settings.dart';
 import '../widgets/eink_setting.dart';
 import '../widgets/language_picker.dart';
 import '../widgets/learning/card_design.dart';
+import '../widgets/review_algorithm_setting.dart';
+import '../widgets/setting_switch.dart';
 import '../app/study_scope.dart';
 
 class ProfileSettingsScreen extends StatelessWidget {
@@ -47,7 +48,13 @@ class ProfileSettingsScreen extends StatelessWidget {
               children: [
                 ContextSettings(preferences: settings),
                 const Divider(),
-                _RetypeSetting(preferences: settings),
+                SettingSwitch(
+                  icon: Icons.keyboard_alt_outlined,
+                  title: 'Retype corrections',
+                  subtitle: 'After a wrong answer.',
+                  value: settings.retypeMistakes,
+                  save: settings.setRetypeMistakes,
+                ),
                 const Divider(),
                 ReviewAlgorithmSetting(preferences: settings),
               ],
@@ -251,32 +258,6 @@ class _SettingsSection extends StatelessWidget {
         ],
       ),
     ),
-  );
-}
-
-class _RetypeSetting extends StatelessWidget {
-  const _RetypeSetting({required this.preferences});
-
-  final StudyPreferences preferences;
-
-  @override
-  Widget build(BuildContext context) => SwitchListTile.adaptive(
-    contentPadding: EdgeInsets.zero,
-    secondary: const Icon(Icons.keyboard_alt_outlined),
-    title: const Text('Retype corrections'),
-    subtitle: const Text('After a wrong answer.'),
-    value: preferences.retypeMistakes,
-    onChanged: (value) async {
-      try {
-        await preferences.setRetypeMistakes(value);
-      } catch (_) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not save. Try again.')),
-          );
-        }
-      }
-    },
   );
 }
 

@@ -59,14 +59,18 @@ These are product behavior rules for learning flows. Data persistence follows
   word has one review date.
 - Every graded answer advances both algorithms' card state, and the chosen one
   sets the review date. Switching therefore loses no history: due words,
-  counts, the word's learning state and reminders follow the chosen algorithm
-  at once, on every device.
+  counts and the word's learning state follow the chosen algorithm at once,
+  and other devices follow when they next reload the account. The study
+  reminder is recalculated the next time the app goes into the background.
 - SM-2 uses quality 4 for **Good** and 1 for **Again**. With only these two
   grades its ease factor stays at 2.5: intervals are 1 day, 6 days, then the
-  previous interval times 2.5. **Again** restarts the card with a 1-day
-  interval.
-- A word never graded under SM-2 keeps its FSRS review date while SM-2 is
-  chosen. A word counts as known once its interval reaches 21 days (FSRS: its
+  previous interval times 2.5, at most 100 years. **Again** restarts the card
+  with a 1-day interval. A correct answer before the SM-2 review date, such
+  as a repeat in the same session, keeps the interval: SM-2 assumes spaced
+  reviews.
+- A word reviewed before SM-2 state existed continues from its FSRS schedule:
+  its review date, and the interval between its last review and that date.
+  A word counts as known once its interval reaches 21 days (FSRS: its
   stability).
 
 ## Collections, sets and cards

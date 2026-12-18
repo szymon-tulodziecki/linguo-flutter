@@ -52,8 +52,9 @@ begin
     quiz_in_context = public.flag(preferences->'quizInContext', true),
     eink_mode = public.flag(preferences->'einkMode', false),
     compact_interface = public.flag(preferences->'compactInterface', false),
-    review_algorithm = case preferences->>'reviewAlgorithm'
-      when 'sm2' then 'sm2'
+    review_algorithm = case
+      when not preferences ? 'reviewAlgorithm' then review_algorithm
+      when preferences->>'reviewAlgorithm' = 'sm2' then 'sm2'
       else 'fsrs'
     end,
     source_language = (
@@ -309,6 +310,8 @@ begin
     raise exception 'sign in to save study data' using errcode = '42501';
   end if;
 
+  perform pg_advisory_xact_lock(hashtextextended(caller::text, 0));
+
   if new_preferences is not null then
     if expected_revision = 0 then
       insert into public.profiles (user_id, revision)
@@ -424,9 +427,9 @@ begin
     coalesce(i.last_review, now()),
     case when coalesce(i.lapses, 0) > w.lapses then 1 else 3 end,
     i.review_mode,
-    coalesce((
+    case when i.knows_sm2 then coalesce((
       select p.review_algorithm from public.profiles p where p.user_id = caller
-    ), 'fsrs'),
+    ), 'fsrs') else 'fsrs' end,
     w.fsrs_state,
     coalesce(i.fsrs_state, 1),
     w.stability,
@@ -435,7 +438,7 @@ begin
     i.difficulty,
     w.due,
     i.due,
-    w.sm2_interval,
+    case when w.sm2_due is not null then w.sm2_interval end,
     coalesce(i.sm2_interval, w.sm2_interval),
     w.sm2_due,
     i.sm2_due

@@ -65,10 +65,25 @@ select public.save_study_edit(9, (select data->'preferences' from study) || '{"r
   '{}');
 select pg_temp.check_true(public.load_study()->'preferences'->>'reviewAlgorithm' = 'sm2', 'algorithm saved');
 select pg_temp.check_true(count(*) = 1, 'SM-2 review recorded') from public.reviews
-  where algorithm = 'fsrs' and mode = 'typing' and sm2_interval_before = 0 and sm2_interval_after = 1
+  where algorithm = 'fsrs' and mode = 'typing' and sm2_interval_before is null and sm2_interval_after = 1
     and sm2_due_after = '2026-12-19T10:00:00Z';
 select pg_temp.check_true((select w->>'sm2_due' from jsonb_array_elements(public.load_study()->'words') w
   where w->>'word' = 'sand')::timestamptz = '2026-12-19T10:00:00Z', 'SM-2 state loaded');
+select public.save_study_edit(10, (select data->'preferences' from study) - 'reviewAlgorithm',
+  jsonb_build_array((select w from jsonb_array_elements(public.load_study()->'words') w where w->>'word' = 'sand')
+    - 'sm2_ease' - 'sm2_interval' - 'sm2_repetitions' - 'sm2_due' || '{"reps": 2}'),
+  '{}');
+select pg_temp.check_true(public.load_study()->'preferences'->>'reviewAlgorithm' = 'sm2',
+  'settings without the algorithm keep it');
+select pg_temp.check_true(count(*) = 1, 'a review without SM-2 state is logged as FSRS') from public.reviews
+  where algorithm = 'fsrs' and sm2_interval_before = 1 and sm2_interval_after = 1
+    and reviewed_at > '2026-12-18T10:00:00Z';
+select public.save_study_edit(11, null,
+  jsonb_build_array((select w from jsonb_array_elements(public.load_study()->'words') w where w->>'word' = 'sand')
+    || '{"reps": 3, "sm2_ease": 2.5, "sm2_interval": 6, "sm2_repetitions": 2, "sm2_due": "2026-12-25T10:00:00Z"}'),
+  '{}');
+select pg_temp.check_true(count(*) = 1, 'a review with SM-2 state is logged as SM-2') from public.reviews
+  where algorithm = 'sm2' and sm2_interval_after = 6;
 create temporary table saved as
   select public.save_reading_progress('{"book_key": "epub:new", "chapter": 2}') as book;
 select pg_temp.check_true(book = (select id from public.books where book_key = 'epub:new')

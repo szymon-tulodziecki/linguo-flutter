@@ -173,8 +173,9 @@ APK is signed with that key, so it updates an installed Linguo. In CI, Gradle
 downloads Maven Central artifacts from Google's mirror, set in
 `.github/gradle/central-mirror.gradle`.
 
-The **Test Lab devices** workflow runs after each new nightly release, and on
-demand. It takes the test APKs from the nightly release and runs the layout
+The **Test Lab devices** workflow runs after each new nightly release, daily
+at 12:00 UTC on the latest nightly even without new code, and on demand. A day
+with a new commit uses 4 of Test Lab's 5 free physical-device runs. It takes the test APKs from the nightly release and runs the layout
 suite and the reader flow on a real Pixel 8 and Pixel Tablet in
 [Firebase Test Lab](https://firebase.google.com/docs/test-lab/flutter/integration-testing-with-flutter):
 three generated EPUBs are added, one is read, its text enlarged, two words

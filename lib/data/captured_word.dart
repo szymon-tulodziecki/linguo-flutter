@@ -81,7 +81,13 @@ class CapturedWord {
 
   String get key => word;
 
-  Sm2Card get sm2Card => sm2 ?? Sm2Card(due: fsrsDue);
+  Sm2Card get sm2Card =>
+      sm2 ??
+      Sm2Card.continuing(
+        due: fsrsDue,
+        since: lastReview ?? addedAt,
+        reps: reps,
+      );
 
   DateTime get due => algorithm == ReviewAlgorithm.sm2 ? sm2Card.due : fsrsDue;
 
@@ -107,7 +113,7 @@ class CapturedWord {
 
   WordState get state {
     final s = algorithm == ReviewAlgorithm.sm2
-        ? sm2?.interval.toDouble()
+        ? sm2Card.interval.toDouble()
         : stability;
     if (s == null || reps == 0) return WordState.fresh;
     return s >= knownAfterDays ? WordState.known : WordState.learning;
@@ -131,7 +137,7 @@ class CapturedWord {
   );
 
   CapturedWord withReviewFrom(CapturedWord reviewed) => copyWith(
-    due: reviewed.fsrsDue,
+    fsrsDue: reviewed.fsrsDue,
     sm2: reviewed.sm2,
     fsrsState: reviewed.fsrsState,
     step: reviewed.step,
@@ -161,7 +167,7 @@ class CapturedWord {
     String? Function()? studySentence,
     String? Function()? sentenceTranslation,
     String? partOfSpeech,
-    DateTime? due,
+    DateTime? fsrsDue,
     int? fsrsState,
     int? step,
     double? stability,
@@ -190,7 +196,7 @@ class CapturedWord {
     sourceLanguage: sourceLanguage,
     targetLanguage: targetLanguage,
     addedAt: addedAt,
-    due: due ?? fsrsDue,
+    due: fsrsDue ?? this.fsrsDue,
     fsrsState: fsrsState ?? this.fsrsState,
     step: step ?? this.step,
     stability: stability ?? this.stability,
