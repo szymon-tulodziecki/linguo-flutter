@@ -10,6 +10,7 @@ import '../screens/library_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/brand_mark.dart';
+import '../widgets/study_reminder_listener.dart';
 import '../widgets/home/dashboard_header.dart';
 import '../screens/profile_settings_screen.dart';
 
@@ -118,19 +119,22 @@ class _AppShellState extends State<AppShell> {
         ),
       ],
     );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 900;
-        return Scaffold(
-          body: Row(
-            children: [
-              if (wide) ...[_rail(context), const VerticalDivider(width: 1)],
-              Expanded(child: _page(context, content)),
-            ],
-          ),
-          bottomNavigationBar: wide ? null : _bottomBar(context),
-        );
-      },
+    return StudyReminderListener(
+      onOpen: () => _goTo(2),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 900;
+          return Scaffold(
+            body: Row(
+              children: [
+                if (wide) ...[_rail(context), const VerticalDivider(width: 1)],
+                Expanded(child: _page(context, content)),
+              ],
+            ),
+            bottomNavigationBar: wide ? null : _bottomBar(context),
+          );
+        },
+      ),
     );
   }
 

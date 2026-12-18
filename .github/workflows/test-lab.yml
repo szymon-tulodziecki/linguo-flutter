@@ -117,6 +117,47 @@ jobs:
             gcloud storage cp "${device}logcat" "results/$name/logcat" --quiet || true
           done
 
+      - name: Extract performance samples
+        if: always() && steps.apks.outputs.run == 'true'
+        run: python3 scripts/test-lab-performance.py results
+
+      - name: Upload device results and performance samples
+        if: always() && steps.apks.outputs.run == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: test-lab-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            results/
+            test-lab.log
+          retention-days: 90
+
+      - name: Record performance in a separate issue
+        if: always() && steps.apks.outputs.run == 'true'
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: Test Lab performance results
+        run: |
+          [ -f results/performance.md ] || exit 0
+          marker="<!-- performance-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT -->"
+          {
+            echo "$marker"
+            echo "Run: $RUN_URL"
+            echo
+            cat results/performance.md
+            echo
+            echo "Raw JSON, CSV and device logs: the test-lab-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT artifact in the run above."
+          } > performance-issue.md
+          cat results/performance.md >> "$GITHUB_STEP_SUMMARY"
+          issue="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)"
+          if [ -z "$issue" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file performance-issue.md
+          else
+            gh issue view "$issue" --repo "$GITHUB_REPOSITORY" --json body,comments > performance-existing.json
+            if ! python3 -c 'import json,sys; d=json.load(open("performance-existing.json")); sys.exit(0 if any(sys.argv[1] in b for b in [d["body"], *[c["body"] for c in d["comments"]]]) else 1)' "$marker"; then
+              gh issue comment "$issue" --repo "$GITHUB_REPOSITORY" --body-file performance-issue.md
+            fi
+          fi
+
       - name: Show the results
         if: always() && steps.apks.outputs.run == 'true'
         run: |

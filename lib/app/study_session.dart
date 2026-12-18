@@ -7,7 +7,9 @@ import '../services/legacy_study_import.dart';
 import '../services/library_service.dart';
 import '../services/study_account.dart';
 import '../services/study_live_updates.dart';
+import '../data/study_reminder.dart';
 import '../services/study_outbox.dart';
+import '../services/study_reminders.dart';
 import '../services/study.dart';
 import 'study_scope.dart';
 import '../utils/supabase/client.dart';
@@ -39,6 +41,13 @@ class _StudySessionState extends State<StudySession> {
   late final AppLifecycleListener lifecycle;
   StudyLiveUpdates? live;
   Study? study;
+  bool permissionAsked = false;
+
+  void requestReminderPermission() {
+    if (permissionAsked || study!.account.words.isEmpty) return;
+    permissionAsked = true;
+    unawaited(StudyReminders.instance.requestPermission());
+  }
 
   void translateWaiting() => study?.translateWaiting();
 
@@ -46,9 +55,13 @@ class _StudySessionState extends State<StudySession> {
   void initState() {
     super.initState();
     lifecycle = AppLifecycleListener(
-      onHide: translateWaiting,
+      onHide: () {
+        translateWaiting();
+        unawaited(scheduleReminder());
+      },
       onResume: () {
         translateWaiting();
+        unawaited(StudyReminders.instance.cancel());
         unawaited(live?.refresh());
       },
     );
@@ -58,11 +71,32 @@ class _StudySessionState extends State<StudySession> {
   void dispose() {
     lifecycle.dispose();
     unawaited(live?.stop());
+    study?.words.revision.removeListener(requestReminderPermission);
     study?.close();
+    StudyReminders.instance.opened.value = null;
+    unawaited(StudyReminders.instance.cancel());
     super.dispose();
   }
 
+  Future<void> scheduleReminder() async {
+    final current = study;
+    if (current == null) return;
+    final at = DateTime.now().add(StudyReminders.delay);
+    final words = await current.words.load();
+    if (!mounted ||
+        current != study ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      return;
+    }
+    await StudyReminders.instance.schedule(
+      StudyReminder.at(at, words, current.preferences.collection),
+      at,
+    );
+  }
+
   Future<void> open() async {
+    study?.words.revision.removeListener(requestReminderPermission);
+    permissionAsked = false;
     study?.close();
     study = null;
     final previousLive = live;
@@ -86,6 +120,8 @@ class _StudySessionState extends State<StudySession> {
         : null;
     if (mounted) legacy = previous;
     current.translateWaiting();
+    current.words.revision.addListener(requestReminderPermission);
+    requestReminderPermission();
   }
 
   Future<void> importLegacy(LegacyStudyImport source) async {

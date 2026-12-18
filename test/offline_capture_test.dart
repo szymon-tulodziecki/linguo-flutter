@@ -197,6 +197,29 @@ void main() {
     expect(capture.marked, isEmpty);
   });
 
+  test('failed translation leaves capture usable for the next word', () async {
+    final account = StudyAccount.inMemory();
+    study = Study(
+      account,
+      translations: (words) => TranslationQueue(
+        words,
+        inContext: (_) async => throw const SocketException('offline'),
+        translateWord: (_, _, _) async =>
+            throw const SocketException('offline'),
+      ),
+    );
+    addTearDown(study.close);
+    final capture = await reader();
+    addTearDown(capture.dispose);
+    await capture.capture('apple', '0:3', 'An apple and a pear.');
+    await study.translations.flush();
+    await capture.capture('pear', '0:15', 'An apple and a pear.');
+    expect(messages, isEmpty);
+    expect(capture.marked, {'0:3', '0:15'});
+    expect(account.words.map((word) => word.word), ['apple', 'pear']);
+    expect(account.words.every((word) => word.needsTranslation), isTrue);
+  });
+
   test('an unreadable outbox file is set aside', () async {
     final file = File('${folder.path}/outbox/user.json');
     await file.parent.create(recursive: true);
