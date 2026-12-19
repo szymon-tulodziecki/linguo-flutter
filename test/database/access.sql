@@ -97,6 +97,13 @@ select pg_temp.check_true(count(*) = 1, 'other sets unchanged') from public.set_
 select pg_temp.check_true(jsonb_array_length(public.load_study()->'words') = 1, 'other user reads own word');
 select pg_temp.denied('select public.delete_anonymous_account()');
 
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+select public.save_study_edit(1, '{"collections": {"book|en|pl": {"size": 50, "copies": []}}}', '[]', '{}');
+select pg_temp.check_true(count(*) = 1 and bool_and(set_size = 50 and not custom_layout), 'automatic sets resized')
+  from public.collections;
+select pg_temp.check_true(public.load_study()->'preferences'->'collections'->'book|en|pl' = '{"size": 50, "copies": []}',
+  'resized automatic sets stay automatic');
+
 set local request.jwt.claim.sub = '';
 select pg_temp.denied('select public.delete_anonymous_account()');
 select pg_temp.fails('select public.load_study()', '42501');

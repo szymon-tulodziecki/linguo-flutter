@@ -48,6 +48,20 @@ void main() {
     expect(sets.singleWhere((set) => set.title == 'Kept').words, hasLength(20));
   });
 
+  test('a larger size merges untouched automatic sets', () async {
+    final preferences = StudyPreferences();
+    addTearDown(preferences.dispose);
+    final collection = collectionOf(List.generate(25, word));
+    List<int> lengths() => preferences
+        .collection(collection.id)
+        .setsFor(collection)
+        .map((set) => set.words.length)
+        .toList();
+    expect(lengths(), [20, 5]);
+    await preferences.setSize(collection, 50);
+    expect(lengths(), [25]);
+  });
+
   test('a recaptured word returns to automatic sets after an undo', () async {
     final preferences = StudyPreferences();
     addTearDown(preferences.dispose);
