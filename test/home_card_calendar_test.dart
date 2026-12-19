@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/library_book.dart';
@@ -23,7 +24,24 @@ Widget _home(Widget child, {required bool eink}) => MaterialApp(
   ),
 );
 
+const _longTitle = LibraryBook(
+  id: 'long',
+  title: 'The Adventures of Sherlock Holmes',
+  author: 'Arthur Conan Doyle',
+  fileName: 'long.epub',
+  directory: '/tmp',
+  chapterCount: 14,
+);
+
 void main() {
+  setUpAll(() async {
+    for (final name in ['Nunito', 'Literata', 'IBMPlexMono']) {
+      await (FontLoader(
+        name,
+      )..addFont(rootBundle.load('assets/fonts/$name-Regular.ttf'))).load();
+    }
+  });
+
   for (final eink in [false, true]) {
     testWidgets('the stacked reading card fills its height with the cover '
         '(e-ink: $eink)', (tester) async {
@@ -47,12 +65,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final card = tester.getRect(find.byType(FeaturedReadingCard));
-      final cover = tester.getRect(
-        find.ancestor(
-          of: find.byType(BookCover),
-          matching: find.byType(AspectRatio),
-        ),
-      );
+      final cover = tester.getRect(find.byType(BookCover));
       final resume = tester.getRect(find.byType(FilledButton));
       expect(cover.height, closeTo(card.height - 36, 2));
       expect(resume.left, greaterThan(cover.right));
@@ -66,6 +79,48 @@ void main() {
       }
       expect(tester.takeException(), isNull);
     });
+  }
+
+  for (final width in [320.0, 412.0, 564.0, 571.0, 640.0]) {
+    for (final scale in [0.85, 1.0, 1.3]) {
+      testWidgets('Resume stays inside the stacked card at $width wide, '
+          'scale $scale', (tester) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        for (final book in [_book, _longTitle]) {
+          await tester.pumpWidget(
+            _home(
+              MediaQuery(
+                data: MediaQueryData(
+                  size: Size(width, 900),
+                  textScaler: TextScaler.linear(scale),
+                ),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: FeaturedReadingCard(
+                    book: book,
+                    stacked: true,
+                    onRead: () {},
+                    onLibrary: () {},
+                  ),
+                ),
+              ),
+              eink: true,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          final card = tester.getRect(find.byType(FeaturedReadingCard));
+          final resume = tester.getRect(find.byType(FilledButton));
+          expect(resume.bottom, lessThanOrEqualTo(card.bottom - 18));
+          expect(resume.right, lessThanOrEqualTo(card.right - 18));
+          final cover = tester.getRect(find.byType(BookCover));
+          expect(cover.height, closeTo(card.height - 36, 2));
+          expect(cover.width, lessThanOrEqualTo(cover.height * 2 / 3 + .1));
+        }
+      });
+    }
   }
 
   final today = DateTime(2026, 12, 14);

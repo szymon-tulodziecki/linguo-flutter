@@ -113,11 +113,25 @@ class FeaturedReadingCard extends StatelessWidget {
         ],
       );
 
-  Widget _cover(_Look look, LibraryBook current, double width) => BookCover(
+  Widget _cover(_Look look, LibraryBook current, Size size) => BookCover(
     book: current,
-    width: width,
-    height: width * 1.5,
+    width: size.width,
+    height: size.height,
     fit: look.eink ? BoxFit.contain : BoxFit.cover,
+  );
+
+  Widget _fillingCover(_Look look, LibraryBook current) => Stack(
+    children: [
+      Positioned.fill(
+        child: LayoutBuilder(
+          builder: (context, space) {
+            final height = space.maxHeight;
+            final width = (height * 2 / 3).clamp(0.0, space.maxWidth);
+            return Center(child: _cover(look, current, Size(width, height)));
+          },
+        ),
+      ),
+    ],
   );
 
   Widget _empty(BuildContext context, _Look look) => Column(
@@ -155,36 +169,34 @@ class FeaturedReadingCard extends StatelessWidget {
   );
 
   Widget _stackedBook(BuildContext context, _Look look, LibraryBook current) =>
-      IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AspectRatio(
-              aspectRatio: 2 / 3,
-              child: FittedBox(
-                fit: BoxFit.cover,
-                clipBehavior: Clip.hardEdge,
-                child: _cover(look, current, 80),
+      LayoutBuilder(
+        builder: (context, constraints) => IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: (constraints.maxWidth * .26).clamp(64.0, 124.0),
+                child: _fillingCover(look, current),
               ),
-            ),
-            const SizedBox(width: 18),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _eyebrow(context, look),
-                  const SizedBox(height: 8),
-                  _title(context, look, current),
-                  const SizedBox(height: 4),
-                  _author(context, look, current),
-                  const SizedBox(height: 12),
-                  _progress(context, look, current),
-                  const SizedBox(height: 12),
-                  _action(look, compact: true),
-                ],
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _eyebrow(context, look),
+                    const SizedBox(height: 8),
+                    _title(context, look, current),
+                    const SizedBox(height: 4),
+                    _author(context, look, current),
+                    const SizedBox(height: 12),
+                    _progress(context, look, current),
+                    const SizedBox(height: 12),
+                    _action(look, compact: true),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
 
@@ -201,7 +213,7 @@ class FeaturedReadingCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _cover(look, current, 96),
+                  _cover(look, current, const Size(96, 144)),
                   const SizedBox(width: 18),
                   Expanded(
                     child: Column(
