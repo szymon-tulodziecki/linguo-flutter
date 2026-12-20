@@ -48,20 +48,36 @@ extension StudySetOptions on StudyPreferences {
     (options) => options.withRenamedSet(collection, setId, title),
   );
 
-  Future<void> deleteSet(WordCollection collection, String setId) =>
-      _changeCollection(
-        collection.id,
-        (options) => options.withoutSet(collection, setId),
-      );
+  Future<void> deleteSet(
+    WordCollection collection,
+    String setId,
+    List<CapturedWord> words,
+  ) => _change((draft) {
+    final options = draft.collection(collection.id);
+    draft._moveCurrentSet(
+      draft.path(words).current?.ref,
+      collection.id,
+      (current) =>
+          current == setId ? options.setAfter(collection, setId)?.id : current,
+    );
+    draft._collections[collection.id] = options.withoutSet(collection, setId);
+  });
 
   Future<void> mergeSets(
     WordCollection collection,
     String baseId,
     Set<String> selected,
-  ) => _changeCollection(
-    collection.id,
-    (options) => options.withMergedSets(collection, baseId, selected),
-  );
+    List<CapturedWord> words,
+  ) => _change((draft) {
+    draft._moveCurrentSet(
+      draft.path(words).current?.ref,
+      collection.id,
+      (current) => selected.contains(current) ? baseId : current,
+    );
+    draft._collections[collection.id] = draft
+        .collection(collection.id)
+        .withMergedSets(collection, baseId, selected);
+  });
 
   Future<void> duplicateSet(WordCollection collection, SetCopy set) =>
       _changeCollection(
@@ -69,13 +85,24 @@ extension StudySetOptions on StudyPreferences {
         (options) => options.withAddedSet(collection, set.duplicate()),
       );
 
-  Future<void> setSize(WordCollection collection, int size) {
+  Future<void> setWordsPerSet(int size, List<CapturedWord> words) {
     if (!CollectionOptions.sizes.contains(size)) {
       throw ArgumentError.value(size);
     }
-    return _changeCollection(
-      collection.id,
-      (options) => options.resized(size, collection),
-    );
+    return _change((draft) {
+      final learning = draft.path(words).current?.ref;
+      for (final collection in WordCollection.group(words)) {
+        final before = draft._collections[collection.id];
+        if (before == null) continue;
+        final after = before.resized(size, collection);
+        draft._moveCurrentSet(
+          learning,
+          collection.id,
+          (current) => after.setContinuing(before, current, collection)?.id,
+        );
+        draft._collections[collection.id] = after;
+      }
+      draft.wordsPerSet = size;
+    });
   }
 }

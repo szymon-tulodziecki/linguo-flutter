@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/sets_screen.dart';
 import 'package:linguo/theme/app_theme.dart';
-import 'package:linguo/widgets/sets/collection_tile.dart';
+import 'package:linguo/widgets/sets/current_set_card.dart';
+import 'package:linguo/widgets/sets/set_catalog_rows.dart';
 import 'package:linguo/widgets/sets/set_word_row.dart';
 
 List<CapturedWord> words() => List.generate(
@@ -50,10 +51,24 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(CollectionTile));
-      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text('Set 1'), findsOneWidget);
+      expect(find.byType(CurrentSetCard), findsOneWidget);
+      final set = find.descendant(
+        of: find.byType(SetTile),
+        matching: find.text('Set 1'),
+      );
+      if (eink) {
+        await tester.tap(find.byTooltip('Next page'));
+        await tester.pumpAndSettle();
+      } else {
+        await tester.scrollUntilVisible(
+          set,
+          120,
+          scrollable: find.byType(Scrollable).first,
+        );
+      }
+      expect(set, findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('set editor rows fit a narrow phone at 200% text in $mode', (

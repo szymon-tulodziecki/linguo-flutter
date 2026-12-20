@@ -4,23 +4,58 @@ Widget _setRow(
   BuildContext context,
   StudyMode mode,
   String title,
-  List<CapturedWord> words,
-) {
+  List<CapturedWord> words, {
+  String? label,
+  String? note,
+}) {
   final ready = words.where((word) => word.hasTranslation).toList();
-  final needsChoices =
-      mode == StudyMode.quiz &&
-      ready.map((word) => word.translation!.trim()).toSet().length < 2;
+  final needsChoices = mode == StudyMode.quiz && !quizFits(ready);
   final enabled = ready.isNotEmpty && !needsChoices;
   return SetTile(
-    title: title,
+    title: label ?? title,
     subtitle: ready.isEmpty
         ? 'Needs a translation'
         : needsChoices
         ? 'Needs two different translations'
-        : counted(ready.length, 'word'),
+        : note ?? counted(ready.length, 'word'),
     icon: Icons.play_arrow_outlined,
     onTap: enabled
         ? () => launchStudy(context, ready, mode, title: title, fromSets: true)
         : null,
   );
+}
+
+class _SuggestedSet extends StatelessWidget {
+  const _SuggestedSet({required this.mode, required this.path});
+
+  final StudyMode mode;
+  final LearningPath path;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = path.current;
+    final carried = path.carried.length;
+    return LearningFrame(
+      label: 'SUGGESTED FOR YOU',
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: _setRow(
+          context,
+          mode,
+          current?.set.title ?? 'Words to relearn',
+          path.practice,
+          label: switch (current) {
+            null => 'Relearn missed words',
+            PathSet(practised: > 0) => 'Continue ${current.set.title}',
+            _ => 'Start ${current.set.title}',
+          },
+          note: current == null
+              ? counted(carried, 'word')
+              : '${current.collection.title} · '
+                    '${counted(current.words.length, 'word')}'
+                    '${carried == 0 ? '' : ' + $carried to relearn'}',
+        ),
+      ),
+    );
+  }
 }

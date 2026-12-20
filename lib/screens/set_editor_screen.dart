@@ -103,7 +103,12 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     );
     if (selected == null || !mounted) return;
     await save(
-      () => _study.preferences.mergeSets(collection, widget.setId, selected),
+      () => _study.preferences.mergeSets(
+        collection,
+        widget.setId,
+        selected,
+        _study.account.words,
+      ),
     );
   }
 

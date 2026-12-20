@@ -63,6 +63,21 @@ void main() {
     expect(quizOptions(big, words, Random(1)).toSet(), {'big', 'small'});
   });
 
+  test('a synonym is the last choice for a wrong option', () {
+    final go = word('go', 'iść', lemma: 'go');
+    final words = [go, word('went', 'szedł', lemma: 'go'), word('walk', 'iść')];
+    expect(quizOptions(go, words, Random(1)).toSet(), {'go', 'went'});
+  });
+
+  test('a quiz needs two different translations for every word', () {
+    final big = word('big', 'duży');
+    final large = word('large', 'duży ');
+    expect(quizFits([big, large]), isFalse);
+    expect(quizFits([big]), isFalse);
+    expect(quizFits([big, large, word('small', 'mały')]), isTrue);
+    expect(quizFits([big, word('small', '')]), isFalse);
+  });
+
   test('forms of one word are offered when nothing else is left', () {
     final went = word('went', 'iść', lemma: 'go');
     final goes = word('goes', 'chodzić', lemma: 'go');

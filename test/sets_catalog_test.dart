@@ -123,8 +123,12 @@ void main() {
       final sort = tester.getRect(find.byTooltip('Sort collections'));
       expect(header.contains(sort.center), isTrue);
       expect(book.top - header.bottom, greaterThanOrEqualTo(12));
+      final row = find.text('The Forerunner').last;
+      expect(find.text('Set 2'), findsOneWidget);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
       expect(find.text('Set 2'), findsNothing);
-      await tester.tap(find.text('The Forerunner'));
+      await tester.tap(row);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Set 2'));
       await tester.pumpAndSettle();

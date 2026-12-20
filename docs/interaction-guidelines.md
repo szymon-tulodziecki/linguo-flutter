@@ -39,13 +39,16 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
 - E-ink mode uses white surfaces, black controls, explicit borders and reduced
   motion. Use grayscale for artwork without an e-ink variant; preserve colour
   assets and card design when toggling. Wrong answers must not rely on colour
-  alone, and the activity calendar marks reading and practice with icons.
+  alone, and the calendar marks reading, practice and planned practice with
+  icons of different shapes.
+- The calendar turns its month by a horizontal swipe or its arrow buttons. The
+  month slides, except in e-ink mode and with reduced motion.
 - E-ink mode and screens under 600 dp high use a lower app bar and 48 dp
   buttons. Typing keeps the prompt, answer and button above the keyboard.
   After a miss on a short screen the correction takes priority over the prompt.
 - In e-ink mode, remove a word from a set with its button, not a swipe, which
   can collide with Android's back gesture.
-- Home is one page in e-ink mode. Use previous/next paging for other long lists
+- Home may scroll in e-ink mode to show the whole month. Use previous/next paging for other long lists
   where practical, with a scrolling fallback for constrained viewports or
   larger text. Keep library books visible without a marketing paragraph.
 - Compact mode reduces navigation and decoration, not book text size, system

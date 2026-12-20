@@ -12,17 +12,15 @@ class StudyReminders {
   StudyReminders._();
 
   static final instance = StudyReminders._();
-  static const delay = Duration(days: 1);
-  static const _notificationId = 1;
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
       'study_reminders',
       'Study reminders',
-      channelDescription: 'Points to the set with the most words due',
+      channelDescription: 'Reminds you on the days your study plan has words',
     ),
   );
 
-  final opened = ValueNotifier<(String, String)?>(null);
+  final opened = ValueNotifier(false);
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<bool>? _ready;
   final problem = ValueNotifier<String?>(null);
@@ -56,12 +54,11 @@ class StudyReminders {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
-      onDidReceiveNotificationResponse: (response) =>
-          opened.value = StudyReminder.target(response.payload),
+      onDidReceiveNotificationResponse: (_) => opened.value = true,
     );
     final launch = await _plugin.getNotificationAppLaunchDetails();
     if (launch != null && launch.didNotificationLaunchApp) {
-      opened.value = StudyReminder.target(launch.notificationResponse?.payload);
+      opened.value = true;
     }
     return true;
   }
@@ -75,29 +72,29 @@ class StudyReminders {
         ?.requestNotificationsPermission();
   });
 
-  Future<void> schedule(StudyReminder? reminder, DateTime at) async {
+  Future<void> schedule(List<StudyReminder> reminders) async {
     final generation = ++_generation;
     await _attempt(() async {
       if (!await start()) return;
-      await _plugin.cancel(id: _notificationId);
-      if (reminder == null || generation != _generation) return;
-      await _plugin.zonedSchedule(
-        id: _notificationId,
-        scheduledDate: tz.TZDateTime.from(at, tz.UTC),
-        notificationDetails: _details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        title: 'Time to review: ${reminder.setTitle}',
-        body: '${counted(reminder.dueWords, 'word')} due in ${reminder.book}',
-        payload: reminder.payload,
-      );
-      if (generation != _generation) await _plugin.cancel(id: _notificationId);
+      await _plugin.cancelAll();
+      for (final (id, reminder) in reminders.indexed) {
+        if (generation != _generation) return;
+        await _plugin.zonedSchedule(
+          id: id,
+          scheduledDate: tz.TZDateTime.from(reminder.at, tz.UTC),
+          notificationDetails: _details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          title: 'Time to practise ${counted(reminder.words, 'word')}',
+          body: plannedWords(reviews: reminder.reviews, fresh: reminder.fresh),
+        );
+      }
     });
   }
 
   Future<void> cancel() async {
     _generation++;
     await _attempt(() async {
-      if (await start()) await _plugin.cancel(id: _notificationId);
+      if (await start()) await _plugin.cancelAll();
     });
   }
 }

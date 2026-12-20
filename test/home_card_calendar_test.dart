@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/library_book.dart';
+import 'package:linguo/data/study_activity.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/home/activity_calendar.dart';
 import 'package:linguo/widgets/home/featured_reading_card.dart';
@@ -123,20 +124,24 @@ void main() {
     }
   }
 
-  final today = DateTime(2026, 12, 14);
   final days = [
-    for (var offset = 13; offset >= 0; offset--)
+    for (var day = 1; day <= 31; day++)
       ActivityDay(
-        date: today.subtract(Duration(days: offset)),
-        read: offset.isEven,
-        learned: offset % 3 == 0,
+        date: DateTime(2026, 12, day),
+        read: day.isEven,
+        practised: day % 3 == 0 ? 4 : 0,
       ),
   ];
 
   for (final eink in [false, true]) {
     testWidgets('the calendar marks days with activity icons '
         '(e-ink: $eink)', (tester) async {
-      await tester.pumpWidget(_home(ActivityCalendar(days: days), eink: eink));
+      await tester.pumpWidget(
+        _home(
+          ActivityCalendar(days: days, today: DateTime(2026, 12, 14)),
+          eink: eink,
+        ),
+      );
       final folder = eink ? 'eink' : 'color';
       final icons = tester
           .widgetList<SvgPicture>(find.byType(SvgPicture))
@@ -146,6 +151,7 @@ void main() {
       expect(icons, everyElement(contains('/activity/$folder/')));
       expect(find.text('READ'), findsOneWidget);
       expect(find.text('PRACTICE'), findsOneWidget);
+      expect(find.text('PLANNED'), findsOneWidget);
     });
   }
 }

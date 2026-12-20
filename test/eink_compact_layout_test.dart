@@ -9,6 +9,8 @@ import 'package:linguo/screens/typing_review_screen.dart';
 import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/home/activity_calendar.dart';
+import 'package:linguo/data/study_activity.dart';
+import 'package:linguo/data/study_plan.dart';
 import 'package:linguo/widgets/sets/collection_tile.dart';
 import 'package:linguo/widgets/sets/set_catalog_rows.dart';
 
@@ -89,15 +91,15 @@ void main() {
       await tester.tap(find.text('Typing').first);
       await tester.pumpAndSettle();
       expect(find.byType(CollectionTile), findsNWidgets(2));
-      expect(find.byType(SetTile), findsNothing);
+      expect(find.byType(SetTile), findsOneWidget);
       await tester.tap(find.text('Book 0'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.byType(SetTile), findsNWidgets(2));
+      expect(find.byType(SetTile), findsNWidgets(3));
       expect(find.byTooltip('Collection options'), findsNothing);
       final rows = find.byType(SetTile);
       expect(
-        tester.getTopLeft(rows.last).dy - tester.getTopLeft(rows.first).dy,
+        tester.getTopLeft(rows.last).dy - tester.getTopLeft(rows.at(1)).dy,
         moreOrLessEquals(
           setCatalogRowExtent * (scale < 1 ? 1 : scale),
           epsilon: .1,
@@ -106,56 +108,52 @@ void main() {
     });
   }
 
-  for (final compact in [false, true]) {
-    testWidgets('e-ink calendar marks each activity, compact: $compact', (
-      tester,
-    ) async {
-      onyx(tester);
-      await tester.pumpWidget(
-        app(
-          Scaffold(
-            body: ActivityCalendar(
-              compact: compact,
+  testWidgets('e-ink calendar marks each activity', (tester) async {
+    onyx(tester);
+    final planned = PlannedDay(DateTime(2026, 12, 4), [word(1)]);
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: ActivityCalendar(
+              today: DateTime(2026, 12, 4),
               days: [
-                for (var day = 1; day <= 14; day++)
+                for (var day = 1; day <= 31; day++)
                   ActivityDay(
                     date: DateTime(2026, 12, day),
                     read: day == 1 || day == 3,
-                    learned: day == 2 || day == 3,
+                    practised: day >= 2 && day <= 4 ? 1 : 0,
+                    planned: day == 4 ? planned : null,
                   ),
               ],
             ),
           ),
-          scale: 1.3,
         ),
-      );
-      String asset(SvgPicture picture) =>
-          (picture.bytesLoader as SvgAssetLoader).assetName.split('/').last;
-      List<String> icons(String label) => tester
-          .widgetList<SvgPicture>(
-            find.descendant(
-              of: find.byWidgetPredicate(
-                (widget) =>
-                    widget is Semantics &&
-                    (widget.properties.label?.startsWith(label) ?? false),
-              ),
-              matching: find.byType(SvgPicture),
+        scale: 1.3,
+      ),
+    );
+    String asset(SvgPicture picture) =>
+        (picture.bytesLoader as SvgAssetLoader).assetName.split('/').last;
+    List<String> icons(String label) => tester
+        .widgetList<SvgPicture>(
+          find.descendant(
+            of: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Semantics &&
+                  (widget.properties.label?.startsWith(label) ?? false),
             ),
-          )
-          .map(asset)
-          .toList();
-      expect(icons('1, '), ['reading.svg']);
-      expect(icons('2, '), ['vocabulary.svg']);
-      expect(icons('3, '), ['reading_vocabulary.svg']);
-      expect(icons('4, '), isEmpty);
-      final keys = tester
-          .widgetList<SvgPicture>(find.byType(SvgPicture))
-          .map(asset)
-          .where((name) => name == 'reading.svg');
-      expect(keys, hasLength(compact ? 1 : 2));
-      expect(tester.takeException(), isNull);
-    });
-  }
+            matching: find.byType(SvgPicture),
+          ),
+        )
+        .map(asset)
+        .toList();
+    expect(icons('1, '), ['reading.svg']);
+    expect(icons('2, '), ['vocabulary.svg']);
+    expect(icons('3, '), ['reading_vocabulary.svg']);
+    expect(icons('4, '), ['vocabulary.svg', 'planned.svg']);
+    expect(icons('5, '), isEmpty);
+    expect(tester.takeException(), isNull);
+  });
 
   for (final (size, bar, button) in [
     (const Size(800, 390), 48.0, 48.0),

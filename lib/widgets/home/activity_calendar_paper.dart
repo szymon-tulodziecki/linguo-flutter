@@ -3,6 +3,7 @@ part of 'activity_calendar.dart';
 const _readIcon = 'reading.svg';
 const _practiceIcon = 'vocabulary.svg';
 const _bothIcon = 'reading_vocabulary.svg';
+const _plannedIcon = 'planned.svg';
 
 Widget _activityIcon(BuildContext context, String icon, double size) =>
     SvgPicture.asset(
@@ -14,58 +15,65 @@ Widget _activityIcon(BuildContext context, String icon, double size) =>
 class _PaperDay extends StatelessWidget {
   const _PaperDay({
     required this.day,
-    required this.compact,
     required this.isToday,
+    required this.isSelected,
   });
 
   final ActivityDay day;
-  final bool compact;
   final bool isToday;
+  final bool isSelected;
 
-  String get _icon {
-    if (day.read && day.learned) return _bothIcon;
-    return day.read ? _readIcon : _practiceIcon;
-  }
+  List<String> get _icons => [
+    if (day.read && day.learned)
+      _bothIcon
+    else if (day.read)
+      _readIcon
+    else if (day.learned)
+      _practiceIcon,
+    if (day.planned != null) _plannedIcon,
+  ];
 
-  BoxDecoration? _todayBorder(bool eink) {
-    if (!isToday) return null;
-    final color = eink ? Colors.black : coral;
+  BoxDecoration? _border(bool eink) {
+    if (!isToday && !isSelected) return null;
+    final color = isToday && !eink ? coral : Colors.black;
     return BoxDecoration(
-      border: Border.all(width: 2, color: color),
+      border: Border.all(width: isToday ? 2 : 1, color: color),
       borderRadius: BorderRadius.circular(24),
     );
   }
 
-  Widget _dateWithIcon(BuildContext context, bool eink) => FittedBox(
-    fit: BoxFit.scaleDown,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          '${day.date.day}',
-          style: TextStyle(
-            fontSize: compact ? 11 : 14,
-            height: 1.2,
-            fontWeight: day.active ? FontWeight.w800 : FontWeight.w500,
-            color: eink ? Colors.black : const Color(0xFF986C2F),
-          ),
-        ),
-        if (day.active) _activityIcon(context, _icon, compact ? 16 : 20),
-      ],
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final eink = isEink(context);
+    final icons = _icons;
     return Container(
-      height: double.infinity,
       alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      decoration: _todayBorder(eink),
-      child: !eink && day.active
-          ? _activityIcon(context, _icon, compact ? 26 : 36)
-          : _dateWithIcon(context, eink),
+      padding: const EdgeInsets.all(2),
+      decoration: _border(eink),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${day.date.day}',
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.2,
+                fontWeight: icons.isEmpty ? FontWeight.w500 : FontWeight.w800,
+                color: eink ? Colors.black : const Color(0xFF76521F),
+              ),
+            ),
+            if (icons.isNotEmpty)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final icon in icons) _activityIcon(context, icon, 22),
+                ],
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

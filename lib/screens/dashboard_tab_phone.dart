@@ -4,7 +4,7 @@ class _PhoneDashboard extends StatelessWidget {
   const _PhoneDashboard({
     required this.books,
     required this.recent,
-    required this.activity,
+    required this.calendar,
     required this.onRefresh,
     required this.onGoToTab,
     required this.onOpen,
@@ -12,7 +12,7 @@ class _PhoneDashboard extends StatelessWidget {
 
   final List<LibraryBook>? books;
   final List<LibraryBook> recent;
-  final List<ActivityDay> activity;
+  final Widget calendar;
   final Future<void> Function() onRefresh;
   final ValueChanged<int>? onGoToTab;
   final ValueChanged<LibraryBook> onOpen;
@@ -65,6 +65,8 @@ class _PhoneDashboard extends StatelessWidget {
           StartCard(onAdd: () => onGoToTab?.call(1))
         else
           ContinueCard(book: recent.first, onOpen: () => onOpen(recent.first)),
+        const SizedBox(height: 24),
+        calendar,
         const SizedBox(height: 32),
         Row(
           children: [
@@ -142,8 +144,6 @@ class _PhoneDashboard extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 24),
-        ActivityCalendar(days: activity),
       ],
     ),
   );

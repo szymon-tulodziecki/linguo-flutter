@@ -49,7 +49,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
 
   Future<void> _load() async {
     try {
-      final words = await (widget.loadDue ?? _study.words.due)();
+      final words = await (widget.loadDue ?? _study.words.today)();
       if (mounted) {
         _start(words);
       }

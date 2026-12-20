@@ -1,3 +1,5 @@
+import '../utils/day.dart';
+
 const sm2StartingEase = 2.5;
 const sm2MaxInterval = 36500;
 
@@ -37,7 +39,7 @@ class Sm2Card {
         interval: 1,
       );
     }
-    if (repetitions > 0 && now.isBefore(due)) return this;
+    if (repetitions > 0 && dayOf(now).isBefore(dayOf(due))) return this;
     final grown = switch (repetitions) {
       0 => 1,
       1 => 6,

@@ -171,7 +171,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(source.title));
     await tester.pumpAndSettle();
-    expect(find.textContaining('20 words'), findsOneWidget);
+    expect(find.textContaining('20 words'), findsNWidgets(2));
     expect(find.text('Set 2'), findsOneWidget);
   });
   testWidgets('a single wide recent set shows three labelled touch targets', (
@@ -233,6 +233,7 @@ void main() {
           isFalse,
         );
       }
+      expect(find.text('Start Set 1'), findsOneWidget);
       await tester.tap(find.text('Set 1'));
       await tester.pumpAndSettle();
       expect(find.byType(screen), findsOneWidget);

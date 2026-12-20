@@ -128,6 +128,55 @@ void main() {
     expect((await restart()).isEmpty, isTrue);
   });
 
+  test('every day read offline reaches the account', () async {
+    fake.offline = true;
+    for (final (chapter, day) in [(1, 1), (2, 2), (3, 2)]) {
+      final account = StudyAccount(client, 'user', outbox: await restart());
+      await account.saveProgress(
+        ReadingProgress(
+          bookKey: 'offline',
+          chapter: chapter,
+          openedAt: DateTime(2026, 12, day, 20),
+        ),
+      );
+    }
+
+    fake.offline = false;
+    await StudyAccount(client, 'user', outbox: await restart()).sync();
+    expect(fake.progress.single['chapter'], 3);
+    expect(fake.progress.single['read_on'], ['2026-12-01', '2026-12-02']);
+  });
+
+  test(
+    'a day read offline survives newer progress from another device',
+    () async {
+      final newer = ReadingProgress(
+        bookKey: 'offline',
+        chapter: 9,
+        openedAt: DateTime(2026, 12, 5, 20),
+      );
+      fake.progress.add({...newer.toRow(), 'book_id': 'book-offline'});
+      final online = StudyAccount(client, 'user', outbox: await restart());
+      await online.load();
+      fake.offline = true;
+      final offline = StudyAccount(client, 'user', outbox: await restart());
+      await offline.saveProgress(
+        ReadingProgress(
+          bookKey: 'offline',
+          chapter: 2,
+          openedAt: DateTime(2026, 12, 3, 20),
+        ),
+      );
+      fake.offline = false;
+      final restarted = StudyAccount(client, 'user', outbox: await restart());
+      await restarted.load();
+      await restarted.sync();
+      expect(fake.progress.single['chapter'], 9);
+      expect(fake.progress.single['read_on'], ['2026-12-03', '2026-12-05']);
+      expect((await restart()).isEmpty, isTrue);
+    },
+  );
+
   test('queued words are translated once the account has them', () async {
     fake.offline = true;
     final offline = StudyAccount(client, 'user', outbox: await restart());

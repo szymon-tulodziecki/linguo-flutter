@@ -38,8 +38,8 @@ void main() {
     addTearDown(preferences.dispose);
     final collection = collectionOf(List.generate(45, word));
     await preferences.renameSet(collection, 'batch-2', 'Kept');
-    await preferences.setSize(collection, 10);
-    await preferences.setSize(collection, 5);
+    await preferences.setWordsPerSet(10, collection.words);
+    await preferences.setWordsPerSet(5, collection.words);
     final sets = preferences.collection(collection.id).setsFor(collection);
     expect(
       sets.where((set) => set.title != 'Kept').map((set) => set.words.length),
@@ -58,7 +58,7 @@ void main() {
         .map((set) => set.words.length)
         .toList();
     expect(lengths(), [20, 5]);
-    await preferences.setSize(collection, 50);
+    await preferences.setWordsPerSet(50, collection.words);
     expect(lengths(), [25]);
   });
 

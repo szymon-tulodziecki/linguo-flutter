@@ -88,12 +88,14 @@ code instead, and `--help` lists the options.
 | `users` | The email addresses that may have an account, and the account of each. |
 | `profiles` | One row per user with their settings, including the native language. Every settings update must advance the revision the client read, so a stale device cannot overwrite newer settings. |
 | `books` | Each user's books, keyed by the book's EPUB identifier, with the language chosen for them. |
-| `collections` | A book and language pair that captured words belong to, with its set size. |
+| `collections` | A book and language pair that captured words belong to. |
 | `words` | One row per captured word and its review state, so edits to different words never conflict. |
 | `study_sets`, `set_words` | Edited sets and the words in them, in order. |
 | `reviews` | Every review of a word, recorded by the database. |
 | `reading_progress` | The chapter, position and last opening of each book. |
+| `reading_days` | The days on which each book was read. |
 | `load_study` | Reads an account in one snapshot. |
+| `load_activity` | Reads the practice and reading days of the calendar. |
 | `save_study_edit` | Saves an edit's words and settings in one transaction; the only way to write them. |
 | `save_reading_progress` | Saves a book's reading progress. |
 

@@ -14,6 +14,7 @@ select pg_temp.check_true(data->'preferences' @> '{
   "cardDesign": "celestial", "retypeMistakes": false, "einkMode": true,
   "languages": {"source": "auto", "target": "de", "books": {"epub:dune": "en", "epub:solaris": "auto"}}
 }', 'profile and book languages kept') from study;
+select pg_temp.check_true(data->'preferences'->'wordsPerSet' = '10', 'the most used set size becomes the global one') from study;
 select pg_temp.check_true(
   data#>'{preferences,collections,epub:dune|en|de}' = '{
     "size": 10,

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app/study_scope.dart';
-import '../data/study_reminder.dart';
 import '../screens/study_launcher.dart';
 import '../services/study_reminders.dart';
 
@@ -47,27 +46,12 @@ class _StudyReminderListenerState extends State<StudyReminderListener> {
 
   Future<void> _open() async {
     final reminders = StudyReminders.instance;
-    final target = reminders.opened.value;
-    if (target == null || !mounted) return;
-    reminders.opened.value = null;
-    final study = StudyScope.of(context);
-    final words = await study.words.load();
-    if (!mounted) return;
-    final set = StudyReminder.setOf(
-      target,
-      words,
-      study.preferences.collection,
-    );
-    if (set == null) return;
+    if (!reminders.opened.value || !mounted) return;
+    reminders.opened.value = false;
+    final words = await StudyScope.of(context).words.today();
+    if (!mounted || words.isEmpty) return;
     widget.onOpen();
-    final ready = set.words.where((word) => word.hasTranslation);
-    final translations = ready.map((word) => word.translation!.trim()).toSet();
-    await launchStudy(
-      context,
-      set.words,
-      translations.length >= 2 ? StudyMode.quiz : StudyMode.typing,
-      title: set.title,
-    );
+    await launchPlan(context, words);
   }
 
   @override

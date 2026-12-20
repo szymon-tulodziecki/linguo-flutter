@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/captured_word.dart';
+import '../data/quiz_question.dart';
 import 'quiz_screen.dart';
 import 'review_session_screen.dart';
 import 'typing_review_screen.dart';
@@ -14,6 +15,17 @@ enum StudyMode {
   const StudyMode(this.label);
   final String label;
 }
+
+Future<void> launchPlan(
+  BuildContext context,
+  List<CapturedWord> words, {
+  String title = 'Today',
+}) => launchStudy(
+  context,
+  words,
+  quizFits(words) ? StudyMode.quiz : StudyMode.typing,
+  title: title,
+);
 
 Future<void> launchStudy(
   BuildContext context,

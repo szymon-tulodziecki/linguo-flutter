@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/app_info.dart';
 import '../services/language_settings.dart';
 import '../services/study_preferences.dart';
+import '../services/study_reminders.dart';
 import '../theme/app_artwork.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
@@ -13,6 +14,8 @@ import '../widgets/language_picker.dart';
 import '../widgets/learning/card_design.dart';
 import '../widgets/review_algorithm_setting.dart';
 import '../widgets/setting_switch.dart';
+import '../widgets/reminder_time_setting.dart';
+import '../widgets/words_per_set_setting.dart';
 import '../app/study_scope.dart';
 
 class ProfileSettingsScreen extends StatelessWidget {
@@ -57,6 +60,12 @@ class ProfileSettingsScreen extends StatelessWidget {
                 ),
                 const Divider(),
                 ReviewAlgorithmSetting(preferences: settings),
+                const Divider(),
+                WordsPerSetSetting(preferences: settings),
+                if (StudyReminders.supported) ...[
+                  const Divider(),
+                  ReminderTimeSetting(preferences: settings),
+                ],
               ],
             ),
           );

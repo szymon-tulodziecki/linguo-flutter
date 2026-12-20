@@ -1,72 +1,60 @@
-import 'captured_word.dart';
-import 'collection_options.dart';
-import 'word_collection.dart';
+import '../utils/day.dart';
+import '../utils/plural.dart';
+import 'learning_path.dart';
+import 'study_plan.dart';
+
+String plannedWords({required int reviews, required int fresh}) => [
+  if (reviews > 0) counted(reviews, 'review'),
+  if (fresh > 0) counted(fresh, 'new word'),
+].join(' and ');
 
 class StudyReminder {
   const StudyReminder({
-    required this.collectionId,
-    required this.setId,
-    required this.setTitle,
-    required this.book,
-    required this.dueWords,
+    required this.at,
+    required this.reviews,
+    required this.fresh,
   });
 
-  final String collectionId;
-  final String setId;
-  final String setTitle;
-  final String book;
-  final int dueWords;
+  static const limit = 14;
+  static const horizon = 90;
 
-  String get payload => '$collectionId\n$setId';
+  final DateTime at;
+  final int reviews;
+  final int fresh;
 
-  static (String, String)? target(String? payload) {
-    final parts = payload?.split('\n');
-    return parts == null ||
-            parts.length != 2 ||
-            parts.any((part) => part.isEmpty)
-        ? null
-        : (parts[0], parts[1]);
+  int get words => reviews + fresh;
+
+  static List<DateTime> times(
+    StudyPlan plan, {
+    required DateTime now,
+    required ClockTime time,
+  }) {
+    final last = momentOf(daysAfter(dayOf(now), horizon), time);
+    return plan.days.keys
+        .map((day) => momentOf(day, time))
+        .where((at) => at.isAfter(now) && !at.isAfter(last))
+        .take(limit)
+        .toList();
   }
 
-  static ({String title, List<CapturedWord> words})? setOf(
-    (String, String) target,
-    List<CapturedWord> words,
-    CollectionOptions Function(String collectionId) optionsFor,
-  ) {
-    final (collectionId, setId) = target;
-    final collection = WordCollection.find(words, collectionId);
-    if (collection == null) return null;
-    for (final set in optionsFor(collection.id).setsFor(collection)) {
-      if (set.id == setId) {
-        return (title: set.title, words: collection.select(set.words));
-      }
-    }
-    return null;
-  }
-
-  static StudyReminder? at(
-    DateTime time,
-    List<CapturedWord> words,
-    CollectionOptions Function(String collectionId) optionsFor,
-  ) {
-    StudyReminder? best;
-    for (final collection in WordCollection.group(words)) {
-      for (final set in optionsFor(collection.id).setsFor(collection)) {
-        final due = collection
-            .select(set.words)
-            .where((word) => word.hasTranslation && !word.due.isAfter(time))
-            .length;
-        if (due > (best?.dueWords ?? 0)) {
-          best = StudyReminder(
-            collectionId: collection.id,
-            setId: set.id,
-            setTitle: set.title,
-            book: collection.title,
-            dueWords: due,
-          );
-        }
-      }
-    }
-    return best;
+  static List<StudyReminder> upcoming(
+    LearningPath path, {
+    required DateTime now,
+    required ClockTime time,
+    required ExpectedReview review,
+  }) {
+    final plan = StudyPlan.forecast(
+      path,
+      now: now,
+      until: daysAfter(dayOf(now), horizon),
+      review: review,
+    );
+    return times(plan, now: now, time: time).map((at) {
+      final due = PlannedDay(
+        dayOf(at),
+        StudyPlan.wordsFor(dayOf(at), path, now: now),
+      );
+      return StudyReminder(at: at, reviews: due.reviews, fresh: due.fresh);
+    }).toList();
   }
 }

@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../screens/library_screen.dart';
 import '../services/legacy_study_import.dart';
 import '../services/library_service.dart';
+import '../services/review_scheduler.dart';
 import '../services/study_account.dart';
 import '../services/study_live_updates.dart';
 import '../data/study_reminder.dart';
 import '../services/study_outbox.dart';
+import '../services/study_preferences.dart';
 import '../services/study_reminders.dart';
 import '../services/study.dart';
 import 'study_scope.dart';
@@ -57,7 +59,7 @@ class _StudySessionState extends State<StudySession> {
     lifecycle = AppLifecycleListener(
       onHide: () {
         translateWaiting();
-        unawaited(scheduleReminder());
+        unawaited(scheduleReminders());
       },
       onResume: () {
         translateWaiting();
@@ -73,15 +75,14 @@ class _StudySessionState extends State<StudySession> {
     unawaited(live?.stop());
     study?.words.revision.removeListener(requestReminderPermission);
     study?.close();
-    StudyReminders.instance.opened.value = null;
+    StudyReminders.instance.opened.value = false;
     unawaited(StudyReminders.instance.cancel());
     super.dispose();
   }
 
-  Future<void> scheduleReminder() async {
+  Future<void> scheduleReminders() async {
     final current = study;
     if (current == null) return;
-    final at = DateTime.now().add(StudyReminders.delay);
     final words = await current.words.load();
     if (!mounted ||
         current != study ||
@@ -89,8 +90,12 @@ class _StudySessionState extends State<StudySession> {
       return;
     }
     await StudyReminders.instance.schedule(
-      StudyReminder.at(at, words, current.preferences.collection),
-      at,
+      StudyReminder.upcoming(
+        current.preferences.path(words),
+        now: DateTime.now(),
+        time: current.preferences.reminderTime,
+        review: ReviewScheduler.expected,
+      ),
     );
   }
 

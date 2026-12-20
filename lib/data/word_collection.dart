@@ -5,11 +5,7 @@ import 'vocabulary.dart';
 enum SetSort { recent, title, due }
 
 class WordCollection {
-  const WordCollection({
-    required this.id,
-    required this.title,
-    required this.words,
-  });
+  WordCollection({required this.id, required this.title, required this.words});
   final String id;
   final String title;
   final List<CapturedWord> words;
@@ -53,10 +49,14 @@ class WordCollection {
   WordCollection withTitle(String title) =>
       WordCollection(id: id, title: title, words: words);
 
-  List<CapturedWord> select(Iterable<String> identities) {
-    final byId = {for (final word in words) word.identity: word};
-    return identities.map((id) => byId[id]).whereType<CapturedWord>().toList();
-  }
+  late final Map<String, CapturedWord> _byIdentity = {
+    for (final word in words) word.identity: word,
+  };
+
+  List<CapturedWord> select(Iterable<String> identities) => identities
+      .map((identity) => _byIdentity[identity])
+      .whereType<CapturedWord>()
+      .toList();
 
   int get due => words.where((w) => w.isDue && w.hasTranslation).length;
   int get known => words.where((w) => w.state == WordState.known).length;

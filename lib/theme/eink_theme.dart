@@ -92,6 +92,9 @@ ThemeData buildEinkTheme(ThemeData base) {
         animationDuration: Duration.zero,
       ),
     ),
+    iconButtonTheme: const IconButtonThemeData(
+      style: ButtonStyle(animationDuration: Duration.zero),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: base.filledButtonTheme.style?.copyWith(
         animationDuration: Duration.zero,

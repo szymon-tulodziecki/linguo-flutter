@@ -60,12 +60,11 @@ These are product behavior rules for learning flows. Data persistence follows
 - Every graded answer advances both algorithms' card state, and the chosen one
   sets the review date. Switching therefore loses no history: due words,
   counts and the word's learning state follow the chosen algorithm at once,
-  and other devices follow when they next reload the account. The study
-  reminder is recalculated the next time the app goes into the background.
+  and other devices follow when they next reload the account.
 - SM-2 uses quality 4 for **Good** and 1 for **Again**. With only these two
   grades its ease factor stays at 2.5: intervals are 1 day, 6 days, then the
   previous interval times 2.5, at most 100 years. **Again** restarts the card
-  with a 1-day interval. A correct answer before the SM-2 review date, such
+  with a 1-day interval. A correct answer before the SM-2 review day, such
   as a repeat in the same session, keeps the interval: SM-2 assumes spaced
   reviews.
 - A word reviewed before SM-2 state existed continues from its FSRS schedule:
@@ -85,7 +84,7 @@ These are product behavior rules for learning flows. Data persistence follows
   word references; a duplicate in the same language shares the words and
   review history. A duplicate or move into another target language creates
   new cards with their own review history, reusing existing translations for
-  that pair. Changing automatic set size regroups only automatic sets;
+  that pair. Changing **Words per set** regroups only automatic sets;
   renamed, merged and duplicated sets keep their words.
 - Normalize source words, translations and typed answers to lowercase and
   strip surrounding punctuation while preserving accents, combining marks,
@@ -118,11 +117,105 @@ These are product behavior rules for learning flows. Data persistence follows
   words with their translations, and **Practise these again** for them. It
   shows no review dates.
 
+## Daily plan
+
+One plan decides what to practise and when. The calendar, the study reminders
+and today's practice all read it, so they always agree.
+
+- **Reading is not studying.** Opening a book is a reading day, answering a
+  card is a practice day. Reading never completes a planned practice day.
+- A planned day without practice moves its words to the next day, ahead of the
+  others. The missed day then shows only what was done on it, for example
+  reading.
+- **Reading and saving words have no limit.** The plan holds only the words of
+  the current set, so a day is never larger than one set, and **Words per set**
+  in Settings sets the pace. It is one choice for every book. A merged set of
+  more than 50 words is spread over several days.
+- Words to relearn from other sets come on top, at most 10 at a time. They go
+  first, then the missed words of the set, then its other reviews, the most
+  overdue first, then new words.
+- The plan is not a block. Any set can be practised at any time; that leaves
+  the plan of the current set as it is.
+- The chosen algorithm alone sets the review dates the plan uses. A word is
+  planned on its review date or, when the day is full, later, never earlier.
+  The algorithm's own date does not change. Both algorithms learn from every
+  answer, so switching moves the whole plan at once and switching back restores
+  it.
+- A word returns at the earliest the day after it was practised. Days are
+  calendar days of the device, not 24-hour periods.
+- Later days are a forecast that assumes correct answers and leaves out the
+  random spread FSRS adds to real intervals. It is computed again after every
+  answer, so a mistake moves the plan.
+
+## The set being learned
+
+Reading can leave dozens of sets. The user follows one, the **current set**,
+and the calendar, the reminders and today's practice use only that one. What is
+not learned yet comes along, so old sets never have to be searched for hard
+words.
+
+- The current set is shown at the top of Sets, with its progress and the set
+  that follows. Tapping it, or **Learning** on its row, starts its practice.
+- Every Learning mode suggests the current set first, as **Continue** or
+  **Start**. All sets stay below it in both places.
+- Only the user changes it: with **Learn** in the catalog, with **Learn this
+  set** in the set's options, or by marking it as learned. Reading, saving words
+  and practising other sets never do. Until the first choice it is the first set
+  of the book whose words were saved first.
+- Every set keeps its review dates while another one is current. Switching back
+  continues from them, the overdue words first.
+- **Mark as learned** closes a set and makes the next one current: first the
+  following sets of the same book, then its earlier ones, then the other books,
+  without the learned ones. Deleting the current set moves on in the same order.
+  **Undo** in the message in Sets, or **Learn again** later, brings the set back
+  as the current one with its history.
+- A set can be marked as learned only when each of its translated words was
+  answered at least 3 times in Typing, Quiz or with **Didn't know**. Until then
+  the action is disabled and says why. A set that is not needed can be left by
+  choosing another one, or deleted.
+- Practising every word does not close a set by itself: its reviews are still
+  planned until the user marks it as learned.
+- **Words to relearn** from other sets join the current set. A word needs
+  relearning from a wrong answer, or **Didn't know** on a flashcard, until it has
+  two correct answers in a row, the second on a later day. At most 10 words of
+  the same language pair join at a time, the longest waiting first, and others
+  follow as these are learned.
+- Words that were never practised do not join. They stay in their own sets.
+- Joining changes neither the sets nor the review dates: it is worked out from
+  the answers, so it is the same on every device.
+- Learned sets are folded under **Learned sets** in the catalogs of Sets and
+  Learning. A search still finds them. New captures never join a learned set,
+  and a resize keeps it.
+- A set shows how many words were practised, **known** when the algorithm counts
+  every word as known, or **learned** when the user said so.
+- Words outside every set are not planned.
+
+## Calendar
+
+- Home shows a whole month. Swipe it, or use the arrows, to see earlier months,
+  back to the first day with activity, and up to three months ahead.
+- When past days cannot be loaded, the calendar says so and still shows today's
+  plan. An account that started today has no past days, so it shows no error.
+- The calendar follows the date: after midnight it moves on when the app returns
+  or the words change.
+- A book marks a day with reading, cards mark a day with practice, and a
+  graduation cap marks a day with planned practice. Reminders come on the days
+  with a cap.
+- Selecting a day shows what was done or is planned, how many words are reviews
+  and new, and which algorithm planned it. Today also names the current set and
+  starts the planned practice.
+- Past days come from the stored reviews and reading days. Deleting words
+  deletes their reviews, so those practice days disappear.
+
 ## Study reminders
 
 - On Android, ask for notification permission once vocabulary is available.
-- When the app goes into the background, schedule one reminder for the next
-  day, pointing to the set with the most translated words due at that time.
-  If none are due, do not schedule a reminder. Returning to the app cancels it.
-- Tapping the reminder opens practice for that set. A removed set is ignored;
-  signing out clears the scheduled reminder and pending navigation.
+- When the app goes into the background, schedule a reminder for each of the
+  next 14 planned days within 90 days, at the time chosen in Settings (18:00 by
+  default). A time that has passed today is skipped. Returning to the app
+  cancels them, and leaving schedules them again from the current plan.
+- A reminder counts the reviews and new words that will be planned that day if
+  nothing is practised before it.
+- Tapping a reminder opens today's plan: Quiz when the words give enough
+  answers, otherwise Typing. Signing out clears the reminders and pending
+  navigation.

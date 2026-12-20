@@ -1,65 +1,11 @@
+import 'set_copy.dart';
 import 'word_collection.dart';
 
-const _batchPrefix = 'batch-';
-
-class SetCopy {
-  const SetCopy({
-    required this.id,
-    required this.title,
-    required this.words,
-    this.automatic = false,
-  });
-
-  factory SetCopy.batch(int number, List<String> words) => SetCopy(
-    id: '$_batchPrefix$number',
-    title: 'Set $number',
-    words: words,
-    automatic: true,
-  );
-
-  final String id;
-  final String title;
-  final List<String> words;
-  final bool automatic;
-
-  SetCopy copyWith({String? title, List<String>? words, bool? automatic}) =>
-      SetCopy(
-        id: id,
-        title: title ?? this.title,
-        words: words ?? this.words,
-        automatic: automatic ?? this.automatic,
-      );
-
-  SetCopy duplicate() =>
-      SetCopy(id: newSetId(), title: copyTitle(title), words: [...words]);
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'title': title,
-    'words': words,
-    'automatic': automatic,
-  };
-
-  factory SetCopy.fromJson(Map<String, dynamic> json) {
-    final id = json['id'] as String;
-    final title = json['title'] as String;
-    final number = id.startsWith(_batchPrefix)
-        ? int.tryParse(id.substring(_batchPrefix.length))
-        : null;
-    return SetCopy(
-      id: id,
-      title: title,
-      words: List<String>.from(json['words'] as List),
-      automatic:
-          json['automatic'] as bool? ??
-          (number != null && title == 'Set $number'),
-    );
-  }
-}
+export 'set_copy.dart';
 
 class CollectionOptions {
   const CollectionOptions({
-    this.size = 20,
+    this.size = defaultSize,
     this.copies = const [],
     this.layout,
     this.detached = const [],
@@ -90,12 +36,10 @@ class CollectionOptions {
     );
     var index = _highestBatchNumber(sets);
     for (final word in incoming) {
-      if (sets.isEmpty ||
-          !sets.last.automatic ||
-          sets.last.words.length >= size) {
+      if (sets.isEmpty || !sets.last.fills || sets.last.words.length >= size) {
         do {
           index++;
-        } while (sets.any((set) => set.id == '$_batchPrefix$index'));
+        } while (sets.any((set) => set.id == '$batchPrefix$index'));
         sets.add(SetCopy.batch(index, []));
       }
       final last = sets.removeLast();
@@ -106,8 +50,8 @@ class CollectionOptions {
 
   static int _highestBatchNumber(List<SetCopy> sets) =>
       sets.fold(0, (max, set) {
-        if (!set.id.startsWith(_batchPrefix)) return max;
-        final number = int.tryParse(set.id.substring(_batchPrefix.length)) ?? 0;
+        if (!set.id.startsWith(batchPrefix)) return max;
+        final number = int.tryParse(set.id.substring(batchPrefix.length)) ?? 0;
         return number > max ? number : max;
       });
 
@@ -122,7 +66,7 @@ class CollectionOptions {
     final preserved = <SetCopy>[];
     final regroup = <String>[];
     for (final set in setsFor(collection)) {
-      if (set.automatic) {
+      if (set.fills) {
         regroup.addAll(set.words);
       } else {
         preserved.add(set);
@@ -134,7 +78,7 @@ class CollectionOptions {
     for (var start = 0; start < regroup.length; start += newSize) {
       do {
         number++;
-      } while (used.contains('$_batchPrefix$number'));
+      } while (used.contains('$batchPrefix$number'));
       batches.add(
         SetCopy.batch(
           number,
@@ -235,6 +179,12 @@ class CollectionOptions {
     (set) => set.copyWith(title: title.trim(), automatic: false),
   );
 
+  CollectionOptions withLearnedSet(
+    WordCollection collection,
+    String setId, {
+    required bool learned,
+  }) => _withSet(collection, setId, (set) => set.copyWith(learned: learned));
+
   CollectionOptions withoutSet(WordCollection collection, String setId) {
     final removed = setsFor(collection).where((set) => set.id == setId);
     return _withSets(
@@ -259,7 +209,13 @@ class CollectionOptions {
     return [
       for (final set in sets)
         if (set.id == baseId)
-          set.copyWith(words: combined.toList(), automatic: false)
+          set.copyWith(
+            words: combined.toList(),
+            automatic: false,
+            learned: sets
+                .where((item) => selected.contains(item.id))
+                .every((item) => item.learned),
+          )
         else if (!selected.contains(set.id))
           set,
     ];
@@ -279,26 +235,24 @@ class CollectionOptions {
     );
   }
 
+  static const defaultSize = 20;
   static const sizes = [5, 10, 15, 20, 30, 50];
   Map<String, dynamic> toJson() => {
-    'size': size,
     if (layout != null) 'layout': layout!.map((s) => s.toJson()).toList(),
     if (detached.isNotEmpty) 'detached': detached,
     'copies': copies.map((c) => c.toJson()).toList(),
   };
-  factory CollectionOptions.fromJson(Map<String, dynamic> json) =>
-      CollectionOptions(
-        size: sizes.contains(json['size']) ? json['size'] as int : 20,
-        layout: (json['layout'] as List?)
-            ?.map((e) => SetCopy.fromJson(Map<String, dynamic>.from(e as Map)))
-            .toList(),
-        detached: List<String>.from(json['detached'] as List? ?? []),
-        copies: (json['copies'] as List? ?? [])
-            .map((c) => SetCopy.fromJson(Map<String, dynamic>.from(c as Map)))
-            .toList(),
-      );
+  factory CollectionOptions.fromJson(
+    Map<String, dynamic> json, {
+    required int size,
+  }) => CollectionOptions(
+    size: size,
+    layout: (json['layout'] as List?)
+        ?.map((e) => SetCopy.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList(),
+    detached: List<String>.from(json['detached'] as List? ?? []),
+    copies: (json['copies'] as List? ?? [])
+        .map((c) => SetCopy.fromJson(Map<String, dynamic>.from(c as Map)))
+        .toList(),
+  );
 }
-
-String newSetId() => DateTime.now().microsecondsSinceEpoch.toString();
-
-String copyTitle(String title) => '$title · copy';

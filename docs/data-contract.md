@@ -16,25 +16,28 @@ erDiagram
   "auth.users" ||--o{ collections : owns
   books |o--o{ collections : "words from"
   books ||--o| reading_progress : ""
+  books ||--o{ reading_days : "read on"
   collections ||--o{ words : holds
   collections ||--o{ study_sets : groups
   study_sets ||--o{ set_words : lists
   words ||--o{ set_words : "listed in"
   words ||--o{ reviews : "reviewed in"
+  study_sets |o--o| profiles : "current set"
 ```
 
 | Table | Key | Holds |
 |---|---|---|
 | `languages` | `code` | ISO 639-1 code and name of every supported language |
 | `users` | `email`; `user_id` unique | An address that may have an account, in lowercase, and the `auth.users` account that has it; `user_id` is null until the account is created. Guests are not listed |
-| `profiles` | `user_id` | `revision` and the settings: `native_language`, `source_language` (null detects it from the book), `card_design`, `retype_mistakes`, `quiz_in_context`, `eink_mode`, `compact_interface`, `review_algorithm` (`fsrs` or `sm2`) |
+| `profiles` | `user_id` | `revision` and the settings: `native_language`, `source_language` (null detects it from the book), `card_design`, `retype_mistakes`, `quiz_in_context`, `eink_mode`, `compact_interface`, `review_algorithm` (`fsrs` or `sm2`), `set_size` (words per set, for every book), `reminder_time` (local time of the device) and `current_set_id`, the set being learned, null until one is chosen |
 | `books` | `id`; `(user_id, book_key)` unique | `book_key`, `title` and the language chosen for the book: `source_language`, or `detect_language`; neither follows the profile |
-| `collections` | `id`; `(user_id, book_id, source_language, target_language)` unique | The words of one book and language pair; `book_id` is null for words without a book. `set_size` and `custom_layout` say how its sets are made |
+| `collections` | `id`; `(user_id, book_id, source_language, target_language)` unique | The words of one book and language pair; `book_id` is null for words without a book. `custom_layout` says whether its sets were edited |
 | `words` | `id`; `(collection_id, word)` unique | One captured word: the columns below |
-| `study_sets` | `id`; `(collection_id, legacy_copy, set_key)` unique | An edited set: `set_key` (the client's id), `title`, `automatic`, `position`; `legacy_copy` marks sets saved before layouts existed |
+| `study_sets` | `id`; `(collection_id, legacy_copy, set_key)` unique | An edited set: `set_key` (the client's id), `title`, `automatic`, `learned` (the user marked it as learned), `position`; `legacy_copy` marks sets saved before layouts existed |
 | `set_words` | `(set_id, word_id)` | A word's `position` in a set |
 | `reviews` | `id` | One review: `reviewed_at`, `rating` (FSRS: 1 forgotten, 3 remembered), the learning `mode` (`typing`, `quiz` or `flashcards`; null from older clients), the `algorithm` chosen at the time (`fsrs` when the client sent no SM-2 state), and the FSRS state, stability, difficulty and due date and the SM-2 interval and due date before and after |
 | `reading_progress` | `book_id` | `chapter`, `chapter_offset`, `progress` (0–1), `chapter_count`, `opened_at` |
+| `reading_days` | `(book_id, day)` | A calendar day, on the reader's device, on which the book was opened |
 
 Every row belongs to one user through `profiles`, `books` or `collections`.
 Clients can read only their own rows and cannot write any table: they use
@@ -104,6 +107,16 @@ preferences built from the tables, every word row in order, each with `id`,
 `identity` and `version`, and the reading progress of every book with its
 `book_id` and `book_key`.
 
+## Activity
+
+`load_activity(first_day, day_starts)` returns the practice and reading days of
+1 to 366 days. `day_starts` lists the local midnights of those days as
+timestamps, and the midnight after the last one, so a day may have 23 or 25
+hours. The result is `{practised: {"YYYY-MM-DD": words}, read: ["YYYY-MM-DD"],
+firstRead: "YYYY-MM-DD" | null, firstPractised: timestamp | null}`: the number of different words reviewed on a day, from `reviews`, and the days
+in `reading_days`. Days without activity are left out. The last two say when the
+account's activity began, whatever days were asked for.
+
 ## Live updates
 
 `profiles`, `words` and `reading_progress` are in the `supabase_realtime`
@@ -154,23 +167,31 @@ Functions exchange the preferences as one object:
 |---|---|
 | `cardDesign` | `botanical` or `celestial` |
 | `reviewAlgorithm` | `fsrs` (default) or `sm2`; leaving it out keeps the stored choice |
+| `wordsPerSet` | 5, 10, 15, 20 (default), 30 or 50; another value or leaving it out keeps the stored one |
+| `reminderTime` | `HH:MM`, `18:00` by default; an invalid value or leaving it out keeps the stored one |
+| `currentSet` | `{collection, set}`, a collection id and a set id, or null; a set that is not stored becomes null |
 | `quizInContext` | bool, true when missing |
 | `retypeMistakes`, `einkMode`, `compactInterface` | bool |
 | `languages` | `{source, target, books: {bookKey: source}}`; `source` may be `auto` |
-| `collections` | `{collectionId: {size, layout?, detached?, copies}}` |
+| `collections` | `{collectionId: {layout?, detached?, copies}}`; `load_study` also repeats `wordsPerSet` as `size` for older clients, and a `size` sent by them is ignored |
 
 A collection without `layout` shows automatic sets: its `autoBatch` words in
-order, `size` per set, ids `batch-N`, titles `Set N`. Once edited, `layout`
-lists every set as `{id, title, words, automatic}`, where `words` are word
-identities. New captures fill the last set only while it is `automatic`, and
-a resize regroups only automatic sets. `detached` lists identities kept out
+order, `wordsPerSet` per set, ids `batch-N`, titles `Set N`. Once edited, `layout`
+lists every set as `{id, title, words, automatic, learned?}`, where `words` are
+word identities and `learned` is present only when true. New captures fill the
+last set only while it is `automatic` and not learned, and a resize regroups
+only such sets. Choosing the current set or marking a set as learned stores the
+`layout`. A client that leaves out `currentSet` is older than both: its save
+keeps the stored current set and learned marks. `detached` lists identities kept out
 of automatic sets. `copies` holds sets saved before layouts existed.
 
 ## Reading progress
 
 `save_reading_progress(bookmark)` takes `{book_key, chapter, chapter_offset,
-progress, chapter_count, opened_at}`, replaces the book's progress, creating
-the book if needed, and returns the book's `id`.
+progress, chapter_count, opened_at, read_on}`, replaces the book's progress,
+creating the book if needed, adds the local dates in `read_on` (`YYYY-MM-DD`)
+to `reading_days`, and returns the book's `id`. Without `read_on`, from an older
+client, the UTC date of `opened_at` is used.
 
 ## Device outbox
 
@@ -178,7 +199,8 @@ When a capture or a reading-progress save fails for any reason other than
 the server refusing it (SQLSTATE class 22, 23 or 54), the mobile client keeps it in
 a JSON file in the app support folder, `outbox/<user id>.json`:
 `{"words": [<word row>], "progress": [<bookmark>]}`, with
-one word per identity and one progress row per book. It survives a restart.
+one word per identity and one progress row per book. A newer progress row keeps
+the `read_on` dates of the one it replaces. It survives a restart.
 
 When the app starts or returns, before translating, the client loads the
 account if needed and saves every queued word in one `save_study_edit`. Words
