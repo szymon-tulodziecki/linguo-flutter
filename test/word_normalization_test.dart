@@ -48,7 +48,7 @@ void main() {
       for (final (input, expected) in [
         (' Word! ', 'word'),
         ('“ŁÓDKA,”', 'łódka'),
-        ("DON’T", "don't"),
+        ('DON’T', "don't"),
         ('Mother-in-law.', 'mother-in-law'),
         ('日本語。', '日本語'),
         ('cafe\u0301!', 'cafe\u0301'),

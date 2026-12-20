@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -124,7 +126,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
         if (retype) _input.clear();
       });
       if (session.correct == false) _showAnswerField();
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     } catch (_) {
       if (!mounted) return;
       setState(() {});

@@ -85,7 +85,11 @@ const smallHours = SampleBook(
   },
 );
 
-const sampleLibrary = [lanternKeeper, saltAndClockwork, smallHours];
+const List<SampleBook> sampleLibrary = [
+  lanternKeeper,
+  saltAndClockwork,
+  smallHours,
+];
 
 Future<List<File>> writeSampleEpubs(Directory into) async => [
   for (final book in sampleLibrary)
@@ -101,7 +105,7 @@ final class _PickedFile extends PlatformFile {
   @override
   Uri get uri => file.uri;
   @override
-  get xFile => throw UnsupportedError('LibraryService reads the path.');
+  Never get xFile => throw UnsupportedError('LibraryService reads the path.');
   @override
   Future<int> length() => file.length();
   @override
@@ -121,7 +125,7 @@ class QueuedFilePicker extends FilePickerPlatform {
     String? initialDirectory,
     FileType type = FileType.any,
     List<String>? allowedExtensions,
-    Function(FilePickerStatus)? onFileLoading,
+    void Function(FilePickerStatus)? onFileLoading,
     int compressionQuality = 0,
     AndroidOptions androidOptions = const AndroidOptions(),
     DarwinOptions darwinOptions = const DarwinOptions(),

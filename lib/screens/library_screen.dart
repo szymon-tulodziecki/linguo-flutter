@@ -129,7 +129,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (!mounted) return;
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => ReaderScreen(book: book)),
+      MaterialPageRoute<void>(builder: (_) => ReaderScreen(book: book)),
     );
     await _reload();
   }

@@ -79,7 +79,7 @@ class CatalogSearch extends StatelessWidget {
           flex: 2,
           child: Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: headerAction!,
+            child: headerAction,
           ),
         ),
     ],

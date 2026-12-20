@@ -41,14 +41,14 @@ class _QuizScreenState extends State<QuizScreen> {
   SessionSummary? _summary;
   String? _answer;
   bool _busy = false;
-  late final _choices = {
+  late final List<CapturedWord> _choices = {
     for (final word in [...widget.others, ...widget.words])
       if (word.hasTranslation) word.identity: word,
   }.values.toList();
   late List<CapturedWord> _words =
       widget.words.where((word) => word.hasTranslation).toList()
         ..shuffle(_random);
-  late final _inContext = _study.preferences.quizInContext;
+  late final bool _inContext = _study.preferences.quizInContext;
   List<String> _options = [];
 
   @override

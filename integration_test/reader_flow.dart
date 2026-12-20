@@ -86,7 +86,9 @@ Future<List<CapturedWord>> _translated(Study study, Set<String> words) async {
   fail('$words were not translated within 10 seconds.');
 }
 
-final _sampleTitles = {for (final book in sampleLibrary) book.title};
+final Set<String> _sampleTitles = {
+  for (final book in sampleLibrary) book.title,
+};
 
 Future<void> _removeSamples(Study study) async {
   for (final book in await LibraryService.load(study.account)) {

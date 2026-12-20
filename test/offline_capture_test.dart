@@ -52,7 +52,7 @@ void main() {
   });
 
   tearDown(() async {
-    client.dispose();
+    await client.dispose();
     await fake.server.close(force: true);
     await folder.delete(recursive: true);
   });

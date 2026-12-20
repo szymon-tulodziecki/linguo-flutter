@@ -171,7 +171,7 @@ class _SetsScreenState extends State<SetsScreen> {
   }
 
   void _open(Widget screen) =>
-      Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
 
   @override
   Widget build(BuildContext context) {

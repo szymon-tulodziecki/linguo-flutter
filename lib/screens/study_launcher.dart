@@ -31,7 +31,7 @@ Future<void> launchStudy(
   if (ready.isEmpty) return;
   await Navigator.push(
     context,
-    MaterialPageRoute(
+    MaterialPageRoute<void>(
       builder: (_) => switch (mode) {
         StudyMode.typing => TypingReviewScreen(
           loadDue: () async => ready,

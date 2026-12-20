@@ -183,7 +183,7 @@ class _WordTile extends StatelessWidget {
   void _showContext(BuildContext context, CapturedWord word) {
     final parentContext = context;
     final scheme = Theme.of(context).colorScheme;
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (context) => Padding(

@@ -5,7 +5,7 @@ import 'package:linguo/screens/flashcards_tab.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-final _words = List.generate(
+final List<CapturedWord> _words = List.generate(
   4,
   (i) => CapturedWord(
     word: 'word$i',

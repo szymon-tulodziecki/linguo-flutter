@@ -89,7 +89,7 @@ void main() {
     await submit(tester, 'reader@example.com', 'wrong');
     expect(find.text('Wrong email or password.'), findsOneWidget);
 
-    auth.signInError = StateError('offline');
+    auth.signInError = Exception('offline');
     await submit(tester, 'reader@example.com', 'secret');
     expect(find.text('Wrong email or password.'), findsNothing);
     expect(find.textContaining('Check your connection'), findsOneWidget);

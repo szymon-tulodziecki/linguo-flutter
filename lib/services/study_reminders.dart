@@ -19,7 +19,7 @@ class StudyReminders {
     ),
   );
 
-  final opened = ValueNotifier(false);
+  final ValueNotifier<bool> opened = ValueNotifier(false);
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<bool>? _ready;
   final problem = ValueNotifier<String?>(null);

@@ -103,7 +103,9 @@ class _PhoneDashboard extends StatelessWidget {
                 label: 'Practise writing',
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const TypingReviewScreen()),
+                  MaterialPageRoute<void>(
+                    builder: (_) => const TypingReviewScreen(),
+                  ),
                 ),
               ),
             ];
