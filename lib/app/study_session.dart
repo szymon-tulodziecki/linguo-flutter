@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../screens/library_screen.dart';
-import '../services/legacy_study_import.dart';
 import '../services/library_service.dart';
 import '../services/review_scheduler.dart';
 import '../services/study_account.dart';
@@ -37,8 +36,6 @@ class StudySession extends StatefulWidget {
 }
 
 class _StudySessionState extends State<StudySession> {
-  LegacyStudyImport? legacy;
-  int? skippedWords;
   late Future<void> ready = open();
   late final AppLifecycleListener lifecycle;
   StudyLiveUpdates? live;
@@ -120,18 +117,9 @@ class _StudySessionState extends State<StudySession> {
     )..start();
     await LibraryService.adoptDeviceLibrary(account)
         .catchError((_) {}, test: (error) => error is LibraryUnavailable);
-    final previous = account.isNew && userId != null
-        ? await LegacyStudyImport.find()
-        : null;
-    if (mounted) legacy = previous;
     current.translateWaiting();
     current.words.revision.addListener(requestReminderPermission);
     requestReminderPermission();
-  }
-
-  Future<void> importLegacy(LegacyStudyImport source) async {
-    final skipped = await source.importInto(study!.account);
-    if (mounted && skipped > 0) setState(() => skippedWords = skipped);
   }
 
   Widget page(Widget child) => MaterialApp(
@@ -153,89 +141,40 @@ class _StudySessionState extends State<StudySession> {
     },
   );
 
-  Widget sessionView(
-    BuildContext context,
-    AsyncSnapshot<void> snapshot,
-  ) => Builder(
-    builder: (context) {
-      if (snapshot.hasError) {
-        return page(
-          Builder(
-            builder: (context) => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Could not load study data.'),
-                FilledButton(
-                  onPressed: () => setState(() {
-                    ready = open();
-                  }),
-                  child: const Text('Retry'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => const LibraryScreen(),
+  Widget sessionView(BuildContext context, AsyncSnapshot<void> snapshot) =>
+      Builder(
+        builder: (context) {
+          if (snapshot.hasError) {
+            return page(
+              Builder(
+                builder: (context) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Could not load study data.'),
+                    FilledButton(
+                      onPressed: () => setState(() {
+                        ready = open();
+                      }),
+                      child: const Text('Retry'),
                     ),
-                  ),
-                  child: const Text('Read downloaded books'),
+                    TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LibraryScreen(),
+                        ),
+                      ),
+                      child: const Text('Read downloaded books'),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        );
-      }
-      if (snapshot.connectionState != ConnectionState.done) {
-        return page(const CircularProgressIndicator());
-      }
-      final source = legacy;
-      if (source != null) {
-        return page(
-          AlertDialog(
-            title: const Text('Import study data from this device?'),
-            content: const Text(
-              'An earlier version saved vocabulary, sets and study settings on '
-              'this device. They may belong to someone else who used it. '
-              'Import moves them into your account; Discard deletes them.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => setState(() {
-                  ready = source.discard();
-                  legacy = null;
-                }),
-                child: const Text('Discard'),
               ),
-              FilledButton(
-                onPressed: () => setState(() {
-                  ready = importLegacy(source);
-                  legacy = null;
-                }),
-                child: const Text('Import'),
-              ),
-            ],
-          ),
-        );
-      }
-      final skipped = skippedWords;
-      if (skipped != null) {
-        return page(
-          AlertDialog(
-            title: const Text('Import finished'),
-            content: Text(
-              '$skipped saved ${skipped == 1 ? 'entry was' : 'entries were'} '
-              'not a single word and stayed out of your vocabulary.',
-            ),
-            actions: [
-              FilledButton(
-                onPressed: () => setState(() => skippedWords = null),
-                child: const Text('Continue'),
-              ),
-            ],
-          ),
-        );
-      }
-      return widget.child;
-    },
-  );
+            );
+          }
+          if (snapshot.connectionState != ConnectionState.done) {
+            return page(const CircularProgressIndicator());
+          }
+          return widget.child;
+        },
+      );
 }
