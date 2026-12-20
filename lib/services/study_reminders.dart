@@ -6,7 +6,6 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../data/study_reminder.dart';
-import '../utils/plural.dart';
 
 class StudyReminders {
   StudyReminders._();
@@ -84,8 +83,8 @@ class StudyReminders {
           scheduledDate: tz.TZDateTime.from(reminder.at, tz.UTC),
           notificationDetails: _details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          title: 'Time to practise ${counted(reminder.words, 'word')}',
-          body: plannedWords(reviews: reminder.reviews, fresh: reminder.fresh),
+          title: reminder.title,
+          body: reminder.message,
         );
       }
     });
