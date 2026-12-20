@@ -12,8 +12,8 @@ create temporary table study as select public.load_study() as data;
 select pg_temp.check_true((data->>'revision')::int = 7, 'revision kept') from study;
 select pg_temp.check_true(data->'preferences' @> '{
   "cardDesign": "celestial", "retypeMistakes": false, "einkMode": true,
-  "languages": {"source": "auto", "target": "de", "books": {"epub:dune": "en", "epub:solaris": "auto"}}
-}', 'profile and book languages kept') from study;
+  "languages": {"target": "de", "books": {"epub:dune": "en"}}
+}' and not data#>'{preferences,languages}' ? 'source', 'native and book languages kept, Auto is the default') from study;
 select pg_temp.check_true(data->'preferences'->'wordsPerSet' = '10', 'the most used set size becomes the global one') from study;
 select pg_temp.check_true(
   data#>'{preferences,collections,epub:dune|en|de}' = '{

@@ -72,7 +72,7 @@ class _LanguagePickerState extends State<_LanguagePicker> {
         await _study.preferences.setLanguages(
           from: _from,
           to: _to,
-          bookId: widget.bookId,
+          bookId: widget.bookId!,
           bookLanguage: widget.bookLanguage,
         );
       } else {

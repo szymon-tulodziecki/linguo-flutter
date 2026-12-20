@@ -33,7 +33,6 @@ class StudyPreferences extends ChangeNotifier {
   ClockTime reminderTime = defaultReminderTime;
   int wordsPerSet = CollectionOptions.defaultSize;
   SetRef? currentSet;
-  String sourceLanguage = LanguageSettings.automatic;
   String targetLanguage = LanguageSettings.defaultTarget;
   Map<String, String> _bookSources = {};
   Map<String, CollectionOptions> _collections = {};
@@ -42,7 +41,8 @@ class StudyPreferences extends ChangeNotifier {
   CollectionOptions collection(String id) =>
       _collections[id] ?? CollectionOptions(size: wordsPerSet);
 
-  String selectionFor(String? bookId) => _bookSources[bookId] ?? sourceLanguage;
+  String selectionFor(String? bookId) =>
+      _bookSources[bookId] ?? LanguageSettings.automatic;
 
   String sourceFor(String? bookId, String? metadata) =>
       LanguageSettings.resolveSource(selectionFor(bookId), metadata);
@@ -59,11 +59,7 @@ class StudyPreferences extends ChangeNotifier {
     'currentSet': currentSet == null
         ? null
         : {'collection': currentSet!.collection, 'set': currentSet!.set},
-    'languages': {
-      'source': sourceLanguage,
-      'target': targetLanguage,
-      'books': _bookSources,
-    },
+    'languages': {'target': targetLanguage, 'books': _bookSources},
     'collections': _collections.map(
       (key, value) => MapEntry(key, value.toJson()),
     ),
@@ -81,17 +77,13 @@ class StudyPreferences extends ChangeNotifier {
     currentSet = _setRefFrom(data['currentSet']);
     cardDesign = design == 'celestial' ? 'celestial' : 'botanical';
     final languageData = data['languages'] as Map? ?? {};
-    final source = languageData['source'];
     final target = languageData['target'];
-    sourceLanguage = LanguageSettings.isSource(source)
-        ? source as String
-        : LanguageSettings.automatic;
     targetLanguage = languages.containsKey(target)
         ? target as String
         : LanguageSettings.defaultTarget;
     _bookSources = {
       for (final entry in (languageData['books'] as Map? ?? {}).entries)
-        if (LanguageSettings.isSource(entry.value))
+        if (languages.containsKey(entry.value))
           entry.key as String: entry.value as String,
     };
     _collections = (data['collections'] as Map<String, dynamic>? ?? {}).map(
@@ -159,7 +151,7 @@ class StudyPreferences extends ChangeNotifier {
   Future<void> setLanguages({
     required String from,
     required String to,
-    String? bookId,
+    required String bookId,
     String? bookLanguage,
   }) {
     final refusal = LanguageSettings.refusal(
@@ -169,8 +161,8 @@ class StudyPreferences extends ChangeNotifier {
     );
     if (refusal != null) throw FormatException(refusal);
     return _change((draft) {
-      if (bookId == null) {
-        draft.sourceLanguage = from;
+      if (from == LanguageSettings.automatic) {
+        draft._bookSources.remove(bookId);
       } else {
         draft._bookSources[bookId] = from;
       }
