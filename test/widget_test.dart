@@ -117,7 +117,7 @@ void main() {
   });
 
   testWidgets('a session with nothing due does not crash', (tester) async {
-    await tester.pumpWidget(app(ReviewSessionScreen(loadWords: noWords)));
+    await tester.pumpWidget(app(const ReviewSessionScreen(loadWords: noWords)));
     await tester.pumpAndSettle();
 
     expect(find.text('No cards yet'), findsOneWidget);

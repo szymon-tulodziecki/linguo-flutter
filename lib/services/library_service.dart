@@ -259,15 +259,15 @@ class LibraryService {
   }
 
   static List<LibraryBook> byRecentlyRead(List<LibraryBook> books) {
-    final sorted = [...books];
-    sorted.sort((a, b) {
-      final at = a.lastOpenedAt;
-      final bt = b.lastOpenedAt;
-      if (at == null && bt == null) return b.id.compareTo(a.id);
-      if (at == null) return 1;
-      if (bt == null) return -1;
-      return bt.compareTo(at);
-    });
+    final sorted = [...books]
+      ..sort((a, b) {
+        final at = a.lastOpenedAt;
+        final bt = b.lastOpenedAt;
+        if (at == null && bt == null) return b.id.compareTo(a.id);
+        if (at == null) return 1;
+        if (bt == null) return -1;
+        return bt.compareTo(at);
+      });
     return sorted;
   }
 }

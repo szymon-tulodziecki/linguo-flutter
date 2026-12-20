@@ -78,12 +78,12 @@ class _StudyQueue {
 
   List<CapturedWord> take(int day) {
     for (final word in _arriving.remove(day) ?? const <CapturedWord>[]) {
-      final queue = !path.isOwn(word)
-          ? _carried
-          : word.reps > 0
-          ? _reviews
-          : _fresh;
-      queue.add(word);
+      (!path.isOwn(word)
+              ? _carried
+              : word.reps > 0
+              ? _reviews
+              : _fresh)
+          .add(word);
     }
     _carried.sort((a, b) => a.due.compareTo(b.due));
     _reviews.sort(_byNeed);

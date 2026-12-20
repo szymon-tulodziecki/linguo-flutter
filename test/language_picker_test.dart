@@ -65,9 +65,7 @@ void main() {
 
   testWidgets('settings ask only for the native language', (tester) async {
     onyx(tester);
-    await tester.pumpWidget(
-      opener((context) => showLanguagePicker(context), 1.3),
-    );
+    await tester.pumpWidget(opener(showLanguagePicker, 1.3));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -120,9 +118,7 @@ void main() {
       onyx(tester);
       study = Study(StudyAccount.inMemory());
       await study.preferences.setLanguages(from: 'en', to: 'pl');
-      await tester.pumpWidget(
-        opener((context) => showLanguagePicker(context), 1.0),
-      );
+      await tester.pumpWidget(opener(showLanguagePicker, 1.0));
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(DropdownButtonFormField<String>));

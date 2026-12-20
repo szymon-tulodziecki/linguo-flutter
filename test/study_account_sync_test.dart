@@ -22,7 +22,7 @@ void main() {
     client = await fake.start();
   });
   tearDown(() async {
-    client.dispose();
+    await client.dispose();
     await fake.server.close(force: true);
   });
 

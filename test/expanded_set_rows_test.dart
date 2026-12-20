@@ -6,7 +6,7 @@ import 'package:linguo/widgets/sets/collection_tile.dart';
 import 'package:linguo/widgets/sets/set_catalog_rows.dart';
 import 'package:material_ui/material_ui.dart';
 
-final _words = List.generate(
+final List<CapturedWord> _words = List.generate(
   45,
   (i) => CapturedWord(
     word: 'word$i',
@@ -55,13 +55,13 @@ void main() {
       expect(find.byType(SetTile), findsWidgets);
       await tester.tap(row);
       await tester.pumpAndSettle();
-      final closed = _tileShape(tester) as RoundedRectangleBorder;
+      final closed = _tileShape(tester)! as RoundedRectangleBorder;
       expect(closed.side.width, 1);
       expect(find.byType(SetTile), findsNothing);
 
       await tester.tap(row);
       await tester.pumpAndSettle();
-      final open = _tileShape(tester) as RoundedRectangleBorder;
+      final open = _tileShape(tester)! as RoundedRectangleBorder;
       expect(open.side.width, 2);
       final tile = tester.getRect(find.byType(CollectionTile));
       final sets = find.byType(SetTile);

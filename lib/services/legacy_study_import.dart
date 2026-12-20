@@ -23,7 +23,7 @@ class LegacyStudyImport {
       File('$path/language-settings.json'),
     );
     for (final file in source._files) {
-      if (await file.exists()) return source;
+      if (file.existsSync()) return source;
     }
     return null;
   }
@@ -55,10 +55,10 @@ class LegacyStudyImport {
 
   Future<void> discard() async {
     for (final file in _files) {
-      if (await file.exists()) await file.delete();
+      if (file.existsSync()) await file.delete();
     }
   }
 
   static Future<Object?> _read(File file) async =>
-      await file.exists() ? jsonDecode(await file.readAsString()) : null;
+      file.existsSync() ? jsonDecode(await file.readAsString()) : null;
 }

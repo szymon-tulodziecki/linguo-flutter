@@ -24,7 +24,7 @@ void main() {
       client = await fake.start();
     });
     tearDown(() async {
-      client.dispose();
+      await client.dispose();
       await fake.server.close(force: true);
     });
 
@@ -60,7 +60,7 @@ void main() {
     });
 
     test(
-      'a stale review after a reload keeps the other device\'s review',
+      "a stale review after a reload keeps the other device's review",
       () async {
         final first = StudyAccount(client, 'user');
         final second = StudyAccount(client, 'user');

@@ -9,7 +9,10 @@ class FakeStudyServer {
   final calls = <Map<String, dynamic>>[];
   final progress = <Map<String, dynamic>>[];
   final activityCalls = <Map<String, dynamic>>[];
-  Map<String, dynamic> activity = {'practised': {}, 'read': []};
+  Map<String, dynamic> activity = {
+    'practised': <String, int>{},
+    'read': <String>[],
+  };
   var _nextId = 0;
   bool offline = false;
   final refuse = <String>{};
@@ -23,8 +26,9 @@ class FakeStudyServer {
   ].join('|');
 
   Future<void> _fail(HttpResponse response, String code) async {
-    response.statusCode = 400;
-    response.write(jsonEncode({'code': code, 'message': 'refused'}));
+    response
+      ..statusCode = 400
+      ..write(jsonEncode({'code': code, 'message': 'refused'}));
     await response.close();
   }
 
@@ -76,11 +80,14 @@ class FakeStudyServer {
         response.write(jsonEncode(activity));
       } else if (path.endsWith('/rpc/load_study')) {
         final rows = words.values.toList()
-          ..sort((a, b) => (a['added_at'] as String).compareTo(b['added_at']));
+          ..sort(
+            (a, b) =>
+                (a['added_at'] as String).compareTo(b['added_at'] as String),
+          );
         response.write(
           jsonEncode({
             'revision': account?['revision'] ?? 0,
-            'preferences': account?['preferences'] ?? {},
+            'preferences': account?['preferences'] ?? <String, dynamic>{},
             'words': rows,
             'progress': progress,
           }),

@@ -90,7 +90,7 @@ class _MergeDialog extends StatefulWidget {
 }
 
 class _MergeDialogState extends State<_MergeDialog> {
-  late final _selected = {widget.base};
+  late final Set<String> _selected = {widget.base};
 
   int get _uniqueWords => {
     for (final set in widget.sets)

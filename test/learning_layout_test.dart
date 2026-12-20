@@ -10,7 +10,7 @@ import 'package:linguo/data/study_mode.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
 import 'package:linguo/theme/app_theme.dart';
 
-final words = List.generate(
+final List<CapturedWord> words = List.generate(
   21,
   (i) => CapturedWord(
     word: 'word$i',

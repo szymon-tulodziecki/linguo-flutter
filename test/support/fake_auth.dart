@@ -10,7 +10,7 @@ class FakeAuth implements AppAuth {
   bool isGuest = true;
   int guestCalls = 0;
   bool failGuest = false;
-  Object? signInError;
+  Exception? signInError;
   (String, String)? credentials;
   int signOutCalls = 0;
 

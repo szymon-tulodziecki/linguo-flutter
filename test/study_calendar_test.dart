@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../integration_test/support.dart';
 
-var today = DateTime(2026, 12, 10, 12);
+DateTime today = DateTime(2026, 12, 10, 12);
 
 CapturedWord word(String spelling, {int order = 0}) => CapturedWord(
   word: spelling,

@@ -26,8 +26,8 @@ CapturedWord word(String spelling, String translation, String book) =>
       due: DateTime(2026, 12),
     );
 
-final life = word('жизнь', 'życie', 'Anna Karenina');
-final world = word('мир', 'świat', 'War and Peace');
+final CapturedWord life = word('жизнь', 'życie', 'Anna Karenina');
+final CapturedWord world = word('мир', 'świat', 'War and Peace');
 
 void main() {
   late Study study;

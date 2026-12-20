@@ -1,6 +1,6 @@
 part of 'session_summary_view.dart';
 
-const _accents = [coral, sun, slate];
+const List<Color> _accents = [coral, sun, slate];
 
 BoxDecoration _card(BuildContext context, {double radius = 16}) =>
     BoxDecoration(

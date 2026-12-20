@@ -77,8 +77,9 @@ class Paginator {
   ) sync* {
     final painter = TextPainter(textDirection: TextDirection.ltr);
     bool fits(String value) {
-      painter.text = TextSpan(text: value.trimRight(), style: style);
-      painter.layout(maxWidth: size.width);
+      painter
+        ..text = TextSpan(text: value.trimRight(), style: style)
+        ..layout(maxWidth: size.width);
       return painter.height <= size.height;
     }
 

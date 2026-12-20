@@ -9,7 +9,7 @@ import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
 import 'printed_cover.dart';
 
-const _coverPalette = [coral, teal, sun, sky];
+const List<Color> _coverPalette = [coral, teal, sun, sky];
 
 Color coverColour(String title) =>
     _coverPalette[title.hashCode.abs() % _coverPalette.length];

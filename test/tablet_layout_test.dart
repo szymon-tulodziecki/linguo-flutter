@@ -14,7 +14,7 @@ import 'package:linguo/widgets/home/tablet_dashboard.dart';
 import 'package:linguo/widgets/library/shelf_book_card.dart';
 import 'package:linguo/widgets/sets/collection_tile.dart';
 
-final books = [
+final List<LibraryBook> books = [
   for (final (i, title) in [
     'The Secret Garden',
     'Pride and Prejudice',
@@ -37,7 +37,7 @@ final books = [
       lastOpenedAt: i == 0 ? DateTime(2026, 11, 20) : null,
     ),
 ];
-final words = [
+final List<CapturedWord> words = [
   for (var i = 0; i < 40; i++)
     CapturedWord(
       word: 'word$i',

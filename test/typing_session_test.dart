@@ -110,8 +110,7 @@ void main() {
           writes++;
           return pending.future;
         },
-      );
-      session.next();
+      )..next();
       await session.submit('   ');
       expect(writes, 0);
       final submission = session.submit('one');

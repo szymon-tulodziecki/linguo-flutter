@@ -49,7 +49,9 @@ class FlashcardsTab extends StatelessWidget {
     } else {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => LibraryScreen(loadBooks: loadBooks)),
+        MaterialPageRoute<void>(
+          builder: (_) => LibraryScreen(loadBooks: loadBooks),
+        ),
       );
     }
   }
@@ -58,7 +60,7 @@ class FlashcardsTab extends StatelessWidget {
     study.translateWaiting();
     Navigator.push(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (pickerContext) => _StudySetPicker(
           mode: mode,
           loadWords: loadWords ?? study.words.load,
