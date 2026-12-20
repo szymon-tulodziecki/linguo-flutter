@@ -106,11 +106,6 @@ class Vocabulary {
     ]);
   }
 
-  Vocabulary withBookRenamed(String from, String to) => Vocabulary([
-    for (final word in words)
-      word.bookId == from ? word.copyWith(bookId: to) : word,
-  ]);
-
   Vocabulary withoutCollection(String collectionKey) =>
       Vocabulary(words.where((word) => word.collectionKey != collectionKey));
 

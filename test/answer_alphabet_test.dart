@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/answer_alphabet.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/quiz_question.dart';
-import 'package:linguo/screens/study_launcher.dart';
+import 'package:linguo/data/study_mode.dart';
 
 CapturedWord word(
   String spelling, {
@@ -60,9 +60,9 @@ void main() {
   });
 
   test('other words fill a quiz only when typing is not possible', () {
-    expect(quizOthers([ship], [ship, sea]), isEmpty);
-    expect(quizOthers([life, world], [life, world, sea]), isEmpty);
-    expect(quizOthers([life], [life, world]), [life, world]);
+    expect(extraQuizChoices([ship], [ship, sea]), isEmpty);
+    expect(extraQuizChoices([life, world], [life, world, sea]), isEmpty);
+    expect(extraQuizChoices([life], [life, world]), [life, world]);
     final japanese = word('船', translation: 'statek', source: 'ja');
     expect(quizFits([life], others: [life, japanese]), isFalse);
   });

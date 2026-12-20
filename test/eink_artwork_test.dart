@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/screens/profile_settings_screen.dart';
-import 'package:linguo/screens/study_launcher.dart';
+import 'package:linguo/data/study_mode.dart';
 import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/theme/app_artwork.dart';
 import 'package:linguo/theme/app_theme.dart';

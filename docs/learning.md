@@ -2,7 +2,9 @@
 
 These are product behavior rules for learning flows. Data persistence follows
 [`CODING_STANDARDS.md`](../CODING_STANDARDS.md); reader interactions are in
-[`interaction-guidelines.md`](interaction-guidelines.md).
+[`interaction-guidelines.md`](interaction-guidelines.md). How reading, sets, the
+calendar and the two algorithms work together, and why, is in
+[`decisions/learning-path.md`](decisions/learning-path.md).
 
 ## Languages
 
@@ -54,7 +56,7 @@ These are product behavior rules for learning flows. Data persistence follows
   The session never closes by itself.
 - Correct typing and quiz answers grade **Good**; incorrect answers grade
   **Again**. A flashcard marked **Didn't know** grades **Again**; **Knew it**
-  does not change review dates. The in-session retry queue is independent of review
+  changes review dates only for a word that neither Typing nor Quiz can ask. The in-session retry queue is independent of review
   due dates; FSRS targets 0.90 desired retention, not a
   guarantee of recall.
 
@@ -116,7 +118,9 @@ These are product behavior rules for learning flows. Data persistence follows
   **Didn't know** grades the card **Again**, once per card in a session; a
   failed save keeps the card so the user can retry. Recognising a card is
   weaker evidence than typing or choosing the answer, so **Knew it** is kept
-  for the session only and does not change review dates. Previous and Next
+  for the session only and does not change review dates. A word that cannot be
+  typed and has no other word for a quiz would then stay in the plan for ever, so
+  for that word **Knew it** grades **Good**. Previous and Next
   browse without grading.
 - Grading the last card, or **Finish** on it, ends the session on the shared
   summary: how many cards were known, not known and not checked, the unknown
@@ -176,8 +180,9 @@ words.
   **Undo** in the message in Sets, or **Learn again** later, brings the set back
   as the current one with its history.
 - A set can be marked as learned only when each of its translated words was
-  answered at least 3 times in Typing, Quiz or with **Didn't know**. Until then
-  the action is disabled and says why. A set that is not needed can be left by
+  answered right on 3 different days, in a row or not. More
+  answers on one day count once, and wrong answers never count. Until then the
+  action is disabled and says why. A set that is not needed can be left by
   choosing another one, or deleted.
 - Practising every word does not close a set by itself: its reviews are still
   planned until the user marks it as learned.

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:linguo/app/app_shell.dart';
 import 'package:linguo/app/study_scope.dart';
-import 'package:linguo/screens/study_launcher.dart';
+import 'package:linguo/data/study_mode.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/services/library_service.dart';
 import 'package:linguo/services/study.dart';

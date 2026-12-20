@@ -1,39 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/answer_alphabet.dart';
 import '../data/captured_word.dart';
 import '../data/quiz_question.dart';
+import '../data/study_mode.dart';
 import 'quiz_screen.dart';
 import 'review_session_screen.dart';
 import 'typing_review_screen.dart';
 import '../app/study_scope.dart';
-
-enum StudyMode {
-  typing('Typing'),
-  flashcards('Flashcards'),
-  quiz('Quiz');
-
-  const StudyMode(this.label);
-  final String label;
-
-  String? whyUnavailable(List<CapturedWord> words, List<CapturedWord> all) =>
-      switch (this) {
-        quiz when !quizFits(words, others: quizOthers(words, all)) =>
-          'Needs two different translations',
-        typing when words.isNotEmpty && !words.any(canBeTyped) =>
-          'Needs another keyboard',
-        _ => null,
-      };
-
-  static StudyMode forPlan(List<CapturedWord> words, List<CapturedWord> all) {
-    final ready = words.where((word) => word.hasTranslation).toList();
-    return [
-      quiz,
-      typing,
-      flashcards,
-    ].firstWhere((mode) => mode.whyUnavailable(ready, all) == null);
-  }
-}
 
 Future<void> launchPlan(
   BuildContext context,
@@ -71,7 +44,7 @@ Future<void> launchStudy(
         ),
         StudyMode.quiz => QuizScreen(
           words: ready,
-          others: quizOthers(ready, study.account.words),
+          others: extraQuizChoices(ready, study.account.words),
           title: title,
           fromSets: fromSets,
         ),

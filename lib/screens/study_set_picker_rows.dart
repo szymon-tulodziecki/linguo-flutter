@@ -13,9 +13,7 @@ Widget _setRow(
     ready,
     StudyScope.of(context).account.words,
   );
-  final asked = mode == StudyMode.typing
-      ? ready.where(canBeTyped).length
-      : ready.length;
+  final asked = mode.asks(ready).length;
   final total = counted(ready.length, 'word');
   return SetTile(
     title: label ?? title,

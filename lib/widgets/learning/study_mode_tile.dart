@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../screens/study_launcher.dart';
+import '../../data/study_mode.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../theme/compact_theme.dart';

@@ -4,8 +4,8 @@ import '../../data/learning_path.dart';
 import '../../utils/plural.dart';
 
 const markLearnedRule =
-    'Practise every word ${PathSet.practiceGoal} times to mark the set as '
-    'learned.';
+    'Answer every word right on ${PathSet.recallGoal} different days to mark '
+    'the set as learned.';
 
 String setStatus(PathSet item) {
   final count = counted(item.words.length, 'word');

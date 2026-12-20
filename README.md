@@ -98,6 +98,7 @@ code instead, and `--help` lists the options.
 | `load_activity` | Reads the practice and reading days of the calendar. |
 | `save_study_edit` | Saves an edit's words and settings in one transaction; the only way to write them. |
 | `save_reading_progress` | Saves a book's reading progress. |
+| `rename_book` | Moves a book saved by an old app version to its EPUB key. |
 
 All tables are protected by RLS and scoped to `auth.uid()`; clients may only
 read them and write through the functions. `users` is closed to clients. The
@@ -247,6 +248,7 @@ duplication checks, because they must not change.
 | [`docs/interaction-guidelines.md`](docs/interaction-guidelines.md) | Reader interactions, responsive UI, e-ink and compact mode |
 | [`docs/learning.md`](docs/learning.md) | Learning modes, study queues, review scheduling and sets |
 | [`docs/data-contract.md`](docs/data-contract.md) | Stored tables and the save call |
+| [`docs/decisions/learning-path.md`](docs/decisions/learning-path.md) | How reading, sets, the calendar, FSRS and SM-2 work together, and why |
 
 ## License
 

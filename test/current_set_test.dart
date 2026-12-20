@@ -71,6 +71,7 @@ void main() {
     WidgetTester tester,
     Iterable<CapturedWord> words, {
     int times = 1,
+    int day = 0,
     bool known = true,
   }) async {
     final practised = {for (final word in words) word.identity};
@@ -78,7 +79,13 @@ void main() {
       await study.account.edit((store, _) async {
         for (final word in study.account.words) {
           if (!practised.contains(word.identity)) continue;
-          await store.saveReview(ReviewScheduler.grade(word, known, at: now));
+          await store.saveReview(
+            ReviewScheduler.grade(
+              word,
+              known,
+              at: now.add(Duration(days: day + i + 1 - times)),
+            ),
+          );
         }
       });
     }
@@ -172,17 +179,19 @@ void main() {
       ),
     );
     final words = currentWords();
-    for (final times in [0, 1, 1]) {
-      await practise(tester, words, times: times);
+    for (final day in [-2, -2, -2, -1]) {
+      await practise(tester, words, day: day);
       expect(button().onPressed, isNull);
-      expect(inCard('Practise every word 3 times'), findsOneWidget);
+      expect(inCard('right on 3 different days'), findsOneWidget);
       expect(current(), 'Set 1');
     }
-    await practise(tester, words.skip(1), times: 1);
+    await practise(tester, words.skip(1));
     expect(button().onPressed, isNull);
-    await practise(tester, words.take(1), times: 1);
+    await practise(tester, words.take(1), known: false);
+    expect(button().onPressed, isNull);
+    await practise(tester, words.take(1));
     expect(button().onPressed, isNotNull);
-    expect(inCard('Every word is practised 3 times.'), findsOneWidget);
+    expect(inCard('Every word was right on 3 days.'), findsOneWidget);
     expect(current(), 'Set 1');
     expect(inCard('20 of 20 words practised · next: Set 2'), findsOneWidget);
   });
@@ -272,7 +281,7 @@ void main() {
 
     await options();
     expect(learned().onPressed, isNull);
-    expect(find.textContaining('Practise every word 3 times'), findsOneWidget);
+    expect(find.textContaining('right on 3 different days'), findsOneWidget);
     await tester.tap(find.text('Learn this set'));
     await tester.pumpAndSettle();
     expect(current(), 'Set 2');
@@ -283,7 +292,7 @@ void main() {
 
     await practise(tester, currentWords(), times: 3);
     await options();
-    expect(find.textContaining('Practise every word 3 times'), findsNothing);
+    expect(find.textContaining('right on 3 different days'), findsNothing);
     await tester.tap(find.text('Mark as learned'));
     await tester.pumpAndSettle();
     expect(current(), 'Set 3');

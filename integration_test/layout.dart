@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:linguo/app/app_shell.dart';
-import 'package:linguo/screens/study_launcher.dart';
+import 'package:linguo/data/study_mode.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
 import 'package:linguo/theme/surface_layout.dart';
 import 'package:linguo/widgets/home/dashboard_cards.dart';

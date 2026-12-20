@@ -3,6 +3,8 @@ import 'package:linguo/app/study_scope.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
 import 'package:linguo/screens/quiz_screen.dart';
+import 'package:linguo/data/study_mode.dart';
+import 'package:linguo/screens/review_session_screen.dart';
 import 'package:linguo/screens/study_launcher.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
 import 'package:linguo/services/study.dart';
@@ -35,8 +37,9 @@ void main() {
     List<CapturedWord> words,
     Widget screen, {
     bool eink = false,
+    Size size = const Size(412, 1600),
   }) async {
-    tester.view.physicalSize = const Size(412, 1600);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     study = Study(StudyAccount.inMemory());
@@ -75,7 +78,7 @@ void main() {
         FlashcardsTab(loadBooks: () async => const []),
         eink: eink,
       );
-      expect(find.byTooltip('Typing needs another keyboard'), findsOneWidget);
+      expect(find.byTooltip('Typing: Needs another keyboard'), findsOneWidget);
       await choose(tester, StudyMode.typing);
       expect(find.text('Needs another keyboard'), findsWidgets);
       for (final tile in tester.widgetList<SetTile>(find.byType(SetTile))) {
@@ -101,12 +104,65 @@ void main() {
     expect(find.text('słowo'), findsNothing);
   });
 
-  testWidgets('the typing shortcut explains why there is nothing to type', (
+  for (final eink in [false, true]) {
+    for (final size in const [
+      Size(360, 640),
+      Size(740, 360),
+      Size(800, 1280),
+    ]) {
+      testWidgets('the typing shortcut says why there is nothing to type, '
+          '$size, e-ink $eink', (tester) async {
+        await open(
+          tester,
+          [life],
+          const TypingReviewScreen(),
+          eink: eink,
+          size: size,
+        );
+        expect(find.text('Nothing to type'), findsOneWidget);
+        expect(find.byType(TextField), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  Future<void> knewIt(WidgetTester tester) async {
+    await tester.tap(find.text('Flip card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Knew it'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Knew it counts once for a word no other mode can ask', (
     tester,
   ) async {
-    await open(tester, [life], const TypingReviewScreen());
-    expect(find.text('Nothing to type'), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
+    final ship = CapturedWord(
+      word: 'schiff',
+      translation: 'statek',
+      sentence: '',
+      sourceLanguage: 'de',
+      addedAt: DateTime(2026, 12, 2),
+      due: DateTime(2026, 12),
+    );
+    await open(tester, [life, ship], const ReviewSessionScreen());
+    await knewIt(tester);
+    await tester.tap(find.byTooltip('Previous card'));
+    await tester.pumpAndSettle();
+    await knewIt(tester);
+    await knewIt(tester);
+    final saved = {for (final word in study.account.words) word.word: word};
+    expect(saved['жизнь']!.reps, 1);
+    expect(saved['жизнь']!.recallDays, hasLength(1));
+    expect(saved['schiff']!.reps, 0);
+  });
+
+  testWidgets('Knew it changes nothing when a quiz can ask the word', (
+    tester,
+  ) async {
+    await open(tester, [life, world], const ReviewSessionScreen());
+    await knewIt(tester);
+    await knewIt(tester);
+    expect(study.account.words.map((word) => word.reps), [0, 0]);
   });
 
   testWidgets('one planned word is asked in a quiz and leaves the plan', (

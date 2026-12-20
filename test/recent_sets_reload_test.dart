@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/app/study_scope.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
-import 'package:linguo/screens/study_launcher.dart';
+import 'package:linguo/data/study_mode.dart';
 import 'package:linguo/services/study.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:linguo/theme/app_theme.dart';

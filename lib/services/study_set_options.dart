@@ -91,18 +91,25 @@ extension StudySetOptions on StudyPreferences {
     }
     return _change((draft) {
       final learning = draft.path(words).current?.ref;
+      ({WordCollection collection, String set})? next;
       for (final collection in WordCollection.group(words)) {
-        final before = draft._collections[collection.id];
-        if (before == null) continue;
+        final isCurrent = learning?.collection == collection.id;
+        if (!isCurrent && !draft._collections.containsKey(collection.id)) {
+          continue;
+        }
+        final before = draft.collection(collection.id);
         final after = before.resized(size, collection);
-        draft._moveCurrentSet(
-          learning,
-          collection.id,
-          (current) => after.setContinuing(before, current, collection)?.id,
-        );
         draft._collections[collection.id] = after;
+        if (!isCurrent) continue;
+        final set = after.setContinuing(before, learning!.set, collection);
+        if (set != null) next = (collection: collection, set: set.id);
       }
       draft.wordsPerSet = size;
+      if (next == null) return;
+      final ref = (collection: next.collection.id, set: next.set);
+      if (draft.currentSet != null || draft.path(words).current?.ref != ref) {
+        draft._choose(next.collection, next.set);
+      }
     });
   }
 }

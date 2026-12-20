@@ -52,7 +52,9 @@ upsert raises a word's `reps` by one. Deleting a user deletes all of their rows.
 Functions exchange words as rows with these fields. `book_id`, `book_title`,
 `source_language` and `target_language` come from the word's collection and
 book. Each row read also carries its `id` and `identity`; clients name words
-by `identity` in `deletes`, but never write either.
+by `identity` in `deletes`, but never write either. A row read also lists
+`recalled_at`, the times of the word's right answers from `reviews`, oldest
+first. Clients turn them into days of the device; it is never written.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -152,6 +154,12 @@ which runs in a single transaction:
 - `deletes` lists identities to remove.
 - It returns `{revision, versions, ids}`: the profile's current revision and
   the new version and `id` of every upserted word.
+
+`rename_book(old_key, new_key)` gives a book its EPUB key when it was saved
+under an id made by an old app version. The words stay the same rows, so their
+answers, sets and reading days stay too. When both keys exist, the two copies
+join: of a word saved twice, the one practised more stays, then the one under
+the new key. It advances the settings revision.
 
 Saves of one user run one at a time. Any stale state fails the whole edit with SQLSTATE `40001`: a settings
 revision that moved on, a profile that already exists, a word whose

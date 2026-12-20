@@ -70,13 +70,9 @@ void main() {
       expect(() => Vocabulary([]).withReview(word('read')), throwsStateError);
     });
 
-    test('renaming a book and removing a collection touch only that book', () {
+    test('removing a collection touches only that book', () {
       final other = word('read').copyWith(bookId: 'other');
       final vocabulary = Vocabulary([word('read'), other]);
-      expect(
-        vocabulary.withBookRenamed('book', 'new').words.map((w) => w.bookId),
-        ['new', 'other'],
-      );
       expect(vocabulary.withoutCollection(word('read').collectionKey).words, [
         other,
       ]);

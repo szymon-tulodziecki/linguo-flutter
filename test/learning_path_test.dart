@@ -29,6 +29,10 @@ CapturedWord word(
   stability: stability,
   difficulty: stability == null ? null : 5,
   lastReview: stability == null ? null : DateTime(2026, 12, 10),
+  recallDays: {
+    if (stability != null)
+      for (final day in [1, 4, 10]) dayNumber(DateTime(2026, 12, day)),
+  },
 );
 
 List<CapturedWord> range(int from, int to, {String book = 'Moby-Dick'}) => [
@@ -49,13 +53,18 @@ void main() {
 
   List<CapturedWord> practise(
     List<CapturedWord> words,
-    Iterable<CapturedWord> practised,
-  ) {
+    Iterable<CapturedWord> practised, {
+    int day = 0,
+  }) {
     final done = spelled(practised).toSet();
     return [
       for (final word in words)
         done.contains(word.word)
-            ? ReviewScheduler.grade(word, true, at: now)
+            ? ReviewScheduler.grade(
+                word,
+                true,
+                at: now.add(Duration(days: day)),
+              )
             : word,
     ];
   }
@@ -64,8 +73,8 @@ void main() {
     List<CapturedWord> words,
     Iterable<CapturedWord> practised,
   ) {
-    for (var i = 0; i < PathSet.practiceGoal; i++) {
-      words = practise(words, practised);
+    for (var day = 1 - PathSet.recallGoal; day <= 0; day++) {
+      words = practise(words, practised, day: day);
     }
     return words;
   }
@@ -117,11 +126,16 @@ void main() {
     expect(preferences.path(words).planned, isEmpty);
   });
 
-  for (final times in [0, 1, 2]) {
-    test('a set practised $times times cannot be marked as learned', () async {
+  for (final days in [
+    <int>[],
+    [0],
+    [0, 0, 0, 0],
+    [-1, -1, 0, 0],
+  ]) {
+    test('a set practised on days $days cannot be marked as learned', () async {
       var words = range(0, 45);
-      for (var i = 0; i < times; i++) {
-        words = practise(words, range(0, 20));
+      for (final day in days) {
+        words = practise(words, range(0, 20), day: day);
       }
       expect(preferences.path(words).current!.canBeMarkedLearned, isFalse);
       expect(
@@ -356,18 +370,13 @@ void main() {
     expect(path.planned, isEmpty);
   });
 
-  test('the choice survives a reload and a renamed book', () async {
-    final words = [
-      for (final word in master(range(0, 45), range(0, 20)))
-        word.copyWith(bookId: 'old'),
-    ];
+  test('the choice survives a reload', () async {
+    final words = master(range(0, 45), range(0, 20));
     await preferences.learnSet(collectionOf(words), 'batch-2');
     await preferences.markSetLearned(collectionOf(words), 'batch-1', words);
-    await preferences.renameBook('old', 'new');
-    final renamed = [for (final w in words) w.copyWith(bookId: 'new')];
     final restored = StudyPreferences()..restore(preferences.toJson());
     addTearDown(restored.dispose);
-    final path = restored.path(renamed);
+    final path = restored.path(words);
     expect(path.current!.set.title, 'Set 2');
     expect(path.stageOf(path.sets.first), SetStage.learned);
   });
@@ -437,6 +446,31 @@ void main() {
       expect(spelled(learning.words), contains(words[23].word));
     });
   }
+
+  test('resizing without a choice goes on with the next new word', () async {
+    final words = practise(range(0, 60), range(0, 10));
+    expect(preferences.currentSet, isNull);
+    await preferences.setWordsPerSet(5, words);
+    final restored = StudyPreferences()..restore(preferences.toJson());
+    addTearDown(restored.dispose);
+    for (final settings in [preferences, restored]) {
+      final learning = settings.path(words).current!;
+      expect(learning.set.title, 'Set 3');
+      expect(spelled(learning.words), spelled(range(10, 15)));
+    }
+    expect(
+      preferences.collection(collectionOf(words).id).layout,
+      isNotNull,
+      reason: 'a chosen set has to be stored',
+    );
+  });
+
+  test('resizing before any practice chooses nothing', () async {
+    final words = range(0, 60);
+    await preferences.setWordsPerSet(5, words);
+    expect(preferences.currentSet, isNull);
+    expect(spelled(preferences.path(words).planned), spelled(range(0, 5)));
+  });
 
   test('resizing leaves a learned set as it is', () async {
     final words = master(range(0, 60), range(0, 20));

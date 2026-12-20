@@ -53,6 +53,23 @@ select pg_temp.check_true(
   'activity says when it began')
 from public.load_activity('2026-12-01', pg_temp.december()) as activity;
 
+select public.save_study_edit(4, null, jsonb_build_array(
+  pg_temp.review('apple', '2026-12-08T10:00:00Z', 3)->0 || '{"lapses": 1}'
+), '{}');
+select public.save_study_edit(4, null, pg_temp.review('plum', null, 0), '{}');
+select pg_temp.check_true(
+  array_agg(recalled::timestamptz order by recalled::timestamptz)
+    = array['2026-12-02T23:30:00Z', '2026-12-03T10:00:00Z']::timestamptz[],
+  'a word lists the times of its right answers only')
+from jsonb_array_elements(public.load_study()->'words') as word,
+  jsonb_array_elements_text(word->'recalled_at') as recalled
+where word->>'word' = 'apple';
+select pg_temp.check_true(
+  word->'recalled_at' = '[]',
+  'a word without answers has an empty list')
+from jsonb_array_elements(public.load_study()->'words') as word
+where word->>'word' = 'plum';
+
 select public.save_study_edit(4, '{
   "currentSet": {"collection": "book|en|pl", "set": "batch-2"},
   "collections": {"book|en|pl": {"copies": [], "layout": [

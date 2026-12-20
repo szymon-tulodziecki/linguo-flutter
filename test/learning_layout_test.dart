@@ -6,7 +6,7 @@ import 'package:linguo/widgets/library/book_cover.dart';
 import 'package:linguo/widgets/learning/study_mode_tile.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
 import 'package:linguo/screens/quiz_screen.dart';
-import 'package:linguo/screens/study_launcher.dart';
+import 'package:linguo/data/study_mode.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
 import 'package:linguo/theme/app_theme.dart';
 
@@ -95,7 +95,7 @@ void main() {
               find.byWidgetPredicate(
                 (widget) =>
                     widget is IconButton &&
-                    widget.tooltip == 'Quiz needs two different translations',
+                    widget.tooltip == 'Quiz: Needs two different translations',
               ),
             )
             .onPressed,
