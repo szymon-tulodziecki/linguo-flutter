@@ -19,11 +19,13 @@ class QuizScreen extends StatefulWidget {
   const QuizScreen({
     super.key,
     required this.words,
+    this.others = const [],
     this.saveReview,
     this.title,
     this.fromSets = false,
   });
   final List<CapturedWord> words;
+  final List<CapturedWord> others;
   final Future<void> Function(CapturedWord)? saveReview;
   final String? title;
   final bool fromSets;
@@ -39,8 +41,13 @@ class _QuizScreenState extends State<QuizScreen> {
   SessionSummary? _summary;
   String? _answer;
   bool _busy = false;
-  late final _choices = widget.words.where((w) => w.hasTranslation).toList();
-  late List<CapturedWord> _words = [..._choices]..shuffle(_random);
+  late final _choices = {
+    for (final word in [...widget.others, ...widget.words])
+      if (word.hasTranslation) word.identity: word,
+  }.values.toList();
+  late List<CapturedWord> _words =
+      widget.words.where((word) => word.hasTranslation).toList()
+        ..shuffle(_random);
   late final _inContext = _study.preferences.quizInContext;
   List<String> _options = [];
 

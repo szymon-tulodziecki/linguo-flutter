@@ -23,6 +23,12 @@ These are product behavior rules for learning flows. Data persistence follows
 - Match typed answers case-insensitively after trimming whitespace, but require
   correct spelling and accents. The dictionary form (`go` for `went`) is also
   correct. Edit ambiguous translations under **Sets → Vocabulary**.
+- Typing asks only for words that fit the learner's own keyboard: Latin letters,
+  or the alphabet of the language they are translated into. Others, such as
+  Cyrillic or Japanese words for a Polish reader, are left out, and a set with
+  nothing to type says **Needs another keyboard**. They are practised with Quiz
+  and Flashcards. When such a set is too small for Quiz, the wrong options come
+  from the learner's other words.
 - Quiz shows the source sentence with the word replaced by its translated form
   (`They poszli home`) and asks which word fits. Without a
   sentence it shows the translation alone. The options are words in the source
@@ -220,5 +226,6 @@ words.
 - A reminder counts the reviews and new words that will be planned that day if
   nothing is practised before it.
 - Tapping a reminder opens today's plan: Quiz when the words give enough
-  answers, otherwise Typing. Signing out clears the reminders and pending
+  answers, otherwise Typing, or Flashcards when the words cannot be typed
+  either. Signing out clears the reminders and pending
   navigation.

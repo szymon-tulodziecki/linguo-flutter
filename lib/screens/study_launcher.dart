@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/answer_alphabet.dart';
 import '../data/captured_word.dart';
 import '../data/quiz_question.dart';
 import 'quiz_screen.dart';
@@ -14,6 +15,24 @@ enum StudyMode {
 
   const StudyMode(this.label);
   final String label;
+
+  String? whyUnavailable(List<CapturedWord> words, List<CapturedWord> all) =>
+      switch (this) {
+        quiz when !quizFits(words, others: quizOthers(words, all)) =>
+          'Needs two different translations',
+        typing when words.isNotEmpty && !words.any(canBeTyped) =>
+          'Needs another keyboard',
+        _ => null,
+      };
+
+  static StudyMode forPlan(List<CapturedWord> words, List<CapturedWord> all) {
+    final ready = words.where((word) => word.hasTranslation).toList();
+    return [
+      quiz,
+      typing,
+      flashcards,
+    ].firstWhere((mode) => mode.whyUnavailable(ready, all) == null);
+  }
 }
 
 Future<void> launchPlan(
@@ -23,7 +42,7 @@ Future<void> launchPlan(
 }) => launchStudy(
   context,
   words,
-  quizFits(words) ? StudyMode.quiz : StudyMode.typing,
+  StudyMode.forPlan(words, StudyScope.of(context).account.words),
   title: title,
 );
 
@@ -34,7 +53,7 @@ Future<void> launchStudy(
   String? title,
   bool fromSets = false,
 }) async {
-  StudyScope.of(context).translateWaiting();
+  final study = StudyScope.of(context)..translateWaiting();
   final ready = words.where((w) => w.hasTranslation).toList();
   if (ready.isEmpty) return;
   await Navigator.push(
@@ -52,6 +71,7 @@ Future<void> launchStudy(
         ),
         StudyMode.quiz => QuizScreen(
           words: ready,
+          others: quizOthers(ready, study.account.words),
           title: title,
           fromSets: fromSets,
         ),

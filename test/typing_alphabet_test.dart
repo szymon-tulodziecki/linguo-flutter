@@ -1,0 +1,143 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:linguo/app/study_scope.dart';
+import 'package:linguo/data/captured_word.dart';
+import 'package:linguo/screens/flashcards_tab.dart';
+import 'package:linguo/screens/quiz_screen.dart';
+import 'package:linguo/screens/study_launcher.dart';
+import 'package:linguo/screens/typing_review_screen.dart';
+import 'package:linguo/services/study.dart';
+import 'package:linguo/services/study_account.dart';
+import 'package:linguo/widgets/learning/study_mode_tile.dart';
+import 'package:linguo/widgets/sets/set_catalog_rows.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../integration_test/support.dart';
+
+CapturedWord word(String spelling, String translation, String book) =>
+    CapturedWord(
+      word: spelling,
+      translation: translation,
+      sentence: '',
+      bookId: book,
+      bookTitle: book,
+      addedAt: DateTime(2026, 12),
+      due: DateTime(2026, 12),
+    );
+
+final life = word('жизнь', 'życie', 'Anna Karenina');
+final world = word('мир', 'świat', 'War and Peace');
+
+void main() {
+  late Study study;
+
+  Future<void> open(
+    WidgetTester tester,
+    List<CapturedWord> words,
+    Widget screen, {
+    bool eink = false,
+  }) async {
+    tester.view.physicalSize = const Size(412, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    study = Study(StudyAccount.inMemory());
+    addTearDown(study.close);
+    await study.account.edit((store, _) async {
+      for (final word in words) {
+        await store.add(word);
+      }
+    });
+    await tester.pumpWidget(
+      themed(
+        Scaffold(body: screen),
+        eink: eink,
+        study: study,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> choose(WidgetTester tester, StudyMode mode) async {
+    final tile = find.byWidgetPredicate(
+      (widget) => widget is StudyModeTile && widget.mode == mode,
+    );
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+  }
+
+  for (final eink in [false, true]) {
+    testWidgets('Typing refuses a set in another alphabet, e-ink $eink', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        [life],
+        FlashcardsTab(loadBooks: () async => const []),
+        eink: eink,
+      );
+      expect(find.byTooltip('Typing needs another keyboard'), findsOneWidget);
+      await choose(tester, StudyMode.typing);
+      expect(find.text('Needs another keyboard'), findsWidgets);
+      for (final tile in tester.widgetList<SetTile>(find.byType(SetTile))) {
+        expect(tile.onTap, isNull);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Typing leaves out single words in another alphabet', (
+    tester,
+  ) async {
+    final book = [
+      word('ship', 'statek', 'Moby-Dick'),
+      word('λόγος', 'słowo', 'Moby-Dick'),
+    ];
+    await open(tester, book, FlashcardsTab(loadBooks: () async => const []));
+    await choose(tester, StudyMode.typing);
+    await tester.tap(find.text('Start Set 1'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TypingReviewScreen), findsOneWidget);
+    expect(find.text('statek'), findsOneWidget);
+    expect(find.text('słowo'), findsNothing);
+  });
+
+  testWidgets('the typing shortcut explains why there is nothing to type', (
+    tester,
+  ) async {
+    await open(tester, [life], const TypingReviewScreen());
+    expect(find.text('Nothing to type'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('one planned word is asked in a quiz and leaves the plan', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      [life, world],
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async =>
+              launchPlan(context, await StudyScope.of(context).words.today()),
+          child: const Text('Practise'),
+        ),
+      ),
+    );
+    expect(await study.words.today(), hasLength(1));
+    final planned = (await study.words.today()).single;
+    await tester.tap(find.text('Practise'));
+    await tester.pumpAndSettle();
+    expect(find.byType(QuizScreen), findsOneWidget);
+    expect(find.text('жизнь'), findsOneWidget);
+    expect(find.text('мир'), findsOneWidget);
+    await tester.tap(find.text(planned.word));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FilledButton).last);
+    await tester.pumpAndSettle();
+    expect(await study.words.today(), isEmpty);
+    expect(
+      study.account.words.where((word) => word.reps > 0).single.word,
+      planned.word,
+    );
+  });
+}
