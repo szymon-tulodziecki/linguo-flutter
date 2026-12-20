@@ -10,9 +10,10 @@ erDiagram
   languages ||--o{ profiles : "native, source"
   languages ||--o{ books : source
   languages ||--o{ collections : "source, target"
-  profiles |o--|| users : ""
-  users ||--o{ books : owns
-  users ||--o{ collections : owns
+  users |o--o| "auth.users" : "account of"
+  profiles |o--|| "auth.users" : ""
+  "auth.users" ||--o{ books : owns
+  "auth.users" ||--o{ collections : owns
   books |o--o{ collections : "words from"
   books ||--o| reading_progress : ""
   collections ||--o{ words : holds
@@ -25,6 +26,7 @@ erDiagram
 | Table | Key | Holds |
 |---|---|---|
 | `languages` | `code` | ISO 639-1 code and name of every supported language |
+| `users` | `email`; `user_id` unique | An address that may have an account, in lowercase, and the `auth.users` account that has it; `user_id` is null until the account is created. Guests are not listed |
 | `profiles` | `user_id` | `revision` and the settings: `native_language`, `source_language` (null detects it from the book), `card_design`, `retype_mistakes`, `quiz_in_context`, `eink_mode`, `compact_interface`, `review_algorithm` (`fsrs` or `sm2`) |
 | `books` | `id`; `(user_id, book_key)` unique | `book_key`, `title` and the language chosen for the book: `source_language`, or `detect_language`; neither follows the profile |
 | `collections` | `id`; `(user_id, book_id, source_language, target_language)` unique | The words of one book and language pair; `book_id` is null for words without a book. `set_size` and `custom_layout` say how its sets are made |
@@ -36,7 +38,10 @@ erDiagram
 
 Every row belongs to one user through `profiles`, `books` or `collections`.
 Clients can read only their own rows and cannot write any table: they use
-the functions below. `save_study_edit` adds a `reviews` row whenever an
+the functions below. `users` is closed to clients: only the service role
+reads and writes it. Creating an account, or giving one an address, fails
+unless the address is listed and free; the database then fills in `user_id`.
+`save_study_edit` adds a `reviews` row whenever an
 upsert raises a word's `reps` by one. Deleting a user deletes all of their rows.
 
 ## Word rows

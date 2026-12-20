@@ -1,8 +1,9 @@
 begin;
-insert into auth.users (id, is_anonymous) values
-  ('00000000-0000-0000-0000-000000000001', true),
-  ('00000000-0000-0000-0000-000000000002', false),
-  ('00000000-0000-0000-0000-000000000003', true);
+insert into public.users (email) values ('reader@example.com');
+insert into auth.users (id, email, is_anonymous) values
+  ('00000000-0000-0000-0000-000000000001', null, true),
+  ('00000000-0000-0000-0000-000000000002', 'reader@example.com', false),
+  ('00000000-0000-0000-0000-000000000003', null, true);
 
 create function pg_temp.check_true(ok boolean, label text)
 returns void language plpgsql as $$

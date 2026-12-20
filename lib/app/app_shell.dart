@@ -44,6 +44,7 @@ class AppShell extends StatefulWidget {
     this.initialIndex = 0,
     this.loadBooks,
     this.loadWords,
+    this.isGuest = true,
     this.onSignOut,
   });
 
@@ -52,6 +53,8 @@ class AppShell extends StatefulWidget {
   final Future<List<LibraryBook>> Function()? loadBooks;
 
   final Future<List<CapturedWord>> Function()? loadWords;
+
+  final bool isGuest;
 
   final Future<void> Function()? onSignOut;
 
@@ -67,9 +70,13 @@ class _AppShellState extends State<AppShell> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Sign out?'),
-        content: const Text(
-          'Books stay on this device, but your words, sets and reading '
-          'progress belong to this session and cannot be brought back.',
+        content: Text(
+          widget.isGuest
+              ? 'Books stay on this device, but your words, sets and reading '
+                    'progress belong to this session and cannot be brought '
+                    'back.'
+              : 'Books stay on this device. Your words, sets and reading '
+                    'progress stay in your account.',
         ),
         actions: [
           TextButton(

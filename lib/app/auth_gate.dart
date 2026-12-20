@@ -15,7 +15,7 @@ class AuthGate extends StatelessWidget {
     initialData: auth.userId,
     builder: (context, snapshot) {
       if (snapshot.data != null) {
-        return AppShell(onSignOut: auth.signOut);
+        return AppShell(isGuest: auth.isGuest, onSignOut: auth.signOut);
       }
       return WelcomeScreen(auth: auth);
     },
