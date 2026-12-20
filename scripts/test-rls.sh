@@ -24,3 +24,4 @@ run_sql test/database/access.sql
 run_sql test/database/users.sql
 run_sql test/database/study_plan.sql
 run_sql test/database/rename_book.sql
+run_sql test/database/book_language.sql

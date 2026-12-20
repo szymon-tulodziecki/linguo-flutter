@@ -29,8 +29,8 @@ erDiagram
 |---|---|---|
 | `languages` | `code` | ISO 639-1 code and name of every supported language |
 | `users` | `email`; `user_id` unique | An address that may have an account, in lowercase, and the `auth.users` account that has it; `user_id` is null until the account is created. Guests are not listed |
-| `profiles` | `user_id` | `revision` and the settings: `native_language`, `source_language` (null detects it from the book), `card_design`, `retype_mistakes`, `quiz_in_context`, `eink_mode`, `compact_interface`, `review_algorithm` (`fsrs` or `sm2`), `set_size` (words per set, for every book), `reminder_time` (local time of the device) and `current_set_id`, the set being learned, null until one is chosen |
-| `books` | `id`; `(user_id, book_key)` unique | `book_key`, `title` and the language chosen for the book: `source_language`, or `detect_language`; neither follows the profile |
+| `profiles` | `user_id` | `revision` and the settings: `native_language`, `card_design`, `retype_mistakes`, `quiz_in_context`, `eink_mode`, `compact_interface`, `review_algorithm` (`fsrs` or `sm2`), `set_size` (words per set, for every book), `reminder_time` (local time of the device) and `current_set_id`, the set being learned, null until one is chosen |
+| `books` | `id`; `(user_id, book_key)` unique | `book_key`, `title` and `source_language`, the language the user chose for the book; null takes it from the EPUB |
 | `collections` | `id`; `(user_id, book_id, source_language, target_language)` unique | The words of one book and language pair; `book_id` is null for words without a book. `custom_layout` says whether its sets were edited |
 | `words` | `id`; `(collection_id, word)` unique | One captured word: the columns below |
 | `study_sets` | `id`; `(collection_id, legacy_copy, set_key)` unique | An edited set: `set_key` (the client's id), `title`, `automatic`, `learned` (the user marked it as learned), `position`; `legacy_copy` marks sets saved before layouts existed |
@@ -180,7 +180,7 @@ Functions exchange the preferences as one object:
 | `currentSet` | `{collection, set}`, a collection id and a set id, or null; a set that is not stored becomes null |
 | `quizInContext` | bool, true when missing |
 | `retypeMistakes`, `einkMode`, `compactInterface` | bool |
-| `languages` | `{source, target, books: {bookKey: source}}`; `source` may be `auto` |
+| `languages` | `{target, books: {bookKey: source}}`; a book left out, or sent as `auto`, takes its language from the EPUB. A `source` sent by older clients is ignored |
 | `collections` | `{collectionId: {layout?, detached?, copies}}`; `load_study` also repeats `wordsPerSet` as `size` for older clients, and a `size` sent by them is ignored |
 
 A collection without `layout` shows automatic sets: its `autoBatch` words in

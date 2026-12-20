@@ -112,32 +112,28 @@ void main() {
     });
   }
 
-  testWidgets(
-    'the native language saves alone, even matching the reading default',
-    (tester) async {
-      onyx(tester);
-      study = Study(StudyAccount.inMemory());
-      await study.preferences.setLanguages(from: 'en', to: 'pl');
-      await tester.pumpWidget(opener(showLanguagePicker, 1.0));
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('English').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      expect(study.preferences.targetLanguage, 'en');
-      expect(find.text('Native language'), findsNothing);
-    },
-  );
+  testWidgets('the native language saves alone', (tester) async {
+    onyx(tester);
+    study = Study(StudyAccount.inMemory());
+    await tester.pumpWidget(opener(showLanguagePicker, 1.0));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(study.preferences.targetLanguage, 'en');
+    expect(find.text('Native language'), findsNothing);
+  });
 
   testWidgets('a book in the native language explains what to change', (
     tester,
   ) async {
     onyx(tester);
     study = Study(StudyAccount.inMemory());
-    await study.preferences.setLanguages(from: 'auto', to: 'en');
+    await study.preferences.setNativeLanguage('en');
     await tester.pumpWidget(
       opener(
         (context) =>

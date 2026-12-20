@@ -129,10 +129,6 @@ their data. Use it to turn a guest into an account or to set a new password; it
 signs the user out on every device. Never commit the secret key or real
 addresses.
 
-On first opening an empty account, an installation from before account sync
-offers to import its device files or discard them. They may belong to whoever
-used the device before, so nothing moves without that choice.
-
 ### Translation in context
 
 The `translate-words` Edge Function sends captured words and their sentences
