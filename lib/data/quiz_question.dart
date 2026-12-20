@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'answer_alphabet.dart';
 import 'captured_word.dart';
 
 const _wrongOptions = 3;
@@ -11,10 +12,14 @@ bool _samePair(CapturedWord a, CapturedWord b) =>
 bool _sameMeaning(CapturedWord a, CapturedWord b) =>
     a.translation!.trim() == b.translation!.trim();
 
-bool quizFits(List<CapturedWord> words) {
+bool quizFits(
+  List<CapturedWord> words, {
+  List<CapturedWord> others = const [],
+}) {
   final ready = words.where((word) => word.hasTranslation).toList();
+  final choices = [...ready, ...others.where((word) => word.hasTranslation)];
   return ready.every(
-    (card) => ready.any(
+    (card) => choices.any(
       (other) =>
           _samePair(card, other) &&
           other.word != card.word &&
@@ -22,6 +27,11 @@ bool quizFits(List<CapturedWord> words) {
     ),
   );
 }
+
+List<CapturedWord> quizOthers(
+  List<CapturedWord> words,
+  List<CapturedWord> all,
+) => quizFits(words) || words.every(canBeTyped) ? const [] : all;
 
 List<String> quizOptions(
   CapturedWord card,

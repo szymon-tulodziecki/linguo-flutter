@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../data/answer_alphabet.dart';
 import '../data/captured_word.dart';
 import '../data/review_mode.dart';
 import '../services/typing_session.dart';
@@ -38,6 +39,7 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
   final _focus = FocusNode();
   TypingSession? _session;
   bool _loadFailed = false;
+  bool _needsOtherKeyboard = false;
   bool _correctionError = false;
 
   @override
@@ -50,9 +52,11 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
   Future<void> _load() async {
     try {
       final words = await (widget.loadDue ?? _study.words.today)();
-      if (mounted) {
-        _start(words);
-      }
+      if (!mounted) return;
+      final ready = words.where((word) => word.hasTranslation);
+      final typed = ready.where(canBeTyped).toList();
+      _needsOtherKeyboard = typed.isEmpty && ready.isNotEmpty;
+      _start(typed);
     } catch (_) {
       if (mounted) setState(() => _loadFailed = true);
     }
@@ -160,6 +164,14 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (session.current != null) return _practice(context, session);
+    if (_needsOtherKeyboard) {
+      return const SessionMessage(
+        title: 'Nothing to type',
+        message:
+            'These words need another keyboard. '
+            'Practise them with Quiz or Flashcards.',
+      );
+    }
     if (!session.finished) {
       return const SessionMessage(
         title: 'Nothing due',

@@ -56,7 +56,7 @@ Widget _recentSetBody(
   );
   final buttonWidth = 130 * scale;
   final showLabels = constraints.maxWidth >= 420 * scale;
-  final quizReady = quizFits(set.words);
+  final all = StudyScope.of(context).account.words;
   final title = _recentSetTitle(context, set, open);
   final actions = Row(
     mainAxisSize: MainAxisSize.min,
@@ -68,7 +68,7 @@ Widget _recentSetBody(
           fit: showLabels ? FlexFit.loose : FlexFit.tight,
           child: _ModeButton(
             mode: mode,
-            enabled: mode != StudyMode.quiz || quizReady,
+            unavailable: mode.whyUnavailable(set.words, all),
             width: showLabels ? buttonWidth : null,
             onPressed: () => open(mode),
           ),
@@ -129,13 +129,13 @@ Widget _recentSetTitle(
 class _ModeButton extends StatelessWidget {
   const _ModeButton({
     required this.mode,
-    required this.enabled,
+    required this.unavailable,
     required this.width,
     required this.onPressed,
   });
 
   final StudyMode mode;
-  final bool enabled;
+  final String? unavailable;
   final double? width;
   final VoidCallback onPressed;
 
@@ -157,6 +157,8 @@ class _ModeButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final paper = isEink(context);
     final (glyph, fill, foreground) = _look;
+    final reason = unavailable;
+    final enabled = reason == null;
     final icon = Opacity(
       opacity: enabled ? 1 : .35,
       child: SvgPicture.asset(
@@ -176,7 +178,7 @@ class _ModeButton extends StatelessWidget {
     );
     final tooltip = enabled
         ? mode.label
-        : 'Quiz needs two different translations';
+        : '${mode.label} ${reason.toLowerCase()}';
     final action = enabled ? onPressed : null;
     final labelled = width;
     if (labelled == null) {

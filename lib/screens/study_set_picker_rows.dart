@@ -9,17 +9,23 @@ Widget _setRow(
   String? note,
 }) {
   final ready = words.where((word) => word.hasTranslation).toList();
-  final needsChoices = mode == StudyMode.quiz && !quizFits(ready);
-  final enabled = ready.isNotEmpty && !needsChoices;
+  final unavailable = mode.whyUnavailable(
+    ready,
+    StudyScope.of(context).account.words,
+  );
+  final asked = mode == StudyMode.typing
+      ? ready.where(canBeTyped).length
+      : ready.length;
+  final total = counted(ready.length, 'word');
   return SetTile(
     title: label ?? title,
     subtitle: ready.isEmpty
         ? 'Needs a translation'
-        : needsChoices
-        ? 'Needs two different translations'
-        : note ?? counted(ready.length, 'word'),
+        : unavailable ??
+              note ??
+              (asked == ready.length ? total : '$asked of $total'),
     icon: Icons.play_arrow_outlined,
-    onTap: enabled
+    onTap: ready.isNotEmpty && unavailable == null
         ? () => launchStudy(context, ready, mode, title: title, fromSets: true)
         : null,
   );
