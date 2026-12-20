@@ -10,7 +10,7 @@ import 'package:linguo/services/review_scheduler.dart';
 import 'package:linguo/utils/day.dart';
 
 final now = DateTime(2026, 12, 17, 12);
-const evening = (hour: 18, minute: 30);
+const ({int hour, int minute}) evening = (hour: 18, minute: 30);
 
 CapturedWord word(String spelling, {int dueInDays = 0, int reps = 0}) =>
     CapturedWord(

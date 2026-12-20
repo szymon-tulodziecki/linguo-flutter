@@ -46,7 +46,7 @@ void main() {
       expect(account.preferences.targetLanguage, 'de');
       expect(account.preferences.selectionFor('book'), 'fr');
       for (final file in [words, preferences, languages]) {
-        expect(await file.exists(), isFalse, reason: '${file.path} remains');
+        expect(file.existsSync(), isFalse, reason: '${file.path} remains');
       }
     },
   );

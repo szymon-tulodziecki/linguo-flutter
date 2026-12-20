@@ -13,16 +13,16 @@ const slate = Color(0xFF70766F);
 const cream = Color(0xFFF7F5EF);
 const rule = Color(0xFFE2E5DC);
 
-const rubric = coral;
-const amber = sun;
-const moss = teal;
-const page = Colors.white;
+const Color rubric = coral;
+const Color amber = sun;
+const Color moss = teal;
+const Color page = Colors.white;
 
 const uiFont = 'Nunito';
 const bookFont = 'Literata';
 
 const glassFill = Color(0xFFFFFEFA);
-const glassEdge = rule;
+const Color glassEdge = rule;
 
 ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
   final scheme =

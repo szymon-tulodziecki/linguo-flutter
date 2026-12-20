@@ -98,13 +98,12 @@ class WordCollection {
         words: ordered,
       );
     }).toList();
-    result.sort(
+    return result..sort(
       (a, b) => switch (sort) {
         SetSort.recent => b.words.last.addedAt.compareTo(a.words.last.addedAt),
         SetSort.title => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
         SetSort.due => b.due.compareTo(a.due),
       },
     );
-    return result;
   }
 }

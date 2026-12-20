@@ -38,7 +38,7 @@ void main() {
       expect(remembered.fsrsState, 2);
       expect(forgotten.fsrsState, 3);
       expect(forgotten.due.isBefore(remembered.due), isTrue);
-      expect(forgotten.stability!, lessThan(remembered.stability!));
+      expect(forgotten.stability, lessThan(remembered.stability!));
       expect(forgotten.lapses, 1);
       final recovered = ReviewScheduler.grade(
         forgotten,

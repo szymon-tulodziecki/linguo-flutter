@@ -184,7 +184,7 @@ class _AppShellState extends State<AppShell> {
               child: DashboardHeader(
                 onSettings: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  MaterialPageRoute<void>(
                     builder: (_) => const ProfileSettingsScreen(),
                   ),
                 ),

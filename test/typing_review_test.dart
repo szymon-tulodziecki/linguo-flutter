@@ -196,7 +196,7 @@ void main() {
   );
 
   testWidgets(
-    'I don\'t know from the keyboard scrolls the retype field into view',
+    "I don't know from the keyboard scrolls the retype field into view",
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(572, 772);

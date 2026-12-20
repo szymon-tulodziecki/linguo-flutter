@@ -29,7 +29,10 @@ class StudyPreferences extends ChangeNotifier {
   bool einkMode = false;
   bool compactInterface = false;
   ReviewAlgorithm reviewAlgorithm = ReviewAlgorithm.fsrs;
-  static const defaultReminderTime = (hour: 18, minute: 0);
+  static const ({int hour, int minute}) defaultReminderTime = (
+    hour: 18,
+    minute: 0,
+  );
   ClockTime reminderTime = defaultReminderTime;
   int wordsPerSet = CollectionOptions.defaultSize;
   SetRef? currentSet;

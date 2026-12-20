@@ -30,7 +30,7 @@ const sampleBook = LibraryBook(
   language: 'en',
 );
 
-final sampleWords = [
+final List<CapturedWord> sampleWords = [
   for (final (i, (word, translation)) in const [
     ('skiff', 'łódka'),
     ('harpoon', 'harpun'),

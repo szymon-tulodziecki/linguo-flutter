@@ -70,7 +70,7 @@ void main() {
         final capture = WordCapture(
           study: study,
           book: sampleBook,
-          onMessage: (message) => fail(message),
+          onMessage: fail,
         );
         try {
           for (final word in [

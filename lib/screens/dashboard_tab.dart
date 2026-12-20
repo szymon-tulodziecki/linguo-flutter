@@ -87,7 +87,7 @@ class _DashboardTabState extends State<DashboardTab> {
     if (!mounted) return;
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => ReaderScreen(book: book)),
+      MaterialPageRoute<void>(builder: (_) => ReaderScreen(book: book)),
     );
     await _reload();
   }
@@ -117,7 +117,9 @@ class _DashboardTabState extends State<DashboardTab> {
                 onSets: () => widget.onGoToTab?.call(3),
                 onTyping: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const TypingReviewScreen()),
+                  MaterialPageRoute<void>(
+                    builder: (_) => const TypingReviewScreen(),
+                  ),
                 ),
                 onRefresh: _reload,
                 calendar: calendar,

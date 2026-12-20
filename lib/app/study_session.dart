@@ -174,7 +174,9 @@ class _StudySessionState extends State<StudySession> {
                 TextButton(
                   onPressed: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const LibraryScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LibraryScreen(),
+                    ),
                   ),
                   child: const Text('Read downloaded books'),
                 ),

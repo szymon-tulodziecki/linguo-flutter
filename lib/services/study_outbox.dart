@@ -45,7 +45,7 @@ class StudyOutbox extends ChangeNotifier {
   bool holds(CapturedWord word) => _words.containsKey(word.identity);
 
   Future<void> load() async {
-    if (!await file.exists()) return;
+    if (!file.existsSync()) return;
     try {
       final saved =
           jsonDecode(await file.readAsString()) as Map<String, dynamic>;

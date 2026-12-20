@@ -73,10 +73,11 @@ void main() {
     List<CapturedWord> words,
     Iterable<CapturedWord> practised,
   ) {
+    var mastered = words;
     for (var day = 1 - PathSet.recallGoal; day <= 0; day++) {
-      words = practise(words, practised, day: day);
+      mastered = practise(mastered, practised, day: day);
     }
-    return words;
+    return mastered;
   }
 
   String? current(List<CapturedWord> words) =>
