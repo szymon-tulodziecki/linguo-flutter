@@ -9,7 +9,7 @@ enum SetStage { untranslated, waiting, current, learned }
 class PathSet {
   const PathSet(this.collection, this.set, this.words);
 
-  static const practiceGoal = 3;
+  static const recallGoal = 3;
 
   final WordCollection collection;
   final SetCopy set;
@@ -24,7 +24,9 @@ class PathSet {
   bool get canBeLearned => !set.learned && isTranslated;
   bool get canBeMarkedLearned =>
       canBeLearned &&
-      words.every((word) => !word.hasTranslation || word.reps >= practiceGoal);
+      words.every(
+        (word) => !word.hasTranslation || word.recallDays.length >= recallGoal,
+      );
 }
 
 class LearningPath {

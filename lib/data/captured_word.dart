@@ -41,6 +41,7 @@ class CapturedWord {
     this.lastReview,
     this.reps = 0,
     this.lapses = 0,
+    this.recallDays = const {},
     this.sm2,
     this.algorithm = ReviewAlgorithm.fsrs,
   }) : fsrsDue = due,
@@ -81,6 +82,7 @@ class CapturedWord {
   final DateTime? lastReview;
   final int reps;
   final int lapses;
+  final Set<int> recallDays;
 
   String get key => word;
 
@@ -127,6 +129,8 @@ class CapturedWord {
 
   bool get toRelearn => lapses > 0 && reps > 0 && sm2Card.interval <= 1;
 
+  bool get recalledLast => sm2Card.repetitions > 0;
+
   bool relearnedOn(int day) =>
       lapses > 0 &&
       sm2Card.repetitions == 2 &&
@@ -166,7 +170,8 @@ class CapturedWord {
     difficulty: reviewed.difficulty,
     lastReview: reviewed.lastReview,
     reps: reviewed.reps,
-    lapses: reviewed.lapses,
+    lapses: reviewed.recalledLast ? lapses : lapses + 1,
+    recallDays: {...recallDays, ...reviewed.recallDays},
   );
 
   CapturedWord withManualTranslation(String text) {
@@ -196,6 +201,7 @@ class CapturedWord {
     DateTime? lastReview,
     int? reps,
     int? lapses,
+    Set<int>? recallDays,
     String? bookId,
     Sm2Card? sm2,
     ReviewAlgorithm? algorithm,
@@ -225,6 +231,7 @@ class CapturedWord {
     lastReview: lastReview ?? this.lastReview,
     reps: reps ?? this.reps,
     lapses: lapses ?? this.lapses,
+    recallDays: recallDays ?? this.recallDays,
     sm2: sm2 ?? this.sm2,
     algorithm: algorithm ?? this.algorithm,
   );

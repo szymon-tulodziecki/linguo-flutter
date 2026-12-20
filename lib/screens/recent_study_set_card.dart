@@ -176,9 +176,7 @@ class _ModeButton extends StatelessWidget {
       side: BorderSide(color: paperInk(context, rule)),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     );
-    final tooltip = enabled
-        ? mode.label
-        : '${mode.label} ${reason.toLowerCase()}';
+    final tooltip = enabled ? mode.label : '${mode.label}: $reason';
     final action = enabled ? onPressed : null;
     final labelled = width;
     if (labelled == null) {

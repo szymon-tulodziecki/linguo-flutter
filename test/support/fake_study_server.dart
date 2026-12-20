@@ -45,6 +45,29 @@ class FakeStudyServer {
           ..removeWhere((saved) => saved['book_key'] == row['book_key'])
           ..add({...row, 'book_id': 'book-${row['book_key']}'});
         response.write(jsonEncode('book-${row['book_key']}'));
+      } else if (path.endsWith('/rpc/rename_book')) {
+        final params = jsonDecode(
+          await utf8.decoder.bind(request).join(),
+        ) as Map<String, dynamic>;
+        final from = params['old_key'] as String;
+        final to = params['new_key'] as String;
+        final saved = account;
+        if (saved != null) {
+          account = {
+            'revision': (saved['revision'] as int) + 1,
+            'preferences': jsonDecode(
+              jsonEncode(saved['preferences']).replaceAll('"$from|', '"$to|'),
+            ),
+          };
+        }
+        for (final row in words.values.toList()) {
+          if (row['book_id'] != from) continue;
+          words.remove(row['identity']);
+          row['book_id'] = to;
+          row['identity'] = identityOf(row);
+          words[row['identity'] as String] = row;
+        }
+        response.write('null');
       } else if (path.endsWith('/rpc/load_activity')) {
         activityCalls.add(
           jsonDecode(await utf8.decoder.bind(request).join())
@@ -97,11 +120,22 @@ class FakeStudyServer {
           final stored = words[identity];
           final version = (stored?['version'] as int? ?? 0) + 1;
           final id = stored?['id'] as String? ?? 'word-${_nextId++}';
+          int count(Map<String, dynamic>? from, String field) =>
+              from?[field] as int? ?? 0;
+          final recalled =
+              stored != null &&
+              count(row, 'reps') == count(stored, 'reps') + 1 &&
+              count(row, 'lapses') == count(stored, 'lapses');
           words[identity] = {
             ...row,
             'id': id,
             'identity': identity,
             'version': version,
+            'recalled_at': [
+              ...?stored?['recalled_at'] as List?,
+              if (recalled)
+                row['last_review'] ?? DateTime.now().toUtc().toIso8601String(),
+            ],
           };
           versions[identity] = version;
           ids[identity] = id;

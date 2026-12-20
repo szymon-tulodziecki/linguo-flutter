@@ -28,7 +28,7 @@ bool quizFits(
   );
 }
 
-List<CapturedWord> quizOthers(
+List<CapturedWord> extraQuizChoices(
   List<CapturedWord> words,
   List<CapturedWord> all,
 ) => quizFits(words) || words.every(canBeTyped) ? const [] : all;

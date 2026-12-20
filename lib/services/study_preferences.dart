@@ -151,25 +151,6 @@ class StudyPreferences extends ChangeNotifier {
   Future<void> setReminderTime(ClockTime value) =>
       _change((draft) => draft.reminderTime = value);
 
-  Future<void> renameBook(String from, String to) => _change((draft) {
-    String rename(String key) => key.startsWith('$from|')
-        ? '$to|${key.substring(from.length + 1)}'
-        : key;
-    draft._collections = {
-      for (final entry in draft._collections.entries)
-        rename(entry.key): entry.value.withIdentities(rename),
-    };
-    final current = draft.currentSet;
-    if (current != null) {
-      draft.currentSet = (
-        collection: rename(current.collection),
-        set: current.set,
-      );
-    }
-    final source = draft._bookSources.remove(from);
-    if (source != null) draft._bookSources[to] = source;
-  });
-
   Future<void> setNativeLanguage(String to) {
     if (!languages.containsKey(to)) throw FormatException(to);
     return _change((draft) => draft.targetLanguage = to);

@@ -23,3 +23,4 @@ run_sql test/database/migration.sql
 run_sql test/database/access.sql
 run_sql test/database/users.sql
 run_sql test/database/study_plan.sql
+run_sql test/database/rename_book.sql

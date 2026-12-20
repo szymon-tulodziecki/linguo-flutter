@@ -2,6 +2,7 @@ import 'package:fsrs/fsrs.dart' as fsrs;
 
 import '../data/captured_word.dart';
 import '../data/review_algorithm.dart';
+import '../utils/day.dart';
 
 class ReviewScheduler {
   static final _scheduler = fsrs.Scheduler(desiredRetention: 0.9);
@@ -26,12 +27,10 @@ class ReviewScheduler {
 
   static CapturedWord grade(CapturedWord word, bool known, {DateTime? at}) {
     final now = (at ?? DateTime.now()).toUtc();
-    return _withFsrs(
-      word,
-      _scheduler,
-      known,
-      now,
-    ).copyWith(sm2: word.sm2Card.graded(known, now.toLocal()));
+    return _withFsrs(word, _scheduler, known, now).copyWith(
+      sm2: word.sm2Card.graded(known, now.toLocal()),
+      recallDays: known ? {...word.recallDays, dayNumber(now)} : null,
+    );
   }
 
   static CapturedWord _withFsrs(

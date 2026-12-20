@@ -140,23 +140,12 @@ class StudyAccount {
   }
 
   Future<void> renameBook(String from, String to) async {
-    await edit((store, settings) async {
-      await store.renameBook(from, to);
-      await settings.renameBook(from, to);
-    });
-    final progress = _progress[from];
-    if (progress != null && !_progress.containsKey(to)) {
-      await saveProgress(
-        ReadingProgress(
-          bookKey: to,
-          chapter: progress.chapter,
-          chapterOffset: progress.chapterOffset,
-          fraction: progress.fraction,
-          chapterCount: progress.chapterCount,
-          openedAt: progress.openedAt,
-        ),
-      );
-    }
+    _ensureOpen();
+    await client?.rpc<void>(
+      'rename_book',
+      params: {'old_key': from, 'new_key': to},
+    );
+    await refresh();
   }
 
   bool isNews(String table, Map<String, dynamic> row) => switch (table) {

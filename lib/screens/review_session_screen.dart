@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/captured_word.dart';
 import '../data/review_mode.dart';
 import '../data/session_summary.dart';
+import '../data/study_mode.dart';
 import '../theme/app_theme.dart';
 import '../widgets/learning/card_design.dart';
 import '../widgets/learning/flashcard_controls.dart';
@@ -39,7 +40,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   bool _flipped = false;
   bool _loadFailed = false;
   final _knew = <int, bool>{};
-  final _forgotten = <String>{};
+  final _saved = <(String, bool)>{};
   bool _saving = false;
   SessionSummary? _summary;
   CardDesign get _design =>
@@ -73,24 +74,25 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   Future<void> _grade(bool knew) async {
     if (_saving) return;
     final index = _index;
-    if (!knew && !await _saveForgotten(index)) return;
+    final counts = !knew || knewItCounts(_words![index], _study.account.words);
+    if (counts && !await _saveAnswer(index, knew)) return;
     if (!mounted) return;
     _knew[index] = knew;
     if (_index == index) _next();
   }
 
-  Future<bool> _saveForgotten(int index) async {
+  Future<bool> _saveAnswer(int index, bool knew) async {
     final words = _words!;
     final word = words[index];
-    if (!_forgotten.add(word.identity)) return true;
+    if (!_saved.add((word.identity, knew))) return true;
     setState(() => _saving = true);
     try {
-      final graded = ReviewScheduler.grade(word, false);
+      final graded = ReviewScheduler.grade(word, knew);
       await (widget.saveReview ?? _saveFlashcardReview)(graded);
       words[index] = graded;
       return true;
     } catch (_) {
-      _forgotten.remove(word.identity);
+      _saved.remove((word.identity, knew));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Could not save. Try again.')),
@@ -117,7 +119,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     setState(() {
       _words = [...words];
       _knew.clear();
-      _forgotten.clear();
+      _saved.clear();
       _summary = null;
       _index = 0;
       _flipped = false;

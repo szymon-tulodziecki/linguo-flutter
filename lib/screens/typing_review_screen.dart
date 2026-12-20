@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-import '../data/answer_alphabet.dart';
 import '../data/captured_word.dart';
 import '../data/review_mode.dart';
+import '../data/study_mode.dart';
 import '../services/typing_session.dart';
 import '../theme/eink_theme.dart';
 import '../theme/surface_layout.dart';
@@ -53,9 +53,9 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
     try {
       final words = await (widget.loadDue ?? _study.words.today)();
       if (!mounted) return;
-      final ready = words.where((word) => word.hasTranslation);
-      final typed = ready.where(canBeTyped).toList();
-      _needsOtherKeyboard = typed.isEmpty && ready.isNotEmpty;
+      final typed = StudyMode.typing.asks(words);
+      _needsOtherKeyboard =
+          typed.isEmpty && words.any((word) => word.hasTranslation);
       _start(typed);
     } catch (_) {
       if (mounted) setState(() => _loadFailed = true);

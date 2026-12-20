@@ -12,6 +12,7 @@ behavior and architecture rules live in their respective documents.
 | Writing or reviewing code | [`CODING_STANDARDS.md`](CODING_STANDARDS.md) |
 | Changing reader interactions, responsive UI, e-ink or compact mode | [`docs/interaction-guidelines.md`](docs/interaction-guidelines.md) |
 | Changing learning modes, study queues, review scheduling or sets | [`docs/learning.md`](docs/learning.md) |
+| Understanding how reading, sets, the calendar and both algorithms fit together | [`docs/decisions/learning-path.md`](docs/decisions/learning-path.md) |
 | Changing analyzer or formatting rules | [`analysis_options.yaml`](analysis_options.yaml) and the existing Flutter tooling |
 
 ## Working rules

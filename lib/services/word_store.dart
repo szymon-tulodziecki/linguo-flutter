@@ -55,9 +55,6 @@ class WordStore {
   Future<void> saveReview(CapturedWord reviewed) =>
       _replace((vocabulary) => vocabulary.withReview(reviewed));
 
-  Future<void> renameBook(String from, String to) =>
-      _replace((vocabulary) => vocabulary.withBookRenamed(from, to));
-
   Future<void> removeCollection(String collectionKey) =>
       _replace((vocabulary) => vocabulary.withoutCollection(collectionKey));
 

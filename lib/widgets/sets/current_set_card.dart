@@ -144,8 +144,8 @@ class CurrentSetCard extends StatelessWidget {
     final rule = _note(
       context,
       item.canBeMarkedLearned
-          ? 'Every word is practised ${PathSet.practiceGoal} times. Mark the '
-                'set as learned to move on.'
+          ? 'Every word was right on ${PathSet.recallGoal} days. Mark the set '
+                'as learned to move on.'
           : markLearnedRule,
     );
     return LayoutBuilder(

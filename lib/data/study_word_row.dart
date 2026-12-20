@@ -1,3 +1,4 @@
+import '../utils/day.dart';
 import 'captured_word.dart';
 import 'sm2_card.dart';
 
@@ -69,6 +70,10 @@ CapturedWord studyWordFromRow(Map<String, dynamic> row) => CapturedWord(
   },
   reps: row['reps'] as int? ?? 0,
   lapses: row['lapses'] as int? ?? 0,
+  recallDays: {
+    for (final at in row['recalled_at'] as List? ?? const [])
+      dayNumber(DateTime.parse(at as String)),
+  },
   sm2: switch (row['sm2_due']) {
     final String due => Sm2Card(
       due: DateTime.parse(due).toLocal(),
