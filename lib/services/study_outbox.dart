@@ -89,7 +89,10 @@ class StudyOutbox extends ChangeNotifier {
   }
 
   Future<void> putProgress(ReadingProgress progress) {
-    _progress[progress.bookKey] = progress;
+    final queued = _progress[progress.bookKey];
+    _progress[progress.bookKey] = queued == null
+        ? progress
+        : progress.alsoReadOn(queued.readDays);
     return _save();
   }
 
@@ -104,7 +107,9 @@ class StudyOutbox extends ChangeNotifier {
     notifyListeners();
     final contents = jsonEncode({
       'words': [for (final word in _words.values) word.toRow()],
-      'progress': [for (final progress in _progress.values) progress.toRow()],
+      'progress': [
+        for (final progress in _progress.values) progress.toBookmark(),
+      ],
     });
     final write = _writing.then((_) async {
       await file.parent.create(recursive: true);

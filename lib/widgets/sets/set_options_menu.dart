@@ -2,9 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'set_language_dialog.dart';
 import '../../data/collection_options.dart';
+import '../../data/learning_path.dart';
 import '../../data/word_collection.dart';
+import '../../services/study.dart';
 import '../../services/study_preferences.dart';
+import '../../screens/study_launcher.dart';
 import '../app_popup_menu.dart';
+import 'set_stage_action.dart';
 import '../../app/study_scope.dart';
 
 class SetOptionsMenu extends StatelessWidget {
@@ -19,6 +23,14 @@ class SetOptionsMenu extends StatelessWidget {
   final WordCollection collection;
   final Future<void> Function(Future<void> Function()) save;
   final VoidCallback? onMerge;
+
+  Future<void> _markLearned(Study study) => save(
+    () => study.preferences.markSetLearned(
+      collection,
+      set.id,
+      study.account.words,
+    ),
+  );
 
   Future<void> rename(BuildContext context) async {
     var name = set.title;
@@ -79,8 +91,10 @@ class SetOptionsMenu extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
+    final study = StudyScope.of(context);
     await save(
-      () => StudyScope.of(context).preferences.deleteSet(collection, set.id),
+      () =>
+          study.preferences.deleteSet(collection, set.id, study.account.words),
     );
   }
 
@@ -98,16 +112,59 @@ class SetOptionsMenu extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => AppPopupMenu(
+  Widget build(BuildContext context) {
+    final study = StudyScope.of(context);
+    return ListenableBuilder(
+      listenable: study.words.revision,
+      builder: (context, _) {
+        final path = study.preferences.path(study.account.words);
+        final item =
+            path.find((collection: collection.id, set: set.id)) ??
+            PathSet(collection, set, collection.select(set.words));
+        return _menu(context, study, item, path.stageOf(item));
+      },
+    );
+  }
+
+  Widget _menu(
+    BuildContext context,
+    Study study,
+    PathSet item,
+    SetStage stage,
+  ) => AppPopupMenu(
     tooltip: 'Set options',
     heading: 'SET OPTIONS',
     icon: Icons.settings_outlined,
+    note: item.canBeLearned && !item.canBeMarkedLearned
+        ? markLearnedRule
+        : null,
     actions: [
       AppMenuAction(
         icon: Icons.edit_outlined,
         label: 'Rename set',
         onPressed: () => rename(context),
       ),
+      if (item.isTranslated)
+        AppMenuAction(
+          icon: Icons.play_arrow_outlined,
+          label: 'Practise this set',
+          onPressed: () => launchPlan(context, item.words, title: set.title),
+        ),
+      if (item.isTranslated && stage != SetStage.current)
+        AppMenuAction(
+          icon: Icons.school_outlined,
+          label: set.learned ? 'Learn again' : 'Learn this set',
+          onPressed: () => save(
+            () =>
+                StudyScope.of(context).preferences.learnSet(collection, set.id),
+          ),
+        ),
+      if (item.canBeLearned)
+        AppMenuAction(
+          icon: Icons.check_rounded,
+          label: 'Mark as learned',
+          onPressed: item.canBeMarkedLearned ? () => _markLearned(study) : null,
+        ),
       AppMenuAction(
         icon: Icons.copy_outlined,
         label: 'Duplicate set',

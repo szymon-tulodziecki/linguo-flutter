@@ -28,7 +28,7 @@ void main() {
     expect(preferences.retypeMistakes, isFalse);
   });
 
-  test('card style, per-book sizes and set copies survive reload', () async {
+  test('card style, words per set and set copies survive reload', () async {
     final preferences = StudyAccount.inMemory().preferences;
     final book = collectionOf('a', 2);
     final copied = SetCopy(
@@ -37,13 +37,13 @@ void main() {
       words: [book.words.first.identity],
     );
     await Future.wait([
-      preferences.setSize(book, 5),
+      preferences.setWordsPerSet(5, book.words),
       preferences.setDesign('celestial'),
       preferences.setEinkMode(true),
       preferences.setCompactInterface(true),
       preferences.duplicateSet(book, copied),
     ]);
-    await preferences.setSize(book, 30);
+    await preferences.setWordsPerSet(30, book.words);
     await preferences.setRetypeMistakes(false);
     final loaded = StudyPreferences()..restore(preferences.toJson());
     addTearDown(loaded.dispose);
@@ -52,7 +52,7 @@ void main() {
     expect(loaded.einkMode, isTrue);
     expect(loaded.compactInterface, isTrue);
     expect(loaded.collection(book.id).size, 30);
-    expect(loaded.collection('another book').size, 20);
+    expect(loaded.collection('another book').size, 30);
     expect(loaded.collection(book.id).setsFor(book).last.words, [
       book.words.first.identity,
     ]);
@@ -61,10 +61,7 @@ void main() {
   test('invalid set sizes are rejected', () {
     final preferences = StudyPreferences();
     addTearDown(preferences.dispose);
-    expect(
-      () => preferences.setSize(collectionOf('a', 1), 0),
-      throwsArgumentError,
-    );
+    expect(() => preferences.setWordsPerSet(0, const []), throwsArgumentError);
   });
 
   test(

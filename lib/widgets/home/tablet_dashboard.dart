@@ -5,7 +5,6 @@ import '../../theme/app_artwork.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
-import 'activity_calendar.dart';
 import 'featured_reading_card.dart';
 
 part 'tablet_dashboard_cards.dart';
@@ -22,14 +21,14 @@ class TabletDashboard extends StatelessWidget {
     required this.onTyping,
     required this.onSets,
     required this.onRefresh,
-    required this.activity,
+    required this.calendar,
   });
 
   final bool loading;
   final LibraryBook? book;
   final VoidCallback onRead, onLibrary, onLearn, onTyping, onSets;
   final Future<void> Function() onRefresh;
-  final List<ActivityDay> activity;
+  final Widget calendar;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +43,7 @@ class TabletDashboard extends StatelessWidget {
           builder: (context, constraints) => _readingRow(constraints.maxWidth),
         ),
         SizedBox(height: eink ? 16 : 24),
-        ActivityCalendar(days: activity),
+        calendar,
         SizedBox(height: eink ? 16 : 24),
         Text(
           'From the page to memory',

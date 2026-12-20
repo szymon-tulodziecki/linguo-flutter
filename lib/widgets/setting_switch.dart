@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'save_setting.dart';
+
 class SettingSwitch extends StatelessWidget {
   const SettingSwitch({
     super.key,
@@ -23,16 +25,6 @@ class SettingSwitch extends StatelessWidget {
     title: Text(title),
     subtitle: Text(subtitle),
     value: value,
-    onChanged: (value) async {
-      try {
-        await save(value);
-      } catch (_) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not save. Try again.')),
-          );
-        }
-      }
-    },
+    onChanged: (value) => saveSetting(context, () => save(value)),
   );
 }

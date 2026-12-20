@@ -6,7 +6,6 @@ import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../utils/plural.dart';
 import 'collection_cover.dart';
-import 'collection_size_dialog.dart';
 import '../app_popup_menu.dart';
 import '../../app/study_scope.dart';
 
@@ -107,11 +106,6 @@ class CollectionTile extends StatelessWidget {
                 heading: 'COLLECTION',
                 icon: Icons.settings_outlined,
                 actions: [
-                  AppMenuAction(
-                    icon: Icons.view_list_outlined,
-                    label: 'Words per set',
-                    onPressed: () => chooseCollectionSize(context, collection),
-                  ),
                   AppMenuAction(
                     icon: Icons.delete_outline,
                     label: 'Delete collection',

@@ -1,15 +1,47 @@
 import 'package:fsrs/fsrs.dart' as fsrs;
 
 import '../data/captured_word.dart';
+import '../data/review_algorithm.dart';
 
 class ReviewScheduler {
   static final _scheduler = fsrs.Scheduler(desiredRetention: 0.9);
+  static final _steadyScheduler = fsrs.Scheduler(
+    desiredRetention: 0.9,
+    enableFuzzing: false,
+  );
+
+  static CapturedWord expected(CapturedWord word, DateTime at) =>
+      word.algorithm == ReviewAlgorithm.sm2
+      ? word.copyWith(
+          lastReview: at,
+          reps: word.reps + 1,
+          sm2: word.sm2Card.graded(true, at),
+        )
+      : _withFsrs(
+          word,
+          _steadyScheduler,
+          true,
+          at.toUtc(),
+        ).copyWith(sm2: word.toRelearn ? word.sm2Card.graded(true, at) : null);
 
   static CapturedWord grade(CapturedWord word, bool known, {DateTime? at}) {
     final now = (at ?? DateTime.now()).toUtc();
+    return _withFsrs(
+      word,
+      _scheduler,
+      known,
+      now,
+    ).copyWith(sm2: word.sm2Card.graded(known, now.toLocal()));
+  }
 
+  static CapturedWord _withFsrs(
+    CapturedWord word,
+    fsrs.Scheduler scheduler,
+    bool known,
+    DateTime now,
+  ) {
     final card = fsrs.Card(
-      cardId: word.identity.hashCode,
+      cardId: word.addedAt.microsecondsSinceEpoch,
       state: fsrs.State.fromValue(word.fsrsState),
       step: word.step,
       stability: word.stability,
@@ -18,7 +50,7 @@ class ReviewScheduler {
       lastReview: word.lastReview?.toUtc(),
     );
 
-    final reviewed = _scheduler
+    final reviewed = scheduler
         .reviewCard(
           card,
           known ? fsrs.Rating.good : fsrs.Rating.again,
@@ -35,7 +67,6 @@ class ReviewScheduler {
       lastReview: reviewed.lastReview?.toLocal() ?? now.toLocal(),
       reps: word.reps + 1,
       lapses: known ? word.lapses : word.lapses + 1,
-      sm2: word.sm2Card.graded(known, now.toLocal()),
     );
   }
 }

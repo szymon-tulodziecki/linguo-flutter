@@ -8,6 +8,8 @@ class FakeStudyServer {
   final words = <String, Map<String, dynamic>>{};
   final calls = <Map<String, dynamic>>[];
   final progress = <Map<String, dynamic>>[];
+  final activityCalls = <Map<String, dynamic>>[];
+  Map<String, dynamic> activity = {'practised': {}, 'read': []};
   var _nextId = 0;
   bool offline = false;
   final refuse = <String>{};
@@ -43,6 +45,12 @@ class FakeStudyServer {
           ..removeWhere((saved) => saved['book_key'] == row['book_key'])
           ..add({...row, 'book_id': 'book-${row['book_key']}'});
         response.write(jsonEncode('book-${row['book_key']}'));
+      } else if (path.endsWith('/rpc/load_activity')) {
+        activityCalls.add(
+          jsonDecode(await utf8.decoder.bind(request).join())
+              as Map<String, dynamic>,
+        );
+        response.write(jsonEncode(activity));
       } else if (path.endsWith('/rpc/load_study')) {
         final rows = words.values.toList()
           ..sort((a, b) => (a['added_at'] as String).compareTo(b['added_at']));

@@ -47,7 +47,7 @@ void main() {
           .first;
       await prefs.duplicateSet(collection, firstSet);
       await prefs.renameSet(collection, 'batch-2', 'Keep these together');
-      await prefs.setSize(collection, 10);
+      await prefs.setWordsPerSet(10, collection.words);
       final sets = prefs.collection(collection.id).setsFor(collection);
       expect(
         sets

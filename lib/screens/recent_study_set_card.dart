@@ -56,8 +56,7 @@ Widget _recentSetBody(
   );
   final buttonWidth = 130 * scale;
   final showLabels = constraints.maxWidth >= 420 * scale;
-  final quizReady =
-      set.words.map((word) => word.translation!.trim()).toSet().length >= 2;
+  final quizReady = quizFits(set.words);
   final title = _recentSetTitle(context, set, open);
   final actions = Row(
     mainAxisSize: MainAxisSize.min,

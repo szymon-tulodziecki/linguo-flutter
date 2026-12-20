@@ -64,6 +64,8 @@ select pg_temp.check_true(count(*) = 1, 'own progress only') from public.reading
 select pg_temp.check_true(count(*) = 9, 'languages are public') from public.languages;
 select pg_temp.check_true(jsonb_array_length(public.load_study()->'words') = 1, 'RPC reads own words only');
 select pg_temp.denied('select * from public.word_identities');
+select pg_temp.denied('select * from public.collection_keys');
+select pg_temp.denied('delete from public.reading_days');
 select pg_temp.denied($q$insert into public.profiles (user_id, revision)
   values ('00000000-0000-0000-0000-000000000001', 1)$q$);
 select pg_temp.denied($q$insert into public.books (user_id, book_key)
@@ -91,7 +93,7 @@ select public.save_study_edit(1, '{"own":true}', '[]', array['book|en|pl|apple']
 select pg_temp.check_true(count(*) = 0, 'own word deleted') from public.words;
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
-select pg_temp.check_true(count(*) = 1 and bool_and(revision = 1 and set_size = 5), 'other profile unchanged')
+select pg_temp.check_true(count(*) = 1 and bool_and(revision = 1 and set_size = 20), 'other profile unchanged')
   from public.profiles join public.collections using (user_id);
 select pg_temp.check_true(count(*) = 1, 'RPC did not delete another user word') from public.words;
 select pg_temp.check_true(count(*) = 1, 'other sets unchanged') from public.set_words;
@@ -99,10 +101,11 @@ select pg_temp.check_true(jsonb_array_length(public.load_study()->'words') = 1, 
 select pg_temp.denied('select public.delete_anonymous_account()');
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
-select public.save_study_edit(1, '{"collections": {"book|en|pl": {"size": 50, "copies": []}}}', '[]', '{}');
-select pg_temp.check_true(count(*) = 1 and bool_and(set_size = 50 and not custom_layout), 'automatic sets resized')
-  from public.collections;
-select pg_temp.check_true(public.load_study()->'preferences'->'collections'->'book|en|pl' = '{"size": 50, "copies": []}',
+select public.save_study_edit(1, '{"wordsPerSet": 50, "collections": {"book|en|pl": {"copies": []}}}', '[]', '{}');
+select pg_temp.check_true(count(*) = 1 and bool_and(set_size = 50 and not custom_layout), 'every set resized')
+  from public.profiles join public.collections using (user_id);
+select pg_temp.check_true(public.load_study()->'preferences' @> '{"wordsPerSet": 50, "collections": {}}'
+  and not public.load_study()->'preferences'->'collections' ? 'book|en|pl',
   'resized automatic sets stay automatic');
 
 set local request.jwt.claim.sub = '';
@@ -127,6 +130,8 @@ select pg_temp.denied('select * from public.profiles');
 select pg_temp.denied('select * from public.words');
 select pg_temp.denied('select * from public.reading_progress');
 select pg_temp.denied('select public.load_study()');
+select pg_temp.denied('select * from public.reading_days');
+select pg_temp.denied($q$select public.load_activity('2026-12-01', array[now(), now()])$q$);
 select pg_temp.denied($q$select public.save_study_edit(0, '{}', '[]', '{}')$q$);
 select pg_temp.denied($q$select public.save_reading_progress('{}')$q$);
 select pg_temp.denied('select public.delete_anonymous_account()');

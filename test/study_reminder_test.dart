@@ -1,94 +1,109 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/collection_options.dart';
+import 'package:linguo/data/learning_path.dart';
+import 'package:linguo/data/review_algorithm.dart';
+import 'package:linguo/data/study_plan.dart';
 import 'package:linguo/data/study_reminder.dart';
+import 'package:linguo/services/review_scheduler.dart';
+import 'package:linguo/utils/day.dart';
 
-final now = DateTime(2026, 12, 17, 18);
+final now = DateTime(2026, 12, 17, 12);
+const evening = (hour: 18, minute: 30);
 
-CapturedWord word(
-  String spelling, {
-  String book = 'Moby Dick',
-  Duration dueIn = Duration.zero,
-  String? translation = 'x',
-  int order = 0,
-}) => CapturedWord(
-  word: spelling,
-  translation: translation,
-  sentence: '',
-  bookId: book,
-  bookTitle: book,
-  addedAt: DateTime(2026).add(Duration(minutes: order)),
-  due: now.add(dueIn),
+CapturedWord word(String spelling, {int dueInDays = 0, int reps = 0}) =>
+    CapturedWord(
+      word: spelling,
+      translation: 'x',
+      sentence: '',
+      addedAt: DateTime(2026, 12),
+      due: now.add(Duration(days: dueInDays)),
+      reps: reps,
+      fsrsState: reps == 0 ? 1 : 2,
+      stability: reps == 0 ? null : 5,
+      difficulty: reps == 0 ? null : 5,
+      lastReview: reps == 0 ? null : now.subtract(const Duration(days: 3)),
+    );
+
+LearningPath pathOf(List<CapturedWord> words, int size) =>
+    LearningPath.of(words, optionsFor: (_) => CollectionOptions(size: size));
+
+List<StudyReminder> upcoming(
+  List<CapturedWord> words, {
+  DateTime? at,
+  int perDay = 20,
+}) => StudyReminder.upcoming(
+  pathOf(words, perDay),
+  now: at ?? now,
+  time: evening,
+  review: ReviewScheduler.expected,
 );
 
-CollectionOptions sized(int size) => CollectionOptions(size: size);
-
 void main() {
-  test('points to the set with the most words due at the reminder time', () {
-    final reminder = StudyReminder.at(now, [
-      word('whale', book: 'Moby Dick'),
-      word('sea', book: 'Moby Dick', dueIn: const Duration(days: 3)),
-      word('river', book: 'Heart of Darkness'),
-      word('boat', book: 'Heart of Darkness'),
-    ], (_) => sized(20))!;
-    expect(reminder.book, 'Heart of Darkness');
-    expect(reminder.setTitle, 'Set 1');
-    expect(reminder.dueWords, 2);
-  });
+  for (final algorithm in ReviewAlgorithm.values) {
+    test('reminders fall on the days planned by ${algorithm.label}', () {
+      final words = [
+        for (final spelling in ['whale', 'sea', 'ship'])
+          word(spelling).scheduledBy(algorithm),
+      ];
+      final days = StudyPlan.forecast(
+        pathOf(words, 2),
+        now: now,
+        until: daysAfter(dayOf(now), StudyReminder.horizon),
+        review: ReviewScheduler.expected,
+      ).days.keys.take(StudyReminder.limit);
+      final reminders = upcoming(words, perDay: 2);
+      expect(reminders.map((reminder) => dayOf(reminder.at)), days);
+      expect(
+        reminders.every((r) => r.at.hour == 18 && r.at.minute == 30),
+        isTrue,
+      );
+    });
+  }
 
-  test('counts words that become due before the reminder', () {
-    final reminder = StudyReminder.at(now.add(const Duration(days: 1)), [
-      word('whale', dueIn: const Duration(hours: 20)),
-      word('sea', dueIn: const Duration(days: 3)),
-    ], (_) => sized(20))!;
-    expect(reminder.dueWords, 1);
-  });
-
-  test('compares sets within one book', () {
-    final reminder = StudyReminder.at(now, [
-      word('whale', dueIn: const Duration(days: 3)),
-      word('sea', order: 1, dueIn: const Duration(days: 3)),
-      word('ship', order: 2),
-      word('boat', order: 3),
-    ], (_) => sized(2))!;
-    expect(reminder.setTitle, 'Set 2');
-    expect(reminder.dueWords, 2);
-  });
-
-  test('sends nothing when no word is due', () {
+  test('reminders stop after fourteen planned days within ninety days', () {
+    final plan = StudyPlan.forecast(
+      pathOf([
+        for (var i = 0; i < 20; i++) word('word$i', dueInDays: i * 6, reps: 2),
+      ], 20),
+      now: now,
+      until: daysAfter(dayOf(now), 130),
+      review: ReviewScheduler.expected,
+    );
+    final times = StudyReminder.times(plan, now: now, time: evening);
+    expect(times, hasLength(StudyReminder.limit));
     expect(
-      StudyReminder.at(now, [
-        word('whale', dueIn: const Duration(days: 2)),
-      ], (_) => sized(20)),
-      isNull,
+      StudyReminder.times(
+        plan,
+        now: now.add(const Duration(days: 60)),
+        time: evening,
+      ).last.isAfter(DateTime(2027, 5, 17)),
+      isFalse,
     );
   });
 
-  test('ignores words still waiting for a translation', () {
-    expect(
-      StudyReminder.at(now, [
-        word('whale', translation: null),
-      ], (_) => sized(20)),
-      isNull,
-    );
+  test('a reminder time that has passed today is left out', () {
+    final reminders = upcoming([word('whale')], at: DateTime(2026, 12, 17, 19));
+    expect(reminders.first.at, DateTime(2026, 12, 18, 18, 30));
   });
 
-  test('the payload leads back to the same set', () {
-    final words = [word('whale'), word('sea', order: 1)];
-    final reminder = StudyReminder.at(now, words, (_) => sized(20))!;
-    final set = StudyReminder.setOf(
-      StudyReminder.target(reminder.payload)!,
-      words,
-      (_) => sized(20),
-    )!;
-    expect(set.title, reminder.setTitle);
-    expect(set.words.map((w) => w.word), ['whale', 'sea']);
+  test('a later reminder counts the words left when nothing is practised', () {
+    final reminders = upcoming([
+      word('whale'),
+      word('sea'),
+      word('ship', dueInDays: 1, reps: 2),
+    ]);
+    expect((reminders[0].reviews, reminders[0].fresh), (0, 2));
+    expect((reminders[1].reviews, reminders[1].fresh), (1, 2));
   });
 
-  test('a malformed payload opens nothing', () {
-    expect(StudyReminder.target(null), isNull);
-    expect(StudyReminder.target('only-one-part'), isNull);
-    expect(StudyReminder.target('\nset'), isNull);
-    expect(StudyReminder.target('collection\n'), isNull);
+  test('nothing is sent when no word is planned', () {
+    expect(upcoming([word('whale', dueInDays: 200, reps: 4)]), isEmpty);
+    expect(upcoming([]), isEmpty);
+  });
+
+  test('the message names reviews and new words', () {
+    expect(plannedWords(reviews: 1, fresh: 0), '1 review');
+    expect(plannedWords(reviews: 8, fresh: 4), '8 reviews and 4 new words');
   });
 }

@@ -1,89 +1,112 @@
 part of 'activity_calendar.dart';
 
 class _WeekdayLabels extends StatelessWidget {
-  const _WeekdayLabels({required this.days, required this.compact});
-
-  final List<ActivityDay> days;
-  final bool compact;
+  const _WeekdayLabels();
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (final day in days)
-        Expanded(
-          child: Text(
-            ActivityCalendar._weekdays[day.date.weekday - 1],
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'IBMPlexMono',
-              fontSize: compact ? 8 : tabletTextSize(context, 10),
-              fontWeight: FontWeight.w700,
-              color: paperInk(context, slate),
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Row(
+      children: [
+        for (final weekday in ActivityCalendar._weekdays)
+          Expanded(
+            child: Text(
+              weekday,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'IBMPlexMono',
+                fontSize: tabletTextSize(context, 10),
+                fontWeight: FontWeight.w700,
+                color: paperInk(context, slate),
+              ),
             ),
           ),
-        ),
-    ],
+      ],
+    ),
   );
 }
 
 class _WeekTrack extends StatelessWidget {
   const _WeekTrack({
     required this.days,
-    required this.compact,
     required this.today,
+    required this.selected,
+    required this.onSelect,
   });
 
-  final List<ActivityDay> days;
-  final bool compact;
+  final List<ActivityDay?> days;
   final DateTime today;
+  final DateTime? selected;
+  final ValueChanged<DateTime>? onSelect;
 
   @override
   Widget build(BuildContext context) {
     final eink = isEink(context);
-    return Container(
-      height: compact ? 39 : 50,
-      padding: EdgeInsets.all(compact ? 2 : 3),
-      decoration: BoxDecoration(
-        color: eink ? Colors.white : const Color(0xFFF4EEDF),
+    return Material(
+      color: eink ? Colors.white : const Color(0xFFF4EEDF),
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: eink ? Colors.black : rule),
+        side: BorderSide(color: eink ? Colors.black : rule),
       ),
-      child: Row(
-        children: [
-          for (final day in days)
-            Expanded(
-              child: Semantics(
-                label: _dayLabel(day, isToday: day.date == today),
-                child: _PaperDay(
-                  day: day,
-                  compact: compact,
-                  isToday: day.date == today,
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: 54,
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final day in days)
+                Expanded(
+                  child: day == null ? const SizedBox.shrink() : _cell(day),
                 ),
-              ),
-            ),
-        ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _cell(ActivityDay day) {
+    final isToday = day.date == today;
+    final isSelected = day.date == selected;
+    final select = onSelect;
+    return Semantics(
+      label: _dayLabel(day, isToday: isToday),
+      button: select != null,
+      selected: isSelected,
+      excludeSemantics: true,
+      onTap: select == null ? null : () => select(day.date),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: select == null ? null : () => select(day.date),
+        child: _PaperDay(day: day, isToday: isToday, isSelected: isSelected),
       ),
     );
   }
 }
 
 String _dayLabel(ActivityDay day, {required bool isToday}) {
-  final today = isToday ? ', today' : '';
-  final reading = day.read ? 'reading complete' : 'no reading';
-  final practice = day.learned ? 'practice complete' : 'no practice';
-  return '${day.date.day}$today, $reading, $practice';
+  final planned = day.planned;
+  return [
+    '${day.date.day}',
+    if (isToday) 'today',
+    day.read ? 'reading complete' : 'no reading',
+    day.learned ? 'practice complete' : 'no practice',
+    if (planned != null) '${counted(planned.words.length, 'word')} planned',
+  ].join(', ');
 }
 
 class _ActivityKey extends StatelessWidget {
   const _ActivityKey();
 
   @override
-  Widget build(BuildContext context) => const Row(
-    mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => const Wrap(
+    spacing: 14,
+    runSpacing: 6,
     children: [
       _KeySwatch(icon: _readIcon, label: 'READ'),
-      SizedBox(width: 10),
       _KeySwatch(icon: _practiceIcon, label: 'PRACTICE'),
+      _KeySwatch(icon: _plannedIcon, label: 'PLANNED'),
     ],
   );
 }
@@ -104,7 +127,7 @@ class _KeySwatch extends StatelessWidget {
         label,
         style: TextStyle(
           fontFamily: 'IBMPlexMono',
-          fontSize: 8,
+          fontSize: 9,
           fontWeight: FontWeight.w700,
           letterSpacing: .6,
           color: paperInk(context, slate),

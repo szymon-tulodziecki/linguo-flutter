@@ -2,11 +2,17 @@ import 'package:flutter/foundation.dart';
 
 import 'language_settings.dart';
 
+import '../data/captured_word.dart';
 import '../data/collection_options.dart';
+import '../data/learning_path.dart';
 import '../data/review_algorithm.dart';
+import '../data/set_succession.dart';
 import '../data/set_translation.dart';
 import '../data/word_collection.dart';
+import '../data/words_per_set.dart';
+import '../utils/day.dart';
 
+part 'study_current_set.dart';
 part 'study_set_options.dart';
 part 'study_set_languages.dart';
 
@@ -23,6 +29,10 @@ class StudyPreferences extends ChangeNotifier {
   bool einkMode = false;
   bool compactInterface = false;
   ReviewAlgorithm reviewAlgorithm = ReviewAlgorithm.fsrs;
+  static const defaultReminderTime = (hour: 18, minute: 0);
+  ClockTime reminderTime = defaultReminderTime;
+  int wordsPerSet = CollectionOptions.defaultSize;
+  SetRef? currentSet;
   String sourceLanguage = LanguageSettings.automatic;
   String targetLanguage = LanguageSettings.defaultTarget;
   Map<String, String> _bookSources = {};
@@ -30,7 +40,7 @@ class StudyPreferences extends ChangeNotifier {
   Future<void> _pending = Future.value();
 
   CollectionOptions collection(String id) =>
-      _collections[id] ?? const CollectionOptions();
+      _collections[id] ?? CollectionOptions(size: wordsPerSet);
 
   String selectionFor(String? bookId) => _bookSources[bookId] ?? sourceLanguage;
 
@@ -44,6 +54,11 @@ class StudyPreferences extends ChangeNotifier {
     'einkMode': einkMode,
     'compactInterface': compactInterface,
     'reviewAlgorithm': reviewAlgorithm.name,
+    'reminderTime': clockName(reminderTime),
+    'wordsPerSet': wordsPerSet,
+    'currentSet': currentSet == null
+        ? null
+        : {'collection': currentSet!.collection, 'set': currentSet!.set},
     'languages': {
       'source': sourceLanguage,
       'target': targetLanguage,
@@ -61,6 +76,9 @@ class StudyPreferences extends ChangeNotifier {
     einkMode = data['einkMode'] as bool? ?? false;
     compactInterface = data['compactInterface'] as bool? ?? false;
     reviewAlgorithm = reviewAlgorithmNamed(data['reviewAlgorithm']);
+    reminderTime = clockNamed(data['reminderTime']) ?? defaultReminderTime;
+    wordsPerSet = wordsPerSetIn(data);
+    currentSet = _setRefFrom(data['currentSet']);
     cardDesign = design == 'celestial' ? 'celestial' : 'botanical';
     final languageData = data['languages'] as Map? ?? {};
     final source = languageData['source'];
@@ -79,7 +97,10 @@ class StudyPreferences extends ChangeNotifier {
     _collections = (data['collections'] as Map<String, dynamic>? ?? {}).map(
       (key, value) => MapEntry(
         key,
-        CollectionOptions.fromJson(Map<String, dynamic>.from(value as Map)),
+        CollectionOptions.fromJson(
+          Map<String, dynamic>.from(value as Map),
+          size: wordsPerSet,
+        ),
       ),
     );
     notifyListeners();
@@ -127,6 +148,9 @@ class StudyPreferences extends ChangeNotifier {
   Future<void> setReviewAlgorithm(ReviewAlgorithm value) =>
       _change((draft) => draft.reviewAlgorithm = value);
 
+  Future<void> setReminderTime(ClockTime value) =>
+      _change((draft) => draft.reminderTime = value);
+
   Future<void> renameBook(String from, String to) => _change((draft) {
     String rename(String key) => key.startsWith('$from|')
         ? '$to|${key.substring(from.length + 1)}'
@@ -135,6 +159,13 @@ class StudyPreferences extends ChangeNotifier {
       for (final entry in draft._collections.entries)
         rename(entry.key): entry.value.withIdentities(rename),
     };
+    final current = draft.currentSet;
+    if (current != null) {
+      draft.currentSet = (
+        collection: rename(current.collection),
+        set: current.set,
+      );
+    }
     final source = draft._bookSources.remove(from);
     if (source != null) draft._bookSources[to] = source;
   });

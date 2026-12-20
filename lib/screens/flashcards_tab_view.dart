@@ -109,6 +109,8 @@ class _StudySetPickerState extends State<_StudySetPicker> {
       books: library,
       searchWords: true,
     );
+    final path = _study.preferences.path(words);
+    final suggests = query.isEmpty && path.canPractise;
     final rows = setCatalogRows(
       entries: entries,
       query: query,
@@ -121,8 +123,12 @@ class _StudySetPickerState extends State<_StudySetPicker> {
     );
     return AdaptivePagedBody(
       header: [
+        if (suggests) ...[
+          _SuggestedSet(mode: widget.mode, path: path),
+          const SizedBox(height: 12),
+        ],
         CatalogSearch(
-          label: 'SETS',
+          label: suggests ? 'ALL SETS' : 'SETS',
           hint: 'Search books or sets',
           resultCount: matchingSetCount(entries),
           controller: _search,

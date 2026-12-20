@@ -37,6 +37,10 @@ extension _OutboxSync on StudyAccount {
       if (saved == null || opened == null || !saved.isAfter(opened)) {
         await _upsertProgress(progress);
         _progress[progress.bookKey] = progress;
+      } else {
+        await _upsertProgress(
+          _progress[progress.bookKey]!.alsoReadOn(progress.readDays),
+        );
       }
       await box.removeProgress(progress);
     }

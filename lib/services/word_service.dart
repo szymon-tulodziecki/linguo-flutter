@@ -3,10 +3,12 @@ import 'package:flutter/foundation.dart';
 import '../data/captured_word.dart';
 import '../data/collection_options.dart';
 import '../data/review_mode.dart';
+import '../data/study_plan.dart';
 import '../data/word_collection.dart';
 import 'study_account.dart';
 import 'study_preferences.dart';
 
+import '../utils/day.dart';
 import 'translated_study_set.dart';
 import 'translation_service.dart';
 
@@ -83,6 +85,12 @@ class WordService {
 
   Future<Set<String>> savedKeys() async =>
       (await load()).map((w) => w.key).toSet();
-  Future<List<CapturedWord>> due() async =>
-      (await load()).where((w) => w.isDue && w.hasTranslation).toList();
+  Future<List<CapturedWord>> today() async {
+    final now = DateTime.now();
+    return StudyPlan.wordsFor(
+      dayOf(now),
+      account.preferences.path(await load()),
+      now: now,
+    );
+  }
 }

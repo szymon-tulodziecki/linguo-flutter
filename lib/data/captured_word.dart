@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import '../utils/day.dart';
 import '../utils/word_text.dart';
 import 'review_algorithm.dart';
 import 'sm2_card.dart';
@@ -14,7 +17,7 @@ TranslationSource? translationSourceNamed(Object? name) =>
     TranslationSource.values.where((source) => source.name == name).firstOrNull;
 
 class CapturedWord {
-  const CapturedWord({
+  CapturedWord({
     required String word,
     required this.sentence,
     required this.addedAt,
@@ -46,11 +49,11 @@ class CapturedWord {
 
   final String _spelling;
   final String? _translationText;
-  String get word => WordText.normalize(_spelling);
-  String? get translation {
-    final text = _translationText;
-    if (text == null) return null;
-    final normalized = WordText.normalize(text);
+  late final String word = WordText.normalize(_spelling);
+  late final String? translation = _normalized(_translationText);
+
+  static String? _normalized(String? text) {
+    final normalized = text == null ? '' : WordText.normalize(text);
     return normalized.isEmpty ? null : normalized;
   }
 
@@ -96,10 +99,11 @@ class CapturedWord {
 
   String get collectionKey =>
       '${bookId ?? bookTitle ?? 'unassigned'}|$sourceLanguage|$targetLanguage';
-  String get identity => '$collectionKey|$key';
+  late final String identity = '$collectionKey|$key';
   bool get hasTranslation =>
       sourceLanguage != targetLanguage &&
-      translation?.trim().isNotEmpty == true;
+      _translationText != null &&
+      WordText.hasContent(_translationText);
 
   String get captureKey => '$identity|${addedAt.microsecondsSinceEpoch}';
   bool get needsTranslation =>
@@ -109,7 +113,24 @@ class CapturedWord {
       (sourceLanguage != targetLanguage &&
           translationSource == TranslationSource.word);
 
-  bool get isDue => !due.isAfter(DateTime.now());
+  late final int studyDayNumber = _studyDayNumber();
+
+  int _studyDayNumber() {
+    final planned = dayNumber(due);
+    final reviewed = lastReview;
+    return reviewed == null ? planned : max(planned, dayNumber(reviewed) + 1);
+  }
+
+  DateTime get studyDay => dayNumbered(studyDayNumber);
+
+  bool get isDue => studyDayNumber <= dayNumber(DateTime.now());
+
+  bool get toRelearn => lapses > 0 && reps > 0 && sm2Card.interval <= 1;
+
+  bool relearnedOn(int day) =>
+      lapses > 0 &&
+      sm2Card.repetitions == 2 &&
+      dayNumber(sm2Card.due) - sm2Card.interval == day;
 
   WordState get state {
     final s = algorithm == ReviewAlgorithm.sm2
@@ -179,9 +200,9 @@ class CapturedWord {
     Sm2Card? sm2,
     ReviewAlgorithm? algorithm,
   }) => CapturedWord(
-    word: word,
+    word: _spelling,
     sentence: sentence,
-    translation: translation ?? this.translation,
+    translation: translation ?? _translationText,
     translationSource: translationSource ?? this.translationSource,
     lemma: lemma ?? this.lemma,
     studySentence: studySentence == null ? this.studySentence : studySentence(),

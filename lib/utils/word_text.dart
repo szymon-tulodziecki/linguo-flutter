@@ -3,12 +3,16 @@ class WordText {
     r"[\p{L}\p{M}][\p{L}\p{M}\p{N}]*(?:['’\-‑][\p{L}\p{M}\p{N}]+)*",
     unicode: true,
   );
+  static final _content = RegExp(r'[\p{L}\p{M}\p{N}]', unicode: true);
+  static final _leading = RegExp(r'^[^\p{L}\p{M}\p{N}]+', unicode: true);
+  static final _trailing = RegExp(r'[^\p{L}\p{M}\p{N}]+$', unicode: true);
+
+  static bool hasContent(String value) => _content.hasMatch(value);
+
   static String normalize(String value) => value
       .trim()
-      .replaceAll(
-        RegExp(r'^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$', unicode: true),
-        '',
-      )
+      .replaceFirst(_leading, '')
+      .replaceFirst(_trailing, '')
       .replaceAll('’', "'")
       .replaceAll('‑', '-')
       .toLowerCase();

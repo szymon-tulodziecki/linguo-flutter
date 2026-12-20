@@ -7,13 +7,16 @@ import '../data/captured_word.dart';
 import '../data/reading_progress.dart';
 import '../data/review_algorithm.dart';
 import '../data/review_mode.dart';
+import '../data/study_activity.dart';
 import '../data/study_word_row.dart';
 import '../data/vocabulary.dart';
 import '../data/word_collection.dart';
+import '../utils/day.dart';
 import 'study_outbox.dart';
 import 'study_preferences.dart';
 import 'word_store.dart';
 
+part 'study_account_activity.dart';
 part 'study_account_sync.dart';
 part 'study_account_rows.dart';
 
@@ -111,7 +114,7 @@ class StudyAccount {
     if (database == null) return;
     final book = await database.rpc<String>(
       'save_reading_progress',
-      params: {'bookmark': progress.toRow()},
+      params: {'bookmark': progress.toBookmark()},
     );
     _bookKeys[book] = progress.bookKey;
   }

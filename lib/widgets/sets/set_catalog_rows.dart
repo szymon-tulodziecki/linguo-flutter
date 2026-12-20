@@ -5,6 +5,7 @@ import '../../data/library_book.dart';
 import '../../data/set_catalog.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import '../../utils/plural.dart';
 import 'collection_tile.dart';
 import 'study_set_icon.dart';
 
@@ -33,9 +34,36 @@ List<Widget> setCatalogRows({
       ),
     ),
     if (entry.isExpanded(query, toggled))
-      for (final set in entry.matches) setRow(entry, set),
+      ..._setRows(entry, query, toggled, onToggle, setRow),
   ],
 ];
+
+List<Widget> _setRows(
+  CatalogEntry entry,
+  String query,
+  Set<String> toggled,
+  ValueChanged<String> onToggle,
+  Widget Function(CatalogEntry, SetCopy) setRow,
+) {
+  final learned = query.trim().isEmpty
+      ? entry.matches.where((set) => set.learned).toList()
+      : const <SetCopy>[];
+  final id = '${entry.collection.id}#learned';
+  final open = toggled.contains(id);
+  return [
+    for (final set in entry.matches)
+      if (!learned.contains(set)) setRow(entry, set),
+    if (learned.isNotEmpty)
+      SetTile(
+        title: 'Learned sets',
+        subtitle: counted(learned.length, 'set'),
+        icon: open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+        onTap: () => onToggle(id),
+      ),
+    if (open)
+      for (final set in learned) setRow(entry, set),
+  ];
+}
 
 class SetTile extends StatelessWidget {
   const SetTile({
@@ -44,12 +72,14 @@ class SetTile extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.onTap,
+    this.action,
   });
 
   final String title;
   final String subtitle;
   final IconData icon;
   final VoidCallback? onTap;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +106,13 @@ class SetTile extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          trailing: onTap == null ? null : Icon(icon),
+          trailing: onTap == null
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [?action, Icon(icon)],
+                ),
           onTap: onTap,
         ),
       ),

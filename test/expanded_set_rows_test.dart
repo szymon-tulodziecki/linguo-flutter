@@ -48,11 +48,18 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      final row = find.descendant(
+        of: find.byType(CollectionTile),
+        matching: find.text('The Old Man and the Sea'),
+      );
+      expect(find.byType(SetTile), findsWidgets);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
       final closed = _tileShape(tester) as RoundedRectangleBorder;
       expect(closed.side.width, 1);
       expect(find.byType(SetTile), findsNothing);
 
-      await tester.tap(find.text('The Old Man and the Sea').first);
+      await tester.tap(row);
       await tester.pumpAndSettle();
       final open = _tileShape(tester) as RoundedRectangleBorder;
       expect(open.side.width, 2);

@@ -10,11 +10,13 @@ import '../theme/surface_layout.dart';
 import '../widgets/home/tablet_dashboard.dart';
 import '../widgets/home/dashboard_cards.dart';
 import '../widgets/playful.dart';
-import '../widgets/home/activity_calendar.dart';
+import '../widgets/home/study_calendar.dart';
 import 'reader_screen.dart';
+import 'study_launcher.dart';
 import 'typing_review_screen.dart';
 import '../app/study_scope.dart';
 import '../services/study.dart';
+import '../services/study_account.dart';
 
 part 'dashboard_tab_phone.dart';
 
@@ -93,9 +95,11 @@ class _DashboardTabState extends State<DashboardTab> {
   @override
   Widget build(BuildContext context) {
     final recent = LibraryService.byRecentlyRead(_books ?? []);
-    final activity = recentActivity(
+    final calendar = StudyCalendar(
       books: _books ?? const [],
-      words: _words ?? const [],
+      words: _words,
+      loadHistory: _study.account.loadActivity,
+      onPractise: (words) => launchPlan(context, words),
     );
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -116,12 +120,12 @@ class _DashboardTabState extends State<DashboardTab> {
                   MaterialPageRoute(builder: (_) => const TypingReviewScreen()),
                 ),
                 onRefresh: _reload,
-                activity: activity,
+                calendar: calendar,
               )
             : _PhoneDashboard(
                 books: _books,
                 recent: recent,
-                activity: activity,
+                calendar: calendar,
                 onRefresh: _reload,
                 onGoToTab: widget.onGoToTab,
                 onOpen: _open,
