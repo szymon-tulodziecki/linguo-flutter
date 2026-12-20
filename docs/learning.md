@@ -200,7 +200,7 @@ words.
   or the words change.
 - A book marks a day with reading, cards mark a day with practice, and a
   graduation cap marks a day with planned practice. Reminders come on the days
-  with a cap.
+  with a cap, and once on the day after a missed one.
 - Selecting a day shows what was done or is planned, how many words are reviews
   and new, and which algorithm planned it. Today also names the current set and
   starts the planned practice.
@@ -214,6 +214,9 @@ words.
   next 14 planned days within 90 days, at the time chosen in Settings (18:00 by
   default). A time that has passed today is skipped. Returning to the app
   cancels them, and leaving schedules them again from the current plan.
+- When the first of these days is missed, one more reminder comes the next day,
+  unless that day has its own. Practising before it comes cancels it. It is not
+  repeated every day.
 - A reminder counts the reviews and new words that will be planned that day if
   nothing is practised before it.
 - Tapping a reminder opens today's plan: Quiz when the words give enough
