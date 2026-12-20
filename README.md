@@ -66,8 +66,9 @@ flutter run
 ```
 
 Put the project's URL and publishable key (Project Settings → API) in `.env`.
-There are no accounts to create: **Start reading** on the welcome screen signs
-in an anonymous Supabase user.
+**Start reading** on the welcome screen signs in an anonymous Supabase user, so
+no account is needed. To add one, see
+[Accounts and device data](#accounts-and-device-data).
 
 To install the latest `main` on a USB-connected device as an update that keeps
 its data, run `scripts/install-device.sh`. `--current` builds the checked-out
@@ -84,6 +85,7 @@ code instead, and `--help` lists the options.
 | Table or function | Holds |
 | --- | --- |
 | `languages` | The supported languages; every language column refers to it. |
+| `users` | The email addresses that may have an account, and the account of each. |
 | `profiles` | One row per user with their settings, including the native language. Every settings update must advance the revision the client read, so a stale device cannot overwrite newer settings. |
 | `books` | Each user's books, keyed by the book's EPUB identifier, with the language chosen for them. |
 | `collections` | A book and language pair that captured words belong to, with its set size. |
@@ -96,15 +98,33 @@ code instead, and `--help` lists the options.
 | `save_reading_progress` | Saves a book's reading progress. |
 
 All tables are protected by RLS and scoped to `auth.uid()`; clients may only
-read them and write through the functions. The stored shapes
-are in [`docs/data-contract.md`](docs/data-contract.md).
+read them and write through the functions. `users` is closed to clients. The
+stored shapes are in [`docs/data-contract.md`](docs/data-contract.md).
 
 ### Accounts and device data
 
-Each installation signs in an anonymous Supabase user, and its data is stored
+**Start reading** signs in an anonymous Supabase user, and its data is stored
 like any other account's. Signing out ends that user for good, so its words,
 sets and progress cannot be opened again. Only imported EPUB files and their
 covers stay on the device.
+
+**I have an account** signs in with an email and password, and its data is
+there again after signing out or on another device. The app has no sign-up, and
+the database refuses an account for any address that is not in `users`, so the
+public key in the app cannot be used to register. Leave sign-ups enabled in the
+dashboard: turning them off also turns off anonymous sign-ins.
+
+Add an account with the project's secret key (Project Settings → API Keys),
+which the script asks for together with the password. No email is sent.
+
+```sh
+python3 scripts/add-account.py reader@example.com
+```
+
+`--user ID` gives an existing user the address and password instead, keeping
+their data. Use it to turn a guest into an account or to set a new password; it
+signs the user out on every device. Never commit the secret key or real
+addresses.
 
 On first opening an empty account, an installation from before account sync
 offers to import its device files or discard them. They may belong to whoever

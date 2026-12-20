@@ -21,3 +21,4 @@ for migration in supabase/migrations/*.sql; do
 done
 run_sql test/database/migration.sql
 run_sql test/database/access.sql
+run_sql test/database/users.sql

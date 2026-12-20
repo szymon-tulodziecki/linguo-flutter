@@ -5,6 +5,7 @@ import '../theme/eink_theme.dart';
 import '../services/auth_service.dart';
 import '../widgets/playful.dart';
 import '../widgets/brand_mark.dart';
+import 'sign_in_screen.dart';
 
 class _MarkedQuote extends StatelessWidget {
   const _MarkedQuote();
@@ -65,6 +66,13 @@ class WelcomeScreen extends StatefulWidget {
 class _WelcomeScreenState extends State<WelcomeScreen> {
   bool _busy = false;
   String? _error;
+
+  void _openSignIn() => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => SignInScreen(auth: widget.auth ?? appAuth),
+    ),
+  );
 
   Future<void> _start() async {
     setState(() {
@@ -148,6 +156,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       fontSize: 12,
                       color: scheme.onSurfaceVariant,
                     ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextButton(
+                    onPressed: _busy ? null : _openSignIn,
+                    child: const Text('I have an account'),
                   ),
                 ],
               ),

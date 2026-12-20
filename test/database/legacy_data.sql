@@ -1,6 +1,7 @@
-insert into auth.users (id) values
-  ('00000000-0000-0000-0000-000000000101'),
-  ('00000000-0000-0000-0000-000000000102');
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000101', null),
+  ('00000000-0000-0000-0000-000000000102', null),
+  ('00000000-0000-0000-0000-000000000103', 'Earlier@example.com');
 insert into public.study_accounts (user_id, revision, preferences) values (
   '00000000-0000-0000-0000-000000000101', 7,
   '{

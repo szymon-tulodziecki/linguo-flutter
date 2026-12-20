@@ -89,6 +89,11 @@ create temporary table saved as
 select pg_temp.check_true(book = (select id from public.books where book_key = 'epub:new')
   and (select chapter from public.reading_progress where book_id = book) = 2, 'progress creates its book')
   from saved;
+reset role;
+select pg_temp.check_true(
+  count(*) = 1 and bool_and(email = 'earlier@example.com' and user_id = '00000000-0000-0000-0000-000000000103'),
+  'accounts with an address are listed') from public.users;
 rollback;
 delete from auth.users
-  where id in ('00000000-0000-0000-0000-000000000101', '00000000-0000-0000-0000-000000000102');
+  where id in ('00000000-0000-0000-0000-000000000101', '00000000-0000-0000-0000-000000000102',
+    '00000000-0000-0000-0000-000000000103');

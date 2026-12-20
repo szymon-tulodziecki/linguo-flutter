@@ -6,8 +6,12 @@ class FakeAuth implements AppAuth {
   final _changes = StreamController<String?>.broadcast();
   @override
   String? userId;
+  @override
+  bool isGuest = true;
   int guestCalls = 0;
   bool failGuest = false;
+  Object? signInError;
+  (String, String)? credentials;
   int signOutCalls = 0;
 
   @override
@@ -21,9 +25,19 @@ class FakeAuth implements AppAuth {
   }
 
   @override
+  Future<void> signIn(String email, String password) async {
+    credentials = (email, password);
+    final error = signInError;
+    if (error != null) throw error;
+    isGuest = false;
+    _enter('reader');
+  }
+
+  @override
   Future<void> signOut() async {
     signOutCalls++;
     userId = null;
+    isGuest = true;
     _changes.add(null);
   }
 
