@@ -22,15 +22,12 @@ to the algorithm's.
    days). The next translated word of the chosen book, in reading order, takes
    the place. Known words keep their reviews: they join a session when due, but
    hold no place.
-3. **The calendar shows sessions, not word dates.** A day is a session day
-   when one of these holds:
-   - at least half the set size of words are ready;
-   - the oldest ready word has waited 2 days;
-   - the set has no started word and new words wait.
-
-   A session takes every ready word (at most 50) and new words for the free
-   places. Ready means due by that day: set words and known words of the same
-   language pair. The forecast still assumes right answers.
+3. **The calendar shows sessions, not word dates.** Settings choose how often a
+   session comes: every day, every 2 days (the default) or every 3 days. A
+   session takes every word due by that day (at most 50) and new words for the
+   free places: set words and known words of the same language pair. The
+   forecast still assumes right answers. If a session is skipped, the next day
+   becomes the session day.
 4. **The learner chooses a book, not a set.** Changing the book changes where new
    words come from. Words already started keep their progress and stay until
    known, so the plan does not jump. Started words of another language pair
@@ -55,8 +52,8 @@ to the algorithm's.
 
   Drop `current`, `next`, `toRelearn`, `carried`, `SetStage` and
   `canBeMarkedLearned`. Keep `sets` for the catalogs.
-- `StudyPlan` (`lib/data/study_plan.dart`) applies the session rule of
-  decision 3 day by day. It keeps `days`, `firstAfter` and `wordsFor`, so the
+- `StudyPlan` (`lib/data/study_plan.dart`) places sessions by the rhythm of
+  decision 3, counted from the last practised day. It keeps `days`, `firstAfter` and `wordsFor`, so the
   calendar, reminders and Home keep their API. Today:
   - a session already started keeps the day planned until its ready words are
     done;
@@ -118,10 +115,32 @@ to the algorithm's.
   `expanded_set_rows_test.dart` and `large_text_sets_test.dart`.
 - Keep the test that more practice on the same day leaves the plan unchanged.
 
+## How long a book takes
+
+A simulation of 1000 words with the app's own SM-2 and FSRS gave these results.
+It used rotation and sessions as above, a known threshold of 21 days, and 85%
+right answers, with 100% in brackets. Times are in months until every word was
+known once.
+
+| Words in learning | Sessions | FSRS | SM-2 | Words per session |
+|---|---|---|---|---|
+| 20 | every day | 32 (13) | 49 (38) | 9–15 |
+| 20 | every 2 days | 44 (23) | 55 (43) | 16–20 |
+| 50 | every day | 16 (5) | 22 (15) | 17–24 |
+| 50 | every 2 days | 19 (9) | 26 (17) | 30–35 |
+| 50 | every 3 days | 21 (12) | 26 (18) | 43–45 |
+
+The number of words in learning sets the pace far more than the rhythm does.
+SM-2 is slower: it needs four right answers in a row to reach 21 days, and a miss
+starts the series again.
+
 ## Open points
 
-- The thresholds (half the set, 2 days) are a first guess to check on real use.
+- The default number of places: 20 makes a long book a matter of years, while 50
+  keeps sessions every 2 days at about 35 words.
+- Show the estimate in Settings, worked out by the same simulation, for example
+  "1000 words ≈ 19 months at this pace".
 - Whether **Practise** on a day without a session should offer the next session
-  early or only the ready words.
+  early or only the due words.
 - What the thesis compares, now that sessions are batched: SM-2 and FSRS still
-  set each word's date, but a word may wait up to 2 days past it.
+  set each word's date, but a word may wait until the next session.
