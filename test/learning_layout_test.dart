@@ -266,7 +266,7 @@ void main() {
       await tester.tap(find.text('The Old Man and the Sea'));
       await tester.pumpAndSettle();
       expect(find.text('Set 1'), findsOneWidget);
-      expect(find.text('Learn this set'), findsNothing);
+      expect(find.text('Switch'), findsNothing);
       await tester.ensureVisible(find.text('Set 2'));
       await tester.tap(find.text('Set 2'));
       await tester.pumpAndSettle();

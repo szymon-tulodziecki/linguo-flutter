@@ -18,12 +18,13 @@ const _book = LibraryBook(
   chapterCount: 3,
 );
 
-Widget _home(Widget child, {required bool eink}) => MaterialApp(
-  theme: buildAppTheme(eink: eink),
-  home: Scaffold(
-    body: Padding(padding: const EdgeInsets.all(20), child: child),
-  ),
-);
+Widget _home(Widget child, {required bool eink, bool compact = false}) =>
+    MaterialApp(
+      theme: buildAppTheme(eink: eink, compact: compact),
+      home: Scaffold(
+        body: Padding(padding: const EdgeInsets.all(20), child: child),
+      ),
+    );
 
 const _longTitle = LibraryBook(
   id: 'long',
@@ -82,45 +83,50 @@ void main() {
     });
   }
 
-  for (final width in [320.0, 412.0, 564.0, 571.0, 640.0]) {
-    for (final scale in [0.85, 1.0, 1.3]) {
-      testWidgets('Resume stays inside the stacked card at $width wide, '
-          'scale $scale', (tester) async {
-        tester.view.physicalSize = Size(width, 900);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        for (final book in [_book, _longTitle]) {
-          await tester.pumpWidget(
-            _home(
-              MediaQuery(
-                data: MediaQueryData(
-                  size: Size(width, 900),
-                  textScaler: TextScaler.linear(scale),
-                ),
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: FeaturedReadingCard(
-                    book: book,
-                    stacked: true,
-                    onRead: () {},
-                    onLibrary: () {},
+  for (final compact in [false, true]) {
+    for (final width in [320.0, 412.0, 564.0, 571.0, 640.0]) {
+      for (final scale in [0.85, 1.0, 1.3]) {
+        testWidgets('Resume stays inside the stacked card at $width wide, '
+            'scale $scale, compact $compact', (tester) async {
+          tester.view.physicalSize = Size(width, 900);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          for (final book in [_book, _longTitle]) {
+            await tester.pumpWidget(
+              _home(
+                MediaQuery(
+                  data: MediaQueryData(
+                    size: Size(width, 900),
+                    textScaler: TextScaler.linear(scale),
+                  ),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: FeaturedReadingCard(
+                      book: book,
+                      stacked: true,
+                      onRead: () {},
+                      onLibrary: () {},
+                    ),
                   ),
                 ),
+                eink: true,
+                compact: compact,
               ),
-              eink: true,
-            ),
-          );
-          await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull);
-          final card = tester.getRect(find.byType(FeaturedReadingCard));
-          final resume = tester.getRect(find.byType(FilledButton));
-          expect(resume.bottom, lessThanOrEqualTo(card.bottom - 18));
-          expect(resume.right, lessThanOrEqualTo(card.right - 18));
-          final cover = tester.getRect(find.byType(BookCover));
-          expect(cover.height, closeTo(card.height - 36, 2));
-          expect(cover.width, lessThanOrEqualTo(cover.height * 2 / 3 + .1));
-        }
-      });
+            );
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+            final margin = compact ? 12 : 18;
+            final card = tester.getRect(find.byType(FeaturedReadingCard));
+            final resume = tester.getRect(find.byType(FilledButton));
+            expect(resume.bottom, lessThanOrEqualTo(card.bottom - margin));
+            expect(resume.right, lessThanOrEqualTo(card.right - margin));
+            if (compact) expect(resume.height, greaterThanOrEqualTo(48));
+            final cover = tester.getRect(find.byType(BookCover));
+            expect(cover.height, closeTo(card.height - margin * 2, 2));
+            expect(cover.width, lessThanOrEqualTo(cover.height * 2 / 3 + .1));
+          }
+        });
+      }
     }
   }
 

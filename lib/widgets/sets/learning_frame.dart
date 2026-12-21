@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import '../../theme/paper_surface.dart';
 
 class LearningFrame extends StatelessWidget {
   const LearningFrame({
@@ -18,7 +19,7 @@ class LearningFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final eink = isEink(context);
-    return Material(
+    return PaperMaterial(
       color: eink ? Colors.white : glassFill,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(

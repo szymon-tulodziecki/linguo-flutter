@@ -40,7 +40,10 @@ class _AppPopupMenuState extends State<AppPopupMenu> {
     if (box == null || !box.hasSize) return;
     final screen = MediaQuery.sizeOf(context).width;
     final last = math.max(_edge, screen - _edge - menuWidth);
-    final origin = box.localToGlobal(Offset.zero);
+    final origin = box.localToGlobal(
+      Offset.zero,
+      ancestor: Overlay.maybeOf(trigger)?.context.findRenderObject(),
+    );
     if (Directionality.of(context) == TextDirection.rtl) {
       final start = origin.dx + box.size.width - menuWidth;
       _shift = start - start.clamp(_edge, last);

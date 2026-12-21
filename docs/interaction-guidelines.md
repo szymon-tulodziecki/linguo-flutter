@@ -9,7 +9,9 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   menu and safe-area spacing consistent; align their content.
 - Use the Home account menu and Reader overflow menu as the pattern for action
   menus. Use [AppPopupMenu and AppMenuAction](../lib/widgets/app_popup_menu.dart);
-  anchor menus to their trigger and dismiss on outside tap or Back.
+  anchor menus to their trigger and dismiss on outside tap or Back. A book's
+  options button in Library opens such a menu; removing the book is an item in
+  it, never the button's direct action.
 
 ## Reader
 
@@ -42,15 +44,37 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   alone, and the calendar marks reading, practice and planned practice with
   icons of different shapes.
 - The calendar turns its month by a horizontal swipe or its arrow buttons. The
-  month slides, except in e-ink mode and with reduced motion.
+  month slides, except in e-ink mode and with reduced motion. Outside compact
+  e-ink the calendar stands alone, its days drawn as separate squares, and has
+  no day details; tapping a day does nothing there.
+- In colour mode cards are paper: a faint grain, a soft light-to-shade fill and
+  a shadow that lifts them off the page. E-ink keeps flat white cards with
+  black borders.
+- Phones and tablets whose shortest side is at least 720 dp zoom the whole
+  interface so it lays out as on a 616 dp screen, at most 1.4 times, so text,
+  icons and covers stay readable at arm's length. E-ink and the web are not
+  zoomed. Large tablets also show larger covers in Sets.
+- In Sets the chosen set's row shows a disabled **Practising now** button; the
+  others offer **Switch**, and the set's options offer **Switch to this set**.
+  Practice for the chosen set starts from its card at the top.
 - E-ink mode and screens under 600 dp high use a lower app bar and 48 dp
   buttons. Typing keeps the prompt, answer and button above the keyboard.
   After a miss on a short screen the correction takes priority over the prompt.
 - In e-ink mode, remove a word from a set with its button, not a swipe, which
   can collide with Android's back gesture.
-- Home may scroll in e-ink mode to show the whole month. Use previous/next paging for other long lists
-  where practical, with a scrolling fallback for constrained viewports or
-  larger text. Keep library books visible without a marketing paragraph.
+- In e-ink with compact mode Home fits one screen without scrolling at the
+  default text size, even on an Onyx Go 6 running Linguo at 350 dpi (490 × 662
+  dp): a one-row resume card, the month with the selected day's details, and a
+  row of quick actions that grow into the space left. The calendar's key carries
+  the month's reading and practice day counts, and the day's details read as one
+  paragraph with Practise now beside them where there is room. To fit, calendar
+  days are 28 dp rows that grow with larger text; a tap there only chooses which
+  day's details show. The first-word card in Learning and Sets takes at most a
+  quarter of the screen. Larger text may scroll. Without compact mode, e-ink
+  Home keeps the reading-room card and the practice section and may scroll. Use
+  previous/next paging for other long lists where practical, with a scrolling
+  fallback for constrained viewports or larger text. Keep library books visible
+  without a marketing paragraph.
 - Compact mode reduces navigation and decoration, not book text size, system
   text scaling or touch-target usability.
 

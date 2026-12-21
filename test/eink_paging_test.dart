@@ -126,41 +126,38 @@ void main() {
     ) async {
       await shell(tester, scale: scale);
       expect(find.byType(TabletDashboard), findsOneWidget);
-      expect(find.text('A quiet place\nfor another world.'), findsOneWidget);
-      final homeImages = tester.widgetList<Image>(
+      final homeScroll = find
+          .descendant(
+            of: find.byType(TabletDashboard),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      if (scale < 1) noVerticalScrolling(tester);
+      for (final image in tester.widgetList<Image>(
         find.descendant(
           of: find.byType(TabletDashboard),
           matching: find.byType(Image),
         ),
-      );
-      expect(homeImages, isNotEmpty);
-      for (final image in homeImages) {
+      )) {
         expect(image.fit, isNot(BoxFit.fill));
       }
-      final homeScroll = find.descendant(
-        of: find.byType(TabletDashboard),
-        matching: find.byType(Scrollable),
-      );
-      await tester.scrollUntilVisible(
-        find.byType(ActivityCalendar),
-        300,
-        scrollable: homeScroll,
-      );
+      final actions = find.byType(QuickActions);
+      await tester.scrollUntilVisible(actions, 300, scrollable: homeScroll);
+      expect(find.byType(FeaturedReadingCard), findsOneWidget);
       expect(
         find.text(
           const DefaultMaterialLocalizations().formatMonthYear(DateTime.now()),
         ),
         findsOneWidget,
       );
-      await tester.scrollUntilVisible(
-        find.text('word_'),
-        300,
-        scrollable: homeScroll,
-      );
-      expect(find.text('From the page to memory'), findsOneWidget);
-      expect(find.text('word_'), findsOneWidget);
-      expect(find.text('Flashcards'), findsOneWidget);
-      expect(find.text('Your collections'), findsOneWidget);
+      for (final label in ['Type it out', 'Flashcards', 'Sets']) {
+        expect(
+          find
+              .descendant(of: actions, matching: find.text(label))
+              .hitTestable(),
+          findsOneWidget,
+        );
+      }
 
       for (final tab in ['Library', 'Learning', 'Sets']) {
         await tester.tap(find.text(tab).last);

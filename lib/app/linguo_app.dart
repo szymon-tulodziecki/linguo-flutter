@@ -4,6 +4,7 @@ import 'auth_gate.dart';
 import '../services/auth_service.dart';
 import '../services/study_preferences.dart';
 import '../theme/app_theme.dart';
+import '../theme/tablet_zoom.dart';
 import 'study_scope.dart';
 
 class LinguoApp extends StatelessWidget {
@@ -30,12 +31,16 @@ class LinguoApp extends StatelessWidget {
             disableAnimations:
                 settings.einkMode || MediaQuery.disableAnimationsOf(context),
           ),
-          child: Theme(
-            data: fitThemeToScreen(
-              Theme.of(context),
-              MediaQuery.sizeOf(context),
+          child: TabletZoom(
+            child: Builder(
+              builder: (context) => Theme(
+                data: fitThemeToScreen(
+                  Theme.of(context),
+                  MediaQuery.sizeOf(context),
+                ),
+                child: child!,
+              ),
             ),
-            child: child!,
           ),
         ),
         home: home ?? AuthGate(auth: auth ?? appAuth),

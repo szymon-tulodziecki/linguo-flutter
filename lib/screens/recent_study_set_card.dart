@@ -11,7 +11,7 @@ Widget _recentSetButton(
   final book = sourceBook(set.words.first, books);
   void open(StudyMode mode) =>
       launchStudy(context, set.words, mode, title: set.title);
-  return Material(
+  return PaperMaterial(
     color: isEink(context) ? Colors.white : glassFill,
     shape: RoundedRectangleBorder(
       side: BorderSide(color: paperInk(context, rule)),

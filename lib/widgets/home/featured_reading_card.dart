@@ -2,9 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/compact_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
 import '../library/book_cover.dart';
+import '../../theme/paper_surface.dart';
+
+part 'featured_reading_card_one_row.dart';
 
 class FeaturedReadingCard extends StatelessWidget {
   const FeaturedReadingCard({
@@ -18,13 +22,19 @@ class FeaturedReadingCard extends StatelessWidget {
   final VoidCallback onRead, onLibrary;
   final bool stacked;
 
+  static const _emptyTitle = 'Bring your first\nbook to the shelf.';
+  static const _emptyHint = 'Choose an EPUB.';
+
   @override
   Widget build(BuildContext context) {
     final current = book;
     final look = _Look(context);
     final Widget content;
+    final oneRow = stacked && isCompactEink(context);
     if (current == null) {
-      content = _empty(context, look);
+      content = oneRow ? _oneRowEmpty(context, look) : _empty(context, look);
+    } else if (oneRow) {
+      content = _oneRowBook(context, look, current);
     } else if (stacked) {
       content = _stackedBook(context, look, current);
     } else {
@@ -32,12 +42,17 @@ class FeaturedReadingCard extends StatelessWidget {
     }
     return Container(
       constraints: BoxConstraints(minHeight: stacked ? 0 : 300),
-      padding: EdgeInsets.all(stacked ? 18 : 22),
-      decoration: BoxDecoration(
-        color: look.eink ? Colors.white : coral,
-        borderRadius: BorderRadius.circular(22),
-        border: look.eink ? Border.all(color: Colors.black) : null,
-      ),
+      padding: EdgeInsets.all(oneRow ? 12 : (stacked ? 18 : 22)),
+      decoration: look.eink
+          ? BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: Colors.black),
+            )
+          : paperDecoration(
+              coral,
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+            ),
       child: content,
     );
   }
@@ -53,8 +68,13 @@ class FeaturedReadingCard extends StatelessWidget {
   );
 
   Widget _action(_Look look, {bool compact = false}) {
+    final button = _button(look, compact: compact);
+    return compact ? button : SizedBox(width: double.infinity, child: button);
+  }
+
+  Widget _button(_Look look, {bool compact = false}) {
     final empty = book == null;
-    final button = FilledButton.icon(
+    return FilledButton.icon(
       style: FilledButton.styleFrom(
         backgroundColor: look.eink ? Colors.black : cream,
         foregroundColor: look.eink ? Colors.white : ink,
@@ -67,7 +87,6 @@ class FeaturedReadingCard extends StatelessWidget {
       icon: Icon(empty ? Icons.add : Icons.arrow_forward, size: 18),
       label: Text(empty ? 'Add EPUB' : 'Resume'),
     );
-    return compact ? button : SizedBox(width: double.infinity, child: button);
   }
 
   Widget _title(BuildContext context, _Look look, LibraryBook current) => Text(
@@ -144,7 +163,7 @@ class FeaturedReadingCard extends StatelessWidget {
           _eyebrow(context, look),
           const SizedBox(height: 18),
           Text(
-            'Bring your first\nbook to the shelf.',
+            _emptyTitle,
             style: TextStyle(
               fontFamily: bookFont,
               fontSize: tabletTextSize(context, 27),
@@ -154,7 +173,7 @@ class FeaturedReadingCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'Choose an EPUB.',
+            _emptyHint,
             style: TextStyle(
               color: look.secondary,
               height: 1.5,
@@ -235,13 +254,4 @@ class FeaturedReadingCard extends StatelessWidget {
           _action(look),
         ],
       );
-}
-
-class _Look {
-  _Look(BuildContext context) : eink = isEink(context);
-
-  final bool eink;
-
-  Color get primary => eink ? Colors.black : cream;
-  Color get secondary => eink ? Colors.black87 : const Color(0xFFCFD9CB);
 }

@@ -53,7 +53,7 @@ class _EditorialReadingCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(artworkBeside ? 12 : 16),
       child: AspectRatio(aspectRatio: 3 / 2, child: picture),
     );
-    return Material(
+    return PaperMaterial(
       color: eink ? Colors.white : const Color(0xFFF1EDE4),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
@@ -129,7 +129,7 @@ class _PracticeLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final eink = isEink(context);
     final actionColor = eink ? Colors.black : color;
-    return Material(
+    return PaperMaterial(
       color: eink
           ? Colors.white
           : featured

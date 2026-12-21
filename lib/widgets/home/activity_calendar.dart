@@ -1,12 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/study_activity.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/compact_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
 import '../../utils/plural.dart';
 import 'month_swipe.dart';
+import '../../theme/paper_surface.dart';
 
 part 'activity_calendar_paper.dart';
 part 'activity_calendar_parts.dart';
@@ -33,12 +37,13 @@ class ActivityCalendar extends StatelessWidget {
 
   static const _weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-  String get _summary {
-    final practised = days.where((day) => day.learned).length;
-    final read = days.where((day) => day.read).length;
-    return '${counted(practised, 'practice day')} · '
-        '${counted(read, 'reading day')}';
-  }
+  int get _practiceDays => days.where((day) => day.learned).length;
+
+  int get _readingDays => days.where((day) => day.read).length;
+
+  String get _summary =>
+      '${counted(_practiceDays, 'practice day')} · '
+      '${counted(_readingDays, 'reading day')}';
 
   Widget _heading(BuildContext context) => Row(
     children: [
@@ -51,18 +56,24 @@ class ActivityCalendar extends StatelessWidget {
                   .formatMonthYear(days.first.date),
               style: TextStyle(
                 fontFamily: bookFont,
-                fontSize: tabletTextSize(context, 23),
+                fontSize: tabletTextSize(
+                  context,
+                  isCompactEink(context) ? 18 : 23,
+                ),
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 2),
-            Text(
-              _summary,
-              style: TextStyle(
-                color: paperInk(context, slate),
-                fontSize: tabletTextSize(context, 12),
+            if (isCompactEink(context))
+              _ActivityKey(read: _readingDays, practised: _practiceDays)
+            else
+              Text(
+                _summary,
+                style: TextStyle(
+                  color: paperInk(context, slate),
+                  fontSize: tabletTextSize(context, 12),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -96,19 +107,20 @@ class ActivityCalendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final eink = isEink(context);
-    return Material(
+    final dense = isCompactEink(context);
+    return PaperMaterial(
       color: eink ? Colors.white : glassFill,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
         side: BorderSide(color: eink ? Colors.black : rule),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(dense ? 8 : 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _heading(context),
-            const SizedBox(height: 12),
+            SizedBox(height: dense ? 0 : 12),
             MonthSwipe(
               month: days.first.date,
               onPrevious: onPrevious,
@@ -117,7 +129,7 @@ class ActivityCalendar extends StatelessWidget {
                 children: [
                   const _WeekdayLabels(),
                   for (final week in _weeks) ...[
-                    const SizedBox(height: 6),
+                    SizedBox(height: dense ? 2 : 6),
                     _WeekTrack(
                       days: week,
                       today: today,
@@ -128,12 +140,11 @@ class ActivityCalendar extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            const _ActivityKey(),
+            if (!dense) ...[const SizedBox(height: 12), const _ActivityKey()],
             if (details case final details?) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: dense ? 4 : 12),
               const Divider(height: 1),
-              const SizedBox(height: 12),
+              SizedBox(height: dense ? 4 : 12),
               details,
             ],
           ],

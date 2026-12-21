@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'eink_theme.dart';
 import 'surface_layout.dart';
+import 'tablet_zoom.dart';
 
 class CompactTheme extends ThemeExtension<CompactTheme> {
   const CompactTheme();
@@ -14,10 +15,13 @@ class CompactTheme extends ThemeExtension<CompactTheme> {
 bool isCompact(BuildContext context) =>
     Theme.of(context).extension<CompactTheme>() != null;
 
+bool isCompactEink(BuildContext context) =>
+    isEink(context) && isCompact(context);
+
 bool isRoomy(BuildContext context) =>
     !isCompact(context) &&
     !isEink(context) &&
-    isLargeTabletSize(MediaQuery.sizeOf(context));
+    isLargeTabletSize(TabletZoom.screenSizeOf(context));
 
 T roomy<T>(BuildContext context, T small, T large) =>
     isRoomy(context) ? large : small;

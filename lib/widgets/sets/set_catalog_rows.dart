@@ -110,7 +110,7 @@ class SetTile extends StatelessWidget {
               ? null
               : Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 4,
+                  spacing: 20,
                   children: [?action, Icon(icon)],
                 ),
           onTap: onTap,

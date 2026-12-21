@@ -179,7 +179,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
             horizontalInset,
-            4,
+            20,
             horizontalInset,
             24,
           ),

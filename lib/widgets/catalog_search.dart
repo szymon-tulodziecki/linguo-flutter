@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
+import '../theme/paper_surface.dart';
 
 class CatalogSearch extends StatelessWidget {
   const CatalogSearch({
@@ -122,7 +123,7 @@ class CatalogSearch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paper = isEink(context);
-    return Material(
+    return PaperMaterial(
       color: paper ? Colors.white : glassFill,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(paper ? 12 : 18),

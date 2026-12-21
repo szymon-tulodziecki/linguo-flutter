@@ -1,14 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/library_book.dart';
+import '../../data/study_mode.dart';
 import '../../theme/app_artwork.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/compact_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
+import '../learning/learning_mode_art.dart';
 import 'featured_reading_card.dart';
+import '../../theme/paper_surface.dart';
 
 part 'tablet_dashboard_cards.dart';
 part 'tablet_dashboard_artwork.dart';
+part 'quick_actions.dart';
 
 class TabletDashboard extends StatelessWidget {
   const TabletDashboard({
@@ -32,6 +37,7 @@ class TabletDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isCompactEink(context)) return _onePage();
     final eink = isEink(context);
     final dashboard = ListView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 34),
@@ -63,6 +69,48 @@ class TabletDashboard extends StatelessWidget {
         ? dashboard
         : RefreshIndicator(onRefresh: onRefresh, child: dashboard);
   }
+
+  Widget _onePage() => CustomScrollView(
+    physics: const ClampingScrollPhysics(),
+    slivers: [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        sliver: SliverList.list(
+          children: [
+            if (loading)
+              const _LoadingReadingCard(minHeight: 96)
+            else
+              FeaturedReadingCard(
+                book: book,
+                onRead: onRead,
+                onLibrary: onLibrary,
+                stacked: true,
+              ),
+            const SizedBox(height: 6),
+            calendar,
+            const SizedBox(height: 6),
+          ],
+        ),
+      ),
+      SliverFillRemaining(
+        hasScrollBody: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 108),
+              child: QuickActions(
+                onTyping: onTyping,
+                onFlashcards: onLearn,
+                onSets: onSets,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 
   Widget _readingRow(double width) {
     final stacked = width < 650;

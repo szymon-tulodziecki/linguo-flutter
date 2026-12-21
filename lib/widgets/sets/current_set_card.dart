@@ -9,6 +9,7 @@ import '../../utils/plural.dart';
 import 'collection_cover.dart';
 import 'learning_frame.dart';
 import 'set_stage_action.dart';
+import '../../theme/compact_theme.dart';
 
 class CurrentSetCard extends StatelessWidget {
   const CurrentSetCard({
@@ -75,8 +76,8 @@ class CurrentSetCard extends StatelessWidget {
           CollectionCover(
             title: item.collection.title,
             book: book,
-            width: 38,
-            height: 56,
+            width: roomy(context, 38.0, 56.0),
+            height: roomy(context, 56.0, 84.0),
           ),
           const SizedBox(width: 14),
           Expanded(

@@ -39,8 +39,51 @@ class _WeekTrack extends StatelessWidget {
   final ValueChanged<DateTime>? onSelect;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      isCompactEink(context) ? _track(context) : _squares(context);
+
+  Widget _squares(BuildContext context) => Row(
+    children: [
+      for (final day in days)
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 46),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: day == null
+                    ? const SizedBox.shrink()
+                    : _square(context, day),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _square(BuildContext context, ActivityDay day) {
     final eink = isEink(context);
+    final active = day.read || day.learned || day.planned != null;
+    const shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+    );
+    return Material(
+      color: switch ((eink, active)) {
+        (true, _) => Colors.white,
+        (false, true) => const Color(0xFFF1EAD8),
+        (false, false) => Colors.transparent,
+      },
+      shape: eink
+          ? shape.copyWith(side: const BorderSide(color: Colors.black))
+          : shape,
+      clipBehavior: Clip.antiAlias,
+      child: _cell(day, shape),
+    );
+  }
+
+  Widget _track(BuildContext context) {
+    final eink = isEink(context);
+    final textScaler = MediaQuery.textScalerOf(context);
     return Material(
       color: eink ? Colors.white : const Color(0xFFF4EEDF),
       shape: RoundedRectangleBorder(
@@ -49,15 +92,17 @@ class _WeekTrack extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
-        height: 54,
+        height: math.max(28, textScaler.scale(28)),
         child: Padding(
-          padding: const EdgeInsets.all(3),
+          padding: const EdgeInsets.all(1),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final day in days)
                 Expanded(
-                  child: day == null ? const SizedBox.shrink() : _cell(day),
+                  child: day == null
+                      ? const SizedBox.shrink()
+                      : _cell(day, const StadiumBorder()),
                 ),
             ],
           ),
@@ -66,7 +111,7 @@ class _WeekTrack extends StatelessWidget {
     );
   }
 
-  Widget _cell(ActivityDay day) {
+  Widget _cell(ActivityDay day, ShapeBorder shape) {
     final isToday = day.date == today;
     final isSelected = day.date == selected;
     final select = onSelect;
@@ -77,7 +122,7 @@ class _WeekTrack extends StatelessWidget {
       excludeSemantics: true,
       onTap: select == null ? null : () => select(day.date),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        customBorder: shape,
         onTap: select == null ? null : () => select(day.date),
         child: _PaperDay(day: day, isToday: isToday, isSelected: isSelected),
       ),
@@ -97,16 +142,26 @@ String _dayLabel(ActivityDay day, {required bool isToday}) {
 }
 
 class _ActivityKey extends StatelessWidget {
-  const _ActivityKey();
+  const _ActivityKey({this.read, this.practised});
+
+  final int? read;
+  final int? practised;
+
+  String _label(String activity, int? days) => days == null
+      ? activity
+      : '$activity ${counted(days, 'day').toUpperCase()}';
 
   @override
-  Widget build(BuildContext context) => const Wrap(
+  Widget build(BuildContext context) => Wrap(
     spacing: 14,
     runSpacing: 6,
     children: [
-      _KeySwatch(icon: _readIcon, label: 'READ'),
-      _KeySwatch(icon: _practiceIcon, label: 'PRACTICE'),
-      _KeySwatch(icon: _plannedIcon, label: 'PLANNED'),
+      _KeySwatch(icon: readActivityIcon, label: _label('READ', read)),
+      _KeySwatch(
+        icon: practiceActivityIcon,
+        label: _label('PRACTICE', practised),
+      ),
+      const _KeySwatch(icon: plannedActivityIcon, label: 'PLANNED'),
     ],
   );
 }
@@ -121,16 +176,18 @@ class _KeySwatch extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _activityIcon(context, icon, isEink(context) ? 16 : 22),
+      activityIcon(context, icon, isEink(context) ? 16 : 22),
       const SizedBox(width: 4),
-      Text(
-        label,
-        style: TextStyle(
-          fontFamily: 'IBMPlexMono',
-          fontSize: 9,
-          fontWeight: FontWeight.w700,
-          letterSpacing: .6,
-          color: paperInk(context, slate),
+      Flexible(
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'IBMPlexMono',
+            fontSize: 9,
+            fontWeight: FontWeight.w700,
+            letterSpacing: .6,
+            color: paperInk(context, slate),
+          ),
         ),
       ),
     ],
