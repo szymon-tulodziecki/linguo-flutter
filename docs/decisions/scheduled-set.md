@@ -38,6 +38,13 @@ to the algorithm's.
 6. **Removed:** **Switch** and **Practising now** in set rows, **Mark as
    learned** with its rule of 3 different days, **Learned sets** in the
    catalogs, and missed words from other sets joining the plan.
+7. **Knowledge of a book or set, instead of "learned".** It is the share of its
+   translated words the learner would recall today: the mean FSRS recall
+   probability (retrievability), with words never practised counting as 0. It
+   is shown on each book in Sets and on the Scheduled card, for example "Moby-Dick
+   · you know about 34% · 412 of 1000 words started", and on each set in its
+   row. It falls when reviews are skipped and grows with practice. Every word
+   keeps FSRS state whichever algorithm plans, so it works under SM-2 too.
 
 ## Implementation plan
 
@@ -58,7 +65,12 @@ to the algorithm's.
   - **Practise** on another day offers the next session early.
 - `CapturedWord.toRelearn` and `relearnedOn` go with the carried words.
   `recallDays` stays in the data but is no longer shown.
-- `ReviewScheduler` stays as it is. `WordState.known` and `knownAfterDays` no
+- `ReviewScheduler` gains `recall(word, at)`, which wraps the package's
+  `Scheduler.getCardRetrievability` on the word's FSRS card, and stays otherwise
+  as it is.
+- A `knowledge(words, at)` helper returns the mean recall and the started count.
+  It is computed on the device, never stored, so it always matches the current
+  answers. `WordState.known` and `knownAfterDays` no
   longer steer anything; whether they stay as a label is an open point.
 
 ### Free practice
@@ -90,11 +102,13 @@ to the algorithm's.
 
 - Sets: `CurrentSetCard` becomes a **Scheduled** card:
   - the book, with **Change book**;
-  - started and waiting counts;
+  - started and waiting counts, and how much of the book is known;
   - the next session;
   - **Practise**.
 
-  Set rows lose `SetStageAction` and get the three mode icons from
+  Book rows in the catalog show the book's knowledge under the title, and set
+  rows show the set's. Set rows lose `SetStageAction` and get the three mode
+  icons from
   `recent_study_set_card.dart`. Set options lose **Mark as learned** and
   **Switch to this set**.
 - Learning: the suggested set becomes **Scheduled**. Recent and catalog sets
@@ -113,6 +127,10 @@ to the algorithm's.
   `learning_layout_test.dart`, `sets_catalog_test.dart`,
   `expanded_set_rows_test.dart` and `large_text_sets_test.dart`.
 - Keep the test that more practice on the same day leaves the plan unchanged.
+- Test knowledge:
+  - 0% for a new book;
+  - it rises after right answers and falls as days pass without practice;
+  - it is the same whichever algorithm is chosen.
 
 ## How long a book takes
 
@@ -145,8 +163,10 @@ days. With 20 places that made 1000 words take 3 to 5 years, and it invented a
   "1000 words started in 6.5 months, about 50 words a session".
 - Whether **Practise** on a day without a session should offer the next session
   early or only the due words.
-- Whether the "known" label (21 days) stays anywhere in the interface as
-  information only.
+- Whether the "known" label (21 days) stays anywhere in the interface, now that
+  knowledge covers it.
+- Free practice changes no FSRS state, so it does not raise knowledge. Only
+  scheduled answers do.
 - **Words per set** then only groups the catalogs. It could go, or stay for free
   practice.
 - What the thesis compares, now that sessions are batched: SM-2 and FSRS still
