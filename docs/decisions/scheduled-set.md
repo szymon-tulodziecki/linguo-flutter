@@ -48,6 +48,21 @@ to the algorithm's.
    row. It falls when reviews are skipped and grows with practice. Every word
    keeps FSRS state whichever algorithm plans, so it works under SM-2 too.
 
+## Removing sets and words
+
+| Action | Today | With the scheduled set |
+|---|---|---|
+| **Remove from set** (set editor) | The word leaves the set and stays in Vocabulary with its history, kept out of automatic sets | Also leaves **Scheduled**: it is no longer brought in as new, and a started word stops coming back. Its SM-2 and FSRS state stays, so **Undo** or adding it to a set resumes it where it was |
+| **Delete set** | The set goes; words and history stay in Vocabulary; the chosen set moves on | Its words are in no set, so they leave **Scheduled** as above; nothing moves on because nothing is chosen |
+| Delete a word in **Vocabulary** | The word and its reviews are deleted; days practised only with it leave the calendar | The same, and its free practice answers go too |
+| **Delete collection** (a book's words) | All its words and reviews are deleted | The same; if it was the chosen book, new words come from the earliest remaining book, and started words of other books carry on |
+
+**Scheduled** draws only on words that belong to a set of their book, so
+removing a word is the way to say "do not teach me this", for example a name or
+a wrong capture, without losing its history. The calendar and a book's
+knowledge are worked out again at once; that is expected after a deliberate
+removal.
+
 ## Implementation plan
 
 ### Domain
@@ -129,6 +144,10 @@ to the algorithm's.
   `learning_layout_test.dart`, `sets_catalog_test.dart`,
   `expanded_set_rows_test.dart` and `large_text_sets_test.dart`.
 - Keep the test that more practice on the same day leaves the plan unchanged.
+- Test removal:
+  - a removed word is no longer brought in and stops coming back;
+  - **Undo** resumes it with its state;
+  - deleting the chosen book moves new words to the earliest remaining book.
 - Test knowledge:
   - 0% for a new book;
   - it rises after right answers and falls as days pass without practice;
@@ -169,6 +188,10 @@ days. With 20 places that made 1000 words take 3 to 5 years, and it invented a
   knowledge covers it.
 - Free practice changes no FSRS state, so it does not raise knowledge. Only
   scheduled answers do.
+- To confirm: **Remove from set** and **Delete set** also take the words out of
+  **Scheduled** (proposed above), rather than only tidying the catalog.
+- Deleting words deletes their reviews, which the thesis data may want to keep;
+  a soft delete would need a migration.
 - **Words per set** then only groups the catalogs. It could go, or stay for free
   practice.
 - What the thesis compares, now that sessions are batched: SM-2 and FSRS still
