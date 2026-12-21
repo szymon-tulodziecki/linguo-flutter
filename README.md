@@ -194,8 +194,11 @@ downloads Maven Central artifacts from Google's mirror, set in
 `.github/gradle/central-mirror.gradle`.
 
 The **Test Lab devices** workflow runs after each new nightly release, daily
-at 12:00 UTC on the latest nightly even without new code, and on demand. A day
-with a new commit uses 4 of Test Lab's 5 free physical-device runs. It takes the test APKs from the nightly release and runs the layout
+at 12:00 UTC on the latest nightly even without new code, and on demand. The
+daily run skips a nightly published in the last 20 hours unless the failure
+issue below is open, so a nightly is normally tested once a day. That uses 2 of
+Test Lab's 5 free physical-device runs and leaves room for runs on demand. It
+takes the test APKs from the nightly release and runs the layout
 suite and the reader flow on a real Pixel 8 and Pixel Tablet in
 [Firebase Test Lab](https://firebase.google.com/docs/test-lab/flutter/integration-testing-with-flutter):
 three generated EPUBs are added, one is read, its text enlarged, two words
@@ -204,14 +207,17 @@ logs and videos. It needs the `FIREBASE_SERVICE_ACCOUNT` secret,
 a service account key of the `FIREBASE_PROJECT` variable's project, and is
 skipped without them. When a run fails, its summary, with each failed test,
 its message and the Flutter exceptions from the device log, goes into a "Test
-Lab devices are failing" issue, which the next passing run closes. The GitHub
+Lab devices are failing" issue, which the next passing run closes. When Test
+Lab refuses to run the tests, for example because the day's runs are used up,
+the issue gives its reason instead. The GitHub
 app in Google Chat follows the repository's issues, so failures reach the chat.
 Each device counts as one of the five no-cost runs a day.
 The layout and reader suites use generated data and never reach Supabase.
 The performance suite also measures pagination and capture while translation is
 pending. Each run keeps raw samples in JSON and CSV, device logs and a Markdown
 summary in a 90-day GitHub Actions artifact. It posts the summary to a separate
-**Test Lab performance results** issue; failure reporting keeps its own issue.
+**Test Lab performance results** issue when it measured anything; failure
+reporting keeps its own issue.
 The APK commit and build mode are included: the current test APK is a debug
 build, so these numbers must not be described as release-build performance.
 

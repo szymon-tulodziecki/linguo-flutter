@@ -23,6 +23,7 @@ env:
   TABLET: model=tangorpro,version=33
   PROJECT: ${{ vars.FIREBASE_PROJECT }}
   GH_TOKEN: ${{ github.token }}
+  FAILURE_TITLE: Test Lab devices are failing
 
 jobs:
   devices:
@@ -64,6 +65,14 @@ jobs:
             echo "The Release run published nothing new; Test Lab is skipped."
             echo "run=false" >> "$GITHUB_OUTPUT"
             exit 0
+          fi
+          if [ "$EVENT" = schedule ] && [ "$(date -d "$published" +%s)" -gt "$(date -d '20 hours ago' +%s)" ]; then
+            failing="$(gh issue list -R "$REPO" --state open --limit 200 --json title --jq "[.[] | select(.title == \"$FAILURE_TITLE\")] | length")"
+            if [ "$failing" = 0 ]; then
+              echo "The nightly release from $published already passed on the devices; Test Lab is skipped."
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
           gh release download nightly -R "$REPO" --pattern '*-test-*.apk' --dir dist
           for kind in app suite; do
@@ -139,7 +148,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           TITLE: Test Lab performance results
         run: |
-          [ -f results/performance.md ] || exit 0
+          [ -f results/performance.csv ] || exit 0
           marker="<!-- performance-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT -->"
           {
             echo "$marker"
@@ -169,13 +178,21 @@ jobs:
             echo
             echo "Phone \`$PHONE\`, tablet \`$TABLET\`"
             echo
-            grep -oE 'https://console\.firebase\.google\.com/[^ \]]+' test-lab.log | head -1 | sed 's/^/Report with videos: /'
-            echo
-            echo '```'
-            sed -n '/OUTCOME/,$p' test-lab.log
-            echo '```'
-            echo
-            python3 scripts/test-lab-failures.py results || echo "The failed tests could not be listed."
+            if grep -q OUTCOME test-lab.log; then
+              grep -oE 'https://console\.firebase\.google\.com/[^ \]]+' test-lab.log | head -1 | sed 's/^/Report with videos: /'
+              echo
+              echo '```'
+              sed -n '/OUTCOME/,$p' test-lab.log
+              echo '```'
+              echo
+              python3 scripts/test-lab-failures.py results || echo "The failed tests could not be listed."
+            else
+              echo "Test Lab did not run the tests:"
+              echo
+              echo '```'
+              grep -E '^(ERROR|Reason):' test-lab.log || tail -5 test-lab.log
+              echo '```'
+            fi
           } > test-lab-summary.md
           cat test-lab-summary.md >> "$GITHUB_STEP_SUMMARY"
 
@@ -187,7 +204,7 @@ jobs:
           OUTCOME: ${{ job.status }}
           TESTED: ${{ steps.run.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          TITLE: Test Lab devices are failing
+          TITLE: ${{ env.FAILURE_TITLE }}
         run: |
           issue="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)"
           if [ "$OUTCOME" = success ]; then
