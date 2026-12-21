@@ -52,7 +52,8 @@ calendar and the two algorithms work together, and why, is in
   recall: the word stays missed and graded **Again**. A failed save leaves the question retryable.
 - Typing, Quiz and Flashcards end on the same summary: the result, the missed words with
   the answers given, and **Practise these again** for
-  the missed words only. That extra practice is graded like any other session.
+  the missed words only. That extra practice, like any other answer to a word
+  already answered that day, moves no review date.
   The session never closes by itself.
 - Correct typing and quiz answers grade **Good**; incorrect answers grade
   **Again**. A flashcard marked **Didn't know** grades **Again**; **Knew it**
@@ -65,16 +66,16 @@ calendar and the two algorithms work together, and why, is in
 - Settings choose the algorithm that plans reviews: FSRS (the default) or
   classic SM-2. One choice applies to Typing, Quiz and Flashcards, because a
   word has one review date.
-- Every graded answer advances both algorithms' card state, and the chosen one
-  sets the review date. Switching therefore loses no history: due words,
+- The first graded answer to a word on a day advances both algorithms' card
+  state, and the chosen one sets the review date. Later answers that day are
+  practice only, so the plan stays as the day's first session left it. Switching therefore loses no history: due words,
   counts and the word's learning state follow the chosen algorithm at once,
   and other devices follow when they next reload the account.
 - SM-2 uses quality 4 for **Good** and 1 for **Again**. With only these two
   grades its ease factor stays at 2.5: intervals are 1 day, 6 days, then the
   previous interval times 2.5, at most 100 years. **Again** restarts the card
-  with a 1-day interval. A correct answer before the SM-2 review day, such
-  as a repeat in the same session, keeps the interval: SM-2 assumes spaced
-  reviews.
+  with a 1-day interval. A correct answer before the SM-2 review day keeps the
+  interval: SM-2 assumes spaced reviews.
 - A word reviewed before SM-2 state existed continues from its FSRS schedule:
   its review date, and the interval between its last review and that date.
   A word counts as known once its interval reaches 21 days (FSRS: its
@@ -187,8 +188,8 @@ words.
 - Practising every word does not close a set by itself: its reviews are still
   planned until the user marks it as learned.
 - **Words to relearn** from other sets join the current set. A word needs
-  relearning from a wrong answer, or **Didn't know** on a flashcard, until it has
-  two correct answers in a row, the second on a later day. At most 10 words of
+  relearning from a wrong answer, or **Didn't know** on a flashcard, until it is
+  answered right on a later day. At most 10 words of
   the same language pair join at a time, the longest waiting first, and others
   follow as these are learned.
 - Words that were never practised do not join. They stay in their own sets.

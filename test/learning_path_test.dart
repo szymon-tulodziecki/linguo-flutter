@@ -590,7 +590,7 @@ void main() {
 
   test('a set marked as learned passes its missed words on', () async {
     var words = master(range(0, 45), range(0, 20));
-    words = answer(words, range(0, 2), known: false);
+    words = answer(words, range(0, 2), known: false, days: 1);
     await preferences.markSetLearned(collectionOf(words), 'batch-1', words);
     final path = preferences.path(words);
     expect(path.current!.set.title, 'Set 2');
@@ -600,12 +600,12 @@ void main() {
 
   test('missed words remain to practise after every set is learned', () async {
     var words = master(range(0, 20), range(0, 20));
-    words = answer(words, range(4, 6), known: false);
+    words = answer(words, range(4, 6), known: false, days: 1);
     await preferences.markSetLearned(collectionOf(words), 'batch-1', words);
     final path = preferences.path(words);
     expect(path.current, isNull);
     expect(spelled(path.practice), spelled(range(4, 6)));
-    final tomorrow = now.add(const Duration(days: 1));
+    final tomorrow = now.add(const Duration(days: 2));
     expect(
       spelled(StudyPlan.wordsFor(dayOf(tomorrow), path, now: tomorrow)),
       spelled(range(4, 6)),
@@ -733,4 +733,34 @@ void main() {
     );
     expect(later.toRelearn, isFalse);
   });
+
+  for (final algorithm in ReviewAlgorithm.values) {
+    test('more practice on the same day keeps the plan '
+        '(${algorithm.label})', () {
+      List<List<String>> plan(List<CapturedWord> words) => [
+        for (var day = 0; day < 60; day++)
+          spelled(
+            StudyPlan.wordsFor(
+              dayOf(now.add(Duration(days: day))),
+              preferences.path(words),
+              now: now,
+            ),
+          ),
+      ];
+      var words = [
+        for (final word in range(0, 45)) word.scheduledBy(algorithm),
+      ];
+      words = answer(words, range(0, 16), known: true);
+      words = answer(words, range(16, 20), known: false);
+      final planned = plan(words);
+      expect(planned.skip(1).any((day) => day.isNotEmpty), isTrue);
+
+      for (final known in [true, false, true]) {
+        words = answer(words, range(0, 20), known: known);
+        expect(plan(words), planned);
+      }
+      words = answer(words, range(0, 20), known: true, days: 1);
+      expect(plan(words), isNot(planned));
+    });
+  }
 }

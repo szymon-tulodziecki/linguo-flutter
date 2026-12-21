@@ -12,6 +12,7 @@ class ReviewScheduler {
   );
 
   static CapturedWord expected(CapturedWord word, DateTime at) {
+    if (answeredOn(word, at)) return word;
     final sm2 = word.sm2Card.graded(true, at);
     if (word.algorithm == ReviewAlgorithm.sm2) {
       return word.copyWith(lastReview: at, reps: word.reps + 1, sm2: sm2);
@@ -24,8 +25,14 @@ class ReviewScheduler {
     ).copyWith(sm2: word.toRelearn ? sm2 : null);
   }
 
+  static bool answeredOn(CapturedWord word, DateTime at) {
+    final last = word.lastReview;
+    return last != null && dayOf(last) == dayOf(at);
+  }
+
   static CapturedWord grade(CapturedWord word, bool known, {DateTime? at}) {
     final now = (at ?? DateTime.now()).toUtc();
+    if (answeredOn(word, now)) return word;
     return _withFsrs(word, _scheduler, known, now).copyWith(
       sm2: word.sm2Card.graded(known, now.toLocal()),
       recallDays: known ? {...word.recallDays, dayNumber(now)} : null,

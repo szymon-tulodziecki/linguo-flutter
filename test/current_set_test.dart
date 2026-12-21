@@ -203,6 +203,8 @@ void main() {
     await practise(tester, words.take(1), known: false);
     expect(button().onPressed, isNull);
     await practise(tester, words.take(1));
+    expect(button().onPressed, isNull, reason: 'the first answer today missed');
+    await practise(tester, words.take(1), day: 1);
     expect(button().onPressed, isNotNull);
     expect(inCard('Every word was right on 3 days.'), findsOneWidget);
     expect(current(), 'Set 1');
@@ -229,7 +231,7 @@ void main() {
     await open(tester);
     final words = currentWords();
     await practise(tester, words, times: 3);
-    await practise(tester, words.take(2), known: false);
+    await practise(tester, words.take(2), known: false, day: 1);
     await tester.tap(find.text('Mark as learned'));
     await tester.pumpAndSettle();
     expect(

@@ -100,7 +100,7 @@ void main() {
       expect(find.byType(OutlinedButton), findsNWidgets(2));
       await choose(wrong: false);
       expect(find.text('1 / 1 correct'), findsOneWidget);
-      expect(saved.last.reps, 2);
+      expect(saved.last.reps, 1, reason: 'practice again today moves no dates');
     });
   }
 
