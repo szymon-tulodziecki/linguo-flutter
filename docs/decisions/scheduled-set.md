@@ -57,11 +57,17 @@ to the algorithm's.
 | Delete a word in **Vocabulary** | The word and its reviews are deleted; days practised only with it leave the calendar | The same, and its free practice answers go too |
 | **Delete collection** (a book's words) | All its words and reviews are deleted | The same; if it was the chosen book, new words come from the earliest remaining book, and started words of other books carry on |
 
-**Scheduled** draws only on words that belong to a set of their book, so
-removing a word is the way to say "do not teach me this", for example a name or
-a wrong capture, without losing its history. The calendar and a book's
-knowledge are worked out again at once; that is expected after a deliberate
-removal.
+**Scheduled** draws only on words that belong to a set of their book. One
+removal therefore does everything: removing a word means "do not teach me this",
+for example a name or a wrong capture. The word leaves its set and **Scheduled**
+together and keeps its history in Vocabulary. There is no second place to remove
+it from. The calendar and a book's knowledge are worked out again at once; that
+is expected after a deliberate removal.
+
+Sets no longer mark progress, so there is no reason to delete one to tidy up.
+The confirmation still says what happens, for example "Delete Set 1? Its 20
+words stop being practised in Scheduled. They stay in Vocabulary with their
+history.", and **Undo** brings the words back with their state.
 
 ## Implementation plan
 
@@ -188,8 +194,6 @@ days. With 20 places that made 1000 words take 3 to 5 years, and it invented a
   knowledge covers it.
 - Free practice changes no FSRS state, so it does not raise knowledge. Only
   scheduled answers do.
-- To confirm: **Remove from set** and **Delete set** also take the words out of
-  **Scheduled** (proposed above), rather than only tidying the catalog.
 - Deleting words deletes their reviews, which the thesis data may want to keep;
   a soft delete would need a migration.
 - **Words per set** then only groups the catalogs. It could go, or stay for free
