@@ -107,9 +107,15 @@ nobody started.
 | Flashcards | **Knew it** changes nothing, except for a word that no other mode can ask | **Didn't know** is **Again** |
 
 Turning a card and saying "I knew it" is weak evidence, so it moves no date.
-Admitting that a word was not known is reliable. When one word is practised in all
-three modes on a day, every graded answer counts, and the calendar counts the word
-once.
+Admitting that a word was not known is reliable.
+
+Only the first graded answer to a word on a day counts. It moves the word's dates
+in both algorithms and decides whether the day is one of its right days. Later
+answers that day, in any mode or in **Practise these again**, are practice only:
+they move nothing and are not stored. The calendar shows the plan of the chosen
+set's practice days, so practising it again in quiz, flashcards and typing on the
+same day leaves the plan as the first session made it. Only choosing another set,
+or another algorithm, changes the plan without a new day's answers.
 
 ## 7. Two algorithms
 
@@ -138,22 +144,17 @@ FSRS. The next answer gives:
 | Right, 10 days late | 38 days later | 82 days later |
 | Wrong, at any time | The next day | The next day |
 
-More answers on the same day:
-
-| Answers on one day | SM-2 | FSRS |
-|---|---|---|
-| New word, right once | Next day | Next day |
-| New word, right twice or more | Next day | 4 days later |
-| New word, wrong then right | Next day | Next day |
-| Known word, wrong then right | Next day | 3 days later |
+A new word answered right comes back the next day in both algorithms, and so does
+any word answered wrong. More answers on the same day change nothing.
 
 The FSRS numbers leave out the small random spread that it adds to real
-intervals. `test/review_examples_test.dart` checks both tables.
+intervals. `test/review_examples_test.dart` checks the table and the same-day
+rule.
 
 ## 8. Keeping it in sync
 
-- The server stores the words, both algorithm states, every graded answer, the
-  edited sets, the chosen set and the settings. The plan is not stored. Each device
+- The server stores the words, both algorithm states, the first graded answer to
+  each word on each day, the edited sets, the chosen set and the settings. The plan is not stored. Each device
   computes it from the same data, so calendar, reminders and practice agree.
 - A day is a calendar day of the device.
 - Words and reading progress saved offline wait on the device and are sent later.

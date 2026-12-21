@@ -127,13 +127,13 @@ class CapturedWord {
 
   bool get isDue => studyDayNumber <= dayNumber(DateTime.now());
 
-  bool get toRelearn => lapses > 0 && reps > 0 && sm2Card.interval <= 1;
+  bool get toRelearn => lapses > 0 && reps > 0 && sm2Card.repetitions == 0;
 
   bool get recalledLast => sm2Card.repetitions > 0;
 
   bool relearnedOn(int day) =>
       lapses > 0 &&
-      sm2Card.repetitions == 2 &&
+      sm2Card.repetitions == 1 &&
       dayNumber(sm2Card.due) - sm2Card.interval == day;
 
   WordState get state {

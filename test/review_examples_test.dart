@@ -56,21 +56,17 @@ void main() {
         }
       });
 
-      test('answers on the same day follow the documented example', () {
+      test('only the first answer of a day moves the date', () {
         final once = answer(fresh(algorithm), 0);
-        final twice = answer(once, 0, minute: 5);
-        final thrice = answer(twice, 0, minute: 10);
-        final fsrs = algorithm == ReviewAlgorithm.fsrs;
         expect(plannedDay(once), 1);
-        expect(plannedDay(twice), fsrs ? 4 : 1);
-        expect(plannedDay(thrice), fsrs ? 4 : 1);
+        expect(answer(once, 0, minute: 5), same(once));
+        expect(answer(once, 0, known: false, minute: 10), same(once));
         final missed = answer(fresh(algorithm), 0, known: false);
-        expect(plannedDay(answer(missed, 0, minute: 5)), 1);
+        expect(plannedDay(missed), 1);
+        expect(answer(missed, 0, minute: 5), same(missed));
         final forgotten = answer(known, due, known: false);
-        expect(
-          plannedDay(answer(forgotten, due, minute: 5)) - due,
-          fsrs ? 3 : 1,
-        );
+        expect(plannedDay(forgotten) - due, 1);
+        expect(answer(forgotten, due, minute: 5), same(forgotten));
       });
     });
   }

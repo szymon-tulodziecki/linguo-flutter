@@ -19,7 +19,9 @@ void main() {
       final first = ReviewScheduler.grade(initial, true, at: now);
       expect(first.fsrsState, 1);
       expect(first.due.toUtc(), now.add(const Duration(minutes: 10)));
-      final graduated = ReviewScheduler.grade(first, true, at: first.due);
+      expect(ReviewScheduler.grade(first, true, at: first.due), same(first));
+      final tomorrow = now.add(const Duration(days: 1));
+      final graduated = ReviewScheduler.grade(first, true, at: tomorrow);
       expect(graduated.fsrsState, 2);
       expect(
         graduated.due.isAfter(first.due.add(const Duration(hours: 12))),
@@ -43,7 +45,7 @@ void main() {
       final recovered = ReviewScheduler.grade(
         forgotten,
         true,
-        at: forgotten.due,
+        at: forgotten.due.add(const Duration(days: 1)),
       );
       expect(recovered.fsrsState, 2);
       expect(recovered.lapses, 1);
@@ -55,7 +57,11 @@ void main() {
     final start = fresh();
 
     final missed = ReviewScheduler.grade(start, false);
-    final recovered = ReviewScheduler.grade(missed, true);
+    final recovered = ReviewScheduler.grade(
+      missed,
+      true,
+      at: DateTime.now().add(const Duration(days: 1)),
+    );
 
     expect(missed.lapses, 1);
     expect(recovered.lapses, 1, reason: 'the lapse survives the recovery');

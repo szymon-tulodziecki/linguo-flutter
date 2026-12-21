@@ -89,7 +89,7 @@ void main() {
       expect(session.completed, 3);
       expect(session.mistakes, 1);
       expect(saved.last.lapses, 1);
-      expect(saved.last.reps, 2);
+      expect(saved.last.reps, 1, reason: 'the retry today moves no dates');
       expect(saved.last.stability, isNotNull);
       expect(saved.last.due.isAfter(now), isTrue);
       final restored = CapturedWord.fromJson(saved.last.toJson());

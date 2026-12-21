@@ -18,18 +18,21 @@ CapturedWord word() => CapturedWord(
 );
 
 void main() {
-  test('only right answers add a day, and each day once', () {
+  test('the first answer of a day decides whether the day counts', () {
     final late = DateTime(2026, 12, 1, 23, 59);
     final early = DateTime(2026, 12, 2, 0, 1);
+    final later = DateTime(2026, 12, 3, 9);
     var ship = ReviewScheduler.grade(word(), false, at: late);
     expect(ship.recallDays, isEmpty);
     ship = ReviewScheduler.grade(ship, true, at: late);
-    ship = ReviewScheduler.grade(ship, true, at: late);
-    expect(ship.recallDays, {dayNumber(late)});
+    expect(ship.recallDays, isEmpty);
     ship = ReviewScheduler.grade(ship, true, at: early);
-    expect(ship.recallDays, {dayNumber(late), dayNumber(early)});
+    ship = ReviewScheduler.grade(ship, true, at: early);
+    expect(ship.recallDays, {dayNumber(early)});
     ship = ReviewScheduler.grade(ship, false, at: early);
-    expect(ship.recallDays, hasLength(2));
+    expect(ship.recallDays, {dayNumber(early)});
+    ship = ReviewScheduler.grade(ship, true, at: later);
+    expect(ship.recallDays, {dayNumber(early), dayNumber(later)});
   });
 
   test('a word in another language starts without days', () {
