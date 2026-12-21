@@ -128,10 +128,20 @@ class ActivityCalendar extends StatelessWidget {
               child: Column(
                 children: [
                   const _WeekdayLabels(),
-                  for (final week in _weeks) ...[
-                    SizedBox(height: dense ? 2 : 6),
-                    _WeekTrack(
-                      days: week,
+                  if (dense)
+                    for (final week in _weeks) ...[
+                      const SizedBox(height: 2),
+                      _WeekTrack(
+                        days: week,
+                        today: today,
+                        selected: selected,
+                        onSelect: onSelect,
+                      ),
+                    ]
+                  else ...[
+                    const SizedBox(height: 6),
+                    _MonthGrid(
+                      weeks: _weeks,
                       today: today,
                       selected: selected,
                       onSelect: onSelect,

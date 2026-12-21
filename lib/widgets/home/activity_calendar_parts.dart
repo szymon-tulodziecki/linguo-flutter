@@ -42,24 +42,35 @@ class _WeekTrack extends StatelessWidget {
   Widget build(BuildContext context) =>
       isCompactEink(context) ? _track(context) : _squares(context);
 
-  Widget _squares(BuildContext context) => Row(
-    children: [
-      for (final day in days)
-        Expanded(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 46),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: day == null
-                    ? const SizedBox.shrink()
-                    : _square(context, day),
+  Widget _squares(BuildContext context) {
+    final line = _gridLine(context);
+    return Row(
+      children: [
+        for (final (index, day) in days.indexed)
+          Expanded(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(left: index == 0 ? BorderSide.none : line),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 46),
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: day == null
+                          ? const SizedBox.shrink()
+                          : _square(context, day),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 
   Widget _square(BuildContext context, ActivityDay day) {
     final eink = isEink(context);
@@ -125,6 +136,55 @@ class _WeekTrack extends StatelessWidget {
         customBorder: shape,
         onTap: select == null ? null : () => select(day.date),
         child: _PaperDay(day: day, isToday: isToday, isSelected: isSelected),
+      ),
+    );
+  }
+}
+
+BorderSide _gridLine(BuildContext context) =>
+    BorderSide(color: isEink(context) ? Colors.black : const Color(0xFFD9D4C4));
+
+class _MonthGrid extends StatelessWidget {
+  const _MonthGrid({
+    required this.weeks,
+    required this.today,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<List<ActivityDay?>> weeks;
+  final DateTime today;
+  final DateTime? selected;
+  final ValueChanged<DateTime>? onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = _gridLine(context);
+    const radius = BorderRadius.all(Radius.circular(12));
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border.fromBorderSide(line),
+        borderRadius: radius,
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Column(
+          children: [
+            for (final (index, week) in weeks.indexed)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(top: index == 0 ? BorderSide.none : line),
+                ),
+                child: _WeekTrack(
+                  days: week,
+                  today: today,
+                  selected: selected,
+                  onSelect: onSelect,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
