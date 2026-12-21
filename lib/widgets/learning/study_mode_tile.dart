@@ -5,6 +5,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../theme/compact_theme.dart';
 import 'learning_mode_art.dart';
+import '../../theme/paper_surface.dart';
 
 class StudyModeTile extends StatelessWidget {
   const StudyModeTile({
@@ -86,7 +87,7 @@ class StudyModeTile extends StatelessWidget {
     final copy = _copy(context);
     return Semantics(
       button: true,
-      child: Material(
+      child: PaperMaterial(
         color: paper ? Colors.white : glassFill,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),

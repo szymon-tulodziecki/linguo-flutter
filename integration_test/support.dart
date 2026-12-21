@@ -6,11 +6,16 @@ import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/app/study_scope.dart';
 import 'package:linguo/services/study.dart';
 
-Widget themed(Widget home, {required bool eink, Study? study}) => StudyScope(
+Widget themed(
+  Widget home, {
+  required bool eink,
+  bool compact = false,
+  Study? study,
+}) => StudyScope(
   study: study ?? Study.detached,
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
-    theme: buildAppTheme(eink: eink),
+    theme: buildAppTheme(eink: eink, compact: compact),
     themeAnimationDuration: Duration.zero,
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context).copyWith(disableAnimations: eink),

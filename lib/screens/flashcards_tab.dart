@@ -24,6 +24,7 @@ import 'study_launcher.dart';
 import '../app/study_scope.dart';
 import '../services/study.dart';
 import '../widgets/sets/learning_frame.dart';
+import '../theme/paper_surface.dart';
 
 part 'flashcards_tab_view.dart';
 part 'recent_study_sets.dart';

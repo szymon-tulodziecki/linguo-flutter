@@ -15,39 +15,33 @@ String setStatus(PathSet item) {
 }
 
 class SetStageAction extends StatelessWidget {
-  const SetStageAction({
-    super.key,
-    required this.stage,
-    required this.onLearn,
-    required this.onPractise,
-  });
+  const SetStageAction({super.key, required this.stage, required this.onLearn});
 
   final SetStage stage;
   final VoidCallback? onLearn;
-  final VoidCallback? onPractise;
 
   @override
   Widget build(BuildContext context) => switch (stage) {
     SetStage.current => _learning(context),
-    SetStage.waiting => _learn(context, 'Learn', Icons.school_outlined),
+    SetStage.waiting => _learn(context, 'Switch', Icons.school_outlined),
     SetStage.learned => _learn(context, 'Learn again', Icons.replay_rounded),
     SetStage.untranslated => const SizedBox.shrink(),
   };
 
   Widget _learning(BuildContext context) => _hasRoom(context)
       ? FilledButton(
-          onPressed: onPractise,
+          onPressed: null,
           style: FilledButton.styleFrom(
             padding: _padding,
             minimumSize: _size(context),
             fixedSize: _size(context),
           ),
-          child: const Text('Learning'),
+          child: const Text('Practising now'),
         )
-      : IconButton.filled(
-          tooltip: 'Learning',
-          onPressed: onPractise,
-          icon: const Icon(Icons.school),
+      : const IconButton.filled(
+          tooltip: 'Practising now',
+          onPressed: null,
+          icon: Icon(Icons.school),
         );
 
   Widget _learn(BuildContext context, String label, IconData icon) =>
@@ -71,7 +65,7 @@ class SetStageAction extends StatelessWidget {
 const _padding = EdgeInsets.symmetric(horizontal: 12);
 
 Size _size(BuildContext context) =>
-    Size(MediaQuery.textScalerOf(context).scale(72) + _padding.horizontal, 48);
+    Size(MediaQuery.textScalerOf(context).scale(118) + _padding.horizontal, 48);
 
 bool _hasRoom(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(1) <= 1.3;

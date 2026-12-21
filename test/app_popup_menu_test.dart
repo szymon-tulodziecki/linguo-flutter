@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:linguo/theme/app_theme.dart';
+import 'package:linguo/theme/tablet_zoom.dart';
 import 'package:linguo/widgets/app_popup_menu.dart';
 
 void main() {
@@ -71,4 +72,43 @@ void main() {
       }
     });
   }
+  testWidgets('a zoomed tablet opens a menu at its button', (tester) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(1600, 2560);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        builder: (context, child) => TabletZoom(child: child!),
+        home: Scaffold(
+          appBar: AppBar(
+            actions: [
+              AppPopupMenu(
+                tooltip: 'Set options',
+                heading: 'SET',
+                icon: Icons.settings_outlined,
+                actions: [
+                  AppMenuAction(
+                    icon: Icons.delete_outline,
+                    label: 'Delete set',
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(TabletZoom.of(tester.element(find.byType(AppBar))), greaterThan(1));
+    await tester.tap(find.byTooltip('Set options'));
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.byTooltip('Set options'));
+    final menu = tester.getRect(
+      find.ancestor(of: find.text('SET'), matching: find.byType(Container)),
+    );
+    expect(menu.right, greaterThan(button.left), reason: '$menu, $button');
+    expect(menu.top - button.bottom, inInclusiveRange(0, 40));
+  });
 }

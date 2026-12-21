@@ -100,34 +100,47 @@ void main() {
     expect(inCard('LEARNING NOW'), findsOneWidget);
     expect(inCard('Set 1'), findsOneWidget);
     expect(inCard('0 of 20 words practised · next: Set 2'), findsOneWidget);
-    expect(inRow('Set 2', 'Learn'), findsOneWidget);
+    expect(inRow('Set 2', 'Switch'), findsOneWidget);
 
-    await tester.ensureVisible(inRow('Set 2', 'Learn'));
+    await tester.ensureVisible(inRow('Set 2', 'Switch'));
     await tester.pumpAndSettle();
-    await tester.tap(inRow('Set 2', 'Learn'));
+    await tester.tap(inRow('Set 2', 'Switch'));
     await tester.pumpAndSettle();
     expect(current(), 'Set 2');
     expect(inCard('next: Set 3'), findsOneWidget);
-    expect(inRow('Set 3', 'Learn'), findsOneWidget);
-    expect(inRow('Set 3', 'Learning'), findsNothing);
+    expect(inRow('Set 3', 'Switch'), findsOneWidget);
+    expect(inRow('Set 3', 'Practising now'), findsNothing);
     final learning = tester.getSize(
       find.ancestor(
-        of: inRow('Set 2', 'Learning'),
+        of: inRow('Set 2', 'Practising now'),
         matching: find.byType(FilledButton),
       ),
     );
     final learn = tester.getSize(
       find.ancestor(
-        of: inRow('Set 3', 'Learn'),
+        of: inRow('Set 3', 'Switch'),
         matching: find.byType(OutlinedButton),
       ),
     );
     expect(learning, learn);
   });
 
+  testWidgets(
+    'the chosen set is marked as practised now, not a second action',
+    (tester) async {
+      await open(tester);
+      final button = tester.widget<FilledButton>(
+        find.ancestor(
+          of: inRow('Set 1', 'Practising now'),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      expect(button.onPressed, isNull);
+    },
+  );
+
   for (final (label, target) in [
     ('the card', () => find.text('LEARNING NOW')),
-    ('the Learning button', () => find.text('Learning')),
   ]) {
     testWidgets('$label opens practice, not the set editor', (tester) async {
       await open(tester);
@@ -282,11 +295,14 @@ void main() {
     await options();
     expect(learned().onPressed, isNull);
     expect(find.textContaining('right on 3 different days'), findsOneWidget);
-    await tester.tap(find.text('Learn this set'));
+    await tester.tap(find.widgetWithText(MenuItemButton, 'Switch to this set'));
     await tester.pumpAndSettle();
     expect(current(), 'Set 2');
     await options();
-    expect(find.text('Learn this set'), findsNothing);
+    expect(
+      find.widgetWithText(MenuItemButton, 'Switch to this set'),
+      findsNothing,
+    );
     await tester.tapAt(const Offset(5, 590));
     await tester.pumpAndSettle();
 
@@ -323,7 +339,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'set 3');
     await tester.pumpAndSettle();
     expect(find.byType(CurrentSetCard), findsNothing);
-    expect(inRow('Set 3', 'Learn'), findsOneWidget);
+    expect(inRow('Set 3', 'Switch'), findsOneWidget);
   });
 
   for (final eink in [false, true]) {

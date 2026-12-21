@@ -5,6 +5,8 @@ import '../../theme/app_theme.dart';
 import '../../theme/compact_theme.dart';
 import '../../theme/eink_theme.dart';
 import 'book_cover.dart';
+import 'book_options.dart';
+import '../../theme/paper_surface.dart';
 
 class LibraryBookCard extends StatelessWidget {
   const LibraryBookCard({
@@ -23,7 +25,12 @@ class LibraryBookCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final paper = isEink(context);
 
-    return Card(
+    return PaperMaterial(
+      color: paper ? Colors.white : glassFill,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: paper ? Colors.black : glassEdge),
+      ),
       child: InkWell(
         onTap: onOpen,
         onLongPress: onRemove,
@@ -60,17 +67,7 @@ class LibraryBookCard extends StatelessWidget {
                           ),
                         ),
                         if (!paper)
-                          IconButton(
-                            tooltip: 'Remove ${book.title}',
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 36,
-                              minHeight: 32,
-                            ),
-                            onPressed: onRemove,
-                            icon: const Icon(Icons.more_horiz, size: 20),
-                          ),
+                          BookOptions(title: book.title, onRemove: onRemove),
                       ],
                     ),
                     const SizedBox(height: 4),

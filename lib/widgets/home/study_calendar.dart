@@ -2,14 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/study_scope.dart';
 import '../../data/captured_word.dart';
-import '../../data/learning_path.dart';
 import '../../data/library_book.dart';
 import '../../data/study_activity.dart';
 import '../../data/study_plan.dart';
-import '../../data/study_reminder.dart';
 import '../../services/review_scheduler.dart';
 import '../../services/study_preferences.dart';
-import '../../services/study_reminders.dart';
+import '../../theme/compact_theme.dart';
 import '../../utils/day.dart';
 import 'activity_calendar.dart';
 import 'study_day_details.dart';
@@ -46,7 +44,6 @@ class _StudyCalendarState extends State<StudyCalendar> {
   var _seen = const ActivityHistory();
   late final AppLifecycleListener _lifecycle;
   ({DateTime today, DateTime until})? _plannedFor;
-  LearningPath? _path;
   StudyPlan? _plan;
   StudyPreferences? _preferences;
 
@@ -125,9 +122,8 @@ class _StudyCalendarState extends State<StudyCalendar> {
     final key = (today: dayOf(now), until: until);
     if (words == null || key == _plannedFor) return;
     _plannedFor = key;
-    final path = _path = preferences.path(words);
     _plan = StudyPlan.forecast(
-      path,
+      preferences.path(words),
       now: now,
       until: until,
       review: ReviewScheduler.expected,
@@ -160,40 +156,55 @@ class _StudyCalendarState extends State<StudyCalendar> {
     final since = history.since ?? today;
     final selected = _selected ?? today;
     final shown = days.where((day) => day.date == selected).firstOrNull;
-    return ActivityCalendar(
+    final inside = isCompactEink(context);
+    final details = _details(
+      inside ? shown : null,
+      plan,
+      now,
+      incomplete:
+          _failed.contains(_month) &&
+          since.isBefore(today) &&
+          _month.isBefore(today),
+    );
+    final calendar = ActivityCalendar(
       days: days,
       today: today,
-      selected: shown?.date,
-      onSelect: (day) => setState(() => _selected = day),
+      selected: inside ? shown?.date : null,
+      onSelect: inside ? (day) => setState(() => _selected = day) : null,
       onPrevious: _month.isAfter(monthOf(since))
           ? () => _show(monthsAfter(_month, -1))
           : null,
       onNext: _month.isBefore(monthsAfter(thisMonth, StudyCalendar.monthsAhead))
           ? () => _show(monthsAfter(_month, 1))
           : null,
-      details: _details(
-        shown,
-        plan,
-        preferences,
-        now,
-        incomplete:
-            _failed.contains(_month) &&
-            since.isBefore(today) &&
-            _month.isBefore(today),
-      ),
+      details: inside ? details : null,
+    );
+    if (inside || details == null) return calendar;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [calendar, details],
     );
   }
 
   Widget? _details(
     ActivityDay? day,
     StudyPlan? plan,
-    StudyPreferences preferences,
     DateTime now, {
     required bool incomplete,
   }) {
-    final known = day != null && !(incomplete && day.date.isBefore(dayOf(now)));
+    final today = dayOf(now);
+    final known = day != null && !(incomplete && day.date.isBefore(today));
+    final planned = day?.planned;
     final details = known && plan != null
-        ? _dayDetails(day, plan, preferences, now)
+        ? StudyDayDetails(
+            day: day,
+            today: today,
+            next: plan.firstAfter(today),
+            onPractise: planned != null && day.date == today
+                ? () => widget.onPractise(planned.words)
+                : null,
+          )
         : null;
     if (!incomplete) return details;
     return Column(
@@ -206,36 +217,6 @@ class _StudyCalendarState extends State<StudyCalendar> {
           child: const Text('Could not load past days. Try again'),
         ),
       ],
-    );
-  }
-
-  Widget _dayDetails(
-    ActivityDay day,
-    StudyPlan plan,
-    StudyPreferences preferences,
-    DateTime now,
-  ) {
-    final today = dayOf(now);
-    final planned = day.planned;
-    final time = preferences.reminderTime;
-    final reminded =
-        StudyReminders.supported &&
-        StudyReminder.times(
-          plan,
-          now: now,
-          time: time,
-        ).contains(momentOf(day.date, time));
-    return StudyDayDetails(
-      day: day,
-      today: today,
-      algorithm: preferences.reviewAlgorithm,
-      learning: _path?.current,
-      carried: _path?.carried.length ?? 0,
-      next: plan.firstAfter(today),
-      reminder: reminded ? clockName(time) : null,
-      onPractise: planned != null && day.date == today
-          ? () => widget.onPractise(planned.words)
-          : null,
     );
   }
 }

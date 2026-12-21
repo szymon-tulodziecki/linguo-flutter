@@ -153,7 +153,7 @@ class SetOptionsMenu extends StatelessWidget {
       if (item.isTranslated && stage != SetStage.current)
         AppMenuAction(
           icon: Icons.school_outlined,
-          label: set.learned ? 'Learn again' : 'Learn this set',
+          label: set.learned ? 'Learn again' : 'Switch to this set',
           onPressed: () => save(
             () =>
                 StudyScope.of(context).preferences.learnSet(collection, set.id),

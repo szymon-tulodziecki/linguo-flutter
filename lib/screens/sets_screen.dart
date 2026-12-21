@@ -106,14 +106,14 @@ class _SetsScreenState extends State<SetsScreen> {
 
   Widget _setRow(LearningPath path, CatalogEntry entry, SetCopy set) {
     final item = path.find((collection: entry.collection.id, set: set.id))!;
+    final stage = path.stageOf(item);
     return SetTile(
       title: set.title,
       subtitle: setStatus(item),
       icon: Icons.chevron_right,
       onTap: () => _openSet(entry.collection, set.id),
       action: SetStageAction(
-        stage: path.stageOf(item),
-        onPractise: _practise(path),
+        stage: stage,
         onLearn: _saving
             ? null
             : () =>

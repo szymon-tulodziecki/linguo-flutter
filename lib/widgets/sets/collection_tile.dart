@@ -8,6 +8,8 @@ import '../../utils/plural.dart';
 import 'collection_cover.dart';
 import '../app_popup_menu.dart';
 import '../../app/study_scope.dart';
+import '../../theme/paper_surface.dart';
+import '../../theme/compact_theme.dart';
 
 class CollectionTile extends StatelessWidget {
   const CollectionTile({
@@ -70,7 +72,8 @@ class CollectionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final language = collection.words.first;
     final eink = isEink(context);
-    return Material(
+    final large = isRoomy(context);
+    return PaperMaterial(
       color: eink ? Colors.white : glassFill,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -79,12 +82,14 @@ class CollectionTile extends StatelessWidget {
             : BorderSide(color: paperInk(context, rule)),
       ),
       child: ListTile(
-        dense: true,
+        dense: !large,
+        visualDensity: large ? const VisualDensity(vertical: 4) : null,
+        minTileHeight: large ? 84 : null,
         leading: CollectionCover(
           title: collection.title,
           book: book,
-          width: 32,
-          height: 48,
+          width: roomy(context, 32.0, 46.0),
+          height: roomy(context, 48.0, 69.0),
         ),
         title: Semantics(
           expanded: expanded,

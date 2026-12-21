@@ -4,6 +4,8 @@ import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import 'book_cover.dart';
+import 'book_options.dart';
+import '../../theme/paper_surface.dart';
 
 class ShelfBookCard extends StatelessWidget {
   const ShelfBookCard({
@@ -16,7 +18,7 @@ class ShelfBookCard extends StatelessWidget {
   final VoidCallback onOpen, onRemove;
 
   @override
-  Widget build(BuildContext context) => Material(
+  Widget build(BuildContext context) => PaperMaterial(
     color: isEink(context) ? Colors.white : glassFill,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
@@ -42,11 +44,7 @@ class ShelfBookCard extends StatelessWidget {
               Positioned(
                 right: 2,
                 top: 2,
-                child: IconButton(
-                  tooltip: 'Remove ${book.title}',
-                  onPressed: onRemove,
-                  icon: const Icon(Icons.more_horiz, size: 20),
-                ),
+                child: BookOptions(title: book.title, onRemove: onRemove),
               ),
             ],
           ),
