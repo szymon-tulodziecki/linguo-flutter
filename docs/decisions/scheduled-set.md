@@ -17,21 +17,20 @@ to the algorithm's.
 1. **One scheduled set.** The algorithm keeps a single set, shown as
    **Scheduled**. Each word in it keeps its own SM-2 or FSRS state. The learner
    does not pick a set.
-2. **Words rotate through it.** The set holds **Words per set** places. A word
-   gives up its place once it is known (SM-2 interval or FSRS stability of 21
-   days). The next translated word of the chosen book, in reading order, takes
-   the place. Known words keep their reviews: they join a session when due, but
-   hold no place.
+2. **Nothing is ever "learned".** As in FSRS itself, a started word stays with
+   the algorithm for good and comes back ever less often. The pace is set by the
+   new words a session brings: the next translated words of the chosen book, in
+   reading order. Settings choose how many new words a session brings.
 3. **The calendar shows sessions, not word dates.** Settings choose how often a
-   session comes: every day, every 2 days (the default) or every 3 days. A
-   session takes every word due by that day (at most 50) and new words for the
-   free places: set words and known words of the same language pair. The
-   forecast still assumes right answers. If a session is skipped, the next day
-   becomes the session day.
-4. **The learner chooses a book, not a set.** Changing the book changes where new
-   words come from. Words already started keep their progress and stay until
-   known, so the plan does not jump. Started words of another language pair
-   wait and continue when a book of that pair is chosen again.
+   session comes: every day, every 2 days or every 3 days. A session takes every
+   started word of the language pair that is due by that day, then the new words.
+   When the due words already reach 50, the session brings no new words, so
+   sessions cannot grow without end. The forecast still assumes right answers.
+   If a session is skipped, the next day becomes the session day.
+4. **The learner chooses a book, not a set.** Changing the book changes only
+   where new words come from. Words already started stay in their reviews, so the
+   plan does not jump. Started words of another language pair wait and continue
+   when a book of that pair is chosen again.
 5. **Free practice everywhere else.** Every set row in Sets, and every set in
    Learning, offers Typing, Flashcards and Quiz. These answers are stored and
    mark the day as practised in the calendar. They never change FSRS or SM-2
@@ -46,9 +45,8 @@ to the algorithm's.
 
 - `LearningPath` (`lib/data/learning_path.dart`) becomes the scheduled set:
   - `book` (the chosen collection, or the earliest one);
-  - `started` (reps > 0, not known, same language pair);
-  - `fresh` (unpractised translated words of the book that fill the free places);
-  - `reviews` (known words of the pair).
+  - `started` (reps > 0, same language pair);
+  - `fresh` (unpractised translated words of the book, in reading order).
 
   Drop `current`, `next`, `toRelearn`, `carried`, `SetStage` and
   `canBeMarkedLearned`. Keep `sets` for the catalogs.
@@ -60,7 +58,8 @@ to the algorithm's.
   - **Practise** on another day offers the next session early.
 - `CapturedWord.toRelearn` and `relearnedOn` go with the carried words.
   `recallDays` stays in the data but is no longer shown.
-- `ReviewScheduler` stays as it is.
+- `ReviewScheduler` stays as it is. `WordState.known` and `knownAfterDays` no
+  longer steer anything; whether they stay as a label is an open point.
 
 ### Free practice
 
@@ -91,7 +90,7 @@ to the algorithm's.
 
 - Sets: `CurrentSetCard` becomes a **Scheduled** card:
   - the book, with **Change book**;
-  - learning, known and waiting counts;
+  - started and waiting counts;
   - the next session;
   - **Practise**.
 
@@ -109,8 +108,8 @@ to the algorithm's.
   plan and relearning. Update `interaction-guidelines.md`: Sets buttons and
   the book menu.
 - Replace `current_set_test.dart` with scheduled set tests. Rewrite
-  `learning_path_test.dart` and `study_plan_test.dart` for rotation and the
-  session rule. Adjust `study_calendar_test.dart`, the reminder tests,
+  `learning_path_test.dart` and `study_plan_test.dart` for new words per
+  session, the rhythm and the 50-word cap. Adjust `study_calendar_test.dart`, the reminder tests,
   `learning_layout_test.dart`, `sets_catalog_test.dart`,
   `expanded_set_rows_test.dart` and `large_text_sets_test.dart`.
 - Keep the test that more practice on the same day leaves the plan unchanged.
@@ -118,29 +117,37 @@ to the algorithm's.
 ## How long a book takes
 
 A simulation of 1000 words with the app's own SM-2 and FSRS gave these results.
-It used rotation and sessions as above, a known threshold of 21 days, and 85%
-right answers, with 100% in brackets. Times are in months until every word was
-known once.
+It used sessions as above, 85% right answers and no cap. "Started" is when the
+last new word came in; after that the algorithm only keeps the words fresh.
 
-| Words in learning | Sessions | FSRS | SM-2 | Words per session |
+| New words | Sessions | All started | Words per session in year 1, FSRS (SM-2) | Afterwards |
 |---|---|---|---|---|
-| 20 | every day | 32 (13) | 49 (38) | 9–15 |
-| 20 | every 2 days | 44 (23) | 55 (43) | 16–20 |
-| 50 | every day | 16 (5) | 22 (15) | 17–24 |
-| 50 | every 2 days | 19 (9) | 26 (17) | 30–35 |
-| 50 | every 3 days | 21 (12) | 26 (18) | 43–45 |
+| 5 | every day | 6.5 months | 29, peak 57 (28, peak 56) | 15 (12) |
+| 10 | every day | 3.3 months | 32, peak 82 (29, peak 85) | 16 (12) |
+| 10 | every 2 days | 6.5 months | 51, peak 97 (55, peak 106) | 27 (23) |
+| 20 | every 2 days | 3.2 months | 53, peak 135 (58, peak 159) | 28 (25) |
+| 15 | every 3 days | 6.5 months | 70, peak 124 (84, peak 151) | 38 (36) |
 
-The number of words in learning sets the pace far more than the rhythm does.
-SM-2 is slower: it needs four right answers in a row to reach 21 days, and a miss
-starts the series again.
+New words per day set how long a book takes. The rhythm only decides whether the
+same work comes in small daily sessions or larger ones. The peaks show why the
+cap of 50 is needed: with it, new words wait while reviews pile up.
+
+An earlier version of this plan removed words from the set once known, at 21
+days. With 20 places that made 1000 words take 3 to 5 years, and it invented a
+"learned" state that FSRS does not have.
 
 ## Open points
 
-- The default number of places: 20 makes a long book a matter of years, while 50
-  keeps sessions every 2 days at about 35 words.
+- Defaults: 10 new words every 2 days gives about 50 words a session in the
+  first months; 5 new words every day gives about 30 a day. Both start a
+  1000-word book in about 6.5 months.
 - Show the estimate in Settings, worked out by the same simulation, for example
-  "1000 words ≈ 19 months at this pace".
+  "1000 words started in 6.5 months, about 50 words a session".
 - Whether **Practise** on a day without a session should offer the next session
   early or only the due words.
+- Whether the "known" label (21 days) stays anywhere in the interface as
+  information only.
+- **Words per set** then only groups the catalogs. It could go, or stay for free
+  practice.
 - What the thesis compares, now that sessions are batched: SM-2 and FSRS still
   set each word's date, but a word may wait until the next session.
