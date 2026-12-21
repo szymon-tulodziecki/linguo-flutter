@@ -34,7 +34,9 @@ to the algorithm's.
 5. **Free practice everywhere else.** Every set row in Sets, and every set in
    Learning, offers Typing, Flashcards and Quiz. These answers are stored and
    mark the day as practised in the calendar. They never change FSRS or SM-2
-   state.
+   state. **Scheduled** is not one of a book's sets: **Set 1** of a book stays a
+   plain group of words, and a word can be in both. Typing through **Set 1**
+   without consequences is meant as a way to learn, not a side door.
 6. **Removed:** **Switch** and **Practising now** in set rows, **Mark as
    learned** with its rule of 3 different days, **Learned sets** in the
    catalogs, and missed words from other sets joining the plan.
