@@ -90,20 +90,7 @@ extension StudySetOptions on StudyPreferences {
       throw ArgumentError.value(size);
     }
     return _change((draft) {
-      final learning = draft.path(words).current?.ref;
-      ({WordCollection collection, String set})? next;
-      for (final collection in WordCollection.group(words)) {
-        final isCurrent = learning?.collection == collection.id;
-        if (!isCurrent && !draft._collections.containsKey(collection.id)) {
-          continue;
-        }
-        final before = draft.collection(collection.id);
-        final after = before.resized(size, collection);
-        draft._collections[collection.id] = after;
-        if (!isCurrent) continue;
-        final set = after.setContinuing(before, learning!.set, collection);
-        if (set != null) next = (collection: collection, set: set.id);
-      }
+      final next = draft._resize(size, words);
       draft.wordsPerSet = size;
       if (next == null) return;
       final ref = (collection: next.collection.id, set: next.set);
@@ -111,5 +98,25 @@ extension StudySetOptions on StudyPreferences {
         draft._choose(next.collection, next.set);
       }
     });
+  }
+
+  ({WordCollection collection, String set})? _resize(
+    int size,
+    List<CapturedWord> words,
+  ) {
+    final learning = path(words).current?.ref;
+    ({WordCollection collection, String set})? next;
+    for (final collection in WordCollection.group(words)) {
+      final isCurrent = learning?.collection == collection.id;
+      if (!isCurrent && !_collections.containsKey(collection.id)) continue;
+      final before = this.collection(collection.id);
+      final after = before.resized(size, collection);
+      _collections[collection.id] = after;
+      final set = isCurrent
+          ? after.setContinuing(before, learning!.set, collection)
+          : null;
+      if (set != null) next = (collection: collection, set: set.id);
+    }
+    return next;
   }
 }

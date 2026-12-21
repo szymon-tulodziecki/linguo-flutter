@@ -52,11 +52,10 @@ List<String> quizOptions(
         ..shuffle(random);
   final distinct = candidates.where((word) => !_sameMeaning(card, word));
   final unrelated = distinct.where((word) => lemmaOf(word) != lemmaOf(card));
-  final others = unrelated.isNotEmpty
-      ? unrelated
-      : distinct.isNotEmpty
-      ? distinct
-      : candidates;
+  final others = [
+    unrelated,
+    distinct,
+  ].firstWhere((group) => group.isNotEmpty, orElse: () => candidates);
   bool matches(CapturedWord word) =>
       card.partOfSpeech != null && word.partOfSpeech == card.partOfSpeech;
   final wrong = {

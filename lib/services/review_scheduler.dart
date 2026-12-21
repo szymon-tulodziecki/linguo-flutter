@@ -11,19 +11,18 @@ class ReviewScheduler {
     enableFuzzing: false,
   );
 
-  static CapturedWord expected(CapturedWord word, DateTime at) =>
-      word.algorithm == ReviewAlgorithm.sm2
-      ? word.copyWith(
-          lastReview: at,
-          reps: word.reps + 1,
-          sm2: word.sm2Card.graded(true, at),
-        )
-      : _withFsrs(
-          word,
-          _steadyScheduler,
-          true,
-          at.toUtc(),
-        ).copyWith(sm2: word.toRelearn ? word.sm2Card.graded(true, at) : null);
+  static CapturedWord expected(CapturedWord word, DateTime at) {
+    final sm2 = word.sm2Card.graded(true, at);
+    if (word.algorithm == ReviewAlgorithm.sm2) {
+      return word.copyWith(lastReview: at, reps: word.reps + 1, sm2: sm2);
+    }
+    return _withFsrs(
+      word,
+      _steadyScheduler,
+      true,
+      at.toUtc(),
+    ).copyWith(sm2: word.toRelearn ? sm2 : null);
+  }
 
   static CapturedWord grade(CapturedWord word, bool known, {DateTime? at}) {
     final now = (at ?? DateTime.now()).toUtc();

@@ -78,12 +78,7 @@ class _StudyQueue {
 
   List<CapturedWord> take(int day) {
     for (final word in _arriving.remove(day) ?? const <CapturedWord>[]) {
-      (!path.isOwn(word)
-              ? _carried
-              : word.reps > 0
-              ? _reviews
-              : _fresh)
-          .add(word);
+      _queueFor(word).add(word);
     }
     _carried.sort((a, b) => a.due.compareTo(b.due));
     _reviews.sort(_byNeed);
@@ -98,6 +93,11 @@ class _StudyQueue {
       ...reviews,
       ..._first(_fresh, places - reviews.length),
     ];
+  }
+
+  List<CapturedWord> _queueFor(CapturedWord word) {
+    if (!path.isOwn(word)) return _carried;
+    return word.reps > 0 ? _reviews : _fresh;
   }
 
   int _doneToday(int day, bool Function(CapturedWord) counts) => day != today
@@ -118,10 +118,8 @@ class _StudyQueue {
     return taken;
   }
 
-  static int _byNeed(CapturedWord a, CapturedWord b) =>
-      a.toRelearn == b.toRelearn
-      ? a.due.compareTo(b.due)
-      : a.toRelearn
-      ? -1
-      : 1;
+  static int _byNeed(CapturedWord a, CapturedWord b) {
+    if (a.toRelearn != b.toRelearn) return a.toRelearn ? -1 : 1;
+    return a.due.compareTo(b.due);
+  }
 }

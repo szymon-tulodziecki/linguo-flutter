@@ -151,6 +151,7 @@ class _SetsScreenState extends State<SetsScreen> {
     );
     if (!saved || !messenger.mounted) return;
     final missed = item.missed;
+    final moving = missed == 1 ? 'moves' : 'move';
     messenger.showSnackBar(
       SnackBar(
         persist: false,
@@ -159,7 +160,7 @@ class _SetsScreenState extends State<SetsScreen> {
           missed == 0
               ? '${item.set.title} is learned.'
               : '${item.set.title} is learned. ${counted(missed, 'word')} you '
-                    'missed ${missed == 1 ? 'moves' : 'move'} on with you.',
+                    'missed $moving on with you.',
         ),
         action: SnackBarAction(
           label: 'Undo',
