@@ -1,3 +1,4 @@
+```markdown
 # Proposal: one scheduled set instead of a chosen set
 
 Status: proposed on 21 December 2026, not implemented. It would replace parts of
@@ -34,12 +35,15 @@ to the algorithm's.
 5. **Free practice everywhere else.** Every set row in Sets, and every set in
    Learning, offers Typing, Flashcards and Quiz. These answers are stored and
    mark the day as practised in the calendar. They never change FSRS or SM-2
-   state. **Scheduled** is not one of a book's sets: **Set 1** of a book stays a
-   plain group of words, and a word can be in both. Typing through **Set 1**
-   without consequences is meant as a way to learn, not a side door.
+   state. Flashcards act only as a lightweight review/preview mode with no
+   real scheduling impact on FSRS or SM-2. **Scheduled** is not one of a book's
+   sets: **Set 1** of a book stays a plain group of words, and a word can be in
+   both. Typing through **Set 1** without consequences is meant as a way to
+   learn, not a side door.
 6. **Removed:** **Switch** and **Practising now** in set rows, **Mark as
    learned** with its rule of 3 different days, **Learned sets** in the
-   catalogs, and missed words from other sets joining the plan.
+   catalogs, missed words from other sets joining the plan, independent SM-2
+   scheduling for Flashcards, and **Knew it** buttons.
 7. **Knowledge of a book or set, instead of "learned".** It is the share of its
    translated words the learner would recall today: the mean FSRS recall
    probability (retrievability), with words never practised counting as 0. It
@@ -52,22 +56,27 @@ to the algorithm's.
 
 | Action | Today | With the scheduled set |
 |---|---|---|
-| **Remove from set** (set editor) | The word leaves the set and stays in Vocabulary with its history, kept out of automatic sets | Also leaves **Scheduled**: it is no longer brought in as new, and a started word stops coming back. Its SM-2 and FSRS state stays, so **Undo** or adding it to a set resumes it where it was |
-| **Delete set** | The set goes; words and history stay in Vocabulary; the chosen set moves on | Its words are in no set, so they leave **Scheduled** as above; nothing moves on because nothing is chosen |
-| Delete a word in **Vocabulary** | The word and its reviews are deleted; days practised only with it leave the calendar | The same, and its free practice answers go too |
+| **Remove from set** (set editor) | The word leaves the set and stays in Vocabulary with its history, kept out of automatic sets | Also leaves **Scheduled**: it is no longer brought in as new, and a started word stops coming back. Its SM-2 and FSRS state stays, so restoring it from the trash or adding it to a set resumes it where it was |
+| **Delete set** | The set goes; words and history stay in Vocabulary; the chosen set moves on | Moves to a temporary trash list (for example for 7 days), restorable from the trash icon in Sets. Its words leave **Scheduled** as above; no slot is reserved for them, so the next word from the queue takes their place |
+| Delete a word in **Vocabulary** | The word and its reviews are deleted; days practised only with it leave the calendar | Moves to the temporary trash list (for example for 7 days), restorable from the trash icon in Sets, and leaves **Scheduled** as above; no slot is reserved for it, so the next word from the queue takes their place. When restored, it returns to **Scheduled** with its history; free practice answers go with it on permanent deletion |
 | **Delete collection** (a book's words) | All its words and reviews are deleted | The same; if it was the chosen book, new words come from the earliest remaining book, and started words of other books carry on |
 
 **Scheduled** draws only on words that belong to a set of their book. One
 removal therefore does everything: removing a word means "do not teach me this",
 for example a name or a wrong capture. The word leaves its set and **Scheduled**
 together and keeps its history in Vocabulary. There is no second place to remove
-it from. The calendar and a book's knowledge are worked out again at once; that
-is expected after a deliberate removal.
+it from. Removal is temporary first: deleted words and sets go to a trash list
+(for example for 7 days), and restoring from the trash icon in Sets brings them
+back into **Scheduled** in both cases. Once a word falls out of **Scheduled**
+completely, no slot waits for it — the next word from the queue takes its place.
+The calendar and a book's knowledge are worked out again at once; that is
+expected after a deliberate removal.
 
 Sets no longer mark progress, so there is no reason to delete one to tidy up.
 The confirmation still says what happens, for example "Delete Set 1? Its 20
-words stop being practised in Scheduled. They stay in Vocabulary with their
-history.", and **Undo** brings the words back with their state.
+words stop being practised in Scheduled. You can restore it for 7 days from the
+trash icon in Sets, and the next words from the queue will take its place in the
+meantime."
 
 ## Implementation plan
 
@@ -83,9 +92,9 @@ history.", and **Undo** brings the words back with their state.
 - `StudyPlan` (`lib/data/study_plan.dart`) places sessions by the rhythm of
   decision 3, counted from the last practised day. It keeps `days`, `firstAfter` and `wordsFor`, so the
   calendar, reminders and Home keep their API. Today:
-  - a session already started keeps the day planned until its ready words are
+- a session already started keeps the day planned until its ready words are
     done;
-  - **Practise** on another day offers the next session early.
+- **Practise** on another day offers the next session early.
 - `CapturedWord.toRelearn` and `relearnedOn` go with the carried words.
   `recallDays` stays in the data but is no longer shown.
 - `ReviewScheduler` gains `recall(word, at)`, which wraps the package's
@@ -104,13 +113,15 @@ history.", and **Undo** brings the words back with their state.
 - In free sessions, Quiz, Typing and Flashcards do not call
   `ReviewScheduler.grade`. They save `(word, correct, mode, answered_at)`
   through a new `WordService.savePractice`.
+- Flashcards have no separate SM-2 engine and no real scheduling impact on
+  FSRS/SM-2; they act only as a low-impact review/preview mode.
 
 ### Data (needs a migration, applied to production only after approval)
 
 - New table `practice_answers`:
   - columns: `id`, `word_id` referencing `words` with on delete cascade,
-    `answered_at`, `correct`, `mode`;
-  - RLS through the word's collection owner.
+      `answered_at`, `correct`, `mode`;
+- RLS through the word's collection owner.
 - New RPC `save_practice_answer(word_identity, answered_at, correct, mode)`.
 - `load_activity` counts distinct words from `reviews` and `practice_answers`
   for `practised` and `firstPractised`.
@@ -132,8 +143,8 @@ history.", and **Undo** brings the words back with their state.
   Book rows in the catalog show the book's knowledge under the title, and set
   rows show the set's. Set rows lose `SetStageAction` and get the three mode
   icons from
-  `recent_study_set_card.dart`. Set options lose **Mark as learned** and
-  **Switch to this set**.
+  `recent_study_set_card.dart`. Set options lose **Mark as learned**,
+  **Knew it**, and **Switch to this set**.
 - Learning: the suggested set becomes **Scheduled**. Recent and catalog sets
   start free practice.
 - Home and the calendar: there are no layout changes. The planned icon marks
@@ -152,8 +163,10 @@ history.", and **Undo** brings the words back with their state.
 - Keep the test that more practice on the same day leaves the plan unchanged.
 - Test removal:
   - a removed word is no longer brought in and stops coming back;
-  - **Undo** resumes it with its state;
-  - deleting the chosen book moves new words to the earliest remaining book.
+  - restoring a word or set from the trash icon in Sets brings it back into
+      **Scheduled** with its state, while the queue fills any freed slots in the
+      meantime;
+- deleting the chosen book moves new words to the earliest remaining book.
 - Test knowledge:
   - 0% for a new book;
   - it rises after right answers and falls as days pass without practice;
@@ -194,9 +207,13 @@ days. With 20 places that made 1000 words take 3 to 5 years, and it invented a
   knowledge covers it.
 - Free practice changes no FSRS state, so it does not raise knowledge. Only
   scheduled answers do.
-- Deleting words deletes their reviews, which the thesis data may want to keep;
-  a soft delete would need a migration.
+- Flashcards stay as a non-scheduling review/preview mode (no real FSRS/SM-2
+  impact), while **Knew it** buttons are removed.
+- Temporary trash retention period (e.g. 7 days) and permanent purge behavior
+  for thesis data; soft delete would need a migration.
 - **Words per set** then only groups the catalogs. It could go, or stay for free
   practice.
 - What the thesis compares, now that sessions are batched: SM-2 and FSRS still
   set each word's date, but a word may wait until the next session.
+
+```
