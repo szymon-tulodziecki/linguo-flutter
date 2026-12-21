@@ -81,13 +81,11 @@ class LearningPath {
 
   bool isOwn(CapturedWord word) => _own.contains(word.identity);
 
-  SetStage stageOf(PathSet item) => item.ref == current?.ref
-      ? SetStage.current
-      : item.set.learned
-      ? SetStage.learned
-      : item.canBeLearned
-      ? SetStage.waiting
-      : SetStage.untranslated;
+  SetStage stageOf(PathSet item) {
+    if (item.ref == current?.ref) return SetStage.current;
+    if (item.set.learned) return SetStage.learned;
+    return item.canBeLearned ? SetStage.waiting : SetStage.untranslated;
+  }
 
   PathSet? find(SetRef ref) =>
       sets.where((item) => item.ref == ref).firstOrNull;

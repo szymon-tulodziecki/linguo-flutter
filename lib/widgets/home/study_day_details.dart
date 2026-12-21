@@ -33,34 +33,47 @@ class StudyDayDetails extends StatelessWidget {
   bool get _isToday => day.date == today;
 
   List<String> _lines(BuildContext context) {
-    final planned = day.planned;
-    final next = this.next;
     final learning = this.learning;
-    final dates = MaterialLocalizations.of(context);
     return [
       if (day.learned) 'Practised ${counted(day.practised, 'word')}.',
       if (day.read) 'Read a book.',
-      if (planned != null) ...[
+      ..._plan(context),
+      if (_isToday && learning != null) _learningLine(learning),
+      if (day.planned != null && reminder != null) 'Reminder at $reminder.',
+    ];
+  }
+
+  List<String> _plan(BuildContext context) {
+    final planned = day.planned;
+    if (planned != null) {
+      return [
         '${counted(planned.words.length, 'word')} to practise: '
             '${plannedWords(reviews: planned.reviews, fresh: planned.fresh)}.',
         _isToday
             ? 'Planned by ${algorithm.label}.'
             : 'Planned by ${algorithm.label} if your answers are correct.',
-      ] else if (_isToday)
-        next == null
-            ? 'No practice planned.'
-            : '${day.learned ? 'Done for today' : 'Nothing to practise today'}. '
-                  'Next practice: '
-                  '${dates.formatMediumDate(next)}.'
-      else if (day.date.isAfter(today))
-        'No practice planned.'
-      else if (!day.learned && !day.read)
-        'No reading or practice.',
-      if (_isToday && learning != null)
-        'Learning ${learning.set.title} from ${learning.collection.title}'
-            '${carried > 0 ? ', with ${counted(carried, 'word')} to relearn' : ''}.',
-      if (planned != null && reminder != null) 'Reminder at $reminder.',
-    ];
+      ];
+    }
+    if (_isToday) return [_nextPractice(context)];
+    if (day.date.isAfter(today)) return const ['No practice planned.'];
+    if (!day.learned && !day.read) return const ['No reading or practice.'];
+    return const [];
+  }
+
+  String _nextPractice(BuildContext context) {
+    final next = this.next;
+    if (next == null) return 'No practice planned.';
+    final done = day.learned ? 'Done for today' : 'Nothing to practise today';
+    final date = MaterialLocalizations.of(context).formatMediumDate(next);
+    return '$done. Next practice: $date.';
+  }
+
+  String _learningLine(PathSet learning) {
+    final relearn = carried > 0
+        ? ', with ${counted(carried, 'word')} to relearn'
+        : '';
+    return 'Learning ${learning.set.title} from '
+        '${learning.collection.title}$relearn.';
   }
 
   @override
