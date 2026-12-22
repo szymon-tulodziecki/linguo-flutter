@@ -23,10 +23,12 @@ to the algorithm's.
    new words a session brings: the next translated words of the chosen book, in
    reading order. Settings choose how many new words a session brings.
 3. **The calendar shows sessions, not word dates.** Settings choose how often a
-   session comes: every day, every 2 days or every 3 days. A session takes every
-   started word of the language pair that is due by that day, then the new words.
-   When the due words already reach 50, the session brings no new words, so
-   sessions cannot grow without end. The forecast still assumes right answers.
+   session comes: every day, every 2 days or every 3 days. A session takes the
+   started words of the language pair that are due by that day, then the new words.
+   A session holds at most 50 words, reviews included. The longest waiting
+   reviews go first, the rest wait for the next session, and new words come only
+   if there is room, so a long break does not end in one huge session. The
+   forecast still assumes right answers.
    If a session is skipped, the next day becomes the session day.
 4. **The learner chooses a book, not a set.** Changing the book changes only
    where new words come from. Words already started stay in their reviews, so the
