@@ -52,12 +52,13 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   black borders.
 - Phones and tablets whose shortest side is at least 720 dp zoom the whole
   interface so it lays out as on a 616 dp screen, at most 1.4 times, so text,
-  icons and covers stay readable at arm's length. E-ink and the web are not
-  zoomed. Large tablets also show larger covers in Sets.
+  icons and covers stay readable at arm's length. This includes e-ink
+  mode; the web is not zoomed. Large tablets also show larger covers in Sets.
 - Sets opens with the **Scheduled** card: the book, its knowledge, the next session,
   **Change book** and **Practise**, or **Practise early** before its day. Every set
   row offers Typing, Flashcards and Quiz as icon buttons, or one menu on narrow
-  screens. The trash has its own icon beside **Vocabulary**.
+  screens. **Words** and **Trash** are labelled buttons
+  above the search field.
 - E-ink mode and screens under 600 dp high use a lower app bar and 48 dp
   buttons. Typing keeps the prompt, answer and button above the keyboard.
   After a miss on a short screen the correction takes priority over the prompt.

@@ -69,7 +69,7 @@ class SetOptionsMenu extends StatelessWidget {
         title: Text('Delete “${set.title}”?'),
         content: Text(
           'Its ${counted(collection.select(set.words).length, 'word')} stop '
-          'being practised in Scheduled and stay in Vocabulary. You can '
+          'being practised in Scheduled and stay in Words. You can '
           'restore the set for $trashDays days from the trash in Sets.',
         ),
         actions: [

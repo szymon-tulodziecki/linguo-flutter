@@ -162,10 +162,12 @@ class _SetsScreenState extends State<SetsScreen> {
     await _save(() => _preferences.chooseBook(chosen));
   }
 
-  Widget _trashButton() => IconButton(
-    tooltip: 'Trash',
-    icon: const Icon(Icons.delete_outline),
-    onPressed: () => _open(const TrashScreen()),
+  Widget _linkTo(String label, Widget screen) => TextButton(
+    style: TextButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+    ),
+    onPressed: () => _open(screen),
+    child: Text(label),
   );
 
   void _open(Widget screen) =>
@@ -208,7 +210,10 @@ class _SetsScreenState extends State<SetsScreen> {
                 onOpenLibrary: widget.onOpenLibrary,
               ),
               if (_study.account.removedWords.isNotEmpty)
-                Align(alignment: Alignment.centerRight, child: _trashButton()),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: _linkTo('Trash', const TrashScreen()),
+                ),
             ]
           : [
               if (_query.text.isEmpty) ...[
@@ -233,11 +238,8 @@ class _SetsScreenState extends State<SetsScreen> {
         alignment: WrapAlignment.end,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          _trashButton(),
-          TextButton(
-            onPressed: () => _open(DictionaryTab(loadWords: widget.loadWords)),
-            child: const Text('Vocabulary'),
-          ),
+          _linkTo('Words', DictionaryTab(loadWords: widget.loadWords)),
+          _linkTo('Trash', const TrashScreen()),
         ],
       ),
       searchAction: SetSortMenu(
