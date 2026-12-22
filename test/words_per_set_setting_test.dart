@@ -78,7 +78,7 @@ void main() {
     final study = await openDialog(tester);
     final emma = WordCollection.group(study.account.words)
         .singleWhere((item) => item.title == 'Emma');
-    await study.preferences.learnSet(emma, 'batch-2');
+    await study.preferences.chooseBook(emma);
     expect(setLengths(study, 'Emma'), [20, 5]);
     await tester.tap(find.text('10 words'));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -87,8 +87,8 @@ void main() {
     expect(find.textContaining('10, in every book'), findsOneWidget);
     expect(setLengths(study, 'Emma'), [10, 10, 5]);
     expect(setLengths(study, 'Dune'), [10, 2]);
-    final current = study.preferences.path(study.account.words).current!;
-    expect(current.set.title, 'Set 3');
+    final path = study.preferences.path(study.account.words);
+    expect(path.book!.title, 'Emma');
     final restored = StudyPreferences()..restore(study.preferences.toJson());
     addTearDown(restored.dispose);
     expect(restored.wordsPerSet, 10);

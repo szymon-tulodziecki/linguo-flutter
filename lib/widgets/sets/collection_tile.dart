@@ -20,6 +20,7 @@ class CollectionTile extends StatelessWidget {
     required this.shownCount,
     required this.expanded,
     required this.onTap,
+    this.note,
     this.showOptions = true,
   });
   final WordCollection collection;
@@ -28,6 +29,7 @@ class CollectionTile extends StatelessWidget {
   final int shownCount;
   final bool expanded;
   final VoidCallback onTap;
+  final String? note;
   final bool showOptions;
 
   Future<void> _delete(BuildContext context) async {
@@ -100,7 +102,14 @@ class CollectionTile extends StatelessWidget {
           ),
         ),
         subtitle: Text(
-          '${counted(shownCount, 'set')} · ${language.sourceLanguage.toUpperCase()} → ${language.targetLanguage.toUpperCase()}',
+          [
+            counted(shownCount, 'set'),
+            ?note,
+            '${language.sourceLanguage.toUpperCase()} → '
+                '${language.targetLanguage.toUpperCase()}',
+          ].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

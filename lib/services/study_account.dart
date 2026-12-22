@@ -41,6 +41,7 @@ class StudyAccount {
   Map<String, String> _bookKeys = {};
   Map<String, dynamic> _options = {};
   Map<String, ReadingProgress> _progress = {};
+  final _practised = <DateTime, Set<String>>{};
   Future<void> _pending = Future.value();
 
   bool get isSynced => client != null;

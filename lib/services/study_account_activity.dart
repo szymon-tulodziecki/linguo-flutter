@@ -1,6 +1,27 @@
 part of 'study_account.dart';
 
 extension StudyAccountActivity on StudyAccount {
+  Future<void> savePractice(
+    CapturedWord word,
+    ReviewMode mode, {
+    required DateTime at,
+    bool? correct,
+  }) async {
+    _ensureOpen();
+    await client?.rpc<void>(
+      'save_practice_answer',
+      params: {
+        'word_identity': word.identity,
+        'answered_at': at.toUtc().toIso8601String(),
+        'correct': correct,
+        'mode': mode.name,
+      },
+    );
+    (_practised[dayOf(at)] ??= {}).add(word.identity);
+  }
+
+  Map<DateTime, Set<String>> get practised => Map.unmodifiable(_practised);
+
   Future<ActivityHistory> loadActivity(DateTime month) async {
     _ensureOpen();
     final database = client;

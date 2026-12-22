@@ -5,7 +5,6 @@ import '../../data/library_book.dart';
 import '../../data/set_catalog.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
-import '../../utils/plural.dart';
 import 'collection_tile.dart';
 import 'study_set_icon.dart';
 
@@ -18,6 +17,7 @@ List<Widget> setCatalogRows({
   required List<LibraryBook> books,
   required ValueChanged<String> onToggle,
   required Widget Function(CatalogEntry, SetCopy) setRow,
+  String? Function(CatalogEntry)? noteFor,
   bool showOptions = true,
 }) => [
   for (final entry in entries) ...[
@@ -29,41 +29,15 @@ List<Widget> setCatalogRows({
         count: entry.sets.length,
         shownCount: entry.matches.length,
         expanded: entry.isExpanded(query, toggled),
+        note: noteFor?.call(entry),
         showOptions: showOptions,
         onTap: () => onToggle(entry.collection.id),
       ),
     ),
     if (entry.isExpanded(query, toggled))
-      ..._setRows(entry, query, toggled, onToggle, setRow),
+      for (final set in entry.matches) setRow(entry, set),
   ],
 ];
-
-List<Widget> _setRows(
-  CatalogEntry entry,
-  String query,
-  Set<String> toggled,
-  ValueChanged<String> onToggle,
-  Widget Function(CatalogEntry, SetCopy) setRow,
-) {
-  final learned = query.trim().isEmpty
-      ? entry.matches.where((set) => set.learned).toList()
-      : const <SetCopy>[];
-  final id = '${entry.collection.id}#learned';
-  final open = toggled.contains(id);
-  return [
-    for (final set in entry.matches)
-      if (!learned.contains(set)) setRow(entry, set),
-    if (learned.isNotEmpty)
-      SetTile(
-        title: 'Learned sets',
-        subtitle: counted(learned.length, 'set'),
-        icon: open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-        onTap: () => onToggle(id),
-      ),
-    if (open)
-      for (final set in learned) setRow(entry, set),
-  ];
-}
 
 class SetTile extends StatelessWidget {
   const SetTile({

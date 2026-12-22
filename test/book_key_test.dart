@@ -78,16 +78,12 @@ void main() {
     final after = WordCollection.group(account.words).single;
     expect(after.words.single.bookId, 'epub:boats');
     expect(after.words.single.recallDays, hasLength(3));
-    final learning = account.preferences.path(account.words).current!;
-    expect(learning.set.title, 'Boats');
-    expect(learning.set.words, [after.words.single.identity]);
-    expect(learning.canBeMarkedLearned, isTrue);
+    final path = account.preferences.path(account.words);
+    expect(path.sets.single.set.title, 'Boats');
+    expect(path.started.single.identity, after.words.single.identity);
 
-    await account.edit(
-      (_, settings) => settings.markSetLearned(after, 'batch-1', account.words),
-    );
     final again = StudyAccount(client, 'account');
     await again.load();
-    expect(again.preferences.path(again.words).sets.single.set.learned, isTrue);
+    expect(again.preferences.path(again.words).started, hasLength(1));
   });
 }

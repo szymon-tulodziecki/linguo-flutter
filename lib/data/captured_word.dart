@@ -127,14 +127,12 @@ class CapturedWord {
 
   bool get isDue => studyDayNumber <= dayNumber(DateTime.now());
 
-  bool get toRelearn => lapses > 0 && reps > 0 && sm2Card.repetitions == 0;
+  bool answeredOn(DateTime day) => switch (lastReview) {
+    final reviewed? => dayOf(reviewed) == dayOf(day),
+    null => false,
+  };
 
   bool get recalledLast => sm2Card.repetitions > 0;
-
-  bool relearnedOn(int day) =>
-      lapses > 0 &&
-      sm2Card.repetitions == 1 &&
-      dayNumber(sm2Card.due) - sm2Card.interval == day;
 
   WordState get state {
     final s = algorithm == ReviewAlgorithm.sm2

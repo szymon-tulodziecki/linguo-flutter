@@ -6,6 +6,7 @@ import '../../data/library_book.dart';
 import '../../data/study_activity.dart';
 import '../../data/study_plan.dart';
 import '../../services/review_scheduler.dart';
+import '../../services/study_account.dart';
 import '../../services/study_preferences.dart';
 import '../../theme/compact_theme.dart';
 import '../../utils/day.dart';
@@ -150,6 +151,7 @@ class _StudyCalendarState extends State<StudyCalendar> {
           ActivityHistory.latest(
             books: widget.books,
             words: widget.words ?? const [],
+            freely: StudyScope.of(context).account.practised,
           ),
         );
     final days = history.month(_month, plan);

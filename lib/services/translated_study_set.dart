@@ -41,7 +41,6 @@ Future<void> translateStudySet(
       destination,
       translatedSetCopy(set, translated, duplicate: duplicate),
       duplicate: duplicate,
-      words: words,
     );
   });
 }

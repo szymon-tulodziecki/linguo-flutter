@@ -92,15 +92,13 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('flashcards ask for a self-check only after flipping', (
+  testWidgets('flashcards only turn over, without a self-check', (
     tester,
   ) async {
     await tester.pumpWidget(
       app(ReviewSessionScreen(loadWords: () async => [word('skiff')])),
     );
     await tester.pumpAndSettle();
-
-    expect(find.text('Knew it').hitTestable(), findsNothing);
 
     expect(find.text('skiff'), findsOneWidget);
     expect(find.text('łódka'), findsNothing);
@@ -109,8 +107,8 @@ void main() {
 
     expect(find.text('łódka'), findsOneWidget);
     expect(find.text('skiff'), findsNothing);
-    expect(find.text('Knew it'), findsOneWidget);
-    expect(find.text("Didn't know"), findsOneWidget);
+    expect(find.text('Knew it'), findsNothing);
+    expect(find.text("Didn't know"), findsNothing);
     await tester.tap(find.text('Flip card'));
     await tester.pumpAndSettle();
     expect(find.text('skiff'), findsOneWidget);

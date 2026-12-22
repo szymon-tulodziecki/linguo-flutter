@@ -52,15 +52,18 @@ class ActivityHistory {
   factory ActivityHistory.latest({
     required List<LibraryBook> books,
     required List<CapturedWord> words,
+    Map<DateTime, Set<String>> freely = const {},
   }) {
-    final latest = <DateTime, int>{};
+    final latest = {
+      for (final MapEntry(:key, :value) in freely.entries) key: {...value},
+    };
     for (final word in words) {
       final reviewed = word.lastReview;
       if (reviewed == null) continue;
-      latest.update(dayOf(reviewed), (count) => count + 1, ifAbsent: () => 1);
+      (latest[dayOf(reviewed)] ??= {}).add(word.identity);
     }
     return ActivityHistory(
-      practised: latest,
+      practised: latest.map((day, words) => MapEntry(day, words.length)),
       read: {
         for (final book in books)
           if (book.lastOpenedAt case final opened?) dayOf(opened),

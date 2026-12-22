@@ -179,11 +179,8 @@ class CollectionOptions {
     (set) => set.copyWith(title: title.trim(), automatic: false),
   );
 
-  CollectionOptions withLearnedSet(
-    WordCollection collection,
-    String setId, {
-    required bool learned,
-  }) => _withSet(collection, setId, (set) => set.copyWith(learned: learned));
+  CollectionOptions withStoredSets(WordCollection collection) =>
+      _withSets(collection, (sets) => sets);
 
   CollectionOptions withoutSet(WordCollection collection, String setId) {
     final removed = setsFor(collection).where((set) => set.id == setId);

@@ -14,6 +14,11 @@ class PlannedDay {
 
   int get fresh => words.where((word) => word.reps == 0).length;
   int get reviews => words.length - fresh;
+
+  PlannedDay unanswered(DateTime now) => PlannedDay(date, [
+    for (final word in words)
+      if (!word.answeredOn(now)) word,
+  ]);
 }
 
 class StudyPlan {
@@ -25,101 +30,95 @@ class StudyPlan {
     required DateTime until,
     required ExpectedReview review,
   }) {
-    final today = dayNumber(now);
-    final queue = _StudyQueue(path, today: today, from: today);
+    final queue = _SessionQueue(path, dayNumber(now));
     final days = <DateTime, PlannedDay>{};
-    for (var number = today; number <= dayNumber(until); number++) {
+    for (var number = queue.next; number <= dayNumber(until); number++) {
       final planned = queue.take(number);
       if (planned.isEmpty) continue;
       final day = dayNumbered(number);
       days[day] = PlannedDay(day, planned);
-      for (final word in planned) {
-        queue.add(review(word, DateTime(day.year, day.month, day.day, 12)));
-      }
+      final noon = DateTime(day.year, day.month, day.day, 12);
+      queue.started.addAll(planned.map((word) => review(word, noon)));
+      number += path.rhythm.every - 1;
     }
     return StudyPlan._(days);
   }
 
-  static const dayLimit = 50;
+  static const sessionLimit = 50;
 
   final Map<DateTime, PlannedDay> days;
 
   DateTime? firstAfter(DateTime day) =>
       days.keys.where((planned) => planned.isAfter(day)).firstOrNull;
 
+  static PlannedDay? next(LearningPath path, {required DateTime now}) {
+    if (path.isEmpty) return null;
+    final queue = _SessionQueue(path, dayNumber(now));
+    final number = path.fresh.isNotEmpty
+        ? queue.next
+        : max(
+            queue.next,
+            path.started.map((word) => word.studyDayNumber).reduce(min),
+          );
+    return PlannedDay(dayNumbered(number), queue.take(number));
+  }
+
   static List<CapturedWord> wordsFor(
     DateTime day,
     LearningPath path, {
     required DateTime now,
   }) {
+    final queue = _SessionQueue(path, dayNumber(now));
     final number = dayNumber(day);
-    return _StudyQueue(path, today: dayNumber(now), from: number).take(number);
+    return number < queue.next ? const [] : queue.take(number);
   }
 }
 
-class _StudyQueue {
-  _StudyQueue(this.path, {required this.today, required this.from}) {
-    path.planned.forEach(add);
-    path.toRelearn.forEach(add);
-  }
+class _SessionQueue {
+  _SessionQueue(this.path, this.today)
+    : started = [...path.started],
+      _fresh = [...path.fresh];
 
   final LearningPath path;
   final int today;
-  final int from;
-  final _arriving = <int, List<CapturedWord>>{};
-  final _carried = <CapturedWord>[];
-  final _reviews = <CapturedWord>[];
-  final _fresh = <CapturedWord>[];
+  final List<CapturedWord> started;
+  final List<CapturedWord> _fresh;
 
-  void add(CapturedWord word) {
-    if (!path.isOwn(word) && !word.toRelearn) return;
-    (_arriving[max<int>(from, word.studyDayNumber)] ??= []).add(word);
+  late final List<CapturedWord> _doneToday = [
+    for (final word in path.started)
+      if (word.lastReview case final reviewed?)
+        if (dayNumber(reviewed) == today) word,
+  ];
+
+  late final int next = _next();
+
+  int _next() {
+    final days = [
+      for (final word in path.started)
+        if (word.lastReview case final reviewed?) dayNumber(reviewed),
+    ];
+    if (days.isEmpty) return today;
+    final last = days.reduce(max);
+    if (last >= today && _session(today).isNotEmpty) return today;
+    return max(today, last + path.rhythm.every);
   }
 
   List<CapturedWord> take(int day) {
-    for (final word in _arriving.remove(day) ?? const <CapturedWord>[]) {
-      _queueFor(word).add(word);
-    }
-    _carried.sort((a, b) => a.due.compareTo(b.due));
-    _reviews.sort(_byNeed);
-    final places = StudyPlan.dayLimit - _doneToday(day, path.isOwn);
-    final relearned = _doneToday(
-      day,
-      (word) => !path.isOwn(word) && word.relearnedOn(today),
-    );
-    final reviews = _first(_reviews, places);
-    return [
-      ..._first(_carried, LearningPath.carriedLimit - relearned),
-      ...reviews,
-      ..._first(_fresh, places - reviews.length),
-    ];
+    final session = _session(day);
+    final taken = {for (final word in session) word.identity};
+    started.removeWhere((word) => taken.contains(word.identity));
+    _fresh.removeWhere((word) => taken.contains(word.identity));
+    return session;
   }
 
-  List<CapturedWord> _queueFor(CapturedWord word) {
-    if (!path.isOwn(word)) return _carried;
-    return word.reps > 0 ? _reviews : _fresh;
-  }
-
-  int _doneToday(int day, bool Function(CapturedWord) counts) => day != today
-      ? 0
-      : path.words
-            .where(
-              (word) =>
-                  word.lastReview != null &&
-                  dayNumber(word.lastReview!) == today &&
-                  counts(word),
-            )
-            .length;
-
-  static List<CapturedWord> _first(List<CapturedWord> queue, int places) {
-    final count = places.clamp(0, queue.length);
-    final taken = queue.sublist(0, count);
-    queue.removeRange(0, count);
-    return taken;
-  }
-
-  static int _byNeed(CapturedWord a, CapturedWord b) {
-    if (a.toRelearn != b.toRelearn) return a.toRelearn ? -1 : 1;
-    return a.due.compareTo(b.due);
+  List<CapturedWord> _session(int day) {
+    final done = day == today ? _doneToday : const <CapturedWord>[];
+    final places = max(0, StudyPlan.sessionLimit - done.length);
+    final due = started.where((word) => word.studyDayNumber <= day).toList()
+      ..sort((a, b) => a.due.compareTo(b.due));
+    final reviews = due.take(places).toList();
+    final begun = done.where((word) => word.reps == 1).length;
+    final room = min(path.rhythm.newWords - begun, places - reviews.length);
+    return [...reviews, ..._fresh.take(max(0, room))];
   }
 }

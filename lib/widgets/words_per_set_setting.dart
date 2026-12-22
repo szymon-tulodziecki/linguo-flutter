@@ -41,8 +41,7 @@ class WordsPerSetSetting extends StatelessWidget {
     leading: const Icon(Icons.view_list_outlined),
     title: const Text('Words per set'),
     subtitle: Text(
-      '${preferences.wordsPerSet}, in every book. A practice day is as large '
-      'as one set.',
+      '${preferences.wordsPerSet}, in every book. Sets are for free practice.',
     ),
     onTap: () => _choose(context),
   );

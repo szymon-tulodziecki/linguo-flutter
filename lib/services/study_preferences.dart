@@ -6,8 +6,8 @@ import '../data/captured_word.dart';
 import '../data/collection_options.dart';
 import '../data/learning_path.dart';
 import '../data/review_algorithm.dart';
-import '../data/set_succession.dart';
 import '../data/set_translation.dart';
+import '../data/study_rhythm.dart';
 import '../data/word_collection.dart';
 import '../data/words_per_set.dart';
 import '../utils/day.dart';
@@ -36,6 +36,7 @@ class StudyPreferences extends ChangeNotifier {
   ClockTime reminderTime = defaultReminderTime;
   int wordsPerSet = CollectionOptions.defaultSize;
   SetRef? currentSet;
+  StudyRhythm rhythm = const StudyRhythm();
   String targetLanguage = LanguageSettings.defaultTarget;
   Map<String, String> _bookSources = {};
   Map<String, CollectionOptions> _collections = {};
@@ -59,6 +60,8 @@ class StudyPreferences extends ChangeNotifier {
     'reviewAlgorithm': reviewAlgorithm.name,
     'reminderTime': clockName(reminderTime),
     'wordsPerSet': wordsPerSet,
+    'sessionEvery': rhythm.every,
+    'newWords': rhythm.newWords,
     'currentSet': currentSet == null
         ? null
         : {'collection': currentSet!.collection, 'set': currentSet!.set},
@@ -77,6 +80,7 @@ class StudyPreferences extends ChangeNotifier {
     reviewAlgorithm = reviewAlgorithmNamed(data['reviewAlgorithm']);
     reminderTime = clockNamed(data['reminderTime']) ?? defaultReminderTime;
     wordsPerSet = wordsPerSetIn(data);
+    rhythm = StudyRhythm.fromPreferences(data);
     currentSet = _setRefFrom(data['currentSet']);
     cardDesign = design == 'celestial' ? 'celestial' : 'botanical';
     final languageData = data['languages'] as Map? ?? {};
@@ -145,6 +149,9 @@ class StudyPreferences extends ChangeNotifier {
 
   Future<void> setReminderTime(ClockTime value) =>
       _change((draft) => draft.reminderTime = value);
+
+  Future<void> setRhythm(StudyRhythm value) =>
+      _change((draft) => draft.rhythm = value);
 
   Future<void> setNativeLanguage(String to) {
     if (!languages.containsKey(to)) throw FormatException(to);

@@ -82,7 +82,7 @@ void main() {
       await preferences.mergeSets(collection, 'batch-1', {
         'batch-1',
         'batch-3',
-      }, words);
+      });
       final restored = StudyPreferences()..restore(preferences.toJson());
       final options = restored.collection(collection.id);
       final sets = options.setsFor(collection);
@@ -103,7 +103,7 @@ void main() {
       final words = List.generate(21, word);
       final collection = WordCollection.group(words).single;
       await preferences.renameSet(collection, 'batch-2', 'Last chapter');
-      await preferences.deleteSet(collection, 'batch-1', words);
+      await preferences.deleteSet(collection, 'batch-1');
       final restored = StudyPreferences()..restore(preferences.toJson());
       final remaining = restored
           .collection(collection.id)
@@ -111,7 +111,7 @@ void main() {
           .single;
       expect(remaining.title, 'Last chapter');
       expect(remaining.words, [words.last.identity]);
-      await restored.deleteSet(collection, remaining.id, words);
+      await restored.deleteSet(collection, remaining.id);
       expect(restored.collection(collection.id).setsFor(collection), isEmpty);
       preferences.dispose();
       restored.dispose();

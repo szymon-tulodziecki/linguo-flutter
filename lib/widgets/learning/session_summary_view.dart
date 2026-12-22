@@ -11,12 +11,12 @@ class SessionSummaryView extends StatelessWidget {
   const SessionSummaryView({
     super.key,
     required this.summary,
-    required this.onPractiseAgain,
+    this.onPractiseAgain,
     this.fromSets = false,
   });
 
   final SessionSummary summary;
-  final VoidCallback onPractiseAgain;
+  final VoidCallback? onPractiseAgain;
   final bool fromSets;
 
   @override
@@ -78,7 +78,8 @@ class SessionSummaryView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 8,
                   children: [
-                    if (summary.practiseAgain.isNotEmpty)
+                    if (onPractiseAgain != null &&
+                        summary.practiseAgain.isNotEmpty)
                       FilledButton(
                         onPressed: onPractiseAgain,
                         child: const Text('Practise these again'),

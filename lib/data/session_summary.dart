@@ -94,31 +94,20 @@ class SessionSummary {
 
   factory SessionSummary.flashcards(
     List<CapturedWord> cards,
-    Map<int, bool> knew,
-  ) {
-    final unknown = [
-      for (final index in knew.keys.toList()..sort())
-        if (!knew[index]!) cards[index],
-    ];
-    final known = knew.length - unknown.length;
-    return SessionSummary(
-      correct: known,
-      total: cards.length,
-      unchecked: cards.length - knew.length,
-      headline: '$known / ${cards.length} known',
-      stats: [
-        ('knew it', known),
-        ('didn’t know', unknown.length),
-        if (knew.length < cards.length)
-          ('not checked', cards.length - knew.length),
-      ],
-      missed: [
-        for (final word in unknown)
-          MissedWord(prompt: word.word, answer: word.translation!),
-      ],
-      practiseAgain: unknown,
-    );
-  }
+    Set<String> seen,
+  ) => SessionSummary(
+    correct: seen.length,
+    total: cards.length,
+    unchecked: cards.length - seen.length,
+    headline: '${seen.length} / ${cards.length} turned over',
+    stats: [
+      ('turned over', seen.length),
+      if (seen.length < cards.length)
+        ('not turned over', cards.length - seen.length),
+    ],
+    missed: const [],
+    practiseAgain: const [],
+  );
 
   final int correct;
   final int total;
@@ -129,9 +118,9 @@ class SessionSummary {
   double get score => total == 0 ? 0 : correct / total;
 
   String get verdict {
-    if (unchecked == total) return 'Nothing was checked this time.';
+    if (unchecked == total) return 'No card was turned over this time.';
     if (unchecked > 0) {
-      return '${counted(unchecked, 'card')} still to check in this set.';
+      return '${counted(unchecked, 'card')} still to turn over in this set.';
     }
     if (score >= .9) return 'Beautifully done. These words are yours.';
     if (score >= .6) return 'Good progress. A few need another pass.';

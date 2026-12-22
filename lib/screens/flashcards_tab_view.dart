@@ -110,7 +110,11 @@ class _StudySetPickerState extends State<_StudySetPicker> {
       searchWords: true,
     );
     final path = _study.preferences.path(words);
-    final suggests = query.isEmpty && path.canPractise;
+    final now = DateTime.now();
+    final session = query.isEmpty && widget.mode.schedules
+        ? StudyPlan.next(path, now: now)?.unanswered(now)
+        : null;
+    final offered = session != null && session.words.isNotEmpty;
     final rows = setCatalogRows(
       entries: entries,
       query: query,
@@ -123,12 +127,12 @@ class _StudySetPickerState extends State<_StudySetPicker> {
     );
     return AdaptivePagedBody(
       header: [
-        if (suggests) ...[
-          _SuggestedSet(mode: widget.mode, path: path),
+        if (offered) ...[
+          _ScheduledSession(mode: widget.mode, path: path, session: session),
           const SizedBox(height: 12),
         ],
         CatalogSearch(
-          label: suggests ? 'ALL SETS' : 'SETS',
+          label: offered ? 'ALL SETS' : 'SETS',
           hint: 'Search books or sets',
           resultCount: matchingSetCount(entries),
           controller: _search,

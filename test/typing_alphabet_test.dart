@@ -4,7 +4,6 @@ import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
 import 'package:linguo/screens/quiz_screen.dart';
 import 'package:linguo/data/study_mode.dart';
-import 'package:linguo/screens/review_session_screen.dart';
 import 'package:linguo/screens/study_launcher.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
 import 'package:linguo/services/study.dart';
@@ -97,7 +96,7 @@ void main() {
     ];
     await open(tester, book, FlashcardsTab(loadBooks: () async => const []));
     await choose(tester, StudyMode.typing);
-    await tester.tap(find.text('Start Set 1'));
+    await tester.tap(find.text("Today's session"));
     await tester.pumpAndSettle();
     expect(find.byType(TypingReviewScreen), findsOneWidget);
     expect(find.text('statek'), findsOneWidget);
@@ -125,45 +124,6 @@ void main() {
       });
     }
   }
-
-  Future<void> knewIt(WidgetTester tester) async {
-    await tester.tap(find.text('Flip card'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Knew it'));
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('Knew it counts once for a word no other mode can ask', (
-    tester,
-  ) async {
-    final ship = CapturedWord(
-      word: 'schiff',
-      translation: 'statek',
-      sentence: '',
-      sourceLanguage: 'de',
-      addedAt: DateTime(2026, 12, 2),
-      due: DateTime(2026, 12),
-    );
-    await open(tester, [life, ship], const ReviewSessionScreen());
-    await knewIt(tester);
-    await tester.tap(find.byTooltip('Previous card'));
-    await tester.pumpAndSettle();
-    await knewIt(tester);
-    await knewIt(tester);
-    final saved = {for (final word in study.account.words) word.word: word};
-    expect(saved['жизнь']!.reps, 1);
-    expect(saved['жизнь']!.recallDays, hasLength(1));
-    expect(saved['schiff']!.reps, 0);
-  });
-
-  testWidgets('Knew it changes nothing when a quiz can ask the word', (
-    tester,
-  ) async {
-    await open(tester, [life, world], const ReviewSessionScreen());
-    await knewIt(tester);
-    await knewIt(tester);
-    expect(study.account.words.map((word) => word.reps), [0, 0]);
-  });
 
   testWidgets('one planned word is asked in a quiz and leaves the plan', (
     tester,

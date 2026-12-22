@@ -4,12 +4,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/captured_word.dart';
 import '../data/collection_options.dart';
+import '../data/knowledge.dart';
 import '../data/learning_path.dart';
 import '../data/set_catalog.dart';
+import '../data/study_plan.dart';
 import '../data/word_collection.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
+import '../services/review_scheduler.dart';
 
+import '../utils/day.dart';
 import '../utils/plural.dart';
 import '../widgets/sets/collection_welcome.dart';
 import 'dictionary_tab.dart';
@@ -17,10 +21,10 @@ import '../widgets/adaptive_paged_body.dart';
 import '../services/study_preferences.dart';
 import '../widgets/catalog_search.dart';
 import 'set_editor_screen.dart';
-import '../widgets/sets/current_set_card.dart';
+import '../widgets/sets/scheduled_card.dart';
 import '../widgets/sets/set_catalog_rows.dart';
 import '../widgets/sets/set_sort_menu.dart';
-import '../widgets/sets/set_stage_action.dart';
+import '../widgets/sets/set_practice_actions.dart';
 import 'study_launcher.dart';
 import '../app/study_scope.dart';
 import '../services/study.dart';
@@ -70,7 +74,7 @@ class _SetsScreenState extends State<SetsScreen> {
     if (!mounted) return;
     setState(() {
       if (_words == null) {
-        _expanded.addAll([?_preferences.path(words).current?.collection.id]);
+        _expanded.addAll([?_preferences.path(words).book?.id]);
       }
       _words = words;
     });
@@ -104,71 +108,77 @@ class _SetsScreenState extends State<SetsScreen> {
   void _openSet(WordCollection collection, String setId) =>
       _open(SetEditorScreen(collection: collection, setId: setId));
 
-  Widget _setRow(LearningPath path, CatalogEntry entry, SetCopy set) {
-    final item = path.find((collection: entry.collection.id, set: set.id))!;
-    final stage = path.stageOf(item);
+  String _knownOf(Iterable<CapturedWord> words) => Knowledge.of(
+    words,
+    DateTime.now(),
+    recall: ReviewScheduler.recall,
+  ).summary;
+
+  Widget _setRow(CatalogEntry entry, SetCopy set) {
+    final words = entry.wordsIn(set);
     return SetTile(
       title: set.title,
-      subtitle: setStatus(item),
+      subtitle: '${counted(words.length, 'word')} · ${_knownOf(words)}',
       icon: Icons.chevron_right,
       onTap: () => _openSet(entry.collection, set.id),
-      action: SetStageAction(
-        stage: stage,
-        onLearn: _saving
-            ? null
-            : () =>
-                  _save(() => _preferences.learnSet(entry.collection, set.id)),
+      action: SetPracticeActions(
+        words: words,
+        all: _study.account.words,
+        onPractise: (mode) =>
+            launchStudy(context, words, mode, title: set.title),
       ),
     );
   }
 
-  VoidCallback? _practise(LearningPath path) => path.canPractise
-      ? () => launchPlan(
-          context,
-          path.practice,
-          title: path.current?.set.title ?? 'Words to relearn',
-        )
-      : null;
-
-  Widget _currentSet(LearningPath path) {
-    final current = path.current;
-    return CurrentSetCard(
-      current: current,
-      next: path.next,
-      carried: path.carried,
-      onPractise: _practise(path),
-      book: current == null
+  Widget _scheduled(LearningPath path) {
+    final now = DateTime.now();
+    final source = path.book;
+    final session = StudyPlan.next(path, now: now);
+    final ready = session?.unanswered(now).words ?? const [];
+    return ScheduledCard(
+      collection: source,
+      knowledge: Knowledge.of(
+        path.bookWords,
+        now,
+        recall: ReviewScheduler.recall,
+      ),
+      session: session,
+      today: dayOf(now),
+      book: source == null ? null : sourceBook(source.words.first, _books),
+      onPractise: ready.isEmpty
           ? null
-          : sourceBook(current.collection.words.first, _books),
-      onLearned: _saving ? null : _markLearned,
+          : () => launchPlan(context, ready, title: 'Scheduled'),
+      onChangeBook: path.books.length < 2 || _saving
+          ? null
+          : () => _changeBook(path),
     );
   }
 
-  Future<void> _markLearned(PathSet item) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final saved = await _save(
-      () => _preferences.markSetLearned(item.collection, item.set.id, _words!),
-    );
-    if (!saved || !messenger.mounted) return;
-    final missed = item.missed;
-    final moving = missed == 1 ? 'moves' : 'move';
-    messenger.showSnackBar(
-      SnackBar(
-        persist: false,
-        duration: const Duration(seconds: 8),
-        content: Text(
-          missed == 0
-              ? '${item.set.title} is learned.'
-              : '${item.set.title} is learned. ${counted(missed, 'word')} you '
-                    'missed $moving on with you.',
-        ),
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () =>
-              _save(() => _preferences.learnSet(item.collection, item.set.id)),
-        ),
+  Future<void> _changeBook(LearningPath path) async {
+    final chosen = await showDialog<WordCollection>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('New words come from'),
+        children: [
+          for (final item in path.books)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, item),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      sourceBook(item.words.first, _books)?.title ?? item.title,
+                    ),
+                  ),
+                  if (item.id == path.book?.id) const Icon(Icons.check),
+                ],
+              ),
+            ),
+        ],
       ),
     );
+    if (chosen == null || chosen.id == path.book?.id) return;
+    await _save(() => _preferences.chooseBook(chosen));
   }
 
   void _open(Widget screen) =>
@@ -194,7 +204,9 @@ class _SetsScreenState extends State<SetsScreen> {
       onToggle: (id) => setState(() {
         if (!_expanded.remove(id)) _expanded.add(id);
       }),
-      setRow: (entry, set) => _setRow(path, entry, set),
+      noteFor: (entry) =>
+          _knownOf({for (final set in entry.sets) ...entry.wordsIn(set)}),
+      setRow: _setRow,
     );
     final welcome = words.isEmpty;
     return AdaptivePagedBody(
@@ -211,7 +223,7 @@ class _SetsScreenState extends State<SetsScreen> {
             ]
           : [
               if (_query.text.isEmpty) ...[
-                _currentSet(path),
+                _scheduled(path),
                 const SizedBox(height: 12),
               ],
               ..._searchHeader(matchingSetCount(entries), rows.isEmpty),

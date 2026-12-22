@@ -66,7 +66,7 @@ Widget _recentSetBody(
       for (final mode in StudyMode.values)
         Flexible(
           fit: showLabels ? FlexFit.loose : FlexFit.tight,
-          child: _ModeButton(
+          child: StudyModeButton(
             mode: mode,
             unavailable: mode.whyUnavailable(set.words, all),
             width: showLabels ? buttonWidth : null,
@@ -125,79 +125,3 @@ Widget _recentSetTitle(
     ],
   ),
 );
-
-class _ModeButton extends StatelessWidget {
-  const _ModeButton({
-    required this.mode,
-    required this.unavailable,
-    required this.width,
-    required this.onPressed,
-  });
-
-  final StudyMode mode;
-  final String? unavailable;
-  final double? width;
-  final VoidCallback onPressed;
-
-  (String, Color, Color) get _look => switch (mode) {
-    StudyMode.typing => ('typing', const Color(0xFFE3EBDF), coral),
-    StudyMode.flashcards => (
-      'flashcards',
-      const Color(0xFFF2E8D5),
-      const Color(0xFF78522E),
-    ),
-    StudyMode.quiz => (
-      'quiz',
-      const Color(0xFFE3EBEF),
-      const Color(0xFF39586E),
-    ),
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final paper = isEink(context);
-    final (glyph, fill, foreground) = _look;
-    final reason = unavailable;
-    final enabled = reason == null;
-    final icon = Opacity(
-      opacity: enabled ? 1 : .35,
-      child: SvgPicture.asset(
-        'assets/icons/study/${paper ? 'eink' : 'color'}/$glyph.svg',
-        width: 34,
-        height: 34,
-      ),
-    );
-    final style = OutlinedButton.styleFrom(
-      minimumSize: const Size(52, 52),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      foregroundColor: paperInk(context, foreground),
-      backgroundColor: paper ? Colors.white : fill,
-      disabledBackgroundColor: paper ? Colors.white : cream,
-      side: BorderSide(color: paperInk(context, rule)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-    );
-    final tooltip = enabled ? mode.label : '${mode.label}: $reason';
-    final action = enabled ? onPressed : null;
-    final labelled = width;
-    if (labelled == null) {
-      return IconButton.outlined(
-        tooltip: tooltip,
-        style: style,
-        icon: icon,
-        onPressed: action,
-      );
-    }
-    return SizedBox(
-      width: labelled,
-      child: Tooltip(
-        message: tooltip,
-        child: OutlinedButton.icon(
-          onPressed: action,
-          style: style,
-          icon: icon,
-          label: Text(mode.label),
-        ),
-      ),
-    );
-  }
-}
