@@ -120,7 +120,7 @@ void main() {
       await tester.pumpAndSettle();
       final header = tester.getRect(find.byType(CatalogSearch));
       final book = tester.getRect(find.byType(CollectionTile));
-      final sort = tester.getRect(find.byTooltip('Sort collections'));
+      final sort = tester.getRect(find.byTooltip('Sort, words and trash'));
       expect(header.contains(sort.center), isTrue);
       expect(book.top - header.bottom, greaterThanOrEqualTo(12));
       final row = find.text('The Forerunner').last;

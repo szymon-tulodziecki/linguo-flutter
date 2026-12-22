@@ -208,6 +208,36 @@ void main() {
     }
   }
 
+  testWidgets('the menu in Sets opens Words and Trash', (tester) async {
+    await fill(StudyAccount.inMemory(), 1);
+    await tester.pumpWidget(
+      themed(
+        Scaffold(
+          body: SetsScreen(
+            onOpenLibrary: () {},
+            loadBooks: () async => const [],
+          ),
+        ),
+        eink: false,
+        study: study,
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final (label, screen) in [
+      ('Words', DictionaryTab),
+      ('Trash', TrashScreen),
+    ]) {
+      expect(find.text(label), findsNothing);
+      await tester.tap(find.byTooltip('Sort, words and trash'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.byType(screen), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('Words moves a word to the trash on a low screen', (
     tester,
   ) async {
