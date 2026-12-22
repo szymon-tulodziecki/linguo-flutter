@@ -71,6 +71,19 @@ class WordService {
   Future<void> saveSuggestion(CapturedWord suggested) =>
       edit((store, _) => store.applySuggestion(suggested));
 
+  Future<void> trash(CapturedWord word) =>
+      edit((store, _) => store.trash(word, DateTime.now()));
+
+  Future<void> restore(CapturedWord word) =>
+      edit((store, _) => store.restore(word));
+
+  Future<void> undoCapture(CapturedWord word) {
+    final practised = account.words.any(
+      (saved) => saved.identity == word.identity && saved.reps > 0,
+    );
+    return practised ? trash(word) : remove(word);
+  }
+
   Future<void> remove(CapturedWord word) => edit((store, preferences) async {
     final collection = WordCollection.find(
       await store.load(),

@@ -8,6 +8,11 @@ class Vocabulary {
 
   final List<CapturedWord> words;
 
+  List<CapturedWord> get kept => [
+    for (final word in words)
+      if (word.removedAt == null) word,
+  ];
+
   CapturedWord? find(String identity) {
     for (final word in words) {
       if (word.identity == identity) return word;
@@ -19,16 +24,27 @@ class Vocabulary {
     if (!WordText.isValid(word.word)) {
       throw const FormatException('Select a single word.');
     }
-    if (find(word.identity) != null) return (this, false);
+    if (find(word.identity) case final saved?) {
+      return saved.removedAt == null
+          ? (this, false)
+          : (withRemoval(saved, null), true);
+    }
     return (Vocabulary([...words, word]), true);
   }
 
   Vocabulary withSetEntry(CapturedWord word, {required bool mustBeNew}) {
     final (added, isNew) = withAdded(word);
-    if (isNew) return added;
-    if (mustBeNew) throw StateError('This word already exists.');
-    return withUpdated(word, translation: word.translation);
+    if (find(word.identity) == null) return added;
+    if (mustBeNew && !isNew) throw StateError('This word already exists.');
+    return added.withUpdated(word, translation: word.translation);
   }
+
+  Vocabulary withRemoval(CapturedWord word, DateTime? at) => Vocabulary([
+    for (final item in words)
+      item.identity == word.identity
+          ? item.copyWith(removedAt: () => at)
+          : item,
+  ]);
 
   Vocabulary withTranslations(List<CapturedWord> translations) {
     final byIdentity = {for (final word in words) word.identity: word};
@@ -36,11 +52,14 @@ class Vocabulary {
       final existing = byIdentity[translation.identity];
       if (existing == null) {
         byIdentity[translation.identity] = translation;
-      } else if (!existing.hasTranslation) {
-        byIdentity[translation.identity] = existing.copyWith(
-          translation: translation.translation,
-          translationSource: translation.translationSource,
-        );
+      } else {
+        final kept = existing.copyWith(removedAt: () => null);
+        byIdentity[translation.identity] = existing.hasTranslation
+            ? kept
+            : kept.copyWith(
+                translation: translation.translation,
+                translationSource: translation.translationSource,
+              );
       }
     }
     return Vocabulary(byIdentity.values);
@@ -94,7 +113,7 @@ class Vocabulary {
 
   Vocabulary withReview(CapturedWord reviewed) {
     final current = find(reviewed.identity);
-    if (current == null) {
+    if (current == null || current.removedAt != null) {
       throw StateError('This word was removed.');
     }
     if (current.reps >= reviewed.reps) return this;

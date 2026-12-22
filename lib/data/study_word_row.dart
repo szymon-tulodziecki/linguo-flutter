@@ -40,6 +40,7 @@ extension StudyWordRow on CapturedWord {
     'sm2_interval': sm2Card.interval,
     'sm2_repetitions': sm2Card.repetitions,
     'sm2_due': sm2?.due.toUtc().toIso8601String(),
+    'removed_at': removedAt?.toUtc().toIso8601String(),
   };
 }
 
@@ -65,6 +66,10 @@ CapturedWord studyWordFromRow(Map<String, dynamic> row) => CapturedWord(
   stability: (row['stability'] as num?)?.toDouble(),
   difficulty: (row['difficulty'] as num?)?.toDouble(),
   lastReview: switch (row['last_review']) {
+    final String value => DateTime.parse(value).toLocal(),
+    _ => null,
+  },
+  removedAt: switch (row['removed_at']) {
     final String value => DateTime.parse(value).toLocal(),
     _ => null,
   },

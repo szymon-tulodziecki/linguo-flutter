@@ -52,9 +52,25 @@ extension StudySetOptions on StudyPreferences {
       _change((draft) {
         draft._collections[collection.id] = draft
             .collection(collection.id)
-            .withoutSet(collection, setId);
+            .withoutSet(collection, setId, trashedAt: DateTime.now());
         draft._keepBook(collection);
       });
+
+  Future<void> restoreSet(WordCollection collection, String setId) =>
+      _change((draft) {
+        draft._collections[collection.id] = draft
+            .collection(collection.id)
+            .withRestoredSet(collection, setId);
+        draft._keepBook(collection);
+      });
+
+  Iterable<({String collection, SetCopy set})> get removedSets sync* {
+    for (final MapEntry(:key, :value) in _collections.entries) {
+      for (final set in value.trash) {
+        yield (collection: key, set: set);
+      }
+    }
+  }
 
   Future<void> mergeSets(
     WordCollection collection,

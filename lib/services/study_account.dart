@@ -35,7 +35,11 @@ class StudyAccount {
   int _revision = 0;
   bool get isNew => _revision == 0 && _words.isEmpty;
   List<CapturedWord> _words = [];
-  List<CapturedWord> get words => List.unmodifiable(_words);
+  List<CapturedWord> get words => List.unmodifiable(Vocabulary(_words).kept);
+  List<CapturedWord> get removedWords => [
+    for (final word in _words)
+      if (word.removedAt != null) word,
+  ];
   Map<String, String> _wordIds = {};
   Map<String, int> _versions = {};
   Map<String, String> _bookKeys = {};
@@ -65,7 +69,10 @@ class StudyAccount {
     final database = client;
     if (database == null) return;
     final study = await database.rpc<Map<String, dynamic>>('load_study');
-    final wordRows = (study['words'] as List).cast<Map<String, dynamic>>();
+    final wordRows = [
+      ...study['words'] as List,
+      ...?study['removedWords'] as List?,
+    ].cast<Map<String, dynamic>>();
     _revision = study['revision'] as int;
     final algorithm = reviewAlgorithmNamed(
       (study['preferences'] as Map)['reviewAlgorithm'],
@@ -209,7 +216,7 @@ class StudyAccount {
       final before = jsonEncode(settings.toJson());
       try {
         final value = await operation(store, settings);
-        final next = await store.load();
+        final next = await store.loadAll();
         final options = settings.toJson();
         final optionsChanged = jsonEncode(options) != before;
         final changes = VocabularyChanges.between(_words, next);

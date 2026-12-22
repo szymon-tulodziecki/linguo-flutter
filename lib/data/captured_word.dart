@@ -44,6 +44,7 @@ class CapturedWord {
     this.recallDays = const {},
     this.sm2,
     this.algorithm = ReviewAlgorithm.fsrs,
+    this.removedAt,
   }) : fsrsDue = due,
        _spelling = word,
        _translationText = translation;
@@ -83,6 +84,7 @@ class CapturedWord {
   final int reps;
   final int lapses;
   final Set<int> recallDays;
+  final DateTime? removedAt;
 
   String get key => word;
 
@@ -203,6 +205,7 @@ class CapturedWord {
     String? bookId,
     Sm2Card? sm2,
     ReviewAlgorithm? algorithm,
+    DateTime? Function()? removedAt,
   }) => CapturedWord(
     word: _spelling,
     sentence: sentence,
@@ -232,6 +235,7 @@ class CapturedWord {
     recallDays: recallDays ?? this.recallDays,
     sm2: sm2 ?? this.sm2,
     algorithm: algorithm ?? this.algorithm,
+    removedAt: removedAt == null ? this.removedAt : removedAt(),
   );
 
   Map<String, dynamic> toJson() => _wordToJson(this);

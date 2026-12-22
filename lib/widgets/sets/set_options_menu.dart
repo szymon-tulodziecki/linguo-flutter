@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'set_language_dialog.dart';
 import '../../data/collection_options.dart';
+import '../../data/trash.dart';
 import '../../data/word_collection.dart';
 import '../../services/study_preferences.dart';
 import '../../utils/plural.dart';
@@ -67,8 +68,9 @@ class SetOptionsMenu extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: Text('Delete “${set.title}”?'),
         content: Text(
-          'Its ${counted(set.words.length, 'word')} stop being practised in '
-          'Scheduled. They stay in Vocabulary with their history.',
+          'Its ${counted(collection.select(set.words).length, 'word')} stop '
+          'being practised in Scheduled and stay in Vocabulary. You can '
+          'restore the set for $trashDays days from the trash in Sets.',
         ),
         actions: [
           TextButton(
