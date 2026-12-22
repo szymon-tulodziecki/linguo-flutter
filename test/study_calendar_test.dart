@@ -24,6 +24,13 @@ CapturedWord word(String spelling, {int order = 0}) => CapturedWord(
   due: DateTime(2026, 12),
 );
 
+String labelOf(int day) => [
+  for (final element in find.byType(Semantics).evaluate())
+    if ((element.widget as Semantics).properties.label case final label?
+        when label.startsWith('$day,'))
+      label,
+].single;
+
 Finder day(String label) => find.bySemanticsLabel(RegExp('^$label(,|\$)'));
 
 List<int> plannedDays(WidgetTester tester) => [
@@ -34,10 +41,9 @@ List<int> plannedDays(WidgetTester tester) => [
 ];
 
 class _Home extends StatefulWidget {
-  const _Home(this.study, this.history, this.onPractise);
+  const _Home(this.study, this.history);
   final Study study;
   final Future<ActivityHistory> Function(DateTime) history;
-  final ValueChanged<List<CapturedWord>> onPractise;
 
   @override
   State<_Home> createState() => _HomeState();
@@ -53,7 +59,6 @@ class _HomeState extends State<_Home> {
           books: const [],
           words: widget.study.account.words,
           loadHistory: widget.history,
-          onPractise: widget.onPractise,
           clock: () => today,
         ),
       ),
@@ -63,7 +68,6 @@ class _HomeState extends State<_Home> {
 
 void main() {
   late Study study;
-  late List<CapturedWord> practised;
   setUp(() => today = DateTime(2026, 12, 10, 12));
 
   Widget home(
@@ -71,11 +75,7 @@ void main() {
     bool eink = true,
     bool compact = true,
   }) => themed(
-    _Home(
-      study,
-      history ?? (_) async => const ActivityHistory(),
-      (words) => practised = words,
-    ),
+    _Home(study, history ?? (_) async => const ActivityHistory()),
     eink: eink,
     compact: compact,
     study: study,
@@ -90,7 +90,6 @@ void main() {
   }) async {
     study = Study(StudyAccount.inMemory());
     addTearDown(study.close);
-    practised = [];
     await study.preferences.setRhythm(
       const StudyRhythm(every: 1, newWords: 20),
     );
@@ -123,17 +122,12 @@ void main() {
     tester,
   ) async {
     await open(tester, words: [for (var i = 0; i < 12; i++) 'word${'x' * i}']);
-    expect(find.textContaining('12 new words to practise.'), findsOneWidget);
+    expect(labelOf(10), endsWith('12 words planned'));
 
     await study.preferences.setRhythm(const StudyRhythm(every: 3, newWords: 5));
     await tester.pumpAndSettle();
     expect(plannedDays(tester).take(3), [10, 13, 16]);
-    expect(find.textContaining('5 new words to practise.'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Practise now'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Practise now'));
-    expect(practised, hasLength(5));
+    expect(labelOf(10), endsWith('5 words planned'));
   });
 
   testWidgets('the whole month shows reading, practice and planned days', (
@@ -152,14 +146,10 @@ void main() {
     for (var d = 1; d <= 31; d++) {
       expect(day('$d'), findsOneWidget);
     }
-    await tester.tap(day('3'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Practised 12 words.'), findsOneWidget);
-    expect(find.textContaining('Read a book.'), findsOneWidget);
+    expect(labelOf(3), '3, reading complete, practice complete');
+    expect(labelOf(9), '9, no reading, no practice');
+    expect(find.textContaining('to practise'), findsNothing);
     expect(find.text('Practise now'), findsNothing);
-    await tester.tap(day('9'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('No reading or practice.'), findsOneWidget);
   });
 
   testWidgets('a planned day spent reading moves its words to the next day', (
@@ -181,9 +171,7 @@ void main() {
     expect(labels(10), [
       '10, today, reading complete, no practice, 3 words planned',
     ]);
-    await tester.tap(day('11'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('3 reviews to practise.'), findsOneWidget);
+    expect(labels(11).single, endsWith('3 words planned'));
 
     today = DateTime(2026, 12, 11, 12);
     await tester.pumpWidget(const SizedBox());
@@ -191,7 +179,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(labels(10), ['10, reading complete, no practice']);
     expect(labels(11), ['11, today, no reading, no practice, 3 words planned']);
-    expect(find.textContaining('3 new words to practise.'), findsOneWidget);
     expect(
       study.account.words.map((word) => word.due),
       everyElement(DateTime(2026, 12)),
@@ -253,10 +240,9 @@ void main() {
     }
 
     await practise(3);
-    expect(find.textContaining('2 new words to practise.'), findsOneWidget);
+    expect(plannedDays(tester), contains(10));
     await practise(5);
-    expect(find.textContaining('Done for today.'), findsOneWidget);
-    expect(find.text('Practise now'), findsNothing);
+    expect(labelOf(10), '10, today, no reading, practice complete');
     expect(plannedDays(tester), [11, 17]);
 
     today = DateTime(2026, 12, 11, 12);
@@ -265,7 +251,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(home(null));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Nothing to practise.'), findsOneWidget);
+    expect(labelOf(12), '12, today, no reading, no practice');
     expect(plannedDays(tester), [17]);
   });
 
@@ -318,18 +304,6 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
   });
 
-  testWidgets('today practises the new words the rhythm brings', (
-    tester,
-  ) async {
-    await open(tester, words: [for (var i = 0; i < 25; i++) 'word${'x' * i}']);
-    await study.preferences.setRhythm(const StudyRhythm(newWords: 5));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Practise now'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Practise now'));
-    expect(practised.map((word) => word.word.length), [4, 5, 6, 7, 8]);
-  });
-
   testWidgets('a failed month says so and can be loaded again', (tester) async {
     var offline = true;
     await open(
@@ -339,12 +313,7 @@ void main() {
           : ActivityHistory(practised: {DateTime(2026, 12, 2): 3}),
     );
     expect(find.textContaining('Could not load past days'), findsOneWidget);
-    expect(find.textContaining('1 new word to practise.'), findsOneWidget);
-    expect(find.text('Practise now'), findsOneWidget);
-    await tester.tap(day('2'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('No reading or practice.'), findsNothing);
-    expect(find.textContaining('Could not load past days'), findsOneWidget);
+    expect(plannedDays(tester), contains(10));
     offline = false;
     await tester.tap(find.textContaining('Try again'));
     await tester.pumpAndSettle();
@@ -363,8 +332,7 @@ void main() {
     study.words.revision.value++;
     await tester.pumpAndSettle();
     expect(find.text('January 2027'), findsOneWidget);
-    expect(find.textContaining('Today ·'), findsOneWidget);
-    expect(find.text('Practise now'), findsOneWidget);
+    expect(plannedDays(tester), contains(1));
     expect(find.textContaining('Could not load past days'), findsNothing);
   });
 
@@ -415,7 +383,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('January 2027'), findsOneWidget);
-    expect(find.text('Practise now'), findsOneWidget);
+    expect(plannedDays(tester), contains(1));
   });
 
   testWidgets('without past days there is no error and nothing to go back to', (
@@ -424,7 +392,7 @@ void main() {
     today = DateTime(2026, 12, 1, 12);
     await open(tester, history: (_) async => throw StateError('offline'));
     expect(find.textContaining('Could not load past days'), findsNothing);
-    expect(find.text('Practise now'), findsOneWidget);
+    expect(plannedDays(tester), contains(1));
     await tester.drag(find.byType(MonthSwipe), const Offset(200, 0));
     await tester.pumpAndSettle();
     expect(find.text('December 2026'), findsOneWidget);

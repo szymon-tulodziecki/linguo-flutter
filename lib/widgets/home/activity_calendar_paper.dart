@@ -13,15 +13,10 @@ Widget activityIcon(BuildContext context, String icon, double size) =>
     );
 
 class _PaperDay extends StatelessWidget {
-  const _PaperDay({
-    required this.day,
-    required this.isToday,
-    required this.isSelected,
-  });
+  const _PaperDay({required this.day, required this.isToday});
 
   final ActivityDay day;
   final bool isToday;
-  final bool isSelected;
 
   List<String> get _icons => [
     if (day.read && day.learned)
@@ -34,10 +29,9 @@ class _PaperDay extends StatelessWidget {
   ];
 
   BoxDecoration? _border(bool eink, {required bool dense}) {
-    if (!isToday && !isSelected) return null;
-    final color = isToday && !eink ? coral : Colors.black;
+    if (!isToday) return null;
     return BoxDecoration(
-      border: Border.all(width: isToday ? 2 : 1, color: color),
+      border: Border.all(width: 2, color: eink ? Colors.black : coral),
       borderRadius: BorderRadius.circular(dense ? 24 : 12),
     );
   }

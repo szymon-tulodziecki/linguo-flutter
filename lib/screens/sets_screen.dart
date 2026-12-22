@@ -179,8 +179,7 @@ class _SetsScreenState extends State<SetsScreen> {
     );
     final rows = setCatalogRows(
       entries: entries,
-      query: _query.text,
-      toggled: _expanded,
+      isExpanded: (entry) => entry.isExpanded(_query.text, _expanded),
       books: _books,
       onToggle: (id) => setState(() {
         if (!_expanded.remove(id)) _expanded.add(id);

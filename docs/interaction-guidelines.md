@@ -45,8 +45,9 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   icons of different shapes.
 - The calendar turns its month by a horizontal swipe or its arrow buttons. The
   month slides, except in e-ink mode and with reduced motion. Outside compact
-  e-ink the calendar stands alone, its days drawn as separate squares, and has
-  no day details; tapping a day does nothing there.
+  e-ink its days are drawn as separate squares. A day cannot be opened: the
+  calendar only shows it, and the **Scheduled** card in Sets gives the next
+  session's words and starts it.
 - In colour mode cards are paper: a faint grain, a soft light-to-shade fill and
   a shadow that lifts them off the page. E-ink keeps flat white cards with
   black borders.
@@ -68,14 +69,11 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   can collide with Android's back gesture.
 - In e-ink with compact mode Home fits one screen without scrolling at the
   default text size, even on an Onyx Go 6 running Linguo at 350 dpi (490 × 662
-  dp): a one-row resume card, the month with the selected day's details, and a
-  row of quick actions that grow into the space left. The calendar's key carries
-  the month's reading and practice day counts, and the day's details read as one
-  paragraph with Practise now beside them where there is room. To fit, calendar
-  days are 28 dp rows that grow with larger text; a tap there only chooses which
-  day's details show. The first-word card in Learning and Sets takes at most a
-  quarter of the screen. Larger text may scroll. Without compact mode, e-ink
-  Home keeps the reading-room card and the practice section and may scroll. Use
+  dp): a one-row resume card, the month, and a row of quick actions that grow
+  into the space left. The calendar's key carries the month's reading and
+  practice day counts. To fit, calendar days are 28 dp rows that grow with
+  larger text. The first-word card in Learning and Sets takes at most a quarter
+  of the screen. Larger text may scroll. Without compact mode, e-ink Home keeps the reading-room card and the practice section and may scroll. Use
   previous/next paging for other long lists where practical, with a scrolling
   fallback for constrained viewports or larger text. Keep library books visible
   without a marketing paragraph.

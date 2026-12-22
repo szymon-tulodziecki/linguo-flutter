@@ -12,8 +12,7 @@ const setCatalogRowExtent = 76.0;
 
 List<Widget> setCatalogRows({
   required List<CatalogEntry> entries,
-  required String query,
-  required Set<String> toggled,
+  required bool Function(CatalogEntry) isExpanded,
   required List<LibraryBook> books,
   required ValueChanged<String> onToggle,
   required Widget Function(CatalogEntry, SetCopy) setRow,
@@ -28,13 +27,13 @@ List<Widget> setCatalogRows({
         book: sourceBook(entry.collection.words.first, books),
         count: entry.sets.length,
         shownCount: entry.matches.length,
-        expanded: entry.isExpanded(query, toggled),
+        expanded: isExpanded(entry),
         note: noteFor?.call(entry),
         showOptions: showOptions,
         onTap: () => onToggle(entry.collection.id),
       ),
     ),
-    if (entry.isExpanded(query, toggled))
+    if (isExpanded(entry))
       for (final set in entry.matches) setRow(entry, set),
   ],
 ];
