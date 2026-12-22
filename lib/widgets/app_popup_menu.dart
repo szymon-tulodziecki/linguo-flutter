@@ -15,6 +15,7 @@ class AppPopupMenu extends StatefulWidget {
     required this.actions,
     this.note,
     this.showLabel = false,
+    this.framed = true,
     this.width = 230,
   });
 
@@ -22,7 +23,7 @@ class AppPopupMenu extends StatefulWidget {
   final IconData icon;
   final List<AppMenuAction> actions;
   final String? note;
-  final bool showLabel;
+  final bool showLabel, framed;
   final double width;
 
   @override
@@ -153,11 +154,13 @@ class _AppPopupMenuState extends State<AppPopupMenu> {
           icon: Container(
             width: roomy(context, 40.0, 48.0),
             height: roomy(context, 40.0, 48.0),
-            decoration: BoxDecoration(
-              color: tint,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: border),
-            ),
+            decoration: widget.framed
+                ? BoxDecoration(
+                    color: tint,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: border),
+                  )
+                : null,
             child: Icon(widget.icon, color: paperInk(context, coral)),
           ),
         );
