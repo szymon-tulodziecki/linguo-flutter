@@ -92,7 +92,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final copy = tester.getRect(find.byTooltip('Duplicate word'));
-      final remove = tester.getRect(find.byTooltip('Remove from set'));
+      final remove = tester.getRect(find.byTooltip('Remove word'));
       final field = tester.getRect(find.byType(TextField));
       expect(remove.right, lessThanOrEqualTo(320));
       expect(field.width, greaterThanOrEqualTo(100));

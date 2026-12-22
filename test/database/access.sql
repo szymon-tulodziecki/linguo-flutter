@@ -59,7 +59,7 @@ select pg_temp.check_true(count(*) = 1, 'own books only') from public.books;
 select pg_temp.check_true(count(*) = 1, 'own collections only') from public.collections;
 select pg_temp.check_true(count(*) = 1, 'own words only') from public.words;
 select pg_temp.check_true(count(*) = 1, 'own sets only') from public.study_sets;
-select pg_temp.check_true(count(*) = 1, 'own set words only') from public.set_words;
+select pg_temp.check_true(count(*) = 1, 'own set words only') from public.study_set_words;
 select pg_temp.check_true(count(*) = 1, 'own progress only') from public.reading_progress;
 select pg_temp.check_true(count(*) = 9, 'languages are public') from public.languages;
 select pg_temp.check_true(jsonb_array_length(public.load_study()->'words') = 1, 'RPC reads own words only');
@@ -93,16 +93,16 @@ select public.save_study_edit(1, '{"own":true}', '[]', array['book|en|pl|apple']
 select pg_temp.check_true(count(*) = 0, 'own word deleted') from public.words;
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
-select pg_temp.check_true(count(*) = 1 and bool_and(revision = 1 and set_size = 20), 'other profile unchanged')
+select pg_temp.check_true(count(*) = 1 and bool_and(revision = 1 and words_per_set = 20), 'other profile unchanged')
   from public.profiles join public.collections using (user_id);
 select pg_temp.check_true(count(*) = 1, 'RPC did not delete another user word') from public.words;
-select pg_temp.check_true(count(*) = 1, 'other sets unchanged') from public.set_words;
+select pg_temp.check_true(count(*) = 1, 'other sets unchanged') from public.study_set_words;
 select pg_temp.check_true(jsonb_array_length(public.load_study()->'words') = 1, 'other user reads own word');
 select pg_temp.denied('select public.delete_anonymous_account()');
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
 select public.save_study_edit(1, '{"wordsPerSet": 50, "collections": {"book|en|pl": {"copies": []}}}', '[]', '{}');
-select pg_temp.check_true(count(*) = 1 and bool_and(set_size = 50 and not custom_layout), 'every set resized')
+select pg_temp.check_true(count(*) = 1 and bool_and(words_per_set = 50 and not custom_layout), 'every set resized')
   from public.profiles join public.collections using (user_id);
 select pg_temp.check_true(public.load_study()->'preferences' @> '{"wordsPerSet": 50, "collections": {}}'
   and not public.load_study()->'preferences'->'collections' ? 'book|en|pl',

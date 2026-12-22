@@ -5,7 +5,7 @@ import '../../data/captured_word.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 
-const _removeLabel = 'Remove from set';
+const _removeLabel = 'Remove word';
 const double _actionsWidth = 2 * kMinInteractiveDimension;
 
 class SetWordColumns extends StatelessWidget {

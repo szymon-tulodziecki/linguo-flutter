@@ -53,6 +53,8 @@ class WordCollection {
     for (final word in words) word.identity: word,
   };
 
+  bool contains(String identity) => _byIdentity.containsKey(identity);
+
   List<CapturedWord> select(Iterable<String> identities) => identities
       .map((identity) => _byIdentity[identity])
       .whereType<CapturedWord>()

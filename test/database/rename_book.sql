@@ -114,6 +114,22 @@ select pg_temp.check_true(
     and (select count(*) = 1 from public.books),
   'joining a copy keeps the newer key''s progress and every reading day');
 
+select pg_temp.answer('copy', 'plum', 0, 4);
+select pg_temp.answer('copy', 'apple', 5, 4);
+select public.save_study_edit(4, null, (
+  select jsonb_agg(word - 'id' - 'identity' - 'recalled_at'
+    || jsonb_build_object('removed_at', now()))
+  from jsonb_array_elements(public.load_study()->'words') as word
+  where word->>'identity' in ('new|en|pl|plum', 'copy|en|pl|apple')
+), '{}');
+select public.rename_book('copy', 'new');
+select pg_temp.check_true(
+  pg_temp.words() @> '{
+    "new|en|pl|apple": ["old", 3],
+    "new|en|pl|plum": ["copy", 0]
+  }',
+  'a word outside the trash wins over its copy in it');
+
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000d2';
 select pg_temp.check_true(
   public.load_study() = study, 'a book of another user is untouched'

@@ -11,6 +11,7 @@ import 'study_preferences.dart';
 import '../utils/day.dart';
 import 'translated_study_set.dart';
 import 'translation_service.dart';
+import 'word_removal.dart' as removal;
 
 class WordService {
   WordService(this.account);
@@ -72,28 +73,18 @@ class WordService {
       edit((store, _) => store.applySuggestion(suggested));
 
   Future<void> trash(CapturedWord word) =>
-      edit((store, _) => store.trash(word, DateTime.now()));
+      edit((store, preferences) => removal.trashWord(store, preferences, word));
 
   Future<void> restore(CapturedWord word) =>
       edit((store, _) => store.restore(word));
 
-  Future<void> undoCapture(CapturedWord word) {
-    final practised = account.words.any(
-      (saved) => saved.identity == word.identity && saved.reps > 0,
-    );
-    return practised ? trash(word) : remove(word);
-  }
+  Future<void> undoCapture(CapturedWord word) => edit(
+    (store, preferences) => removal.undoCapture(store, preferences, word),
+  );
 
-  Future<void> remove(CapturedWord word) => edit((store, preferences) async {
-    final collection = WordCollection.find(
-      await store.load(),
-      word.collectionKey,
-    );
-    if (collection != null) {
-      await preferences.removeWord(collection, word.identity);
-    }
-    await store.remove(word);
-  });
+  Future<void> remove(CapturedWord word) => edit(
+    (store, preferences) => removal.deleteWord(store, preferences, word),
+  );
 
   Future<void> addToSet(
     WordCollection collection,
@@ -101,7 +92,9 @@ class WordService {
     CapturedWord word, {
     required bool mustBeNew,
   }) => edit((store, preferences) async {
+    final trashed = await store.isTrashed(word);
     await store.addToSet(word, mustBeNew: mustBeNew);
+    if (trashed) await preferences.removeWord(collection, word.identity);
     await preferences.addSetWord(collection, setId, word.identity);
   });
 

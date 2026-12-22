@@ -41,7 +41,10 @@ class CollectionTile extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: Text('Delete “${collection.title}” collection?'),
         content: Text(
-          'Delete ${counted(count, 'set')} and ${counted(collection.words.length, 'saved word')} for $pair? Their review history and reader highlights are removed. The book stays in Library.',
+          'Delete ${counted(count, 'set')} and ${counted(collection.words.length, 'saved word')} for $pair for good? '
+          'Their review history and reader highlights are removed, and so are '
+          'the words and sets of this collection in the trash. '
+          'The book stays in Library.',
         ),
         actions: [
           TextButton(

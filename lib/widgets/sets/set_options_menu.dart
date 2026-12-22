@@ -68,9 +68,10 @@ class SetOptionsMenu extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: Text('Delete “${set.title}”?'),
         content: Text(
-          'Its ${counted(collection.select(set.words).length, 'word')} stop '
-          'being practised in Scheduled and stay in Words. You can '
-          'restore the set for $trashDays days from the trash in Sets.',
+          'Its ${counted(collection.select(set.words).length, 'word')} stay '
+          'in Words. Scheduled stops practising those that no other set '
+          'holds. You can restore the set for $trashDays days from the '
+          'trash in Sets.',
         ),
         actions: [
           TextButton(

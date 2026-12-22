@@ -13,6 +13,11 @@ extension StudySetOptions on StudyPreferences {
     (options) => options.withoutSetWord(collection, setId, identity),
   );
 
+  Future<void> storeSets(WordCollection collection) => _changeCollection(
+    collection.id,
+    (options) => options.withStoredSets(collection),
+  );
+
   Future<void> restoreSetWord(
     WordCollection collection,
     String setId,
