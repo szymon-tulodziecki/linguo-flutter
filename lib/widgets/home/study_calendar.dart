@@ -11,7 +11,6 @@ import '../../services/study_preferences.dart';
 import '../../theme/compact_theme.dart';
 import '../../utils/day.dart';
 import 'activity_calendar.dart';
-import 'study_day_details.dart';
 
 class StudyCalendar extends StatefulWidget {
   const StudyCalendar({
@@ -19,7 +18,6 @@ class StudyCalendar extends StatefulWidget {
     required this.books,
     required this.words,
     required this.loadHistory,
-    required this.onPractise,
     this.clock = DateTime.now,
   });
 
@@ -28,7 +26,6 @@ class StudyCalendar extends StatefulWidget {
   final List<LibraryBook> books;
   final List<CapturedWord>? words;
   final Future<ActivityHistory> Function(DateTime month) loadHistory;
-  final ValueChanged<List<CapturedWord>> onPractise;
   final DateTime Function() clock;
 
   @override
@@ -38,7 +35,6 @@ class StudyCalendar extends StatefulWidget {
 class _StudyCalendarState extends State<StudyCalendar> {
   late DateTime _today = dayOf(widget.clock());
   late DateTime _month = monthOf(_today);
-  DateTime? _selected;
   final _history = <DateTime, ActivityHistory>{};
   final _loaded = <DateTime>{};
   final _failed = <DateTime>{};
@@ -89,7 +85,6 @@ class _StudyCalendarState extends State<StudyCalendar> {
     if (today == _today) return;
     if (_month == monthOf(_today)) _month = monthOf(today);
     _today = today;
-    _selected = null;
     _loaded.clear();
     _failed.clear();
     if (!_month.isAfter(today)) _loadHistory(_month);
@@ -112,7 +107,6 @@ class _StudyCalendarState extends State<StudyCalendar> {
   void _show(DateTime month) {
     setState(() {
       _month = month;
-      _selected = null;
       _failed.remove(month);
     });
     if (!month.isAfter(monthOf(widget.clock()))) _loadHistory(month);
@@ -156,69 +150,33 @@ class _StudyCalendarState extends State<StudyCalendar> {
         );
     final days = history.month(_month, plan);
     final since = history.since ?? today;
-    final selected = _selected ?? today;
-    final shown = days.where((day) => day.date == selected).firstOrNull;
+    final incomplete =
+        _failed.contains(_month) &&
+        since.isBefore(today) &&
+        _month.isBefore(today);
+    final notice = incomplete
+        ? TextButton(
+            onPressed: () => _show(_month),
+            child: const Text('Could not load past days. Try again'),
+          )
+        : null;
     final inside = isCompactEink(context);
-    final details = _details(
-      inside ? shown : null,
-      plan,
-      now,
-      incomplete:
-          _failed.contains(_month) &&
-          since.isBefore(today) &&
-          _month.isBefore(today),
-    );
     final calendar = ActivityCalendar(
       days: days,
       today: today,
-      selected: inside ? shown?.date : null,
-      onSelect: inside ? (day) => setState(() => _selected = day) : null,
       onPrevious: _month.isAfter(monthOf(since))
           ? () => _show(monthsAfter(_month, -1))
           : null,
       onNext: _month.isBefore(monthsAfter(thisMonth, StudyCalendar.monthsAhead))
           ? () => _show(monthsAfter(_month, 1))
           : null,
-      details: inside ? details : null,
+      notice: inside ? notice : null,
     );
-    if (inside || details == null) return calendar;
+    if (inside || notice == null) return calendar;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
-      children: [calendar, details],
-    );
-  }
-
-  Widget? _details(
-    ActivityDay? day,
-    StudyPlan? plan,
-    DateTime now, {
-    required bool incomplete,
-  }) {
-    final today = dayOf(now);
-    final known = day != null && !(incomplete && day.date.isBefore(today));
-    final planned = day?.planned;
-    final details = known && plan != null
-        ? StudyDayDetails(
-            day: day,
-            today: today,
-            next: plan.firstAfter(today),
-            onPractise: planned != null && day.date == today
-                ? () => widget.onPractise(planned.words)
-                : null,
-          )
-        : null;
-    if (!incomplete) return details;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        ?details,
-        TextButton(
-          onPressed: () => _show(_month),
-          child: const Text('Could not load past days. Try again'),
-        ),
-      ],
+      children: [calendar, notice],
     );
   }
 }

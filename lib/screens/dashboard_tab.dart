@@ -12,7 +12,6 @@ import '../widgets/home/dashboard_cards.dart';
 import '../widgets/playful.dart';
 import '../widgets/home/study_calendar.dart';
 import 'reader_screen.dart';
-import 'study_launcher.dart';
 import 'typing_review_screen.dart';
 import '../app/study_scope.dart';
 import '../services/study.dart';
@@ -99,7 +98,6 @@ class _DashboardTabState extends State<DashboardTab> {
       books: _books ?? const [],
       words: _words,
       loadHistory: _study.account.loadActivity,
-      onPractise: (words) => launchPlan(context, words),
     );
     return Scaffold(
       backgroundColor: Colors.transparent,

@@ -20,20 +20,16 @@ class ActivityCalendar extends StatelessWidget {
     super.key,
     required this.days,
     required this.today,
-    this.selected,
-    this.onSelect,
     this.onPrevious,
     this.onNext,
-    this.details,
+    this.notice,
   });
 
   final List<ActivityDay> days;
   final DateTime today;
-  final DateTime? selected;
-  final ValueChanged<DateTime>? onSelect;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
-  final Widget? details;
+  final Widget? notice;
 
   static const _weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -131,31 +127,21 @@ class ActivityCalendar extends StatelessWidget {
                   if (dense)
                     for (final week in _weeks) ...[
                       const SizedBox(height: 2),
-                      _WeekTrack(
-                        days: week,
-                        today: today,
-                        selected: selected,
-                        onSelect: onSelect,
-                      ),
+                      _WeekTrack(days: week, today: today),
                     ]
                   else ...[
                     const SizedBox(height: 6),
-                    _MonthGrid(
-                      weeks: _weeks,
-                      today: today,
-                      selected: selected,
-                      onSelect: onSelect,
-                    ),
+                    _MonthGrid(weeks: _weeks, today: today),
                   ],
                 ],
               ),
             ),
             if (!dense) ...[const SizedBox(height: 12), const _ActivityKey()],
-            if (details case final details?) ...[
+            if (notice case final notice?) ...[
               SizedBox(height: dense ? 4 : 12),
               const Divider(height: 1),
               SizedBox(height: dense ? 4 : 12),
-              details,
+              notice,
             ],
           ],
         ),

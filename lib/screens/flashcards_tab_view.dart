@@ -117,8 +117,7 @@ class _StudySetPickerState extends State<_StudySetPicker> {
     final offered = session != null && session.words.isNotEmpty;
     final rows = setCatalogRows(
       entries: entries,
-      query: query,
-      toggled: _toggled,
+      isExpanded: (entry) => entry.isExpanded(query, _toggled),
       showOptions: false,
       books: library,
       onToggle: (id) => _toggle(context, id),

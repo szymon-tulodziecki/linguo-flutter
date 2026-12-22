@@ -7,7 +7,6 @@ import 'package:linguo/data/study_activity.dart';
 import 'package:linguo/data/study_plan.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/home/activity_calendar.dart';
-import 'package:linguo/widgets/home/study_day_details.dart';
 import 'package:linguo/widgets/home/tablet_dashboard.dart';
 import 'package:linguo/widgets/sets/collection_welcome.dart';
 
@@ -31,7 +30,6 @@ final _planned = PlannedDay(_today, [_word(1), _word(2)]);
 
 ActivityCalendar _sixWeeks() => ActivityCalendar(
   today: _today,
-  selected: _today,
   days: [
     for (var day = 1; day <= 31; day++)
       ActivityDay(
@@ -41,11 +39,6 @@ ActivityCalendar _sixWeeks() => ActivityCalendar(
         planned: day >= 7 ? _planned : null,
       ),
   ],
-  details: StudyDayDetails(
-    day: ActivityDay(date: _today, read: true, practised: 3, planned: _planned),
-    today: _today,
-    onPractise: () {},
-  ),
 );
 
 void main() {
@@ -150,7 +143,6 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(homeScroll(tester).maxScrollExtent, 0);
-        expect(find.text('Practise now').hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -181,6 +173,7 @@ void main() {
             )
             .first,
       );
+      await tester.pumpAndSettle();
       expect(actions.hitTestable(), findsOneWidget);
     });
   }

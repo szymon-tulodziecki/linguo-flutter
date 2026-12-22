@@ -206,9 +206,8 @@ one set, **Scheduled**, which the learner does not edit or choose.
 - A book marks a day with reading, cards mark a day with practice, and a
   graduation cap marks a day with planned practice. Reminders come on the days
   with a cap, and once on the day after a missed one.
-- Selecting a day shows what was done or is planned, how many words are reviews
-  and new, and which algorithm planned it. Today also starts the planned
-  practice.
+- Days are not opened. The **Scheduled** card in Sets shows how many reviews and
+  new words the next session has, and starts it.
 - Past days come from the stored reviews, free practice and reading days. A word
   deleted for good takes its answers along, so days practised only with it disappear.
 

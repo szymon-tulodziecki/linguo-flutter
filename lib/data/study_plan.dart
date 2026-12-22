@@ -48,9 +48,6 @@ class StudyPlan {
 
   final Map<DateTime, PlannedDay> days;
 
-  DateTime? firstAfter(DateTime day) =>
-      days.keys.where((planned) => planned.isAfter(day)).firstOrNull;
-
   static PlannedDay? next(LearningPath path, {required DateTime now}) {
     if (path.isEmpty) return null;
     final queue = _SessionQueue(path, dayNumber(now));

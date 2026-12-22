@@ -26,17 +26,10 @@ class _WeekdayLabels extends StatelessWidget {
 }
 
 class _WeekTrack extends StatelessWidget {
-  const _WeekTrack({
-    required this.days,
-    required this.today,
-    required this.selected,
-    required this.onSelect,
-  });
+  const _WeekTrack({required this.days, required this.today});
 
   final List<ActivityDay?> days;
   final DateTime today;
-  final DateTime? selected;
-  final ValueChanged<DateTime>? onSelect;
 
   @override
   Widget build(BuildContext context) =>
@@ -88,7 +81,7 @@ class _WeekTrack extends StatelessWidget {
           ? shape.copyWith(side: const BorderSide(color: Colors.black))
           : shape,
       clipBehavior: Clip.antiAlias,
-      child: _cell(day, shape),
+      child: _cell(day),
     );
   }
 
@@ -111,9 +104,7 @@ class _WeekTrack extends StatelessWidget {
             children: [
               for (final day in days)
                 Expanded(
-                  child: day == null
-                      ? const SizedBox.shrink()
-                      : _cell(day, const StadiumBorder()),
+                  child: day == null ? const SizedBox.shrink() : _cell(day),
                 ),
             ],
           ),
@@ -122,21 +113,13 @@ class _WeekTrack extends StatelessWidget {
     );
   }
 
-  Widget _cell(ActivityDay day, ShapeBorder shape) {
+  Widget _cell(ActivityDay day) {
     final isToday = day.date == today;
-    final isSelected = day.date == selected;
-    final select = onSelect;
     return Semantics(
+      container: true,
       label: _dayLabel(day, isToday: isToday),
-      button: select != null,
-      selected: isSelected,
       excludeSemantics: true,
-      onTap: select == null ? null : () => select(day.date),
-      child: InkWell(
-        customBorder: shape,
-        onTap: select == null ? null : () => select(day.date),
-        child: _PaperDay(day: day, isToday: isToday, isSelected: isSelected),
-      ),
+      child: _PaperDay(day: day, isToday: isToday),
     );
   }
 }
@@ -145,17 +128,10 @@ BorderSide _gridLine(BuildContext context) =>
     BorderSide(color: isEink(context) ? Colors.black : const Color(0xFFD9D4C4));
 
 class _MonthGrid extends StatelessWidget {
-  const _MonthGrid({
-    required this.weeks,
-    required this.today,
-    required this.selected,
-    required this.onSelect,
-  });
+  const _MonthGrid({required this.weeks, required this.today});
 
   final List<List<ActivityDay?>> weeks;
   final DateTime today;
-  final DateTime? selected;
-  final ValueChanged<DateTime>? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -176,12 +152,7 @@ class _MonthGrid extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: Border(top: index == 0 ? BorderSide.none : line),
                 ),
-                child: _WeekTrack(
-                  days: week,
-                  today: today,
-                  selected: selected,
-                  onSelect: onSelect,
-                ),
+                child: _WeekTrack(days: week, today: today),
               ),
           ],
         ),
