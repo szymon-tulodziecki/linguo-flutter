@@ -169,7 +169,10 @@ The full rules are in [`CODING_STANDARDS.md`](CODING_STANDARDS.md).
 | `test/functions/`: Edge Function, Node 24 or later | `node --test test/functions/translate_words.test.ts` |
 | `integration_test/`: on a USB-connected Android device | `scripts/device-test.sh` |
 | `integration_test/app_test.dart`: layout and reader flow on a Firebase Test Lab phone and tablet | `scripts/build-release.sh`, then the **Test Lab devices** workflow |
-| Translation accuracy on 44 example sentences (uses the live services in `.env`, overwrites `wyniki.json`) | `python3 evaluation/translation/ocena.py` |
+
+[`simulations/simulation.ipynb`](simulations/simulation.ipynb) compares Leitner,
+SM-2 and FSRS-6 on 1000 words with the app's session plan. It is also
+available [in Polish](simulations/simulation.pl.ipynb).
 
 ### Continuous integration
 
