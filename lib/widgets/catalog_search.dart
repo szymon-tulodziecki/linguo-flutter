@@ -7,22 +7,20 @@ import '../theme/paper_surface.dart';
 class CatalogSearch extends StatelessWidget {
   const CatalogSearch({
     super.key,
-    required this.label,
     required this.hint,
-    required this.resultCount,
     required this.onQueryChanged,
     this.controller,
     this.filters,
-    this.headerAction,
     this.searchAction,
-    this.resultLabel,
+    this.label,
+    this.resultCount = 0,
   });
-  final String label, hint;
+  final String hint;
+  final String? label;
   final int resultCount;
   final ValueChanged<String> onQueryChanged;
   final TextEditingController? controller;
-  final Widget? filters, headerAction, searchAction;
-  final String? resultLabel;
+  final Widget? filters, searchAction;
   Widget _searchField(bool paper) {
     final field = controller;
     final clear = field != null && field.text.isNotEmpty
@@ -47,7 +45,7 @@ class CatalogSearch extends StatelessWidget {
     );
   }
 
-  Widget _header(BuildContext context, bool wide) => Row(
+  Widget _header(BuildContext context, String label) => Row(
     children: [
       Text(
         label,
@@ -60,13 +58,11 @@ class CatalogSearch extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 8),
-      Flexible(
+      Expanded(
         child: Align(
-          alignment: headerAction == null
-              ? AlignmentDirectional.centerEnd
-              : AlignmentDirectional.centerStart,
+          alignment: AlignmentDirectional.centerEnd,
           child: Text(
-            resultLabel ?? '$resultCount shown',
+            '$resultCount shown',
             style: TextStyle(
               fontFamily: 'IBMPlexMono',
               fontSize: 10,
@@ -75,14 +71,6 @@ class CatalogSearch extends StatelessWidget {
           ),
         ),
       ),
-      if (!wide && headerAction != null)
-        Flexible(
-          flex: 2,
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: headerAction,
-          ),
-        ),
     ],
   );
 
@@ -95,7 +83,6 @@ class CatalogSearch extends StatelessWidget {
         spacing: 8,
         children: [
           Expanded(child: search),
-          if (wide) ?headerAction,
           action,
         ],
       );
@@ -139,8 +126,10 @@ class CatalogSearch extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _header(context, wide),
-                SizedBox(height: paper ? 6 : 10),
+                if (label case final label?) ...[
+                  _header(context, label),
+                  SizedBox(height: paper ? 6 : 10),
+                ],
                 _controls(paper, wide),
               ],
             );

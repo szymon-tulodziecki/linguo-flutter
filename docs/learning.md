@@ -24,7 +24,7 @@ calendar and the two algorithms work together, and why, is in
   sentence, since the sentence or its translation can give the answer away.
 - Match typed answers case-insensitively after trimming whitespace, but require
   correct spelling and accents. The dictionary form (`go` for `went`) is also
-  correct. Edit ambiguous translations under **Sets → Words**.
+  correct. Edit ambiguous translations under **Sets → ⋯ → Words**.
 - Typing asks only for words that fit the learner's own keyboard: Latin letters,
   or the alphabet of the language they are translated into. Others, such as
   Cyrillic or Japanese words for a Polish reader, are left out, and a set with
@@ -82,9 +82,11 @@ calendar and the two algorithms work together, and why, is in
 - A word reviewed before SM-2 state existed continues from its FSRS schedule:
   its review date, and the interval between its last review and that date.
 - No word is ever "learned". It stays with the algorithm and comes back ever less
-  often. A book and a set show **knowledge** instead: the mean chance, estimated by
-  FSRS, of recalling each of their translated words today. A word not started
-  counts as 0. It is worked out on the device, whichever algorithm plans, falls
+  often. A book and a set show **knowledge** instead, the mean over their
+  translated words of the chance of recall today times how lasting the memory
+  is: FSRS stability divided by 30 days, at most 1. One right answer is worth
+  about 11%, and a word reaches 100% once its memory lasts a month. A word not
+  started counts as 0. It is worked out on the device, whichever algorithm plans, falls
   when reviews are skipped and grows with scheduled answers.
 
 ## Collections, sets and cards
@@ -130,7 +132,7 @@ calendar and the two algorithms work together, and why, is in
 ## Trash
 
 - Deleting a set, or a word in **Words**, moves it to the trash, opened with
-  **Trash** in Sets. It waits there for 7 days and is then deleted for good.
+  **Sets → ⋯ → Trash**. It waits there for 7 days and is then deleted for good.
 - A word in the trash is gone from its sets, **Words**, **Scheduled** and the
   reader's highlights. **Restore** brings it back to its place in its sets with its
   history. Saving the same word again while reading restores it too.

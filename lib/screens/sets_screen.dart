@@ -25,7 +25,7 @@ import 'set_editor_screen.dart';
 import 'trash_screen.dart';
 import '../widgets/sets/scheduled_card.dart';
 import '../widgets/sets/set_catalog_rows.dart';
-import '../widgets/sets/set_sort_menu.dart';
+import '../widgets/sets/sets_menu.dart';
 import '../widgets/sets/set_practice_actions.dart';
 import 'study_launcher.dart';
 import '../app/study_scope.dart';
@@ -162,14 +162,6 @@ class _SetsScreenState extends State<SetsScreen> {
     await _save(() => _preferences.chooseBook(chosen));
   }
 
-  Widget _linkTo(String label, Widget screen) => TextButton(
-    style: TextButton.styleFrom(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-    ),
-    onPressed: () => _open(screen),
-    child: Text(label),
-  );
-
   void _open(Widget screen) =>
       Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
 
@@ -212,7 +204,10 @@ class _SetsScreenState extends State<SetsScreen> {
               if (_study.account.removedWords.isNotEmpty)
                 Align(
                   alignment: Alignment.centerRight,
-                  child: _linkTo('Trash', const TrashScreen()),
+                  child: TextButton(
+                    onPressed: () => _open(const TrashScreen()),
+                    child: const Text('Trash'),
+                  ),
                 ),
             ]
           : [
@@ -220,31 +215,22 @@ class _SetsScreenState extends State<SetsScreen> {
                 _scheduled(path),
                 const SizedBox(height: 12),
               ],
-              ..._searchHeader(matchingSetCount(entries), rows.isEmpty),
+              ..._searchHeader(rows.isEmpty),
             ],
       items: rows,
     );
   }
 
-  List<Widget> _searchHeader(int count, bool noRows) => [
+  List<Widget> _searchHeader(bool noRows) => [
     CatalogSearch(
-      label: 'SETS',
       hint: 'Search books or sets',
-      resultCount: count,
-      resultLabel: counted(count, 'set'),
       controller: _query,
       onQueryChanged: (_) => setState(_expanded.clear),
-      headerAction: Wrap(
-        alignment: WrapAlignment.end,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          _linkTo('Words', DictionaryTab(loadWords: widget.loadWords)),
-          _linkTo('Trash', const TrashScreen()),
-        ],
-      ),
-      searchAction: SetSortMenu(
+      searchAction: SetsMenu(
         sort: _sort,
-        onChanged: (sort) => setState(() => _sort = sort),
+        onSort: (sort) => setState(() => _sort = sort),
+        onWords: () => _open(DictionaryTab(loadWords: widget.loadWords)),
+        onTrash: () => _open(const TrashScreen()),
       ),
     ),
     const SizedBox(height: 12),
