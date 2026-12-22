@@ -22,20 +22,22 @@ erDiagram
   study_sets ||--o{ set_words : lists
   words ||--o{ set_words : "listed in"
   words ||--o{ reviews : "reviewed in"
-  study_sets |o--o| profiles : "current set"
+  words ||--o{ practice_answers : "practised in"
+  study_sets |o--o| profiles : "chosen book"
 ```
 
 | Table | Key | Holds |
 |---|---|---|
 | `languages` | `code` | ISO 639-1 code and name of every supported language |
 | `users` | `email`; `user_id` unique | An address that may have an account, in lowercase, and the `auth.users` account that has it; `user_id` is null until the account is created. Guests are not listed |
-| `profiles` | `user_id` | `revision` and the settings: `native_language`, `card_design`, `retype_mistakes`, `quiz_in_context`, `eink_mode`, `compact_interface`, `review_algorithm` (`fsrs` or `sm2`), `set_size` (words per set, for every book), `reminder_time` (local time of the device) and `current_set_id`, the set being learned, null until one is chosen |
+| `profiles` | `user_id` | `revision` and the settings: `native_language`, `card_design`, `retype_mistakes`, `quiz_in_context`, `eink_mode`, `compact_interface`, `review_algorithm` (`fsrs` or `sm2`), `set_size` (words per set, for every book), `reminder_time` (local time of the device), `session_every` (days between sessions: 1, 2 or 3), `new_words` (new words per session) and `current_set_id`, any set of the book that new words come from, null until one is chosen |
 | `books` | `id`; `(user_id, book_key)` unique | `book_key`, `title` and `source_language`, the language the user chose for the book; null takes it from the EPUB |
 | `collections` | `id`; `(user_id, book_id, source_language, target_language)` unique | The words of one book and language pair; `book_id` is null for words without a book. `custom_layout` says whether its sets were edited |
 | `words` | `id`; `(collection_id, word)` unique | One captured word: the columns below |
-| `study_sets` | `id`; `(collection_id, legacy_copy, set_key)` unique | An edited set: `set_key` (the client's id), `title`, `automatic`, `learned` (the user marked it as learned), `position`; `legacy_copy` marks sets saved before layouts existed |
+| `study_sets` | `id`; `(collection_id, legacy_copy, set_key)` unique | An edited set: `set_key` (the client's id), `title`, `automatic`, `learned` (marked as learned in an older version; no longer set), `position`, `removed_at` (when it went to the trash, null outside it); `legacy_copy` marks sets saved before layouts existed |
 | `set_words` | `(set_id, word_id)` | A word's `position` in a set |
 | `reviews` | `id` | One review: `reviewed_at`, `rating` (FSRS: 1 forgotten, 3 remembered), the learning `mode` (`typing`, `quiz` or `flashcards`; null from older clients), the `algorithm` chosen at the time (`fsrs` when the client sent no SM-2 state), and the FSRS state, stability, difficulty and due date and the SM-2 interval and due date before and after |
+| `practice_answers` | `id` | One answer outside the plan: `answered_at`, `mode` and `correct`, null for a flashcard turned over. It changes no word |
 | `reading_progress` | `book_id` | `chapter`, `chapter_offset`, `progress` (0–1), `chapter_count`, `opened_at` |
 | `reading_days` | `(book_id, day)` | A calendar day, on the reader's device, on which the book was opened |
 
@@ -74,6 +76,7 @@ first. Clients turn them into days of the device; it is never written.
 | `added_at`, `due`, `last_review` | timestamptz | Scheduling times, sent in UTC |
 | `fsrs_state`, `step`, `stability`, `difficulty`, `reps`, `lapses` | number | FSRS card state; `due` is the FSRS review date |
 | `sm2_ease`, `sm2_interval`, `sm2_repetitions`, `sm2_due` | number, timestamptz? | SM-2 card state; `sm2_due` is null until the first review graded with SM-2 state; until then clients continue SM-2 from the FSRS `due` and the interval since `last_review`. A row without `sm2_ease` keeps the stored SM-2 state |
+| `removed_at` | timestamptz? | When the word went to the trash; null outside it. A row without the field keeps the stored value |
 | `version` | integer | Starts at 1 and grows with every saved change |
 | `updated_at` | timestamptz | Time of the last saved change |
 
@@ -103,10 +106,10 @@ where `id` is the word's index; a word may be missing. `429` with `code: quota_u
 
 ## Loading
 
-`load_study()` returns `{revision, preferences, words, progress}` from one
+`load_study()` returns `{revision, preferences, words, removedWords, progress}` from one
 snapshot: the profile's revision (0 before the first settings change), the
 preferences built from the tables, every word row in order, each with `id`,
-`identity` and `version`, and the reading progress of every book with its
+`identity` and `version`, the same for words in the trash, and the reading progress of every book with its
 `book_id` and `book_key`.
 
 ## Activity
@@ -115,7 +118,8 @@ preferences built from the tables, every word row in order, each with `id`,
 1 to 366 days. `day_starts` lists the local midnights of those days as
 timestamps, and the midnight after the last one, so a day may have 23 or 25
 hours. The result is `{practised: {"YYYY-MM-DD": words}, read: ["YYYY-MM-DD"],
-firstRead: "YYYY-MM-DD" | null, firstPractised: timestamp | null}`: the number of different words reviewed on a day, from `reviews`, and the days
+firstRead: "YYYY-MM-DD" | null, firstPractised: timestamp | null}`: the number of different words
+practised on a day, from `reviews` and `practice_answers`, and the days
 in `reading_days`. Days without activity are left out. The last two say when the
 account's activity began, whatever days were asked for.
 
@@ -177,21 +181,40 @@ Functions exchange the preferences as one object:
 | `reviewAlgorithm` | `fsrs` (default) or `sm2`; leaving it out keeps the stored choice |
 | `wordsPerSet` | 5, 10, 15, 20 (default), 30 or 50; another value or leaving it out keeps the stored one |
 | `reminderTime` | `HH:MM`, `18:00` by default; an invalid value or leaving it out keeps the stored one |
-| `currentSet` | `{collection, set}`, a collection id and a set id, or null; a set that is not stored becomes null |
+| `sessionEvery` | 1, 2 (default) or 3; another value or leaving it out keeps the stored one |
+| `newWords` | 5, 10 (default), 15, 20 or 30; another value or leaving it out keeps the stored one |
+| `currentSet` | `{collection, set}`, a collection id and a set id, or null; a set that is not stored becomes null. Only the collection is read: it is the chosen book |
 | `quizInContext` | bool, true when missing |
 | `retypeMistakes`, `einkMode`, `compactInterface` | bool |
 | `languages` | `{target, books: {bookKey: source}}`; a book left out, or sent as `auto`, takes its language from the EPUB. A `source` sent by older clients is ignored |
-| `collections` | `{collectionId: {layout?, detached?, copies}}`; `load_study` also repeats `wordsPerSet` as `size` for older clients, and a `size` sent by them is ignored |
+| `collections` | `{collectionId: {layout?, detached?, copies, trash?}}`; `load_study` also repeats `wordsPerSet` as `size` for older clients, and a `size` sent by them is ignored |
 
 A collection without `layout` shows automatic sets: its `autoBatch` words in
 order, `wordsPerSet` per set, ids `batch-N`, titles `Set N`. Once edited, `layout`
 lists every set as `{id, title, words, automatic, learned?}`, where `words` are
 word identities and `learned` is present only when true. New captures fill the
 last set only while it is `automatic` and not learned, and a resize regroups
-only such sets. Choosing the current set or marking a set as learned stores the
+only such sets. Choosing a book stores the
 `layout`. A client that leaves out `currentSet` is older than both: its save
 keeps the stored current set and learned marks. `detached` lists identities kept out
 of automatic sets. `copies` holds sets saved before layouts existed.
+
+`trash` lists deleted sets like `layout`, each with `removedAt`. Their ids are not
+reused. A client that leaves it out drops the collection's trash.
+
+## Trash
+
+A word with `removed_at` and a set with `removedAt` are in the trash. They are listed
+for 7 days and then no longer returned; the next `save_study_edit` of the user deletes
+them for good, a word with its answers. Until then a word keeps its row, sets and
+answers, so clearing `removed_at` restores it. A capture of a word in the trash
+restores it instead of adding a new one. `deletes` skips the trash.
+
+## Free practice
+
+`save_practice_answer(word_identity, answered_at, correct, mode)` stores one answer
+given outside the plan. `correct` is null exactly when `mode` is `flashcards`. An
+unknown word fails with SQLSTATE `P0002`.
 
 ## Reading progress
 

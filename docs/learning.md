@@ -53,18 +53,21 @@ calendar and the two algorithms work together, and why, is in
 - Typing, Quiz and Flashcards end on the same summary: the result, the missed words with
   the answers given, and **Practise these again** for
   the missed words only. That extra practice, like any other answer to a word
-  already answered that day, moves no review date.
+  already answered that day, moves no review date. Flashcards show how many cards
+  were turned over instead.
   The session never closes by itself.
-- Correct typing and quiz answers grade **Good**; incorrect answers grade
-  **Again**. A flashcard marked **Didn't know** grades **Again**; **Knew it**
-  changes review dates only for a word that neither Typing nor Quiz can ask. The in-session retry queue is independent of review
-  due dates; FSRS targets 0.90 desired retention, not a
-  guarantee of recall.
+- In a **Scheduled** session correct typing and quiz answers grade **Good** and
+  incorrect answers grade **Again**. Flashcards never grade. The in-session retry
+  queue is independent of review due dates; FSRS targets 0.90 desired retention,
+  not a guarantee of recall.
+- Practice started from a set is **free**: its answers are stored and mark the day
+  as practised, but never change FSRS or SM-2 state, the plan or the knowledge
+  shown.
 
 ## Scheduling
 
 - Settings choose the algorithm that plans reviews: FSRS (the default) or
-  classic SM-2. One choice applies to Typing, Quiz and Flashcards, because a
+  classic SM-2. One choice applies to every scheduled session, because a
   word has one review date.
 - The first graded answer to a word on a day advances both algorithms' card
   state, and the chosen one sets the review date. Later answers that day are
@@ -78,13 +81,18 @@ calendar and the two algorithms work together, and why, is in
   interval: SM-2 assumes spaced reviews.
 - A word reviewed before SM-2 state existed continues from its FSRS schedule:
   its review date, and the interval between its last review and that date.
-  A word counts as known once its interval reaches 21 days (FSRS: its
-  stability).
+- No word is ever "learned". It stays with the algorithm and comes back ever less
+  often. A book and a set show **knowledge** instead: the mean chance, estimated by
+  FSRS, of recalling each of their translated words today. A word not started
+  counts as 0. It is worked out on the device, whichever algorithm plans, falls
+  when reviews are skipped and grows with scheduled answers.
 
 ## Collections, sets and cards
 
 - Removing a word from a set keeps the editor open, even for the last word.
-  Its row offers **Undo** until the editor is closed.
+  Its row offers **Undo** until the editor is closed. The word stays in Vocabulary
+  with its history, but leaves **Scheduled** unless another set holds it. Adding it
+  to a set again brings it back where it was.
 - Learning starts with a mode choice. Expand a book in the searchable cover
   catalog and select a set to practise; the catalog shares its rows with Sets.
   Sets contains book collections and the vocabulary editor, with sorting by due
@@ -114,93 +122,77 @@ calendar and the two algorithms work together, and why, is in
 - Flashcards show single words without sentences and include every translated
   word in the selected set, whether due or not. Flip with tap/Space and move between cards with swipe or arrow keys;
   each new page starts on the word face.
-- After flipping, **Knew it** (Y) and **Didn't know** (N) record a self-check
-  and move to the next card. Admitting a card was not known is reliable, so
-  **Didn't know** grades the card **Again**, once per card in a session; a
-  failed save keeps the card so the user can retry. Recognising a card is
-  weaker evidence than typing or choosing the answer, so **Knew it** is kept
-  for the session only and does not change review dates. A word that cannot be
-  typed and has no other word for a quiz would then stay in the plan for ever, so
-  for that word **Knew it** grades **Good**. Previous and Next
-  browse without grading.
-- Grading the last card, or **Finish** on it, ends the session on the shared
-  summary: how many cards were known, not known and not checked, the unknown
-  words with their translations, and **Practise these again** for them. It
-  shows no review dates.
+- Flashcards are a preview. Turning a card over marks the day as practised, once
+  per card in a session, and changes no review date. There is nothing to grade.
+- **Finish** on the last card ends the session on the shared summary: how many
+  cards were turned over.
+
+## Trash
+
+- Deleting a set, or a word in Vocabulary, moves it to the trash, opened from its
+  icon in Sets. It waits there for 7 days and is then deleted for good.
+- A word in the trash is gone from its sets, Vocabulary, **Scheduled** and the
+  reader's highlights. **Restore** brings it back to its place in its sets with its
+  history. Saving the same word again while reading restores it too.
+- A set in the trash leaves its words in Vocabulary, but they are not planned
+  unless another set holds them. **Restore** puts the set back in its place.
+- No place is kept in **Scheduled**: other words are planned meanwhile.
+- Days practised with a word stay in the calendar until the word is deleted for
+  good.
+- Undoing a capture deletes the word at once, unless it was already practised.
+  Deleting a collection is final and says so.
 
 ## Daily plan
 
 One plan decides what to practise and when. The calendar, the study reminders
-and today's practice all read it, so they always agree.
+and today's practice all read it, so they always agree. Its words are shown as
+one set, **Scheduled**, which the learner does not edit or choose.
 
 - **Reading is not studying.** Opening a book is a reading day, answering a
-  card is a practice day. Reading never completes a planned practice day.
-- A planned day without practice moves its words to the next day, ahead of the
-  others. The missed day then shows only what was done on it, for example
-  reading.
-- **Reading and saving words have no limit.** The plan holds only the words of
-  the current set, so a day is never larger than one set, and **Words per set**
-  in Settings sets the pace. It is one choice for every book. A merged set of
-  more than 50 words is spread over several days.
-- Words to relearn from other sets come on top, at most 10 at a time. They go
-  first, then the missed words of the set, then its other reviews, the most
-  overdue first, then new words.
-- The plan is not a block. Any set can be practised at any time; that leaves
-  the plan of the current set as it is.
+  card is a practice day. Reading never completes a planned session.
+- Practice comes in **sessions**, every day, every 2 days (the default) or every 3
+  days, chosen in Settings and counted from the last day a planned word was
+  answered. A session that was missed waits: the next day becomes its day.
+- A session takes the started words that are due by its day, the longest waiting
+  first, and then new words. It holds at most 50 words, reviews included. Reviews
+  that do not fit wait for the next session, and new words come only if there is
+  room.
+- Settings also choose how many new words a session brings: 5, 10 (the default),
+  15, 20 or 30. They are the next translated words of the chosen book, in the order
+  they were saved.
+- A session already begun keeps the day until its words are done. **Practise
+  early** offers the next session before its day, without the words answered today.
+- **Reading and saving words have no limit.** They only make the queue of new words
+  longer.
+- Only words that belong to a set of their book are planned.
 - The chosen algorithm alone sets the review dates the plan uses. A word is
-  planned on its review date or, when the day is full, later, never earlier.
-  The algorithm's own date does not change. Both algorithms learn from every
-  answer, so switching moves the whole plan at once and switching back restores
-  it.
+  planned on the first session on or after its review date, never earlier. Both
+  algorithms learn from every scheduled answer, so switching moves the whole plan at
+  once and switching back restores it.
 - A word returns at the earliest the day after it was practised. Days are
   calendar days of the device, not 24-hour periods.
 - Later days are a forecast that assumes correct answers and leaves out the
   random spread FSRS adds to real intervals. It is computed again after every
   answer, so a mistake moves the plan.
 
-## The set being learned
+## The chosen book
 
-Reading can leave dozens of sets. The user follows one, the **current set**,
-and the calendar, the reminders and today's practice use only that one. What is
-not learned yet comes along, so old sets never have to be searched for hard
-words.
-
-- The current set is shown at the top of Sets, with its progress and the set
-  that follows. Tapping it, or **Learning** on its row, starts its practice.
-- Every Learning mode suggests the current set first, as **Continue** or
-  **Start**. All sets stay below it in both places.
-- Only the user changes it: with **Learn** in the catalog, with **Learn this
-  set** in the set's options, or by marking it as learned. Reading, saving words
-  and practising other sets never do. Until the first choice it is the first set
-  of the book whose words were saved first.
-- Every set keeps its review dates while another one is current. Switching back
-  continues from them, the overdue words first.
-- **Mark as learned** closes a set and makes the next one current: first the
-  following sets of the same book, then its earlier ones, then the other books,
-  without the learned ones. Deleting the current set moves on in the same order.
-  **Undo** in the message in Sets, or **Learn again** later, brings the set back
-  as the current one with its history.
-- A set can be marked as learned only when each of its translated words was
-  answered right on 3 different days, in a row or not. More
-  answers on one day count once, and wrong answers never count. Until then the
-  action is disabled and says why. A set that is not needed can be left by
-  choosing another one, or deleted.
-- Practising every word does not close a set by itself: its reviews are still
-  planned until the user marks it as learned.
-- **Words to relearn** from other sets join the current set. A word needs
-  relearning from a wrong answer, or **Didn't know** on a flashcard, until it is
-  answered right on a later day. At most 10 words of
-  the same language pair join at a time, the longest waiting first, and others
-  follow as these are learned.
-- Words that were never practised do not join. They stay in their own sets.
-- Joining changes neither the sets nor the review dates: it is worked out from
-  the answers, so it is the same on every device.
-- Learned sets are folded under **Learned sets** in the catalogs of Sets and
-  Learning. A search still finds them. New captures never join a learned set,
-  and a resize keeps it.
-- A set shows how many words were practised, **known** when the algorithm counts
-  every word as known, or **learned** when the user said so.
-- Words outside every set are not planned.
+- The learner chooses the book that new words come from, with **Change book** on
+  the **Scheduled** card at the top of Sets. Until then it is the book whose words
+  were saved first. Reading and saving words never change it.
+- Changing the book changes only the new words. Words already started stay in their
+  reviews, whichever book they come from.
+- Only words of the chosen book's language pair are planned. Started words of
+  another pair wait and continue when a book of that pair is chosen.
+- When the chosen book has no translated words left, new words come from the
+  earliest saved book that has some.
+- The card shows the book, how much of it is known, how many words were started and
+  the next session. Typing and Quiz offer that session above all sets; Flashcards do
+  not, because they cannot complete it.
+- A book's sets are plain groups for free practice. A word can be in **Set 1** and in
+  **Scheduled**; practising it in the set has no consequences.
+- Sets marked as learned in older versions stay as they were: they take no new
+  captures. The mark is no longer shown.
 
 ## Calendar
 
@@ -214,10 +206,10 @@ words.
   graduation cap marks a day with planned practice. Reminders come on the days
   with a cap, and once on the day after a missed one.
 - Selecting a day shows what was done or is planned, how many words are reviews
-  and new, and which algorithm planned it. Today also names the current set and
-  starts the planned practice.
-- Past days come from the stored reviews and reading days. Deleting words
-  deletes their reviews, so those practice days disappear.
+  and new, and which algorithm planned it. Today also starts the planned
+  practice.
+- Past days come from the stored reviews, free practice and reading days. A word
+  deleted for good takes its answers along, so days practised only with it disappear.
 
 ## Study reminders
 
@@ -231,7 +223,7 @@ words.
   repeated every day.
 - A reminder counts the reviews and new words that will be planned that day if
   nothing is practised before it.
-- Tapping a reminder opens today's plan: Quiz when the words give enough
+- Tapping a reminder opens today's session: Quiz when the words give enough
   answers, otherwise Typing, or Flashcards when the words cannot be typed
-  either. Signing out clears the reminders and pending
+  either. Flashcards leave such words in the plan until Quiz or Typing can ask them. Signing out clears the reminders and pending
   navigation.

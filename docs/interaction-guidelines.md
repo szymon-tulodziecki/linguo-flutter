@@ -54,9 +54,10 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   interface so it lays out as on a 616 dp screen, at most 1.4 times, so text,
   icons and covers stay readable at arm's length. E-ink and the web are not
   zoomed. Large tablets also show larger covers in Sets.
-- In Sets the chosen set's row shows a disabled **Practising now** button; the
-  others offer **Switch**, and the set's options offer **Switch to this set**.
-  Practice for the chosen set starts from its card at the top.
+- Sets opens with the **Scheduled** card: the book, its knowledge, the next session,
+  **Change book** and **Practise**, or **Practise early** before its day. Every set
+  row offers Typing, Flashcards and Quiz as icon buttons, or one menu on narrow
+  screens. The trash has its own icon beside **Vocabulary**.
 - E-ink mode and screens under 600 dp high use a lower app bar and 48 dp
   buttons. Typing keeps the prompt, answer and button above the keyboard.
   After a miss on a short screen the correction takes priority over the prompt.
