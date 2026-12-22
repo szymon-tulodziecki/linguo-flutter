@@ -13,6 +13,7 @@ class BookOptions extends StatelessWidget {
     tooltip: 'Options for $title',
     heading: 'BOOK',
     icon: Icons.more_horiz,
+    framed: false,
     actions: [
       AppMenuAction(
         icon: Icons.delete_outline,
