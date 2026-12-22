@@ -46,10 +46,11 @@ to the algorithm's.
    learned** with its rule of 3 different days, **Learned sets** in the
    catalogs, missed words from other sets joining the plan, independent SM-2
    scheduling for Flashcards, and **Knew it** buttons.
-7. **Knowledge of a book or set, instead of "learned".** It is the share of its
-   translated words the learner would recall today: the mean FSRS recall
-   probability (retrievability), with words never practised counting as 0. It
-   is shown on each book in Sets and on the Scheduled card, for example "Moby-Dick
+7. **Knowledge of a book or set, instead of "learned".** It is the mean over
+   its translated words of the FSRS recall probability (retrievability) times
+   FSRS stability divided by 30 days, at most 1, with words never practised
+   counting as 0. Recall alone is 100% right after any answer, even a wrong
+   one, so one quiz would show a whole set as known. It is shown on each book in Sets and on the Scheduled card, for example "Moby-Dick
    · you know about 34% · 412 of 1000 words started", and on each set in its
    row. It falls when reviews are skipped and grows with practice. Every word
    keeps FSRS state whichever algorithm plans, so it works under SM-2 too.
@@ -102,7 +103,7 @@ meantime."
 - `ReviewScheduler` gains `recall(word, at)`, which wraps the package's
   `Scheduler.getCardRetrievability` on the word's FSRS card, and stays otherwise
   as it is.
-- A `knowledge(words, at)` helper returns the mean recall and the started count.
+- A `knowledge(words, at)` helper returns the knowledge level and the started count.
   It is computed on the device, never stored, so it always matches the current
   answers. `WordState.known` and `knownAfterDays` no
   longer steer anything; whether they stay as a label is an open point.
