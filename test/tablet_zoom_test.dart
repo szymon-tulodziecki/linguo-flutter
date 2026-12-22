@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final eink in [false, true]) {
-    for (final (screen, zoomed) in [
-      (const Size(800, 1280), true),
-      (const Size(490, 662), false),
+    for (final (screen, side) in [
+      (const Size(800, 1280), zoomedShortestSide),
+      (const Size(600, 960), eink ? 600.0 : smallTabletLayoutSide),
+      (const Size(700, 1100), 700.0),
+      (const Size(490, 662), 490.0),
     ]) {
       testWidgets('zoom on $screen, e-ink $eink', (tester) async {
         tester.view.physicalSize = screen;
@@ -21,10 +23,13 @@ void main() {
           ),
         );
         final context = tester.element(find.byType(Scaffold));
-        expect(TabletZoom.of(context), zoomed ? greaterThan(1.2) : 1);
         expect(
           MediaQuery.sizeOf(context).shortestSide,
-          moreOrLessEquals(zoomed ? zoomedShortestSide : screen.shortestSide),
+          moreOrLessEquals(side, epsilon: .01),
+        );
+        expect(
+          TabletZoom.screenSizeOf(context).shortestSide,
+          moreOrLessEquals(screen.shortestSide, epsilon: .01),
         );
       });
     }
