@@ -17,6 +17,7 @@ Future<void> launchPlan(
   words,
   StudyMode.forPlan(words, StudyScope.of(context).account.words),
   title: title,
+  scheduled: true,
 );
 
 Future<void> launchStudy(
@@ -25,6 +26,7 @@ Future<void> launchStudy(
   StudyMode mode, {
   String? title,
   bool fromSets = false,
+  bool scheduled = false,
 }) async {
   final study = StudyScope.of(context)..translateWaiting();
   final ready = words.where((w) => w.hasTranslation).toList();
@@ -35,6 +37,7 @@ Future<void> launchStudy(
       builder: (_) => switch (mode) {
         StudyMode.typing => TypingReviewScreen(
           loadDue: () async => ready,
+          scheduled: scheduled,
           fromSets: fromSets,
         ),
         StudyMode.flashcards => ReviewSessionScreen(
@@ -45,6 +48,7 @@ Future<void> launchStudy(
         StudyMode.quiz => QuizScreen(
           words: ready,
           others: extraQuizChoices(ready, study.account.words),
+          scheduled: scheduled,
           title: title,
           fromSets: fromSets,
         ),

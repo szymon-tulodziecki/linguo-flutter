@@ -25,11 +25,13 @@ class TypingReviewScreen extends StatefulWidget {
     this.saveReview,
     this.requireCorrection,
     this.fromSets = false,
+    this.scheduled = true,
   });
   final Future<List<CapturedWord>> Function()? loadDue;
   final Future<void> Function(CapturedWord)? saveReview;
   final bool? requireCorrection;
   final bool fromSets;
+  final bool scheduled;
 
   @override
   State<TypingReviewScreen> createState() => _TypingReviewScreenState();
@@ -70,6 +72,13 @@ class _TypingReviewScreenState extends State<TypingReviewScreen> {
       save:
           widget.saveReview ??
           (word) => _study.words.saveReview(word, ReviewMode.typing),
+      practise: widget.scheduled
+          ? null
+          : (word, {required correct}) => _study.words.savePractice(
+              word,
+              ReviewMode.typing,
+              correct: correct,
+            ),
       requireCorrection:
           widget.requireCorrection ?? _study.preferences.retypeMistakes,
     ),

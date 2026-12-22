@@ -2,9 +2,6 @@ import 'answer_alphabet.dart';
 import 'captured_word.dart';
 import 'quiz_question.dart';
 
-bool knewItCounts(CapturedWord word, List<CapturedWord> all) =>
-    !canBeTyped(word) && !quizFits([word], others: all);
-
 enum StudyMode {
   typing('Typing'),
   flashcards('Flashcards'),
@@ -12,6 +9,8 @@ enum StudyMode {
 
   const StudyMode(this.label);
   final String label;
+
+  bool get schedules => this != flashcards;
 
   List<CapturedWord> asks(Iterable<CapturedWord> words) => [
     for (final word in words)

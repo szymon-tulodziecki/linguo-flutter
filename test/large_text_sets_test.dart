@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/sets_screen.dart';
 import 'package:linguo/theme/app_theme.dart';
-import 'package:linguo/widgets/sets/current_set_card.dart';
+import 'package:linguo/widgets/sets/scheduled_card.dart';
 import 'package:linguo/widgets/sets/set_catalog_rows.dart';
 import 'package:linguo/widgets/sets/set_word_row.dart';
 
@@ -52,7 +52,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.byType(CurrentSetCard), findsOneWidget);
+      expect(find.byType(ScheduledCard), findsOneWidget);
       final set = find.descendant(
         of: find.byType(SetTile),
         matching: find.text('Set 1'),

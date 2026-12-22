@@ -1,10 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../data/captured_word.dart';
 import '../data/review_mode.dart';
 import '../data/session_summary.dart';
-import '../data/study_mode.dart';
 import '../theme/app_theme.dart';
 import '../widgets/learning/card_design.dart';
 import '../widgets/learning/flashcard_controls.dart';
@@ -12,7 +13,6 @@ import '../widgets/learning/session_message.dart';
 import '../widgets/learning/session_summary_view.dart';
 import '../widgets/learning/study_card.dart';
 import '../app/study_scope.dart';
-import '../services/review_scheduler.dart';
 import '../services/study.dart';
 
 class ReviewSessionScreen extends StatefulWidget {
@@ -21,10 +21,8 @@ class ReviewSessionScreen extends StatefulWidget {
     this.loadWords,
     this.title,
     this.fromSets = false,
-    this.saveReview,
   });
   final Future<List<CapturedWord>> Function()? loadWords;
-  final Future<void> Function(CapturedWord)? saveReview;
   final String? title;
   final bool fromSets;
 
@@ -39,9 +37,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   int _index = 0;
   bool _flipped = false;
   bool _loadFailed = false;
-  final _knew = <int, bool>{};
-  final _saved = <(String, bool)>{};
-  bool _saving = false;
+  final _seen = <String>{};
   SessionSummary? _summary;
   CardDesign get _design =>
       CardDesign.values.byName(_study.preferences.cardDesign);
@@ -69,65 +65,31 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     super.dispose();
   }
 
-  void _flip() => setState(() => _flipped = !_flipped);
-
-  Future<void> _grade(bool knew) async {
-    if (_saving) return;
-    final index = _index;
-    final counts = !knew || knewItCounts(_words![index], _study.account.words);
-    if (counts && !await _saveAnswer(index, knew)) return;
-    if (!mounted) return;
-    _knew[index] = knew;
-    if (_index == index) _next();
+  void _flip() {
+    setState(() => _flipped = !_flipped);
+    if (_flipped) unawaited(_saveSeen(_words![_index]));
   }
 
-  Future<bool> _saveAnswer(int index, bool knew) async {
-    final words = _words!;
-    final word = words[index];
-    if (!_saved.add((word.identity, knew))) return true;
-    setState(() => _saving = true);
+  Future<void> _saveSeen(CapturedWord word) async {
+    if (!_seen.add(word.identity)) return;
     try {
-      final graded = ReviewScheduler.grade(word, knew);
-      await (widget.saveReview ?? _saveFlashcardReview)(graded);
-      words[index] = graded;
-      return true;
+      await _study.words.savePractice(word, ReviewMode.flashcards);
     } catch (_) {
-      _saved.remove((word.identity, knew));
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not save. Try again.')),
-        );
-      }
-      return false;
-    } finally {
-      if (mounted) setState(() => _saving = false);
+      _seen.remove(word.identity);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save. Try again.')),
+      );
     }
   }
 
-  Future<void> _saveFlashcardReview(CapturedWord graded) =>
-      _study.words.saveReview(graded, ReviewMode.flashcards);
-
   void _next() {
-    if (_saving) return;
     final words = _words!;
     if (_index < words.length - 1) return _move(1);
-    setState(() => _summary = SessionSummary.flashcards(words, _knew));
-  }
-
-  void _practiseAgain(List<CapturedWord> words) {
-    if (_pages.hasClients) _pages.jumpToPage(0);
-    setState(() {
-      _words = [...words];
-      _knew.clear();
-      _saved.clear();
-      _summary = null;
-      _index = 0;
-      _flipped = false;
-    });
+    setState(() => _summary = SessionSummary.flashcards(words, _seen));
   }
 
   void _move(int delta) {
-    if (_saving) return;
     final next = _index + delta;
     if (!_pages.hasClients || next < 0 || next >= (_words?.length ?? 0)) return;
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -151,11 +113,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     final summary = _summary;
     final words = _words;
     if (summary != null) {
-      return SessionSummaryView(
-        summary: summary,
-        fromSets: widget.fromSets,
-        onPractiseAgain: () => _practiseAgain(summary.practiseAgain),
-      );
+      return SessionSummaryView(summary: summary, fromSets: widget.fromSets);
     }
     if (_loadFailed) {
       return const SessionMessage(
@@ -174,12 +132,6 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
       bindings: {
         const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _move(-1),
         const SingleActivator(LogicalKeyboardKey.arrowRight): () => _move(1),
-        const SingleActivator(LogicalKeyboardKey.keyY): () {
-          if (_flipped) _grade(true);
-        },
-        const SingleActivator(LogicalKeyboardKey.keyN): () {
-          if (_flipped) _grade(false);
-        },
         const SingleActivator(LogicalKeyboardKey.space): _flip,
       },
       child: Focus(autofocus: true, child: SafeArea(child: _deck(words))),
@@ -199,7 +151,6 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
         child: PageView.builder(
           controller: _pages,
           itemCount: words.length,
-          physics: _saving ? const NeverScrollableScrollPhysics() : null,
           onPageChanged: (index) => setState(() {
             _index = index;
             _flipped = false;
@@ -208,14 +159,12 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
         ),
       ),
       const Text(
-        'Tap to flip · swipe to browse without grading',
+        'Tap to flip · swipe to browse',
         style: TextStyle(color: slate, fontSize: 13),
       ),
       FlashcardControls(
-        flipped: _flipped,
         last: _index == words.length - 1,
         onFlip: _flip,
-        onGrade: _grade,
         onPrevious: _index == 0 ? null : () => _move(-1),
         onNext: _next,
       ),

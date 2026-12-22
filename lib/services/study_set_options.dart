@@ -48,35 +48,23 @@ extension StudySetOptions on StudyPreferences {
     (options) => options.withRenamedSet(collection, setId, title),
   );
 
-  Future<void> deleteSet(
-    WordCollection collection,
-    String setId,
-    List<CapturedWord> words,
-  ) => _change((draft) {
-    final options = draft.collection(collection.id);
-    draft._moveCurrentSet(
-      draft.path(words).current?.ref,
-      collection.id,
-      (current) =>
-          current == setId ? options.setAfter(collection, setId)?.id : current,
-    );
-    draft._collections[collection.id] = options.withoutSet(collection, setId);
-  });
+  Future<void> deleteSet(WordCollection collection, String setId) =>
+      _change((draft) {
+        draft._collections[collection.id] = draft
+            .collection(collection.id)
+            .withoutSet(collection, setId);
+        draft._keepBook(collection);
+      });
 
   Future<void> mergeSets(
     WordCollection collection,
     String baseId,
     Set<String> selected,
-    List<CapturedWord> words,
   ) => _change((draft) {
-    draft._moveCurrentSet(
-      draft.path(words).current?.ref,
-      collection.id,
-      (current) => selected.contains(current) ? baseId : current,
-    );
     draft._collections[collection.id] = draft
         .collection(collection.id)
         .withMergedSets(collection, baseId, selected);
+    draft._keepBook(collection);
   });
 
   Future<void> duplicateSet(WordCollection collection, SetCopy set) =>
@@ -90,33 +78,13 @@ extension StudySetOptions on StudyPreferences {
       throw ArgumentError.value(size);
     }
     return _change((draft) {
-      final next = draft._resize(size, words);
       draft.wordsPerSet = size;
-      if (next == null) return;
-      final ref = (collection: next.collection.id, set: next.set);
-      if (draft.currentSet != null || draft.path(words).current?.ref != ref) {
-        draft._choose(next.collection, next.set);
+      for (final collection in WordCollection.group(words)) {
+        final options = draft._collections[collection.id];
+        if (options == null) continue;
+        draft._collections[collection.id] = options.resized(size, collection);
+        draft._keepBook(collection);
       }
     });
-  }
-
-  ({WordCollection collection, String set})? _resize(
-    int size,
-    List<CapturedWord> words,
-  ) {
-    final learning = path(words).current?.ref;
-    ({WordCollection collection, String set})? next;
-    for (final collection in WordCollection.group(words)) {
-      final isCurrent = learning?.collection == collection.id;
-      if (!isCurrent && !_collections.containsKey(collection.id)) continue;
-      final before = this.collection(collection.id);
-      final after = before.resized(size, collection);
-      _collections[collection.id] = after;
-      final set = isCurrent
-          ? after.setContinuing(before, learning!.set, collection)
-          : null;
-      if (set != null) next = (collection: collection, set: set.id);
-    }
-    return next;
   }
 }

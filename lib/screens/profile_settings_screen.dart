@@ -15,6 +15,7 @@ import '../widgets/learning/card_design.dart';
 import '../widgets/review_algorithm_setting.dart';
 import '../widgets/setting_switch.dart';
 import '../widgets/reminder_time_setting.dart';
+import '../widgets/study_rhythm_settings.dart';
 import '../widgets/words_per_set_setting.dart';
 import '../app/study_scope.dart';
 
@@ -61,6 +62,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                 const Divider(),
                 ReviewAlgorithmSetting(preferences: settings),
                 const Divider(),
+                StudyRhythmSettings(preferences: settings),
                 WordsPerSetSetting(preferences: settings),
                 if (StudyReminders.supported) ...[
                   const Divider(),

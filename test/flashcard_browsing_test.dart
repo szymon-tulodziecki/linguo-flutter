@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/review_session_screen.dart';
-import 'package:linguo/services/study.dart';
 import 'package:linguo/theme/app_theme.dart';
 
 void main() {
@@ -20,7 +19,6 @@ void main() {
             ),
           )
           .toList();
-      final revision = Study.detached.words.revision.value;
       await tester.pumpWidget(
         MaterialApp(
           theme: buildAppTheme(),
@@ -50,7 +48,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('two translated'), findsOneWidget);
       expect(find.text('Hidden context'), findsNothing);
-      expect(Study.detached.words.revision.value, revision);
       expect(words.every((w) => w.reps == 0), isTrue);
       expect(tester.takeException(), isNull);
     },

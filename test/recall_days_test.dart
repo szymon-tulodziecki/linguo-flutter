@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/services/review_scheduler.dart';
 import 'package:linguo/services/study_account.dart';
-import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/utils/day.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -72,8 +71,6 @@ void main() {
       await store.saveReview(graded);
       return graded;
     });
-    bool canBeMarked(StudyAccount account) =>
-        account.preferences.path(account.words).current!.canBeMarkedLearned;
 
     test('both know the days with a right answer', () async {
       final phone = await open();
@@ -89,12 +86,9 @@ void main() {
       final tablet = await open();
       expect(tablet.words.single.recallDays, phone.words.single.recallDays);
       expect(tablet.words.single.recallDays, hasLength(2));
-      expect(canBeMarked(tablet), isFalse);
 
       await review(tablet, 4);
-      expect(canBeMarked(tablet), isTrue);
       await phone.refresh();
-      expect(canBeMarked(phone), isTrue);
     });
 
     test('an answer to an older card loses no day', () async {
@@ -114,7 +108,6 @@ void main() {
       for (final account in [phone, await open()]) {
         expect(account.words.single.recallDays, days);
         expect(account.words.single.lapses, 0);
-        expect(canBeMarked(account), isTrue);
       }
     });
 
@@ -125,7 +118,6 @@ void main() {
       await review(phone, 2, known: false);
       for (final account in [phone, await open()]) {
         expect(account.words.single.lapses, 1);
-        expect(account.words.single.toRelearn, isTrue);
         expect(account.words.single.recallDays, hasLength(1));
       }
     });

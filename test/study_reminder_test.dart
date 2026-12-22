@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
-import 'package:linguo/data/collection_options.dart';
 import 'package:linguo/data/learning_path.dart';
 import 'package:linguo/data/review_algorithm.dart';
 import 'package:linguo/data/sm2_card.dart';
 import 'package:linguo/data/study_plan.dart';
 import 'package:linguo/data/study_reminder.dart';
+import 'package:linguo/data/study_rhythm.dart';
 import 'package:linguo/services/review_scheduler.dart';
 import 'package:linguo/utils/day.dart';
 
@@ -27,7 +27,7 @@ CapturedWord word(String spelling, {int dueInDays = 0, int reps = 0}) =>
     );
 
 LearningPath pathOf(List<CapturedWord> words, int size) =>
-    LearningPath.of(words, optionsFor: (_) => CollectionOptions(size: size));
+    LearningPath.of(words, rhythm: StudyRhythm(every: 1, newWords: size));
 
 List<StudyReminder> upcoming(
   List<CapturedWord> words, {

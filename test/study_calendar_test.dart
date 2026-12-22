@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/review_algorithm.dart';
 import 'package:linguo/data/study_activity.dart';
+import 'package:linguo/data/study_rhythm.dart';
 import 'package:linguo/services/review_scheduler.dart';
 import 'package:linguo/services/study.dart';
 import 'package:linguo/services/study_account.dart';
-import 'package:linguo/data/word_collection.dart';
 import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/widgets/home/month_swipe.dart';
 import 'package:linguo/widgets/home/study_calendar.dart';
@@ -91,6 +91,9 @@ void main() {
     study = Study(StudyAccount.inMemory());
     addTearDown(study.close);
     practised = [];
+    await study.preferences.setRhythm(
+      const StudyRhythm(every: 1, newWords: 20),
+    );
     await study.account.edit((store, _) async {
       for (final (index, spelling) in words.indexed) {
         await store.add(word(spelling, order: index));
@@ -116,12 +119,15 @@ void main() {
     expect(plannedDays(tester), fsrs);
   });
 
-  testWidgets('a planned day is as large as the set', (tester) async {
+  testWidgets('the rhythm sets the new words and the days between sessions', (
+    tester,
+  ) async {
     await open(tester, words: [for (var i = 0; i < 12; i++) 'word${'x' * i}']);
     expect(find.textContaining('12 new words to practise.'), findsOneWidget);
 
-    await study.preferences.setWordsPerSet(5, study.account.words);
+    await study.preferences.setRhythm(const StudyRhythm(every: 3, newWords: 5));
     await tester.pumpAndSettle();
+    expect(plannedDays(tester).take(3), [10, 13, 16]);
     expect(find.textContaining('5 new words to practise.'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Practise now'));
@@ -229,20 +235,16 @@ void main() {
     expect(asked, [DateTime(2026, 12), DateTime(2026, 11)]);
   });
 
-  testWidgets('a practised set leaves today done until its next review', (
+  testWidgets('a finished session leaves today done until the next one', (
     tester,
   ) async {
-    await open(tester, words: [for (var i = 0; i < 8; i++) 'word${'x' * i}']);
-    final collection = WordCollection.group(study.account.words).single;
+    await open(tester, words: [for (var i = 0; i < 5; i++) 'word${'x' * i}']);
     await study.preferences.setReviewAlgorithm(ReviewAlgorithm.sm2);
-    await study.preferences.setWordsPerSet(5, collection.words);
-    Future<void> practiseSet(String title) async {
-      final item = study.preferences
-          .path(study.account.words)
-          .sets
-          .firstWhere((item) => item.set.title == title);
+    Future<void> practise(int count) async {
+      final words = study.preferences.path(study.account.words);
+      final session = [...words.started, ...words.fresh].take(count).toList();
       await study.account.edit((store, _) async {
-        for (final word in item.words) {
+        for (final word in session) {
           await store.saveReview(ReviewScheduler.grade(word, true, at: today));
         }
       });
@@ -250,15 +252,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await practiseSet('Set 2');
-    expect(find.textContaining('5 new words to practise.'), findsOneWidget);
-    await practiseSet('Set 1');
+    await practise(3);
+    expect(find.textContaining('2 new words to practise.'), findsOneWidget);
+    await practise(5);
     expect(find.textContaining('Done for today.'), findsOneWidget);
     expect(find.text('Practise now'), findsNothing);
     expect(plannedDays(tester), [11, 17]);
 
     today = DateTime(2026, 12, 11, 12);
-    await practiseSet('Set 1');
+    await practise(5);
     today = DateTime(2026, 12, 12, 12);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(home(null));
@@ -316,19 +318,16 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
   });
 
-  testWidgets('today practises the set being learned and follows a switch', (
+  testWidgets('today practises the new words the rhythm brings', (
     tester,
   ) async {
     await open(tester, words: [for (var i = 0; i < 25; i++) 'word${'x' * i}']);
-    final collection = WordCollection.group(study.account.words).single;
-    await study.preferences.setWordsPerSet(5, collection.words);
-    await tester.pumpAndSettle();
-    await study.preferences.learnSet(collection, 'batch-5');
+    await study.preferences.setRhythm(const StudyRhythm(newWords: 5));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Practise now'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Practise now'));
-    expect(practised.map((word) => word.word.length), [24, 25, 26, 27, 28]);
+    expect(practised.map((word) => word.word.length), [4, 5, 6, 7, 8]);
   });
 
   testWidgets('a failed month says so and can be loaded again', (tester) async {

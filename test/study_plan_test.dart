@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
-import 'package:linguo/data/collection_options.dart';
 import 'package:linguo/data/learning_path.dart';
 import 'package:linguo/data/review_algorithm.dart';
 import 'package:linguo/data/study_plan.dart';
+import 'package:linguo/data/study_rhythm.dart';
 import 'package:linguo/services/review_scheduler.dart';
 import 'package:linguo/utils/day.dart';
 
@@ -34,16 +34,23 @@ CapturedWord word(
   algorithm: algorithm,
 );
 
-LearningPath pathOf(List<CapturedWord> words, int size) =>
-    LearningPath.of(words, optionsFor: (_) => CollectionOptions(size: size));
+LearningPath pathOf(
+  List<CapturedWord> words, {
+  int every = 1,
+  int newWords = 20,
+}) => LearningPath.of(
+  words,
+  rhythm: StudyRhythm(every: every, newWords: newWords),
+);
 
 StudyPlan plan(
   List<CapturedWord> words, {
-  int perDay = 20,
+  int every = 1,
+  int newWords = 20,
   int days = 31,
   DateTime? at,
 }) => StudyPlan.forecast(
-  pathOf(words, perDay),
+  pathOf(words, every: every, newWords: newWords),
   now: at ?? now,
   until: daysAfter(dayOf(at ?? now), days),
   review: ReviewScheduler.expected,
@@ -74,25 +81,65 @@ void main() {
     expect((first.reviews, first.fresh), (2, 3));
   });
 
-  test('heavy reading leaves the plan as large as the chosen set', () {
+  test('each session brings its new words until the book runs out', () {
     final planned = plan([
-      for (var i = 0; i < 95; i++) word('word$i', order: i),
-    ], perDay: 10);
-    expect(planned.days[today]!.words, hasLength(10));
-    final introduced = planned.days.values.fold(0, (sum, d) => sum + d.fresh);
-    expect(introduced, 10);
+      for (var i = 0; i < 25; i++) word('word$i', order: i),
+    ], newWords: 10);
+    expect(planned.days.values.map((day) => day.fresh).take(4), [10, 10, 5, 0]);
   });
 
-  test('reviews that do not fit today move to the next day', () {
+  test('a session holds 50 words and reviews go before new ones', () {
     final planned = plan([
       for (var i = 0; i < 52; i++)
         word('w$i', reps: 1, dueInDays: -60 + i, reviewedDaysAgo: 62),
-    ], perDay: 60);
+      word('new', order: 99),
+    ]);
     expect(spelled(planned.days[today]), [for (var i = 0; i < 50; i++) 'w$i']);
     expect(
       spelled(planned.days[daysAfter(today, 1)]),
-      containsAll(['w50', 'w51']),
+      containsAll(['w50', 'w51', 'new']),
     );
+  });
+
+  for (final every in StudyRhythm.everyChoices) {
+    test('sessions come every $every days', () {
+      final planned = plan(
+        [for (var i = 0; i < 200; i++) word('word$i', order: i)],
+        every: every,
+        newWords: 5,
+        days: 12,
+      );
+      expect(offsets(planned), [for (var d = 0; d <= 12; d += every) d]);
+    });
+  }
+
+  test('the rhythm counts from the last practised day', () {
+    final words = [
+      word('done', reps: 2, dueInDays: -1, reviewedDaysAgo: 1),
+      word('new', order: 1),
+    ];
+    expect(offsets(plan(words, every: 3)).first, 2);
+    expect(
+      StudyPlan.wordsFor(today, pathOf(words, every: 3), now: now),
+      isEmpty,
+    );
+  });
+
+  test('a skipped session moves to today', () {
+    final words = [word('late', reps: 2, dueInDays: -9, reviewedDaysAgo: 20)];
+    expect(offsets(plan(words, every: 3)).first, 0);
+  });
+
+  test('a started session keeps the day until its words are done', () {
+    var words = [for (var i = 0; i < 8; i++) word('word$i', order: i)];
+    CapturedWord answered(CapturedWord word) =>
+        ReviewScheduler.grade(word, true, at: now);
+    words = [...words.take(2).map(answered), ...words.skip(2)];
+    final left = plan(words, every: 2, newWords: 5);
+    expect(spelled(left.days[today]), ['word2', 'word3', 'word4']);
+    words = [...words.take(5).map(answered), ...words.skip(5)];
+    final finished = plan(words, every: 2, newWords: 5);
+    expect(offsets(finished).first, 2);
   });
 
   test('words practised today return tomorrow at the earliest', () {
@@ -103,7 +150,7 @@ void main() {
     expect(spelled(planned.days[today]), ['a', 'b']);
     expect(spelled(planned.days[daysAfter(today, 1)]), contains('done'));
     expect(
-      StudyPlan.wordsFor(today, pathOf(words, 20), now: now).map((w) => w.word),
+      StudyPlan.wordsFor(today, pathOf(words), now: now).map((w) => w.word),
       ['a', 'b'],
     );
   });

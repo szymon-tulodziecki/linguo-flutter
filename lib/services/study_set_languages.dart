@@ -7,9 +7,8 @@ extension StudySetLanguages on StudyPreferences {
     WordCollection destination,
     SetCopy translated, {
     required bool duplicate,
-    required List<CapturedWord> words,
   }) => _change((draft) {
-    final current = draft.path(words).current?.ref;
+    final chosen = draft.currentSet?.collection == source.id;
     draft._collections.addAll(
       optionsWithTranslatedSet(
         draft.collection,
@@ -20,8 +19,8 @@ extension StudySetLanguages on StudyPreferences {
         duplicate: duplicate,
       ),
     );
-    if (!duplicate && current == (collection: source.id, set: sourceId)) {
-      draft.currentSet = (collection: destination.id, set: translated.id);
-    }
+    if (!chosen) return;
+    final emptied = draft.collection(source.id).setsFor(source).isEmpty;
+    draft._chooseBook(emptied ? destination : source);
   });
 }

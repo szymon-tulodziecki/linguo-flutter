@@ -3,10 +3,16 @@ import '../data/session_summary.dart';
 import '../utils/word_text.dart';
 import 'review_scheduler.dart';
 
+typedef SavePractice = Future<void> Function(
+  CapturedWord word, {
+  required bool correct,
+});
+
 class TypingSession {
   TypingSession(
     Iterable<CapturedWord> words, {
     required this.save,
+    this.practise,
     DateTime Function()? clock,
     this.requireCorrection = false,
   }) : _clock = clock ?? DateTime.now,
@@ -20,6 +26,7 @@ class TypingSession {
   }
 
   final Future<void> Function(CapturedWord) save;
+  final SavePractice? practise;
   final bool requireCorrection;
   bool correctionCopied = false;
   String lastAttempt = '';
@@ -45,8 +52,7 @@ class TypingSession {
     saving = true;
     try {
       final matches = !unknown && _isAnswer(WordText.normalize(input));
-      final graded = ReviewScheduler.grade(current!, matches, at: _clock());
-      await save(graded);
+      final graded = await _answered(current!, matches);
       _queue[0] = graded;
       _answers[graded.identity] = _answers[graded.identity]!.graded(
         graded,
@@ -60,6 +66,17 @@ class TypingSession {
     } finally {
       saving = false;
     }
+  }
+
+  Future<CapturedWord> _answered(CapturedWord word, bool matches) async {
+    final practise = this.practise;
+    if (practise != null) {
+      await practise(word, correct: matches);
+      return word;
+    }
+    final graded = ReviewScheduler.grade(word, matches, at: _clock());
+    await save(graded);
+    return graded;
   }
 
   bool _isAnswer(String input) {

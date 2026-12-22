@@ -1,4 +1,3 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/captured_word.dart';
@@ -6,6 +5,8 @@ import '../data/learning_path.dart';
 import '../data/library_book.dart';
 import '../data/set_catalog.dart';
 import '../data/study_mode.dart';
+import '../data/study_plan.dart';
+import '../data/study_reminder.dart';
 import '../data/word_collection.dart';
 import '../services/library_service.dart';
 import '../services/study_preferences.dart';
@@ -15,8 +16,10 @@ import '../widgets/sets/set_catalog_rows.dart';
 import '../theme/app_theme.dart';
 import '../widgets/catalog_search.dart';
 import '../theme/eink_theme.dart';
+import '../utils/day.dart';
 import '../utils/plural.dart';
 import '../widgets/adaptive_paged_body.dart';
+import '../widgets/learning/study_mode_button.dart';
 import '../widgets/learning/study_mode_tile.dart';
 import '../widgets/learning/waiting_translations.dart';
 import 'library_screen.dart';

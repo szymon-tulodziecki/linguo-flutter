@@ -23,12 +23,14 @@ class QuizScreen extends StatefulWidget {
     this.saveReview,
     this.title,
     this.fromSets = false,
+    this.scheduled = true,
   });
   final List<CapturedWord> words;
   final List<CapturedWord> others;
   final Future<void> Function(CapturedWord)? saveReview;
   final String? title;
   final bool fromSets;
+  final bool scheduled;
   @override
   State<QuizScreen> createState() => _QuizScreenState();
 }
@@ -68,8 +70,7 @@ class _QuizScreenState extends State<QuizScreen> {
     setState(() => _busy = true);
     final correct = _answer == _words[_index].word;
     try {
-      final graded = ReviewScheduler.grade(_words[_index], correct);
-      await (widget.saveReview ?? _saveQuizReview)(graded);
+      final graded = await _saveAnswer(_words[_index], correct);
       if (!mounted) return;
       _answers.add(
         AnswerRecord(word: graded, wrongAnswers: [if (!correct) _answer!]),
@@ -95,6 +96,16 @@ class _QuizScreenState extends State<QuizScreen> {
         );
       }
     }
+  }
+
+  Future<CapturedWord> _saveAnswer(CapturedWord word, bool correct) async {
+    if (!widget.scheduled) {
+      await _study.words.savePractice(word, ReviewMode.quiz, correct: correct);
+      return word;
+    }
+    final graded = ReviewScheduler.grade(word, correct);
+    await (widget.saveReview ?? _saveQuizReview)(graded);
+    return graded;
   }
 
   Future<void> _saveQuizReview(CapturedWord graded) =>

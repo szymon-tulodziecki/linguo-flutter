@@ -31,6 +31,20 @@ class WordService {
   Future<bool> add(CapturedWord word) => edit((store, _) => store.add(word));
   Future<void> saveReview(CapturedWord reviewed, ReviewMode mode) =>
       edit((store, _) => store.saveReview(reviewed), reviewMode: mode);
+  Future<void> savePractice(
+    CapturedWord word,
+    ReviewMode mode, {
+    bool? correct,
+  }) async {
+    await account.savePractice(
+      word,
+      mode,
+      at: DateTime.now(),
+      correct: correct,
+    );
+    revision.value++;
+  }
+
   Future<void> translateSet(
     WordCollection collection,
     SetCopy set,
