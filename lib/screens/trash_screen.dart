@@ -58,6 +58,7 @@ class _TrashScreenState extends State<TrashScreen> {
         );
         if (items.isEmpty) {
           return const SessionMessage(
+            icon: Icons.delete_outline,
             title: 'The trash is empty',
             message:
                 'Deleted sets and words wait here for $trashDays days before '

@@ -4,9 +4,15 @@ import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 
 class SessionMessage extends StatelessWidget {
-  const SessionMessage({super.key, required this.title, required this.message});
+  const SessionMessage({
+    super.key,
+    required this.title,
+    required this.message,
+    this.icon = Icons.auto_stories_outlined,
+  });
   final String title;
   final String message;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -15,11 +21,7 @@ class SessionMessage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.auto_stories_outlined,
-            size: 56,
-            color: paperInk(context, coral),
-          ),
+          Icon(icon, size: 56, color: paperInk(context, coral)),
           const SizedBox(height: 24),
           Text(
             title,

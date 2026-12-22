@@ -24,7 +24,7 @@ calendar and the two algorithms work together, and why, is in
   sentence, since the sentence or its translation can give the answer away.
 - Match typed answers case-insensitively after trimming whitespace, but require
   correct spelling and accents. The dictionary form (`go` for `went`) is also
-  correct. Edit ambiguous translations under **Sets → Vocabulary**.
+  correct. Edit ambiguous translations under **Sets → Words**.
 - Typing asks only for words that fit the learner's own keyboard: Latin letters,
   or the alphabet of the language they are translated into. Others, such as
   Cyrillic or Japanese words for a Polish reader, are left out, and a set with
@@ -90,7 +90,7 @@ calendar and the two algorithms work together, and why, is in
 ## Collections, sets and cards
 
 - Removing a word from a set keeps the editor open, even for the last word.
-  Its row offers **Undo** until the editor is closed. The word stays in Vocabulary
+  Its row offers **Undo** until the editor is closed. The word stays in **Words**
   with its history, but leaves **Scheduled** unless another set holds it. Adding it
   to a set again brings it back where it was.
 - Learning starts with a mode choice. Expand a book in the searchable cover
@@ -129,12 +129,12 @@ calendar and the two algorithms work together, and why, is in
 
 ## Trash
 
-- Deleting a set, or a word in Vocabulary, moves it to the trash, opened from its
-  icon in Sets. It waits there for 7 days and is then deleted for good.
-- A word in the trash is gone from its sets, Vocabulary, **Scheduled** and the
+- Deleting a set, or a word in **Words**, moves it to the trash, opened with
+  **Trash** in Sets. It waits there for 7 days and is then deleted for good.
+- A word in the trash is gone from its sets, **Words**, **Scheduled** and the
   reader's highlights. **Restore** brings it back to its place in its sets with its
   history. Saving the same word again while reading restores it too.
-- A set in the trash leaves its words in Vocabulary, but they are not planned
+- A set in the trash leaves its words in **Words**, but they are not planned
   unless another set holds them. **Restore** puts the set back in its place.
 - No place is kept in **Scheduled**: other words are planned meanwhile.
 - Days practised with a word stay in the calendar until the word is deleted for

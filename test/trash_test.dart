@@ -193,9 +193,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.byTooltip('Trash'));
+        await tester.ensureVisible(find.text('Trash'));
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Trash'));
+        await tester.tap(find.text('Trash'));
         await tester.pumpAndSettle();
         expect(find.byType(TrashScreen), findsOneWidget);
         expect(find.textContaining('7 days left'), findsOneWidget);
@@ -208,7 +208,7 @@ void main() {
     }
   }
 
-  testWidgets('Vocabulary moves a word to the trash on a low screen', (
+  testWidgets('Words moves a word to the trash on a low screen', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(740, 360);
