@@ -63,8 +63,8 @@ flowchart TD
 - It holds the started words of the chosen book's language pair and brings new words
   from that book. Changing the book changes only where new words come from.
 - Nothing in it is ever learned. As in FSRS itself, a word stays and comes back ever
-  less often. Progress is shown as knowledge: the mean chance of recalling the words
-  of a book or set today.
+  less often. Progress is shown as knowledge: how likely the words of a
+  book or set are recalled today and how long that memory lasts.
 - A session holds at most 50 words, reviews first. Reviews that do not fit wait, so
   a long break does not end in one huge session.
 - One removal takes a word out of its set and **Scheduled**. Deleted sets and words

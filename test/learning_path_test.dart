@@ -220,16 +220,30 @@ void main() {
       final fresh = range(0, 4);
       expect(of(fresh, 0).percent, 0);
       final half = [...fresh.take(2).map(answered), ...fresh.skip(2)];
-      expect(of(half, 0).percent, 50);
+      expect(of(half, 0).percent, inInclusiveRange(1, 10));
       expect(of(half, 0).started, 2);
-      expect(of(half, 30).recall, lessThan(of(half, 5).recall));
+      expect(of(half, 30).level, lessThan(of(half, 5).level));
       expect(of([], 0).percent, 0);
+    });
+
+    test('one quiz is little, a wrong answer less, spaced answers a lot', () {
+      final right = answered(word(0));
+      final wrong = ReviewScheduler.grade(word(0), false, at: now);
+      expect(of([right], 0).percent, lessThan(15));
+      expect(of([wrong], 0).percent, lessThan(of([right], 0).percent));
+      var spaced = word(0);
+      for (final day in [0, 2, 10, 40]) {
+        final before = of([spaced], day).level;
+        spaced = ReviewScheduler.grade(spaced, true, at: daysLater(day));
+        expect(of([spaced], day).level, greaterThan(before));
+      }
+      expect(of([spaced], 40).percent, 100);
     });
 
     test('is the same whichever algorithm plans', () {
       final sm2 = answered(word(0).scheduledBy(ReviewAlgorithm.sm2));
       final fsrs = sm2.scheduledBy(ReviewAlgorithm.fsrs);
-      expect(of([sm2], 9).recall, of([fsrs], 9).recall);
+      expect(of([sm2], 9).level, of([fsrs], 9).level);
     });
 
     test('leaves out words without a translation', () {

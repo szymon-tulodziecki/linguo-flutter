@@ -60,7 +60,7 @@ class ScheduledCard extends StatelessWidget {
             else ...[
               _book(context, source),
               LinearProgressIndicator(
-                value: knowledge.recall,
+                value: knowledge.level,
                 minHeight: 6,
                 borderRadius: BorderRadius.circular(3),
               ),
