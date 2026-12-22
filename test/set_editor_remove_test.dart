@@ -55,7 +55,7 @@ Future<void> open(WidgetTester tester, WordCollection collection) async {
 }
 
 Future<void> remove(WidgetTester tester, int row) async {
-  await tester.tap(find.byTooltip('Remove from set').at(row));
+  await tester.tap(find.byTooltip('Remove word').at(row));
   await tester.pumpAndSettle();
 }
 
@@ -76,13 +76,15 @@ void main() {
         if (custom) {
           await study.preferences.renameSet(collection, 'batch-1', 'Mine');
         }
-        List<String> members() => study.preferences
-            .collection(collection.id)
-            .setsFor(collection)
-            .first
-            .words
-            .map((identity) => identity.split('|').last)
-            .toList();
+        List<String> members() {
+          final kept = WordCollection.group(study.account.words).single;
+          final sets = study.preferences.collection(kept.id).setsFor(kept);
+          return [for (final word in kept.select(sets.first.words)) word.word];
+        }
+
+        List<String> trashed() => [
+          for (final word in study.account.removedWords) word.word,
+        ];
         await open(tester, collection);
         await remove(tester, 0);
         await remove(tester, 0);
@@ -92,15 +94,44 @@ void main() {
         expect(find.text('Book · 1 word'), findsOneWidget);
         expect(find.text('Removed “one”'), findsOneWidget);
         expect(members(), ['three']);
+        expect(trashed(), ['one', 'two']);
 
         await undo(tester, 1);
         expect(members(), ['two', 'three']);
         await undo(tester, 0);
         expect(members(), ['one', 'two', 'three']);
         expect(find.text('Undo'), findsNothing);
+        expect(trashed(), isEmpty);
       },
     );
   }
+
+  testWidgets('a word in another set leaves only this one', (tester) async {
+    final collection = await seed(['one', 'two']);
+    final first = study.preferences
+        .collection(collection.id)
+        .setsFor(collection)
+        .first;
+    await study.preferences.duplicateSet(collection, first);
+    await open(tester, collection);
+    await remove(tester, 0);
+    expect(find.text('Removed “one”'), findsOneWidget);
+    expect(study.account.removedWords, isEmpty);
+    expect(study.account.words, hasLength(2));
+    await undo(tester, 0);
+    expect(find.text('Book · 2 words'), findsOneWidget);
+  });
+
+  testWidgets('removing a word leaves the other sets as they were', (
+    tester,
+  ) async {
+    final collection = await seed([for (var i = 0; i < 25; i++) 'w${'x' * i}']);
+    await open(tester, collection);
+    await remove(tester, 0);
+    final kept = WordCollection.group(study.account.words).single;
+    final sets = study.preferences.collection(kept.id).setsFor(kept);
+    expect([for (final set in sets) kept.select(set.words).length], [19, 5]);
+  });
 
   testWidgets('removing the last word keeps the editor open with Undo', (
     tester,

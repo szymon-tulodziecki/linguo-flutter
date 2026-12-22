@@ -90,7 +90,7 @@ code instead, and `--help` lists the options.
 | `books` | Each user's books, keyed by the book's EPUB identifier, with the language chosen for them. |
 | `collections` | A book and language pair that captured words belong to. |
 | `words` | One row per captured word and its review state, so edits to different words never conflict. |
-| `study_sets`, `set_words` | Edited sets and the words in them, in order. |
+| `study_sets`, `study_set_words` | Edited sets and the words in them, in order. |
 | `reviews` | Every review of a word, recorded by the database. |
 | `reading_progress` | The chapter, position and last opening of each book. |
 | `reading_days` | The days on which each book was read. |
@@ -231,7 +231,7 @@ sign-in and `translate-words` deployed. Only its public client key is bundled;
 never use a service-role key. Without these values, network metrics are
 explicitly marked skipped. Each device run creates an anonymous test account and deletes that account
 in its cleanup step, cascading to its study data and reading progress. Apply
-`202612180001_delete_anonymous_account.sql` before running configured network
+`20261218095614_delete_anonymous_account.sql` before running configured network
 benchmarks. Its RPC can delete only the authenticated caller, and only if that
 account is anonymous. A cleanup failure fails the test and is recorded in the
 performance report; a killed process or lost connection can still leave an

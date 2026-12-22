@@ -20,6 +20,9 @@ class WordStore {
 
   Future<List<CapturedWord>> loadAll() async => _vocabulary.words;
 
+  Future<bool> isTrashed(CapturedWord word) async =>
+      _vocabulary.find(word.identity)?.removedAt != null;
+
   Future<bool> add(CapturedWord word) => _exclusive((vocabulary) {
     final (next, added) = vocabulary.withAdded(word);
     _vocabulary = next;
@@ -65,6 +68,9 @@ class WordStore {
 
   Future<void> restore(CapturedWord word) =>
       _replace((vocabulary) => vocabulary.withRemoval(word, null));
+
+  Future<bool> holdsOnlyCapture(CapturedWord word) async =>
+      _vocabulary.holdsOnlyCapture(word);
 
   Future<void> remove(CapturedWord word) =>
       _replace((vocabulary) => vocabulary.without(word));

@@ -49,14 +49,7 @@ extension _OutboxSync on StudyAccount {
   Future<void> _removeUndone(List<CapturedWord> words) =>
       edit((store, settings) async {
         for (final word in words) {
-          final collection = WordCollection.find(
-            await store.load(),
-            word.collectionKey,
-          );
-          if (collection != null) {
-            await settings.removeWord(collection, word.identity);
-          }
-          await store.remove(word);
+          await undoCapture(store, settings, word);
         }
       });
 }

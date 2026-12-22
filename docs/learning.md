@@ -92,9 +92,8 @@ calendar and the two algorithms work together, and why, is in
 ## Collections, sets and cards
 
 - Removing a word from a set keeps the editor open, even for the last word.
-  Its row offers **Undo** until the editor is closed. The word stays in **Words**
-  with its history, but leaves **Scheduled** unless another set holds it. Adding it
-  to a set again brings it back where it was.
+  The word goes to the trash, unless another set holds it: then it only leaves
+  this set. Its row offers **Undo** until the editor is closed.
 - Learning starts with a mode choice. Expand a book in the searchable cover
   catalog and select a set to practise; the catalog shares its rows with Sets.
   Sets contains book collections and the vocabulary editor, with sorting by due
@@ -131,7 +130,7 @@ calendar and the two algorithms work together, and why, is in
 
 ## Trash
 
-- Deleting a set, or a word in **Words**, moves it to the trash, opened with
+- Deleting a set, or a word in **Words** or in a set, moves it to the trash, opened with
   **Sets → ⋯ → Trash**. It waits there for 7 days and is then deleted for good.
 - A word in the trash is gone from its sets, **Words**, **Scheduled** and the
   reader's highlights. **Restore** brings it back to its place in its sets with its

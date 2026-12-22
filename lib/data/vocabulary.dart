@@ -20,6 +20,13 @@ class Vocabulary {
     return null;
   }
 
+  bool holdsOnlyCapture(CapturedWord captured) {
+    final saved = find(captured.identity);
+    return saved != null &&
+        saved.reps == 0 &&
+        saved.addedAt.isAtSameMomentAs(captured.addedAt);
+  }
+
   (Vocabulary, bool) withAdded(CapturedWord word) {
     if (!WordText.isValid(word.word)) {
       throw const FormatException('Select a single word.');

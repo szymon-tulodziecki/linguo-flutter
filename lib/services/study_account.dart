@@ -10,10 +10,10 @@ import '../data/review_mode.dart';
 import '../data/study_activity.dart';
 import '../data/study_word_row.dart';
 import '../data/vocabulary.dart';
-import '../data/word_collection.dart';
 import '../utils/day.dart';
 import 'study_outbox.dart';
 import 'study_preferences.dart';
+import 'word_removal.dart';
 import 'word_store.dart';
 
 part 'study_account_activity.dart';

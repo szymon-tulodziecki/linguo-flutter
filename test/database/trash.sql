@@ -57,7 +57,25 @@ select pg_temp.check_true(
   jsonb_array_length(public.load_study()->'words') = 2, 'a word is restored');
 
 select public.save_study_edit(1, null, jsonb_build_array(
-  pg_temp.word('apple', 4, (now() - interval '8 days')::text)), '{}');
+  pg_temp.word('apple', 4, null)
+    || '{"reps": 1, "stability": 3, "last_review": "2026-12-02T10:00:00Z"}'), '{}');
+select public.save_study_edit(1, null, jsonb_build_array(
+  pg_temp.word('apple', 5, now()::text)
+    || '{"reps": 1, "stability": 3, "last_review": "2026-12-02T10:00:00Z"}'), '{}');
+select pg_temp.check_true(
+  public.save_study_edit(1, null, jsonb_build_array(
+    pg_temp.word('apple', null, null) - 'removed_at' || '{"translation": "y"}'
+  ), '{}') #>> '{versions,book|en|pl|apple}' = '6',
+  'a client that saves a word it cannot see is told to load it again');
+select pg_temp.check_true(
+  (select removed_at is null and reps = 1 and stability = 3
+      and translation = 'x' and version = 7
+    from public.words where word = 'apple')
+    and (select count(*) = 1 from public.reviews),
+  'saving a word from the trash anew restores it with its history');
+
+select public.save_study_edit(1, null, jsonb_build_array(
+  pg_temp.word('apple', 7, (now() - interval '8 days')::text)), '{}');
 select pg_temp.check_true(
   public.load_study()->'removedWords' = '[]', 'an expired word is not listed');
 select public.save_study_edit(1, null, jsonb_build_array(
@@ -66,8 +84,26 @@ select pg_temp.check_true(
   (select version from public.words where word = 'apple') = 1,
   'an expired word is gone for good and can be saved anew');
 
+select public.save_study_edit(1, pg_temp.sets(now()::text), '[]', '{}');
+select public.save_study_edit(2, '{"collections": {"book|en|pl": {
+  "copies": [], "layout": [
+    {"id": "batch-1", "title": "New", "words": ["book|en|pl|apple"]},
+    {"id": "batch-2", "title": "Set 2", "words": ["book|en|pl|pear"]}]}}}', '[]', '{}');
+select pg_temp.check_true(
+  jsonb_array_length(study->'layout') = 2
+    and study->'layout' @> '[{"id": "batch-1", "title": "New"}]'
+    and jsonb_array_length(study->'trash') = 1
+    and study->'trash' @> '[{"title": "Set 1"}]',
+  'a client that knows no trash keeps the sets in it and its own sets')
+from (select public.load_study() #> '{preferences,collections,book|en|pl}' as study) s;
+select public.save_study_edit(3, '{"collections": {"book|en|pl": {
+  "copies": [], "trash": [], "layout": []}}}', '[]', '{}');
+select pg_temp.check_true(
+  not public.load_study() #> '{preferences,collections,book|en|pl}' ? 'trash',
+  'a client that knows the trash can empty it');
+
 select public.save_study_edit(
-  1, pg_temp.sets((now() - interval '8 days')::text), '[]', '{}');
+  4, pg_temp.sets((now() - interval '8 days')::text), '[]', '{}');
 select pg_temp.check_true(
   not public.load_study() #> '{preferences,collections,book|en|pl}' ? 'trash'
     and (select count(*) from public.study_sets) = 1,

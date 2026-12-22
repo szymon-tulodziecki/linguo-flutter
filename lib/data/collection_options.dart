@@ -5,6 +5,8 @@ import 'word_collection.dart';
 
 export 'set_copy.dart';
 
+part 'collection_options_trash.dart';
+
 class CollectionOptions {
   const CollectionOptions({
     this.size = defaultSize,
@@ -40,7 +42,9 @@ class CollectionOptions {
     );
     var index = _highestBatchNumber([...sets, ...trash]);
     for (final word in incoming) {
-      if (sets.isEmpty || !sets.last.fills || sets.last.words.length >= size) {
+      if (sets.isEmpty ||
+          !sets.last.fills ||
+          collection.select(sets.last.words).length >= size) {
         do {
           index++;
         } while (sets.any((set) => set.id == '$batchPrefix$index'));
@@ -78,16 +82,11 @@ class CollectionOptions {
     };
     final batches = <SetCopy>[];
     var number = 0;
-    for (var start = 0; start < regroup.length; start += newSize) {
+    for (final words in _batched(regroup, newSize, collection)) {
       do {
         number++;
       } while (used.contains('$batchPrefix$number'));
-      batches.add(
-        SetCopy.batch(
-          number,
-          regroup.sublist(start, (start + newSize).clamp(0, regroup.length)),
-        ),
-      );
+      batches.add(SetCopy.batch(number, words));
     }
     return CollectionOptions(
       size: newSize,
@@ -95,6 +94,25 @@ class CollectionOptions {
       detached: detached,
       trash: trash,
     );
+  }
+
+  static List<List<String>> _batched(
+    List<String> identities,
+    int size,
+    WordCollection collection,
+  ) {
+    final batches = <List<String>>[];
+    var shown = 0;
+    for (final identity in identities) {
+      final visible = collection.contains(identity);
+      if (batches.isEmpty || visible && shown == size) {
+        batches.add([]);
+        shown = 0;
+      }
+      batches.last.add(identity);
+      if (visible) shown++;
+    }
+    return batches;
   }
 
   CollectionOptions _withSets(
@@ -188,51 +206,6 @@ class CollectionOptions {
   CollectionOptions withStoredSets(WordCollection collection) =>
       _withSets(collection, (sets) => sets);
 
-  CollectionOptions withoutSet(
-    WordCollection collection,
-    String setId, {
-    DateTime? trashedAt,
-  }) {
-    final removed = setsFor(collection).where((set) => set.id == setId);
-    return _withSets(
-      collection,
-      (sets) => [
-        for (final set in sets)
-          if (set.id != setId) set,
-      ],
-      detach: [for (final set in removed) ...set.words],
-      trash: [
-        ...trash,
-        if (trashedAt != null)
-          for (final set in removed) set.copyWith(removedAt: () => trashedAt),
-      ],
-    );
-  }
-
-  CollectionOptions withRestoredSet(WordCollection collection, String setId) {
-    final removed = trash.where((set) => set.id == setId).firstOrNull;
-    if (removed == null) return this;
-    final restored = removed.copyWith(removedAt: () => null);
-    return _withSets(
-      collection,
-      (sets) => sets.toList()..insert(_placeOf(restored, sets), restored),
-      attach: restored.words,
-      trash: [
-        for (final set in trash)
-          if (set.id != setId) set,
-      ],
-    );
-  }
-
-  static int _placeOf(SetCopy set, List<SetCopy> among) {
-    final number = set.batchNumber;
-    if (number == null) return among.length;
-    final later = among.indexWhere(
-      (other) => (other.batchNumber ?? 0) > number,
-    );
-    return later < 0 ? among.length : later;
-  }
-
   CollectionOptions withMergedSets(
     WordCollection collection,
     String baseId,
@@ -266,7 +239,7 @@ class CollectionOptions {
     if (layout != null) 'layout': layout!.map((s) => s.toJson()).toList(),
     if (detached.isNotEmpty) 'detached': detached,
     'copies': copies.map((c) => c.toJson()).toList(),
-    if (trash.isNotEmpty) 'trash': trash.map((s) => s.toJson()).toList(),
+    'trash': trash.map((s) => s.toJson()).toList(),
   };
 
   static List<SetCopy> _setsIn(Object? json) => [

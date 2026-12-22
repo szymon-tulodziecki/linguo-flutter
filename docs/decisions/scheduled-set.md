@@ -59,17 +59,17 @@ to the algorithm's.
 
 | Action | Today | With the scheduled set |
 |---|---|---|
-| **Remove from set** (set editor) | The word leaves the set and stays in Vocabulary with its history, kept out of automatic sets | Also leaves **Scheduled**: it is no longer brought in as new, and a started word stops coming back. Its SM-2 and FSRS state stays, so restoring it from the trash or adding it to a set resumes it where it was |
-| **Delete set** | The set goes; words and history stay in Vocabulary; the chosen set moves on | Moves to a temporary trash list (for example for 7 days), restorable from the trash icon in Sets. Its words leave **Scheduled** as above; no slot is reserved for them, so the next word from the queue takes their place |
-| Delete a word in **Vocabulary** | The word and its reviews are deleted; days practised only with it leave the calendar | Moves to the temporary trash list (for example for 7 days), restorable from the trash icon in Sets, and leaves **Scheduled** as above; no slot is reserved for it, so the next word from the queue takes their place. When restored, it returns to **Scheduled** with its history; free practice answers go with it on permanent deletion |
+| **Remove from set** (set editor) | The word leaves the set and stays in Words with its history, kept out of automatic sets | Moves to the trash like a word deleted in **Words**, unless another set holds it: then it only leaves this set. Its SM-2 and FSRS state stays, so restoring it resumes it where it was |
+| **Delete set** | The set goes; words and history stay in Words; the chosen set moves on | Moves to a temporary trash list (for example for 7 days), restorable from **Trash** in the Sets menu. Its words leave **Scheduled** as above; no slot is reserved for them, so the next word from the queue takes their place |
+| Delete a word in **Words** | The word and its reviews are deleted; days practised only with it leave the calendar | Moves to the temporary trash list (for example for 7 days), restorable from **Trash** in the Sets menu, and leaves **Scheduled** as above; no slot is reserved for it, so the next word from the queue takes their place. When restored, it returns to **Scheduled** with its history; free practice answers go with it on permanent deletion |
 | **Delete collection** (a book's words) | All its words and reviews are deleted | The same; if it was the chosen book, new words come from the earliest remaining book, and started words of other books carry on |
 
 **Scheduled** draws only on words that belong to a set of their book. One
 removal therefore does everything: removing a word means "do not teach me this",
 for example a name or a wrong capture. The word leaves its set and **Scheduled**
-together and keeps its history in Vocabulary. There is no second place to remove
+together and waits in the trash with its history. There is no second place to remove
 it from. Removal is temporary first: deleted words and sets go to a trash list
-(for example for 7 days), and restoring from the trash icon in Sets brings them
+(for example for 7 days), and restoring from **Trash** in the Sets menu brings them
 back into **Scheduled** in both cases. Once a word falls out of **Scheduled**
 completely, no slot waits for it — the next word from the queue takes its place.
 The calendar and a book's knowledge are worked out again at once; that is
@@ -78,7 +78,7 @@ expected after a deliberate removal.
 Sets no longer mark progress, so there is no reason to delete one to tidy up.
 The confirmation still says what happens, for example "Delete Set 1? Its 20
 words stop being practised in Scheduled. You can restore it for 7 days from the
-trash icon in Sets, and the next words from the queue will take its place in the
+**Trash** in the Sets menu, and the next words from the queue will take its place in the
 meantime."
 
 ## Implementation plan
@@ -166,7 +166,7 @@ meantime."
 - Keep the test that more practice on the same day leaves the plan unchanged.
 - Test removal:
   - a removed word is no longer brought in and stops coming back;
-  - restoring a word or set from the trash icon in Sets brings it back into
+  - restoring a word or set from **Trash** in the Sets menu brings it back into
       **Scheduled** with its state, while the queue fills any freed slots in the
       meantime;
 - deleting the chosen book moves new words to the earliest remaining book.
@@ -178,20 +178,20 @@ meantime."
 ## How long a book takes
 
 A simulation of 1000 words with the app's own SM-2 and FSRS gave these results.
-It used sessions as above, 85% right answers and no cap. "Started" is when the
+It used sessions as above, 85% right answers and the cap of 50. "Started" is when the
 last new word came in; after that the algorithm only keeps the words fresh.
 
-| New words | Sessions | All started | Words per session in year 1, FSRS (SM-2) | Afterwards |
+| New words | Sessions | All started, FSRS (SM-2) | Words per session in year 1 | Afterwards |
 |---|---|---|---|---|
-| 5 | every day | 6.5 months | 29, peak 57 (28, peak 56) | 15 (12) |
-| 10 | every day | 3.3 months | 32, peak 82 (29, peak 85) | 16 (12) |
-| 10 | every 2 days | 6.5 months | 51, peak 97 (55, peak 106) | 27 (23) |
-| 20 | every 2 days | 3.2 months | 53, peak 135 (58, peak 159) | 28 (25) |
-| 15 | every 3 days | 6.5 months | 70, peak 124 (84, peak 151) | 38 (36) |
+| 5 | every day | 6.9 (6.8) months | 30 (28) | 10 (7) |
+| 10 | every day | 5.1 (4.9) months | 32 (29) | 10 (7) |
+| 10 | every 2 days | 11.3 (12.4) months | 46 (48) | 17 (12) |
+| 20 | every 2 days | 10.6 (11.9) months | 48 (49) | 17 (12) |
+| 15 | every 3 days | 18.5 (21.6) months | 49 (49) | 22 (16) |
 
-New words per day set how long a book takes. The rhythm only decides whether the
-same work comes in small daily sessions or larger ones. The peaks show why the
-cap of 50 is needed: with it, new words wait while reviews pile up.
+Every setting reaches 50 words at its peak, and new words then wait while reviews
+pile up. The rhythm therefore sets how long a book takes more than the number of new
+words does: 20 instead of 10 every 2 days saves less than a month.
 
 An earlier version of this plan removed words from the set once known, at 21
 days. With 20 places that made 1000 words take 3 to 5 years, and it invented a
@@ -200,10 +200,10 @@ days. With 20 places that made 1000 words take 3 to 5 years, and it invented a
 ## Open points
 
 - Defaults: 10 new words every 2 days gives about 50 words a session in the
-  first months; 5 new words every day gives about 30 a day. Both start a
-  1000-word book in about 6.5 months.
+  first year and starts a 1000-word book in about a year; 5 new words every day
+  gives about 30 a day and starts it in about 7 months.
 - Show the estimate in Settings, worked out by the same simulation, for example
-  "1000 words started in 6.5 months, about 50 words a session".
+  "1000 words started in a year, about 50 words a session".
 - Whether **Practise** on a day without a session should offer the next session
   early or only the due words.
 - Whether the "known" label (21 days) stays anywhere in the interface, now that

@@ -34,9 +34,15 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
   bool saving = false;
   List<String> _order = const [];
   final _removed = <String>{};
+  final _trashed = <String>{};
   bool _closing = false;
-  List<SetCopy> get sets =>
-      _study.preferences.collection(collection.id).setsFor(collection);
+  List<SetCopy> get sets => [
+    for (final set
+        in _study.preferences.collection(collection.id).setsFor(collection))
+      set.copyWith(
+        words: set.words.where((id) => !_trashed.contains(id)).toList(),
+      ),
+  ];
 
   SetCopy? get current =>
       sets.where((set) => set.id == widget.setId).firstOrNull;
@@ -78,7 +84,10 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
     final entry = await showAddWordDialog(
       context,
       template: template,
-      existing: collection.words.map((word) => word.word).toSet(),
+      existing: {
+        for (final word in collection.words)
+          if (!_trashed.contains(word.identity)) word.word,
+      },
     );
     if (entry == null || !mounted) return;
     await save(() async {
@@ -89,6 +98,7 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
         word,
         mustBeNew: template != null,
       );
+      _trashed.remove(word.identity);
       collection = collection.withSetEntry(word);
     });
   }
@@ -109,16 +119,28 @@ class _SetEditorScreenState extends State<SetEditorScreen> {
 
   Future<void> remove(CapturedWord word) => save(() async {
     final shown = shownIn(current!);
-    await _study.preferences.removeSetWord(
-      collection,
-      widget.setId,
-      word.identity,
-    );
+    final options = _study.preferences.collection(collection.id);
+    if (options.holdsElsewhere(collection, widget.setId, word.identity)) {
+      await _study.preferences.removeSetWord(
+        collection,
+        widget.setId,
+        word.identity,
+      );
+    } else {
+      await _study.words.trash(word);
+      _trashed.add(word.identity);
+    }
     _order = shown;
     _removed.add(word.identity);
   });
 
   Future<void> restore(CapturedWord word) => save(() async {
+    if (_trashed.contains(word.identity)) {
+      await _study.words.restore(word);
+      _trashed.remove(word.identity);
+      _removed.remove(word.identity);
+      return;
+    }
     final set = current!;
     final index = shownIn(set)
         .takeWhile((id) => id != word.identity)

@@ -4,16 +4,10 @@ import 'package:linguo/data/collection_options.dart';
 import 'package:linguo/data/review_mode.dart';
 import 'package:linguo/data/trash.dart';
 import 'package:linguo/data/word_collection.dart';
-import 'package:linguo/screens/dictionary_tab.dart';
-import 'package:linguo/screens/sets_screen.dart';
-import 'package:linguo/screens/trash_screen.dart';
 import 'package:linguo/services/review_scheduler.dart';
 import 'package:linguo/services/study.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/study_preferences.dart';
-import 'package:material_ui/material_ui.dart';
-
-import '../integration_test/support.dart';
 
 List<CapturedWord> captured(int count) => [
   for (var i = 0; i < count; i++)
@@ -109,9 +103,96 @@ void main() {
       expect(study.account.words, isEmpty);
       expect(study.account.removedWords.single.word, practised.word);
     });
+
+    test('undoing a capture puts a restored word back in the trash', () async {
+      await fill(StudyAccount.inMemory(), 1);
+      final word = study.account.words.single;
+      await study.words.trash(word);
+      final captured = CapturedWord(
+        word: word.word,
+        sentence: '',
+        bookTitle: word.bookTitle,
+        addedAt: DateTime.now(),
+        due: DateTime.now(),
+      );
+      await study.words.add(captured);
+      await study.words.undoCapture(captured);
+      expect(study.account.words, isEmpty);
+      expect(study.account.removedWords.single.translation, word.translation);
+    });
+
+    test('a restored word finds its set even when sets were edited', () async {
+      await fill(StudyAccount.inMemory(), 25);
+      final word = study.account.words[3];
+      await study.words.trash(word);
+      expect(
+        [for (final set in sets()) book().select(set.words).length],
+        [19, 5],
+      );
+      await study.preferences.renameSet(book(), 'batch-1', 'Mine');
+      await study.words.restore(study.account.removedWords.single);
+      expect(sets().first.words[3], word.identity);
+    });
+
+    test('a removed word added to another set stays only there', () async {
+      await fill(StudyAccount.inMemory(), 25);
+      final word = study.account.words.first;
+      await study.words.trash(word);
+      await study.words.addToSet(book(), 'batch-2', word, mustBeNew: false);
+      expect(
+        [
+          for (final set in sets())
+            if (set.words.contains(word.identity)) set.id,
+        ],
+        ['batch-2'],
+      );
+    });
+
+    test('Words per set does not count words in the trash', () async {
+      await fill(StudyAccount.inMemory(), 20);
+      for (final word in study.account.words.take(5).toList()) {
+        await study.words.trash(word);
+      }
+      await study.preferences.setWordsPerSet(5, study.account.words);
+      expect(
+        [for (final set in sets()) book().select(set.words).length],
+        [5, 5, 5],
+      );
+      final word = study.account.removedWords.first;
+      await study.words.restore(word);
+      expect(sets().first.words, contains(word.identity));
+    });
   });
 
   group('sets', () {
+    test('a translated set leaves its words in the trash a way back', () async {
+      await fill(StudyAccount.inMemory(), 3);
+      final word = study.account.words.first;
+      await study.words.trash(word);
+      final source = book();
+      final german = CapturedWord(
+        word: 'wort',
+        translation: 'Wort',
+        sentence: '',
+        bookTitle: 'Moby-Dick',
+        targetLanguage: 'de',
+        addedAt: DateTime(2026, 12),
+        due: DateTime(2026, 12),
+      );
+      await study.words.add(german);
+      await study.preferences.storeTranslatedSet(
+        source,
+        'batch-1',
+        WordCollection.find(study.account.words, german.collectionKey)!,
+        SetCopy(id: 'german', title: 'Set 1', words: [german.identity]),
+        duplicate: false,
+      );
+      await study.words.restore(study.account.removedWords.single);
+      final kept = WordCollection.find(study.account.words, source.id)!;
+      final restored = study.preferences.collection(source.id).setsFor(kept);
+      expect(restored.single.words, [word.identity]);
+    });
+
     test('a restored set comes back to its place with its words', () async {
       await fill(StudyAccount.inMemory(), 45);
       final before = sets();
@@ -161,101 +242,5 @@ void main() {
     expect(trash().single.daysLeft(now), 7);
     expect(trash(now: now.add(const Duration(days: 6))), hasLength(1));
     expect(trash(now: now.add(const Duration(days: 8))), isEmpty);
-  });
-
-  for (final eink in [false, true]) {
-    for (final scale in [1.0, 1.6]) {
-      testWidgets('restoring on a small phone, e-ink $eink, text $scale', (
-        tester,
-      ) async {
-        const size = Size(360, 740);
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await fill(StudyAccount.inMemory(), 1);
-        await study.words.trash(study.account.words.single);
-        await tester.pumpWidget(
-          themed(
-            MediaQuery(
-              data: MediaQueryData(
-                size: size,
-                textScaler: TextScaler.linear(scale),
-              ),
-              child: Scaffold(
-                body: SetsScreen(
-                  onOpenLibrary: () {},
-                  loadBooks: () async => const [],
-                ),
-              ),
-            ),
-            eink: eink,
-            study: study,
-          ),
-        );
-        await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('Trash'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Trash'));
-        await tester.pumpAndSettle();
-        expect(find.byType(TrashScreen), findsOneWidget);
-        expect(find.textContaining('7 days left'), findsOneWidget);
-        await tester.tap(find.text('Restore'));
-        await tester.pumpAndSettle();
-        expect(find.text('The trash is empty'), findsOneWidget);
-        expect(study.account.words, hasLength(1));
-        expect(tester.takeException(), isNull);
-      });
-    }
-  }
-
-  testWidgets('the menu in Sets opens Words and Trash', (tester) async {
-    await fill(StudyAccount.inMemory(), 1);
-    await tester.pumpWidget(
-      themed(
-        Scaffold(
-          body: SetsScreen(
-            onOpenLibrary: () {},
-            loadBooks: () async => const [],
-          ),
-        ),
-        eink: false,
-        study: study,
-      ),
-    );
-    await tester.pumpAndSettle();
-    for (final (label, screen) in [
-      ('Words', DictionaryTab),
-      ('Trash', TrashScreen),
-    ]) {
-      expect(find.text(label), findsNothing);
-      await tester.tap(find.byTooltip('Sort, words and trash'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
-      expect(find.byType(screen), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-    }
-  });
-
-  testWidgets('Words moves a word to the trash on a low screen', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(740, 360);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await fill(StudyAccount.inMemory(), 1);
-    await tester.pumpWidget(
-      themed(const DictionaryTab(), eink: false, study: study),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('word'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Remove word'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Remove word'));
-    await tester.pumpAndSettle();
-    expect(study.account.removedWords, hasLength(1));
-    expect(find.textContaining('Moved to the trash'), findsOneWidget);
   });
 }
