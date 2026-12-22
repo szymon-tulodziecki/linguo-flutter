@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'set_copy.dart';
 import 'word_collection.dart';
 
@@ -9,11 +11,13 @@ class CollectionOptions {
     this.copies = const [],
     this.layout,
     this.detached = const [],
+    this.trash = const [],
   });
   final int size;
   final List<SetCopy> copies;
   final List<SetCopy>? layout;
   final List<String> detached;
+  final List<SetCopy> trash;
 
   List<SetCopy> setsFor(WordCollection collection) {
     final stored = layout;
@@ -34,7 +38,7 @@ class CollectionOptions {
     final incoming = collection.words.where(
       (w) => w.autoBatch && !assigned.contains(w.identity),
     );
-    var index = _highestBatchNumber(sets);
+    var index = _highestBatchNumber([...sets, ...trash]);
     for (final word in incoming) {
       if (sets.isEmpty || !sets.last.fills || sets.last.words.length >= size) {
         do {
@@ -49,11 +53,7 @@ class CollectionOptions {
   }
 
   static int _highestBatchNumber(List<SetCopy> sets) =>
-      sets.fold(0, (max, set) {
-        if (!set.id.startsWith(batchPrefix)) return max;
-        final number = int.tryParse(set.id.substring(batchPrefix.length)) ?? 0;
-        return number > max ? number : max;
-      });
+      sets.fold(0, (highest, set) => max(highest, set.batchNumber ?? 0));
 
   CollectionOptions resized(int newSize, WordCollection collection) {
     if (layout == null) {
@@ -61,6 +61,7 @@ class CollectionOptions {
         size: newSize,
         copies: copies,
         detached: detached,
+        trash: trash,
       );
     }
     final preserved = <SetCopy>[];
@@ -72,7 +73,9 @@ class CollectionOptions {
         preserved.add(set);
       }
     }
-    final used = preserved.map((set) => set.id).toSet();
+    final used = {
+      for (final set in [...preserved, ...trash]) set.id,
+    };
     final batches = <SetCopy>[];
     var number = 0;
     for (var start = 0; start < regroup.length; start += newSize) {
@@ -90,6 +93,7 @@ class CollectionOptions {
       size: newSize,
       layout: [...batches, ...preserved],
       detached: detached,
+      trash: trash,
     );
   }
 
@@ -97,11 +101,13 @@ class CollectionOptions {
     WordCollection collection,
     List<SetCopy> Function(List<SetCopy>) edit, {
     Iterable<String> detach = const [],
-    String? attach,
+    Iterable<String> attach = const [],
+    List<SetCopy>? trash,
   }) => CollectionOptions(
     size: size,
     layout: edit(setsFor(collection)),
-    detached: ({...detached, ...detach}..remove(attach)).toList(),
+    detached: ({...detached, ...detach}..removeAll(attach)).toList(),
+    trash: trash ?? this.trash,
   );
 
   CollectionOptions _withSet(
@@ -109,7 +115,7 @@ class CollectionOptions {
     String setId,
     SetCopy Function(SetCopy) edit, {
     Iterable<String> detach = const [],
-    String? attach,
+    Iterable<String> attach = const [],
   }) => _withSets(
     collection,
     (sets) => [for (final set in sets) set.id == setId ? edit(set) : set],
@@ -144,7 +150,7 @@ class CollectionOptions {
             words: [...set.words]
               ..insert(index.clamp(0, set.words.length), identity),
           ),
-    attach: identity,
+    attach: [identity],
   );
 
   CollectionOptions withSetWord(
@@ -166,7 +172,7 @@ class CollectionOptions {
               words: set.words.where((member) => member != identity).toList(),
             ),
         ],
-        attach: identity,
+        attach: [identity],
       );
 
   CollectionOptions withRenamedSet(
@@ -182,7 +188,11 @@ class CollectionOptions {
   CollectionOptions withStoredSets(WordCollection collection) =>
       _withSets(collection, (sets) => sets);
 
-  CollectionOptions withoutSet(WordCollection collection, String setId) {
+  CollectionOptions withoutSet(
+    WordCollection collection,
+    String setId, {
+    DateTime? trashedAt,
+  }) {
     final removed = setsFor(collection).where((set) => set.id == setId);
     return _withSets(
       collection,
@@ -191,7 +201,36 @@ class CollectionOptions {
           if (set.id != setId) set,
       ],
       detach: [for (final set in removed) ...set.words],
+      trash: [
+        ...trash,
+        if (trashedAt != null)
+          for (final set in removed) set.copyWith(removedAt: () => trashedAt),
+      ],
     );
+  }
+
+  CollectionOptions withRestoredSet(WordCollection collection, String setId) {
+    final removed = trash.where((set) => set.id == setId).firstOrNull;
+    if (removed == null) return this;
+    final restored = removed.copyWith(removedAt: () => null);
+    return _withSets(
+      collection,
+      (sets) => sets.toList()..insert(_placeOf(restored, sets), restored),
+      attach: restored.words,
+      trash: [
+        for (final set in trash)
+          if (set.id != setId) set,
+      ],
+    );
+  }
+
+  static int _placeOf(SetCopy set, List<SetCopy> among) {
+    final number = set.batchNumber;
+    if (number == null) return among.length;
+    final later = among.indexWhere(
+      (other) => (other.batchNumber ?? 0) > number,
+    );
+    return later < 0 ? among.length : later;
   }
 
   CollectionOptions withMergedSets(
@@ -227,7 +266,14 @@ class CollectionOptions {
     if (layout != null) 'layout': layout!.map((s) => s.toJson()).toList(),
     if (detached.isNotEmpty) 'detached': detached,
     'copies': copies.map((c) => c.toJson()).toList(),
+    if (trash.isNotEmpty) 'trash': trash.map((s) => s.toJson()).toList(),
   };
+
+  static List<SetCopy> _setsIn(Object? json) => [
+    for (final set in json as List? ?? const [])
+      SetCopy.fromJson(Map<String, dynamic>.from(set as Map)),
+  ];
+
   factory CollectionOptions.fromJson(
     Map<String, dynamic> json, {
     required int size,
@@ -237,8 +283,7 @@ class CollectionOptions {
         ?.map((e) => SetCopy.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList(),
     detached: List<String>.from(json['detached'] as List? ?? []),
-    copies: (json['copies'] as List? ?? [])
-        .map((c) => SetCopy.fromJson(Map<String, dynamic>.from(c as Map)))
-        .toList(),
+    copies: _setsIn(json['copies']),
+    trash: _setsIn(json['trash']),
   );
 }

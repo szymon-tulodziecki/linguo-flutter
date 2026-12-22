@@ -15,12 +15,14 @@ import '../services/review_scheduler.dart';
 
 import '../utils/day.dart';
 import '../utils/plural.dart';
+import '../widgets/sets/choose_book_dialog.dart';
 import '../widgets/sets/collection_welcome.dart';
 import 'dictionary_tab.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../services/study_preferences.dart';
 import '../widgets/catalog_search.dart';
 import 'set_editor_screen.dart';
+import 'trash_screen.dart';
 import '../widgets/sets/scheduled_card.dart';
 import '../widgets/sets/set_catalog_rows.dart';
 import '../widgets/sets/set_sort_menu.dart';
@@ -155,31 +157,16 @@ class _SetsScreenState extends State<SetsScreen> {
   }
 
   Future<void> _changeBook(LearningPath path) async {
-    final chosen = await showDialog<WordCollection>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('New words come from'),
-        children: [
-          for (final item in path.books)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, item),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      sourceBook(item.words.first, _books)?.title ?? item.title,
-                    ),
-                  ),
-                  if (item.id == path.book?.id) const Icon(Icons.check),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
+    final chosen = await chooseBook(context, path, _books);
     if (chosen == null || chosen.id == path.book?.id) return;
     await _save(() => _preferences.chooseBook(chosen));
   }
+
+  Widget _trashButton() => IconButton(
+    tooltip: 'Trash',
+    icon: const Icon(Icons.delete_outline),
+    onPressed: () => _open(const TrashScreen()),
+  );
 
   void _open(Widget screen) =>
       Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
@@ -220,6 +207,8 @@ class _SetsScreenState extends State<SetsScreen> {
                 title: 'Your first collection starts with a book.',
                 onOpenLibrary: widget.onOpenLibrary,
               ),
+              if (_study.account.removedWords.isNotEmpty)
+                Align(alignment: Alignment.centerRight, child: _trashButton()),
             ]
           : [
               if (_query.text.isEmpty) ...[
@@ -240,9 +229,16 @@ class _SetsScreenState extends State<SetsScreen> {
       resultLabel: counted(count, 'set'),
       controller: _query,
       onQueryChanged: (_) => setState(_expanded.clear),
-      headerAction: TextButton(
-        onPressed: () => _open(DictionaryTab(loadWords: widget.loadWords)),
-        child: const Text('Vocabulary'),
+      headerAction: Wrap(
+        alignment: WrapAlignment.end,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          _trashButton(),
+          TextButton(
+            onPressed: () => _open(DictionaryTab(loadWords: widget.loadWords)),
+            child: const Text('Vocabulary'),
+          ),
+        ],
       ),
       searchAction: SetSortMenu(
         sort: _sort,

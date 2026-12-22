@@ -7,6 +7,7 @@ class SetCopy {
     required this.words,
     this.automatic = false,
     this.learned = false,
+    this.removedAt,
   });
 
   factory SetCopy.batch(int number, List<String> words) => SetCopy(
@@ -16,11 +17,16 @@ class SetCopy {
     automatic: true,
   );
 
+  int? get batchNumber => id.startsWith(batchPrefix)
+      ? int.tryParse(id.substring(batchPrefix.length))
+      : null;
+
   final String id;
   final String title;
   final List<String> words;
   final bool automatic;
   final bool learned;
+  final DateTime? removedAt;
 
   bool get fills => automatic && !learned;
 
@@ -29,12 +35,14 @@ class SetCopy {
     List<String>? words,
     bool? automatic,
     bool? learned,
+    DateTime? Function()? removedAt,
   }) => SetCopy(
     id: id,
     title: title ?? this.title,
     words: words ?? this.words,
     automatic: automatic ?? this.automatic,
     learned: learned ?? this.learned,
+    removedAt: removedAt == null ? this.removedAt : removedAt(),
   );
 
   SetCopy duplicate() =>
@@ -46,6 +54,7 @@ class SetCopy {
     'words': words,
     'automatic': automatic,
     if (learned) 'learned': true,
+    if (removedAt case final at?) 'removedAt': at.toUtc().toIso8601String(),
   };
 
   factory SetCopy.fromJson(Map<String, dynamic> json) {
@@ -62,6 +71,10 @@ class SetCopy {
           json['automatic'] as bool? ??
           (number != null && title == 'Set $number'),
       learned: json['learned'] as bool? ?? false,
+      removedAt: switch (json['removedAt']) {
+        final String at => DateTime.parse(at).toLocal(),
+        _ => null,
+      },
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/captured_word.dart';
+import '../data/trash.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/paged_items.dart';
@@ -180,13 +181,26 @@ class _WordTile extends StatelessWidget {
     );
   }
 
+  Future<void> _trash(BuildContext context, CapturedWord word) async {
+    final messenger = ScaffoldMessenger.of(context);
+    var message = 'Moved to the trash in Sets for $trashDays days.';
+    try {
+      await StudyScope.of(context).words.trash(word);
+    } catch (_) {
+      message = 'Could not remove the word. Try again.';
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
   void _showContext(BuildContext context, CapturedWord word) {
     final parentContext = context;
     final scheme = Theme.of(context).colorScheme;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (context) => Padding(
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -264,10 +278,9 @@ class _WordTile extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: () async {
-                  final words = StudyScope.of(context).words;
+                onPressed: () {
                   Navigator.pop(context);
-                  await words.remove(word);
+                  _trash(parentContext, word);
                 },
                 icon: const Icon(Icons.delete_outline),
                 label: const Text('Remove word'),

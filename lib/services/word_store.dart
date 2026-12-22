@@ -16,7 +16,9 @@ class WordStore {
   Future<void> _replace(Vocabulary Function(Vocabulary vocabulary) edit) =>
       _exclusive((vocabulary) => _vocabulary = edit(vocabulary));
 
-  Future<List<CapturedWord>> load() async => [..._vocabulary.words];
+  Future<List<CapturedWord>> load() async => _vocabulary.kept;
+
+  Future<List<CapturedWord>> loadAll() async => _vocabulary.words;
 
   Future<bool> add(CapturedWord word) => _exclusive((vocabulary) {
     final (next, added) = vocabulary.withAdded(word);
@@ -33,7 +35,7 @@ class WordStore {
     List<CapturedWord> translations,
   ) => _exclusive(
     (vocabulary) =>
-        (_vocabulary = vocabulary.withTranslations(translations)).words,
+        (_vocabulary = vocabulary.withTranslations(translations)).kept,
   );
 
   Future<void> applyContextCards(Map<String, ContextCard> cards) =>
@@ -57,6 +59,12 @@ class WordStore {
 
   Future<void> removeCollection(String collectionKey) =>
       _replace((vocabulary) => vocabulary.withoutCollection(collectionKey));
+
+  Future<void> trash(CapturedWord word, DateTime at) =>
+      _replace((vocabulary) => vocabulary.withRemoval(word, at));
+
+  Future<void> restore(CapturedWord word) =>
+      _replace((vocabulary) => vocabulary.withRemoval(word, null));
 
   Future<void> remove(CapturedWord word) =>
       _replace((vocabulary) => vocabulary.without(word));

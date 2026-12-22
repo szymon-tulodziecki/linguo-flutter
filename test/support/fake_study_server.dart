@@ -88,7 +88,14 @@ class FakeStudyServer {
           jsonEncode({
             'revision': account?['revision'] ?? 0,
             'preferences': account?['preferences'] ?? <String, dynamic>{},
-            'words': rows,
+            'words': [
+              for (final row in rows)
+                if (row['removed_at'] == null) row,
+            ],
+            'removedWords': [
+              for (final row in rows)
+                if (row['removed_at'] != null) row,
+            ],
             'progress': progress,
           }),
         );

@@ -26,3 +26,4 @@ run_sql test/database/study_plan.sql
 run_sql test/database/rename_book.sql
 run_sql test/database/book_language.sql
 run_sql test/database/practice.sql
+run_sql test/database/trash.sql

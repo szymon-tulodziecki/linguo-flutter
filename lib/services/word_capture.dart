@@ -80,7 +80,7 @@ class WordCapture extends ChangeNotifier {
       } else if (saveWord == null && outbox != null && outbox.holds(word)) {
         await outbox.removeWords([word]);
       } else if (saveWord == null) {
-        await study.words.remove(word);
+        await study.words.undoCapture(word);
       } else {
         throw StateError('Custom capture storage must provide removal.');
       }
