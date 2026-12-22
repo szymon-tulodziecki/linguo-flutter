@@ -25,6 +25,10 @@
   <a href="#documentation">Documentation</a>
 </p>
 
+<p align="center">
+  <img src="docs/images/demo.gif" width="420" alt="Linguo on a small tablet: opening a book from Home, turning pages, saving two words and reviewing flashcards">
+</p>
+
 ## What it does
 
 <table>
