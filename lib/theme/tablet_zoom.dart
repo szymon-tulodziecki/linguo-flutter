@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'eink_theme.dart';
 import 'surface_layout.dart';
 
 const zoomedShortestSide = 616.0;
@@ -32,9 +31,7 @@ class TabletZoom extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final factor = _touchPlatform && !isEink(context)
-        ? tabletZoomFor(media.size)
-        : 1.0;
+    final factor = _touchPlatform ? tabletZoomFor(media.size) : 1.0;
     if (factor == 1) return child;
     final size = media.size / factor;
     return FittedBox(
