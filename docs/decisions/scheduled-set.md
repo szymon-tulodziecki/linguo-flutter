@@ -1,9 +1,9 @@
 ```markdown
 # Proposal: one scheduled set instead of a chosen set
 
-Status: proposed on 21 December 2026, not implemented. It would replace parts of
-[`learning-path.md`](learning-path.md) once built. Already done on the way: only
-the first graded answer to a word on a day moves its dates (commit `938e66f`).
+Status: proposed on 21 December 2026, implemented on 22 December 2026. The rules in
+force are in [`learning.md`](../learning.md) and
+[`learning-path.md`](learning-path.md); this document keeps the reasoning.
 
 ## Problem
 
