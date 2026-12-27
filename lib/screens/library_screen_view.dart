@@ -178,24 +178,29 @@ class _ShelfFilter extends StatelessWidget {
     final paper = isEink(context);
     final fill = paper ? Colors.black : sage;
     final text = paper ? Colors.white : coral;
-    return OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: selected
-            ? fill
-            : paper
-            ? Colors.white
-            : glassFill,
-        foregroundColor: selected ? text : paperInk(context, ink),
-        side: BorderSide(
-          color: selected ? fill : paperInk(context, const Color(0xFFCDD3C8)),
+    return MergeSemantics(
+      child: Semantics(
+        selected: selected,
+        child: OutlinedButton(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(
+            minimumSize: Size(0, paper ? 48 : 44),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            backgroundColor: selected
+                ? fill
+                : paper
+                ? Colors.white
+                : glassFill,
+            foregroundColor: selected ? text : paperInk(context, ink),
+            side: BorderSide(
+              color: selected ? fill : paperInk(context, controlBorder),
+            ),
+            textStyle: labelStyle(context).copyWith(fontSize: 14),
+          ),
+          child: Text(label),
         ),
-        textStyle: labelStyle.copyWith(fontSize: 14),
       ),
-      child: Text(label, semanticsLabel: selected ? '$label, selected' : null),
     );
   }
 }

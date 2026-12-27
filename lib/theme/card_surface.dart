@@ -8,13 +8,11 @@ class CardSurface extends StatelessWidget {
     super.key,
     this.color = glassFill,
     this.borderWidth = 1,
-    this.clipBehavior = Clip.antiAlias,
     required this.child,
   });
 
   final Color color;
   final double borderWidth;
-  final Clip clipBehavior;
   final Widget child;
 
   @override
@@ -27,7 +25,7 @@ class CardSurface extends StatelessWidget {
         width: isEink(context) ? borderWidth : 1,
       ),
     ),
-    clipBehavior: clipBehavior,
+    clipBehavior: Clip.antiAlias,
     child: child,
   );
 }
@@ -46,6 +44,36 @@ class CardRows extends StatelessWidget {
         for (final (index, child) in children.indexed)
           CardRow(first: index == 0, child: child),
       ],
+    ),
+  );
+}
+
+class SliverCardRows extends StatelessWidget {
+  const SliverCardRows({super.key, required this.children});
+
+  static const _radius = Radius.circular(cardRadius);
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => DecoratedSliver(
+    position: DecorationPosition.foreground,
+    decoration: BoxDecoration(
+      border: Border.all(color: paperInk(context, rule)),
+      borderRadius: const BorderRadius.all(_radius),
+    ),
+    sliver: SliverList.builder(
+      itemCount: children.length,
+      itemBuilder: (context, index) => ClipRRect(
+        borderRadius: BorderRadius.vertical(
+          top: index == 0 ? _radius : Radius.zero,
+          bottom: index == children.length - 1 ? _radius : Radius.zero,
+        ),
+        child: Material(
+          color: isEink(context) ? Colors.white : glassFill,
+          child: CardRow(first: index == 0, child: children[index]),
+        ),
+      ),
     ),
   );
 }

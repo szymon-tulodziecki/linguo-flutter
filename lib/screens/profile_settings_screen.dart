@@ -202,7 +202,7 @@ class _SettingsMasthead extends StatelessWidget {
       children: [
         Text(
           'Personal space',
-          style: labelStyle.copyWith(color: paperInk(context, teal)),
+          style: labelStyle(context).copyWith(color: paperInk(context, teal)),
         ),
         const SizedBox(height: 10),
         Text(
@@ -241,7 +241,8 @@ class _SettingsSection extends StatelessWidget {
         children: [
           Text(
             label,
-            style: labelStyle.copyWith(color: paperInk(context, coral)),
+            style: labelStyle(context)
+                .copyWith(color: paperInk(context, coral)),
           ),
           const SizedBox(height: 5),
           Text(

@@ -14,6 +14,15 @@ const cream = Color(0xFFF7F5EF);
 const rule = Color(0xFFE2E5DC);
 const sand = Color(0xFFF2E8D5);
 const sage = Color(0xFFDCE6DA);
+const onSand = Color(0xFF55594B);
+const sandTrack = Color(0xFFDCCDAE);
+const onCoral = Color(0xFFD5E0D8);
+const controlBorder = Color(0xFFCDD3C8);
+const todayFill = Color(0xFFEDF2EA);
+const activeDayFill = Color(0xFFF4EEDF);
+const nestedRowFill = Color(0xFFF9F7F0);
+const typingTint = Color(0xFFE3EBDF);
+const quizTint = Color(0xFFE3EBEF);
 
 const Color rubric = coral;
 const Color amber = sun;
@@ -30,11 +39,14 @@ const cardRadius = 20.0;
 const controlRadius = 12.0;
 const cellRadius = 8.0;
 
-const labelStyle = TextStyle(
+const navLabelStyle = TextStyle(
   fontFamily: uiFont,
   fontSize: 13,
   fontWeight: FontWeight.w700,
 );
+
+TextStyle labelStyle(BuildContext context) =>
+    navLabelStyle.copyWith(fontSize: isEink(context) ? 14 : 13);
 
 TextStyle headingStyle(BuildContext context) => TextStyle(
   fontFamily: bookFont,
@@ -91,7 +103,7 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
     textTheme: const TextTheme().apply(fontFamily: uiFont),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 54),
+        minimumSize: const Size(0, 48),
         textStyle: const TextStyle(
           fontFamily: uiFont,
           fontSize: 16,
@@ -105,7 +117,7 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: ink,
-        minimumSize: const Size(0, 54),
+        minimumSize: const Size(0, 48),
         side: const BorderSide(color: rule),
         textStyle: const TextStyle(
           fontFamily: uiFont,
@@ -138,8 +150,8 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
       height: 76,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? labelStyle.copyWith(fontWeight: FontWeight.w800, color: coral)
-            : labelStyle.copyWith(fontWeight: FontWeight.w600, color: slate),
+            ? navLabelStyle.copyWith(fontWeight: FontWeight.w800, color: coral)
+            : navLabelStyle.copyWith(fontWeight: FontWeight.w600, color: slate),
       ),
       iconTheme: const WidgetStatePropertyAll(IconThemeData(size: 23)),
     ),

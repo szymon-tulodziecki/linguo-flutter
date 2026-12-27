@@ -43,7 +43,7 @@ class SetTile extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.action,
-    this.color = const Color(0xFFF9F7F0),
+    this.color = nestedRowFill,
   });
 
   final String title;

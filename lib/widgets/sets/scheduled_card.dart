@@ -119,7 +119,7 @@ class ScheduledCard extends StatelessWidget {
           value: knowledge.level,
           minHeight: 6,
           borderRadius: BorderRadius.circular(3),
-          backgroundColor: isEink(context) ? null : const Color(0xFFDCCDAE),
+          backgroundColor: isEink(context) ? null : sandTrack,
         ),
         const SizedBox(height: 4),
         _note(
@@ -164,7 +164,7 @@ class ScheduledCard extends StatelessWidget {
     style: TextStyle(
       fontSize: 14,
       height: 1.35,
-      color: paperInk(context, const Color(0xFF55594B)),
+      color: paperInk(context, onSand),
     ),
   );
 }

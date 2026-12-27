@@ -73,24 +73,20 @@ class _MonthSwipeState extends State<MonthSwipe> {
       child: still
           ? month
           : ClipRect(
-              child: AnimatedSize(
+              child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
-                alignment: Alignment.topCenter,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  switchInCurve: Curves.easeOut,
-                  switchOutCurve: Curves.easeIn,
-                  transitionBuilder: _slide,
-                  layoutBuilder: (shown, previous) => Stack(
-                    alignment: Alignment.topCenter,
-                    children: [
-                      for (final child in previous)
-                        Positioned(top: 0, left: 0, right: 0, child: child),
-                      ?shown,
-                    ],
-                  ),
-                  child: month,
+                switchInCurve: Curves.easeOut,
+                switchOutCurve: Curves.easeIn,
+                transitionBuilder: _slide,
+                layoutBuilder: (shown, previous) => Stack(
+                  alignment: Alignment.topCenter,
+                  children: [
+                    for (final child in previous)
+                      Positioned(top: 0, left: 0, right: 0, child: child),
+                    ?shown,
+                  ],
                 ),
+                child: month,
               ),
             ),
     );

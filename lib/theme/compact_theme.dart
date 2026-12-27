@@ -31,16 +31,6 @@ ThemeData withDenseChrome(ThemeData base) => base.copyWith(
     toolbarHeight: 48,
     titleTextStyle: base.appBarTheme.titleTextStyle?.copyWith(fontSize: 24),
   ),
-  filledButtonTheme: FilledButtonThemeData(
-    style: base.filledButtonTheme.style?.copyWith(
-      minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
-    ),
-  ),
-  outlinedButtonTheme: OutlinedButtonThemeData(
-    style: base.outlinedButtonTheme.style?.copyWith(
-      minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
-    ),
-  ),
 );
 
 ThemeData buildCompactTheme(ThemeData base) => withDenseChrome(base).copyWith(

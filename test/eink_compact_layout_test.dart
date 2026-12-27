@@ -157,7 +157,7 @@ void main() {
 
   for (final (size, bar, button) in [
     (const Size(800, 390), 48.0, 48.0),
-    (const Size(390, 800), 56.0, 54.0),
+    (const Size(390, 800), 56.0, 48.0),
   ]) {
     testWidgets('chrome height follows a ${size.height} dp high screen', (
       tester,

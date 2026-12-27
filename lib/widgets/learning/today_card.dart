@@ -29,7 +29,7 @@ class TodayCard extends StatelessWidget {
   final PlannedDay session;
   final DateTime today;
   final bool stacked;
-  final VoidCallback onPractise;
+  final VoidCallback? onPractise;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +54,9 @@ class TodayCard extends StatelessWidget {
         ),
       ],
     );
-    final button = due
+    final button = onPractise == null
+        ? null
+        : due
         ? FilledButton(onPressed: onPractise, child: const Text('Practise'))
         : OutlinedButton(
             onPressed: onPractise,
@@ -64,20 +66,22 @@ class TodayCard extends StatelessWidget {
       color: sand,
       borderWidth: 2,
       child: Padding(
-        padding: eink
+        padding: button == null
+            ? EdgeInsets.symmetric(horizontal: eink ? 14 : 18, vertical: 14)
+            : eink
             ? const EdgeInsets.fromLTRB(14, 7, 8, 7)
             : const EdgeInsets.fromLTRB(18, 14, 16, 14),
         child: stacked
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
-                children: [copy, button],
+                children: [copy, ?button],
               )
             : Row(
                 spacing: 12,
                 children: [
                   Expanded(child: copy),
-                  button,
+                  ?button,
                 ],
               ),
       ),

@@ -104,11 +104,7 @@ class _PracticeLink extends StatelessWidget {
                 child: MediaQuery(
                   data: MediaQuery.of(context)
                       .copyWith(textScaler: TextScaler.noScaling),
-                  child: _ActionArtwork(
-                    kind: kind,
-                    color: Colors.black,
-                    large: featured,
-                  ),
+                  child: _ActionArtwork(kind: kind, large: featured),
                 ),
               ),
             ),

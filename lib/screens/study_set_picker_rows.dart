@@ -24,7 +24,7 @@ Widget _setRow(
               note ??
               (asked == ready.length ? total : '$asked of $total'),
     icon: Icons.play_arrow_outlined,
-    color: scheduled ? sand : const Color(0xFFF9F7F0),
+    color: scheduled ? sand : nestedRowFill,
     onTap: ready.isNotEmpty && unavailable == null
         ? () => launchStudy(
             context,

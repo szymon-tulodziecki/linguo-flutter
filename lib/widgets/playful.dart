@@ -3,40 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
 
-class Glass extends StatelessWidget {
-  const Glass({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(20),
-    this.radius = 16,
-    this.onTap,
-    this.tint,
-  });
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final double radius;
-  final VoidCallback? onTap;
-  final Color? tint;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: isEink(context)
-        ? Colors.white
-        : tint == null
-        ? glassFill
-        : Color.alphaBlend(tint!.withValues(alpha: 0.06), glassFill),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radius),
-      side: BorderSide(color: isEink(context) ? Colors.black : rule),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(padding: padding, child: child),
-    ),
-  );
-}
-
 class ChunkyButton extends StatelessWidget {
   const ChunkyButton({
     super.key,

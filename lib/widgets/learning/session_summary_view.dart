@@ -56,9 +56,8 @@ class SessionSummaryView extends StatelessWidget {
                       const SizedBox(height: 20),
                       Text(
                         'Words to look at',
-                        style: labelStyle.copyWith(
-                          color: paperInk(context, slate),
-                        ),
+                        style: labelStyle(context)
+                            .copyWith(color: paperInk(context, slate)),
                       ),
                       const SizedBox(height: 8),
                     ],

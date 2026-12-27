@@ -8,17 +8,38 @@ import '../utils/day.dart';
 import '../widgets/learning/today_card.dart';
 import 'study_launcher.dart';
 
-class TodaySession extends StatelessWidget {
+class TodaySession extends StatefulWidget {
   const TodaySession({
     super.key,
     required this.words,
     required this.stacked,
     this.padding = EdgeInsets.zero,
+    this.clock = DateTime.now,
   });
 
   final List<CapturedWord> words;
   final bool stacked;
   final EdgeInsets padding;
+  final DateTime Function() clock;
+
+  @override
+  State<TodaySession> createState() => _TodaySessionState();
+}
+
+class _TodaySessionState extends State<TodaySession> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,22 +47,24 @@ class TodaySession extends StatelessWidget {
     return ListenableBuilder(
       listenable: preferences,
       builder: (context, _) {
-        final now = DateTime.now();
+        final now = widget.clock();
         final session = StudyPlan.next(
-          preferences.path(words),
+          preferences.path(widget.words),
           now: now,
-        )?.unanswered(now);
+        );
         if (session == null || session.words.isEmpty) {
           return const SizedBox.shrink();
         }
+        final ready = session.unanswered(now).words;
         return Padding(
-          padding: padding,
+          padding: widget.padding,
           child: TodayCard(
             session: session,
             today: dayOf(now),
-            stacked: stacked,
-            onPractise: () =>
-                launchPlan(context, session.words, title: 'Scheduled'),
+            stacked: widget.stacked,
+            onPractise: ready.isEmpty
+                ? null
+                : () => launchPlan(context, ready, title: 'Scheduled'),
           ),
         );
       },
