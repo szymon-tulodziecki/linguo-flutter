@@ -1,4 +1,4 @@
-part of 'tablet_dashboard.dart';
+part of 'home_dashboard.dart';
 
 class _ActionArtwork extends StatelessWidget {
   const _ActionArtwork({
@@ -49,7 +49,7 @@ class _TypingArtwork extends StatelessWidget {
           Text(
             'word_',
             style: TextStyle(
-              fontFamily: 'IBMPlexMono',
+              fontFamily: uiFont,
               color: color,
               fontSize: large ? 12 : 8,
               fontWeight: FontWeight.w700,

@@ -1,10 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/card_surface.dart';
+
 class PagedItems extends StatefulWidget {
-  const PagedItems({super.key, required this.items, required this.itemExtent});
+  const PagedItems({
+    super.key,
+    required this.items,
+    required this.itemExtent,
+    this.joined = false,
+  });
 
   final List<Widget> items;
   final double itemExtent;
+  final bool joined;
 
   @override
   State<PagedItems> createState() => _PagedItemsState();
@@ -28,17 +36,18 @@ class _PagedItemsState extends State<PagedItems> {
       final pages = (widget.items.length / capacity).ceil().clamp(1, 100000);
       final page = (_first ~/ capacity).clamp(0, pages - 1);
       final start = page * capacity;
+      final shown = [
+        for (final item in widget.items.skip(start).take(capacity))
+          SizedBox(height: extent, child: item),
+      ];
       return Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
               primary: false,
-              child: Column(
-                children: [
-                  for (final item in widget.items.skip(start).take(capacity))
-                    SizedBox(height: extent, child: item),
-                ],
-              ),
+              child: widget.joined
+                  ? CardRows(children: shown)
+                  : Column(children: shown),
             ),
           ),
           if (needsPages)

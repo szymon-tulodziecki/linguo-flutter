@@ -75,27 +75,26 @@ void main() {
       await tester.pumpAndSettle();
       final covers = tester.widgetList<BookCover>(find.byType(BookCover));
       expect(covers.map((cover) => cover.book), [sourceBook, sourceBook]);
-      expect(tester.getSize(find.byType(BookCover).first), const Size(64, 96));
-      final typing = tester.getTopLeft(find.text('Typing'));
-      final cards = tester.getTopLeft(find.text('Flashcards'));
-      final quiz = tester.getTopLeft(find.text('Quiz'));
+      expect(tester.getSize(find.byType(BookCover).first), const Size(44, 66));
+      final typing = tester.getTopLeft(find.text('Typing').first);
+      final cards = tester.getTopLeft(find.text('Flashcards').first);
+      final quiz = tester.getTopLeft(find.text('Quiz').first);
       expect([cards.dy, quiz.dy], everyElement(typing.dy));
       expect(typing.dx, lessThan(cards.dx));
       expect(cards.dx, lessThan(quiz.dx));
       expect(find.text('Recent sets'), findsOneWidget);
       final recent = find.byTooltip('Flashcards');
       expect(
-        tester.getTopLeft(recent.first).dx,
-        lessThan(tester.getTopLeft(recent.last).dx),
+        tester.getTopLeft(recent.first).dy,
+        lessThan(tester.getTopLeft(recent.last).dy),
       );
-      expect(find.text('Set 1 · 19 words'), findsOneWidget);
+      expect(find.text('19 words'), findsOneWidget);
       expect(
         tester
-            .widget<IconButton>(
-              find.byWidgetPredicate(
-                (widget) =>
-                    widget is IconButton &&
-                    widget.tooltip == 'Quiz: Needs two different translations',
+            .widget<OutlinedButton>(
+              find.descendant(
+                of: find.byTooltip('Quiz: Needs two different translations'),
+                matching: find.byType(OutlinedButton),
               ),
             )
             .onPressed,
@@ -259,8 +258,7 @@ void main() {
       );
       await tester.pumpWidget(app(FlashcardsTab(loadWords: () async => words)));
       await tester.pumpAndSettle();
-      expect(find.text('Set 1'), findsNothing);
-      await tester.tap(find.text('Flashcards'));
+      await tester.tap(find.text('Flashcards').first);
       await tester.pumpAndSettle();
       expect(find.text('Search books or sets'), findsOneWidget);
       await tester.tap(find.text('The Old Man and the Sea'));
@@ -294,7 +292,7 @@ void main() {
   }
 
   for (final scale in [0.85, 1.0, 1.3]) {
-    testWidgets('e-ink mode tiles in one row share a height at $scale', (
+    testWidgets('e-ink modes share one list and its width at $scale', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(572, 772);
@@ -318,8 +316,8 @@ void main() {
       );
       final typing = tile(StudyMode.typing);
       final flashcards = tile(StudyMode.flashcards);
-      expect(typing.top, flashcards.top);
-      expect(typing.height, flashcards.height);
+      expect(flashcards.top, greaterThanOrEqualTo(typing.bottom));
+      expect(typing.width, flashcards.width);
       expect(tile(StudyMode.quiz).right, lessThanOrEqualTo(572));
     });
   }

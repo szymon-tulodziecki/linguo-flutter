@@ -54,7 +54,9 @@ class StudyModeButton extends StatelessWidget {
       backgroundColor: paper ? Colors.white : fill,
       disabledBackgroundColor: paper ? Colors.white : cream,
       side: BorderSide(color: paperInk(context, rule)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(controlRadius),
+      ),
     );
     final tooltip = enabled ? mode.label : '${mode.label}: $reason';
     final action = enabled ? onPressed : null;

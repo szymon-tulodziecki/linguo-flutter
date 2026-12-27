@@ -22,18 +22,23 @@ const _destinations = [
 ];
 
 class _NavIcon extends StatelessWidget {
-  const _NavIcon(this.name);
+  const _NavIcon(this.name, {this.selected = false});
 
   final String name;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
     final size = IconTheme.of(context).size ?? 24;
-    final variant = isEink(context) ? '_eink' : '';
+    final eink = isEink(context);
+    final variant = eink ? '_eink' : '';
     return SvgPicture.asset(
       'assets/icons/nav/$name$variant.svg',
       width: size,
       height: size,
+      colorFilter: eink && selected
+          ? const ColorFilter.mode(Colors.white, BlendMode.srcIn)
+          : null,
     );
   }
 }
@@ -168,7 +173,11 @@ class _AppShellState extends State<AppShell> {
     ),
     destinations: [
       for (final (icon, label) in _destinations)
-        NavigationRailDestination(icon: _NavIcon(icon), label: Text(label)),
+        NavigationRailDestination(
+          icon: _NavIcon(icon),
+          selectedIcon: _NavIcon(icon, selected: true),
+          label: Text(label),
+        ),
     ],
   );
 
@@ -199,8 +208,8 @@ class _AppShellState extends State<AppShell> {
   );
 
   Widget _bottomBar(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      border: Border(top: BorderSide(color: rule)),
+    decoration: BoxDecoration(
+      border: Border(top: BorderSide(color: paperInk(context, rule))),
     ),
     child: NavigationBar(
       animationDuration: MediaQuery.disableAnimationsOf(context)
@@ -210,7 +219,11 @@ class _AppShellState extends State<AppShell> {
       onDestinationSelected: _goTo,
       destinations: [
         for (final (icon, label) in _destinations)
-          NavigationDestination(icon: _NavIcon(icon), label: label),
+          NavigationDestination(
+            icon: _NavIcon(icon),
+            selectedIcon: _NavIcon(icon, selected: true),
+            label: label,
+          ),
       ],
     ),
   );

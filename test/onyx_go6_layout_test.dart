@@ -7,7 +7,8 @@ import 'package:linguo/data/study_activity.dart';
 import 'package:linguo/data/study_plan.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/home/activity_calendar.dart';
-import 'package:linguo/widgets/home/tablet_dashboard.dart';
+import 'package:linguo/widgets/home/home_dashboard.dart';
+import 'package:linguo/widgets/learning/today_card.dart';
 import 'package:linguo/widgets/sets/collection_welcome.dart';
 
 import 'eink_paging_test.dart' show books, words;
@@ -43,7 +44,7 @@ ActivityCalendar _sixWeeks() => ActivityCalendar(
 
 void main() {
   setUpAll(() async {
-    for (final family in ['Nunito', 'Literata', 'IBMPlexMono']) {
+    for (final family in ['Nunito', 'Literata']) {
       await (FontLoader(
         family,
       )..addFont(rootBundle.load('assets/fonts/$family-Regular.ttf'))).load();
@@ -80,7 +81,7 @@ void main() {
       .state<ScrollableState>(
         find
             .descendant(
-              of: find.byType(TabletDashboard),
+              of: find.byType(HomeDashboard),
               matching: find.byType(Scrollable),
             )
             .first,
@@ -106,7 +107,7 @@ void main() {
         final page = tester.getRect(
           find
               .descendant(
-                of: find.byType(TabletDashboard),
+                of: find.byType(HomeDashboard),
                 matching: find.byType(Scrollable),
               )
               .first,
@@ -125,7 +126,7 @@ void main() {
                 alignment: Alignment.topLeft,
                 child: SizedBox.fromSize(
                   size: page.size,
-                  child: TabletDashboard(
+                  child: HomeDashboard(
                     loading: false,
                     book: books(1).first,
                     onRead: () {},
@@ -135,6 +136,15 @@ void main() {
                     onSets: () {},
                     onRefresh: () async {},
                     calendar: _sixWeeks(),
+                    today: (padding, {required stacked}) => Padding(
+                      padding: padding,
+                      child: TodayCard(
+                        session: _planned,
+                        today: _today,
+                        stacked: stacked,
+                        onPractise: () {},
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -168,7 +178,7 @@ void main() {
         200,
         scrollable: find
             .descendant(
-              of: find.byType(TabletDashboard),
+              of: find.byType(HomeDashboard),
               matching: find.byType(Scrollable),
             )
             .first,

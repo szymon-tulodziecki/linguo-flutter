@@ -242,7 +242,7 @@ class _WordTile extends StatelessWidget {
             ],
             const SizedBox(height: 20),
             Text(
-              word.bookTitle == null ? 'IN CONTEXT' : 'FROM',
+              word.bookTitle == null ? 'In context' : 'From',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,

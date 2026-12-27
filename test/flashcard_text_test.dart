@@ -21,7 +21,6 @@ void main() {
                 child: CardFace(
                   text: text,
                   language: 'Polski',
-                  number: 1,
                   design: CardDesign.botanical,
                   back: back,
                 ),
@@ -38,10 +37,11 @@ void main() {
       }
 
       final short = await show('dom');
-      expect(short.text.style!.fontSize, 32);
+      final largest = eink ? 40.0 : 34.0;
+      expect(short.text.style!.fontSize, largest);
 
       final long = await show('zrozumiałość');
-      expect(long.text.style!.fontSize, lessThan(32));
+      expect(long.text.style!.fontSize, lessThan(largest));
       expect(lines(long), closeTo(1, .1));
 
       final phrase = await show('zrozumiałość języka');

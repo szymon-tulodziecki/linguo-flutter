@@ -10,7 +10,7 @@ import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/library_book.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/home/activity_calendar.dart';
-import 'package:linguo/widgets/home/tablet_dashboard.dart';
+import 'package:linguo/widgets/home/home_dashboard.dart';
 import 'package:linguo/widgets/library/shelf_book_card.dart';
 import 'package:linguo/widgets/sets/collection_tile.dart';
 
@@ -53,7 +53,7 @@ final List<CapturedWord> words = [
 
 void main() {
   setUpAll(() async {
-    for (final name in ['Nunito', 'Literata', 'IBMPlexMono']) {
+    for (final name in ['Nunito', 'Literata']) {
       await (FontLoader(
         name,
       )..addFont(rootBundle.load('assets/fonts/$name-Regular.ttf'))).load();
@@ -96,7 +96,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(find.byType(TabletDashboard), findsOneWidget);
+          expect(find.byType(HomeDashboard), findsOneWidget);
           expect(
             find.image(
               const AssetImage('assets/illustrations/home-reading-nook.png'),
@@ -104,10 +104,10 @@ void main() {
             findsOneWidget,
           );
           if (scale == 1) {
-            expect(find.text('Resume').hitTestable(), findsOneWidget);
+            expect(find.text('Continue reading').hitTestable(), findsOneWidget);
           }
           final homeScroll = find.descendant(
-            of: find.byType(TabletDashboard),
+            of: find.byType(HomeDashboard),
             matching: find.byType(Scrollable),
           );
           await tester.scrollUntilVisible(
@@ -123,13 +123,6 @@ void main() {
             ),
             findsOneWidget,
           );
-          await tester.scrollUntilVisible(
-            find.text('From the page to memory'),
-            300,
-            scrollable: homeScroll,
-          );
-          expect(find.text('From the page to memory'), findsOneWidget);
-          expect(find.text('Learn your way'), findsNothing);
           for (final tab in ['Home', 'Library', 'Learning', 'Sets']) {
             if (tab != 'Home') await tester.tap(find.text(tab).last);
             await tester.pumpAndSettle();
@@ -143,8 +136,8 @@ void main() {
               expect(find.text(books.last.title).hitTestable(), findsOneWidget);
             }
             if (tab == 'Learning') {
-              expect(find.text('Typing').hitTestable(), findsOneWidget);
-              expect(find.text('Quiz').hitTestable(), findsOneWidget);
+              expect(find.text('Typing').hitTestable(), findsWidgets);
+              expect(find.text('Quiz').hitTestable(), findsWidgets);
               expect(find.byType(CollectionTile), findsNothing);
             }
             if (tab == 'Sets') {

@@ -92,7 +92,7 @@ class _AppPopupMenuState extends State<AppPopupMenu> {
         shadowColor: WidgetStatePropertyAll(ink.withValues(alpha: .12)),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(cardRadius),
             side: BorderSide(color: border),
           ),
         ),
@@ -105,13 +105,7 @@ class _AppPopupMenuState extends State<AppPopupMenu> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Text(
             widget.heading,
-            style: TextStyle(
-              fontFamily: 'IBMPlexMono',
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.5,
-              color: paperInk(context, teal),
-            ),
+            style: labelStyle.copyWith(color: paperInk(context, teal)),
           ),
         ),
         for (final action in widget.actions) ...[
@@ -157,7 +151,7 @@ class _AppPopupMenuState extends State<AppPopupMenu> {
             decoration: widget.framed
                 ? BoxDecoration(
                     color: tint,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(controlRadius),
                     border: Border.all(color: border),
                   )
                 : null,
@@ -207,7 +201,7 @@ class AppMenuAction extends StatelessWidget {
       textStyle: const WidgetStatePropertyAll(
         TextStyle(
           fontFamily: uiFont,
-          fontSize: 15,
+          fontSize: 16,
           fontWeight: FontWeight.w700,
         ),
       ),

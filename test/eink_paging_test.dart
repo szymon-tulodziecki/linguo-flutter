@@ -8,7 +8,7 @@ import 'package:linguo/screens/dictionary_tab.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/home/activity_calendar.dart';
 import 'package:linguo/widgets/home/featured_reading_card.dart';
-import 'package:linguo/widgets/home/tablet_dashboard.dart';
+import 'package:linguo/widgets/home/home_dashboard.dart';
 import 'package:linguo/widgets/library/library_book_card.dart';
 import 'package:linguo/widgets/learning/study_mode_tile.dart';
 import 'package:linguo/widgets/paged_items.dart';
@@ -41,7 +41,7 @@ List<CapturedWord> words(int count) => List.generate(
 
 void main() {
   setUpAll(() async {
-    for (final family in ['Nunito', 'Literata', 'IBMPlexMono']) {
+    for (final family in ['Nunito', 'Literata']) {
       await (FontLoader(
         family,
       )..addFont(rootBundle.load('assets/fonts/$family-Regular.ttf'))).load();
@@ -125,17 +125,17 @@ void main() {
       tester,
     ) async {
       await shell(tester, scale: scale);
-      expect(find.byType(TabletDashboard), findsOneWidget);
+      expect(find.byType(HomeDashboard), findsOneWidget);
       final homeScroll = find
           .descendant(
-            of: find.byType(TabletDashboard),
+            of: find.byType(HomeDashboard),
             matching: find.byType(Scrollable),
           )
           .first;
       if (scale < 1) noVerticalScrolling(tester);
       for (final image in tester.widgetList<Image>(
         find.descendant(
-          of: find.byType(TabletDashboard),
+          of: find.byType(HomeDashboard),
           matching: find.byType(Image),
         ),
       )) {
@@ -150,7 +150,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      for (final label in ['Type it out', 'Flashcards', 'Sets']) {
+      for (final label in ['Typing', 'Flashcards', 'Sets']) {
         expect(
           find
               .descendant(of: actions, matching: find.text(label))
@@ -223,7 +223,7 @@ void main() {
     await shell(tester, count: 0);
     expect(find.text('Bring your first\nbook to the shelf.'), findsOneWidget);
     final homeScroll = find.descendant(
-      of: find.byType(TabletDashboard),
+      of: find.byType(HomeDashboard),
       matching: find.byType(Scrollable),
     );
     await tester.scrollUntilVisible(

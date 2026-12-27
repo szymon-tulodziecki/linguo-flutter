@@ -15,6 +15,7 @@ import '../services/review_scheduler.dart';
 
 import '../utils/day.dart';
 import '../utils/plural.dart';
+import '../theme/surface_layout.dart';
 import '../widgets/sets/choose_book_dialog.dart';
 import '../widgets/sets/collection_welcome.dart';
 import 'dictionary_tab.dart';
@@ -193,7 +194,7 @@ class _SetsScreenState extends State<SetsScreen> {
       onRefresh: _reload,
       itemExtent: setCatalogRowExtent,
       pageKey: ValueKey('${_query.text}/$_sort'),
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: pagePadding(context),
       header: welcome
           ? [
               CollectionWelcome(
@@ -216,6 +217,7 @@ class _SetsScreenState extends State<SetsScreen> {
               ],
               ..._searchHeader(rows.isEmpty),
             ],
+      joined: true,
       items: rows,
     );
   }

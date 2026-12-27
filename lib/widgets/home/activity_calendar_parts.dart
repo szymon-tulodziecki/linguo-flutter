@@ -1,5 +1,24 @@
 part of 'activity_calendar.dart';
 
+const readActivityIcon = 'reading.svg';
+const practiceActivityIcon = 'vocabulary.svg';
+const bothActivitiesIcon = 'reading_vocabulary.svg';
+const plannedActivityIcon = 'planned.svg';
+
+Widget activityIcon(
+  BuildContext context,
+  String icon,
+  double size, {
+  bool inverted = false,
+}) => SvgPicture.asset(
+  'assets/icons/activity/${isEink(context) ? 'eink' : 'color'}/$icon',
+  width: size,
+  height: size,
+  colorFilter: inverted
+      ? const ColorFilter.mode(Colors.white, BlendMode.srcIn)
+      : null,
+);
+
 class _WeekdayLabels extends StatelessWidget {
   const _WeekdayLabels();
 
@@ -12,12 +31,7 @@ class _WeekdayLabels extends StatelessWidget {
             child: Text(
               weekday,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'IBMPlexMono',
-                fontSize: tabletTextSize(context, 10),
-                fontWeight: FontWeight.w700,
-                color: paperInk(context, slate),
-              ),
+              style: labelStyle.copyWith(color: paperInk(context, slate)),
             ),
           ),
       ],
@@ -25,134 +39,103 @@ class _WeekdayLabels extends StatelessWidget {
   );
 }
 
-class _WeekTrack extends StatelessWidget {
-  const _WeekTrack({required this.days, required this.today});
+class _Week extends StatelessWidget {
+  const _Week({required this.days, required this.today});
 
   final List<ActivityDay?> days;
   final DateTime today;
 
   @override
-  Widget build(BuildContext context) =>
-      isCompactEink(context) ? _track(context) : _squares(context);
-
-  Widget _squares(BuildContext context) {
-    final line = _gridLine(context);
-    return Row(
-      children: [
-        for (final (index, day) in days.indexed)
-          Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(left: index == 0 ? BorderSide.none : line),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 46),
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: day == null
-                          ? const SizedBox.shrink()
-                          : _square(context, day),
-                    ),
-                  ),
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 4,
+    children: [
+      for (final day in days)
+        Expanded(
+          child: day == null
+              ? const SizedBox.shrink()
+              : Semantics(
+                  container: true,
+                  label: _dayLabel(day, isToday: day.date == today),
+                  excludeSemantics: true,
+                  child: _Day(day: day, isToday: day.date == today),
                 ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _square(BuildContext context, ActivityDay day) {
-    final eink = isEink(context);
-    final active = day.read || day.learned || day.planned != null;
-    const shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(12)),
-    );
-    return Material(
-      color: switch ((eink, active)) {
-        (true, _) => Colors.white,
-        (false, true) => const Color(0xFFF1EAD8),
-        (false, false) => Colors.transparent,
-      },
-      shape: eink
-          ? shape.copyWith(side: const BorderSide(color: Colors.black))
-          : shape,
-      clipBehavior: Clip.antiAlias,
-      child: _cell(day),
-    );
-  }
-
-  Widget _track(BuildContext context) {
-    final eink = isEink(context);
-    final textScaler = MediaQuery.textScalerOf(context);
-    return Material(
-      color: eink ? Colors.white : const Color(0xFFF4EEDF),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(28),
-        side: BorderSide(color: eink ? Colors.black : rule),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        height: math.max(28, textScaler.scale(28)),
-        child: Padding(
-          padding: const EdgeInsets.all(1),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final day in days)
-                Expanded(
-                  child: day == null ? const SizedBox.shrink() : _cell(day),
-                ),
-            ],
-          ),
         ),
-      ),
-    );
-  }
-
-  Widget _cell(ActivityDay day) {
-    final isToday = day.date == today;
-    return Semantics(
-      container: true,
-      label: _dayLabel(day, isToday: isToday),
-      excludeSemantics: true,
-      child: _PaperDay(day: day, isToday: isToday),
-    );
-  }
+    ],
+  );
 }
 
-BorderSide _gridLine(BuildContext context) =>
-    BorderSide(color: isEink(context) ? Colors.black : const Color(0xFFD9D4C4));
+class _Day extends StatelessWidget {
+  const _Day({required this.day, required this.isToday});
 
-class _MonthGrid extends StatelessWidget {
-  const _MonthGrid({required this.weeks, required this.today});
+  final ActivityDay day;
+  final bool isToday;
 
-  final List<List<ActivityDay?>> weeks;
-  final DateTime today;
+  List<String> get _icons => [
+    if (day.read && day.learned)
+      bothActivitiesIcon
+    else if (day.read)
+      readActivityIcon
+    else if (day.learned)
+      practiceActivityIcon,
+    if (day.planned != null) plannedActivityIcon,
+  ];
+
+  BoxDecoration? _decoration(bool eink, {required bool active}) {
+    if (!isToday && !active) return null;
+    final radius = BorderRadius.circular(cellRadius);
+    if (eink) {
+      return BoxDecoration(
+        color: isToday ? Colors.black : Colors.white,
+        border: Border.all(),
+        borderRadius: radius,
+      );
+    }
+    return BoxDecoration(
+      color: isToday ? const Color(0xFFEDF2EA) : const Color(0xFFF4EEDF),
+      border: isToday ? Border.all(width: 2, color: coral) : null,
+      borderRadius: radius,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final line = _gridLine(context);
-    const radius = BorderRadius.all(Radius.circular(12));
-    return DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        border: Border.fromBorderSide(line),
-        borderRadius: radius,
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Column(
+    final eink = isEink(context);
+    final dense = isCompactEink(context);
+    final icons = _icons;
+    final inverted = eink && isToday;
+    return Container(
+      alignment: Alignment.center,
+      padding: EdgeInsets.all(dense ? 1 : 3),
+      decoration: _decoration(eink, active: icons.isNotEmpty),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Flex(
+          direction: dense ? Axis.horizontal : Axis.vertical,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 2,
           children: [
-            for (final (index, week) in weeks.indexed)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(top: index == 0 ? BorderSide.none : line),
-                ),
-                child: _WeekTrack(days: week, today: today),
+            Text(
+              '${day.date.day}',
+              style: TextStyle(
+                fontSize: dense ? 15 : 14,
+                height: 1.2,
+                fontWeight: icons.isEmpty && !isToday
+                    ? FontWeight.w600
+                    : FontWeight.w800,
+                color: inverted
+                    ? Colors.white
+                    : paperInk(context, icons.isEmpty ? slate : ink),
+              ),
+            ),
+            if (icons.isNotEmpty)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 2,
+                children: [
+                  for (final icon in icons)
+                    activityIcon(context, icon, 16, inverted: inverted),
+                ],
               ),
           ],
         ),
@@ -173,54 +156,50 @@ String _dayLabel(ActivityDay day, {required bool isToday}) {
 }
 
 class _ActivityKey extends StatelessWidget {
-  const _ActivityKey({this.read, this.practised});
+  const _ActivityKey({required this.days});
 
-  final int? read;
-  final int? practised;
-
-  String _label(String activity, int? days) => days == null
-      ? activity
-      : '$activity ${counted(days, 'day').toUpperCase()}';
+  final List<ActivityDay> days;
 
   @override
   Widget build(BuildContext context) => Wrap(
     spacing: 14,
     runSpacing: 6,
     children: [
-      _KeySwatch(icon: readActivityIcon, label: _label('READ', read)),
-      _KeySwatch(
-        icon: practiceActivityIcon,
-        label: _label('PRACTICE', practised),
-      ),
-      const _KeySwatch(icon: plannedActivityIcon, label: 'PLANNED'),
-    ],
-  );
-}
-
-class _KeySwatch extends StatelessWidget {
-  const _KeySwatch({required this.icon, required this.label});
-
-  final String icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      activityIcon(context, icon, isEink(context) ? 16 : 22),
-      const SizedBox(width: 4),
-      Flexible(
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'IBMPlexMono',
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
-            letterSpacing: .6,
-            color: paperInk(context, slate),
+      for (final (icon, count, label) in [
+        (readActivityIcon, days.where((day) => day.read).length, 'reading'),
+        (
+          practiceActivityIcon,
+          days.where((day) => day.learned).length,
+          'practice',
+        ),
+        (
+          plannedActivityIcon,
+          days.where((day) => day.planned != null).length,
+          'planned',
+        ),
+      ])
+        Semantics(
+          label: '$label, ${counted(count, 'day')}',
+          excludeSemantics: true,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 5,
+              children: [
+                activityIcon(context, icon, 18),
+                Text(
+                  '$count $label',
+                  style: labelStyle.copyWith(
+                    fontSize: isEink(context) ? 14 : 13,
+                    fontWeight: FontWeight.w600,
+                    color: paperInk(context, slate),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
     ],
   );
 }

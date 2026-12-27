@@ -57,7 +57,7 @@ void main() {
         );
         await tester.enterText(search, 'missing title');
         await tester.pumpAndSettle();
-        expect(find.text('0 shown'), findsOneWidget);
+        expect(find.text(book.title), findsNothing);
       },
     );
     testWidgets('library header and shelf fit at $size with e-ink $eink', (
@@ -74,8 +74,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Your reading shelf.'), findsOneWidget);
-      expect(find.text('SHELF'), findsOneWidget);
+      expect(find.text('Your reading shelf'), findsOneWidget);
       expect(
         find.image(
           AssetImage(
@@ -109,7 +108,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Your reading shelf.'), findsOneWidget);
+      expect(find.text('Your reading shelf'), findsOneWidget);
       expect(find.text('Add EPUB').hitTestable(), findsOneWidget);
       expect(find.byKey(const Key('library-hero-art')), findsOneWidget);
       expect(tester.takeException(), isNull);

@@ -20,7 +20,8 @@ class ReaderOptions extends StatelessWidget {
     listenable: capture,
     builder: (context, _) => AppPopupMenu(
       tooltip: 'Reader options',
-      heading: 'READER',
+      heading: 'Reader',
+      framed: false,
       icon: Icons.more_horiz_rounded,
       width: 280,
       note: 'Capture: triple-tap a word.',

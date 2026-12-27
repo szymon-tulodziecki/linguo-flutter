@@ -24,6 +24,7 @@ Widget _setRow(
               note ??
               (asked == ready.length ? total : '$asked of $total'),
     icon: Icons.play_arrow_outlined,
+    color: scheduled ? sand : const Color(0xFFF9F7F0),
     onTap: ready.isNotEmpty && unavailable == null
         ? () => launchStudy(
             context,
@@ -50,9 +51,8 @@ class _ScheduledSession extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LearningFrame(
-    label: 'SCHEDULED',
     child: Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: _setRow(
         context,
         mode,

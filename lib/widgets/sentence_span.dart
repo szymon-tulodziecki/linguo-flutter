@@ -41,6 +41,7 @@ TextSpan _span(
     fontWeight: FontWeight.w700,
     backgroundColor: wordMarkColor(context),
     decoration: isEink(context) ? TextDecoration.underline : null,
+    decorationThickness: isEink(context) ? 2 : null,
   );
   final spans = <InlineSpan>[];
   var end = 0;

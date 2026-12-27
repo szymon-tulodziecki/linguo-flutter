@@ -21,14 +21,14 @@ class SectionBanner extends StatelessWidget {
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(cardRadius),
         border: isEink(context) ? Border.all(color: Colors.black) : null,
       ),
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: isEink(context) ? Colors.white : glassFill,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(cardRadius),
         ),
         padding: EdgeInsets.all(small ? 12 : 24),
         child: Column(

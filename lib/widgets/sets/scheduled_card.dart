@@ -8,7 +8,7 @@ import '../../data/word_collection.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/compact_theme.dart';
 import '../../theme/eink_theme.dart';
-import '../../utils/day.dart';
+import '../learning/today_card.dart';
 import 'collection_cover.dart';
 import 'learning_frame.dart';
 
@@ -32,126 +32,139 @@ class ScheduledCard extends StatelessWidget {
   final VoidCallback? onPractise;
   final VoidCallback? onChangeBook;
 
-  String _when(BuildContext context, DateTime day) {
-    if (day == today) return 'Today';
-    if (day == daysAfter(today, 1)) return 'Tomorrow';
-    return MaterialLocalizations.of(context).formatMediumDate(day);
-  }
-
   @override
   Widget build(BuildContext context) {
     final source = collection;
-    final planned = session;
     return LearningFrame(
-      label: 'SCHEDULED',
       onTap: onPractise,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [
-            if (source == null)
-              _note(
+        padding: isEink(context)
+            ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+            : const EdgeInsets.all(16),
+        child: source == null
+            ? _note(
                 context,
                 'Nothing to schedule yet. Words you save while reading come '
                 'here.',
               )
-            else ...[
-              _book(context, source),
-              LinearProgressIndicator(
-                value: knowledge.level,
-                minHeight: 6,
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ],
-            _footer(context, [
-              if (source != null)
-                _note(context, '${knowledge.summary} · ${knowledge.progress}'),
-              if (planned != null)
-                _note(
+            : LayoutBuilder(
+                builder: (context, bounds) => _layout(
                   context,
-                  '${_when(context, planned.date)}: '
-                  '${plannedWords(reviews: planned.reviews, fresh: planned.fresh)}',
+                  source,
+                  wide:
+                      bounds.maxWidth >=
+                      MediaQuery.textScalerOf(context).scale(640),
                 ),
-            ]),
-          ],
-        ),
+              ),
       ),
     );
   }
 
-  Widget _book(BuildContext context, WordCollection source) => Row(
-    spacing: 14,
-    children: [
-      CollectionCover(
-        title: source.title,
-        book: book,
-        width: roomy(context, 38.0, 56.0),
-        height: roomy(context, 56.0, 84.0),
-      ),
-      Expanded(
-        child: Text(
-          book?.title ?? source.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontFamily: bookFont,
-            fontSize: 21,
-            fontWeight: FontWeight.w700,
-            color: paperInk(context, ink),
-          ),
+  Widget _layout(
+    BuildContext context,
+    WordCollection source, {
+    required bool wide,
+  }) {
+    final details = Row(
+      spacing: 14,
+      children: [
+        CollectionCover(
+          title: source.title,
+          book: book,
+          width: isEink(context) ? 46 : roomy(context, 60.0, 72.0),
+          height: isEink(context) ? 69 : roomy(context, 90.0, 108.0),
         ),
-      ),
-    ],
-  );
-
-  Widget _footer(BuildContext context, List<Widget> notes) => LayoutBuilder(
-    builder: (context, bounds) {
-      final text = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: notes,
-      );
-      final actions = _actions(session);
-      if (bounds.maxWidth < MediaQuery.textScalerOf(context).scale(480)) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [text, actions],
-        );
-      }
+        Expanded(child: _details(context, source)),
+      ],
+    );
+    if (wide) {
       return Row(
         spacing: 16,
         children: [
-          Expanded(child: text),
-          actions,
+          Expanded(child: details),
+          _actions(filling: false),
         ],
       );
-    },
-  );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: isEink(context) ? 6 : 14,
+      children: [
+        details,
+        if (onPractise != null || onChangeBook != null) _actions(filling: true),
+      ],
+    );
+  }
 
-  Widget _actions(PlannedDay? planned) => Wrap(
-    alignment: WrapAlignment.end,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: 8,
-    runSpacing: 4,
-    children: [
-      if (onChangeBook != null)
-        TextButton(onPressed: onChangeBook, child: const Text('Change book')),
-      if (onPractise != null)
-        FilledButton(
-          onPressed: onPractise,
-          child: Text(planned?.date == today ? 'Practise' : 'Practise early'),
+  Widget _details(BuildContext context, WordCollection source) {
+    final planned = session;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          book?.title ?? source.title,
+          maxLines: isCompactEink(context) ? 1 : 2,
+          overflow: TextOverflow.ellipsis,
+          style: headingStyle(context)
+              .copyWith(fontSize: isEink(context) ? 20 : null),
         ),
-    ],
-  );
+        if (planned != null)
+          _note(
+            context,
+            '${sessionDay(context, planned.date, today)}: '
+            '${plannedWords(reviews: planned.reviews, fresh: planned.fresh)}',
+          ),
+        const SizedBox(height: 6),
+        LinearProgressIndicator(
+          value: knowledge.level,
+          minHeight: 6,
+          borderRadius: BorderRadius.circular(3),
+          backgroundColor: isEink(context) ? null : const Color(0xFFDCCDAE),
+        ),
+        const SizedBox(height: 4),
+        _note(
+          context,
+          '${_capitalised(knowledge.summary)} · ${knowledge.progress}',
+        ),
+      ],
+    );
+  }
+
+  Widget _actions({required bool filling}) {
+    final change = onChangeBook == null
+        ? null
+        : TextButton(
+            onPressed: onChangeBook,
+            child: const Text('Change book', textAlign: TextAlign.center),
+          );
+    final practise = onPractise == null
+        ? null
+        : FilledButton(
+            onPressed: onPractise,
+            child: Text(
+              session?.date == today ? 'Practise' : 'Practise early',
+              textAlign: TextAlign.center,
+            ),
+          );
+    return Row(
+      mainAxisSize: filling ? MainAxisSize.max : MainAxisSize.min,
+      spacing: 8,
+      children: [
+        if (practise != null) filling ? Expanded(child: practise) : practise,
+        if (change != null) Flexible(flex: filling ? 1 : 0, child: change),
+      ],
+    );
+  }
+
+  String _capitalised(String text) =>
+      '${text[0].toUpperCase()}${text.substring(1)}';
 
   Widget _note(BuildContext context, String text) => Text(
     text,
     style: TextStyle(
-      fontSize: 13,
+      fontSize: 14,
       height: 1.35,
-      color: paperInk(context, slate),
+      color: paperInk(context, const Color(0xFF55594B)),
     ),
   );
 }

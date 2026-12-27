@@ -13,17 +13,11 @@ class SetWordTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = TextStyle(
-      fontFamily: 'IBMPlexMono',
-      fontSize: 10,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.5,
-      color: paperInk(context, coral),
-    );
+    final label = labelStyle.copyWith(color: paperInk(context, coral));
     return Material(
       color: isEink(context) ? Colors.white : glassFill,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(cardRadius),
         side: BorderSide(color: paperInk(context, rule)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -33,11 +27,11 @@ class SetWordTable extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: SetWordColumns(
               source: Text(
-                'WORD · ${words.first.sourceLanguage.toUpperCase()}',
+                'Word · ${words.first.sourceLanguage.toUpperCase()}',
                 style: label,
               ),
               translation: Text(
-                'TRANSLATION · ${words.first.targetLanguage.toUpperCase()}',
+                'Translation · ${words.first.targetLanguage.toUpperCase()}',
                 style: label,
               ),
             ),

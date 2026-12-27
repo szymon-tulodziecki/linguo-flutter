@@ -9,6 +9,11 @@ const largeTabletShortestSide = 720.0;
 
 const shortScreenHeight = 600.0;
 
+EdgeInsets pagePadding(BuildContext context) {
+  final side = MediaQuery.sizeOf(context).width < 600 ? 16.0 : 20.0;
+  return EdgeInsets.fromLTRB(side, 0, side, 20);
+}
+
 bool isTabletSurface(BuildContext context) =>
     !isEink(context) &&
     MediaQuery.sizeOf(context).shortestSide >= tabletShortestSide;

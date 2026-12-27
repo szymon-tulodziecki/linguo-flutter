@@ -16,7 +16,7 @@ class FlashcardControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 12),
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -25,15 +25,14 @@ class FlashcardControls extends StatelessWidget {
           onPressed: onPrevious,
           icon: const Icon(Icons.arrow_back),
         ),
-        const SizedBox(width: 16),
-        Flexible(
-          child: OutlinedButton.icon(
+        const SizedBox(width: 12),
+        Expanded(
+          child: FilledButton(
             onPressed: onFlip,
-            icon: const Icon(Icons.flip_to_front),
-            label: const Text('Flip card'),
+            child: const Text('Flip card'),
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 12),
         IconButton(
           tooltip: last ? 'Finish' : 'Next card',
           onPressed: onNext,

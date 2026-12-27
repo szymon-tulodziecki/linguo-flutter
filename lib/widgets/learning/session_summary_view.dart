@@ -55,12 +55,8 @@ class SessionSummaryView extends StatelessWidget {
                     if (summary.missed.isNotEmpty) ...[
                       const SizedBox(height: 20),
                       Text(
-                        'WORDS TO LOOK AT',
-                        style: TextStyle(
-                          fontFamily: 'IBMPlexMono',
-                          fontSize: 11,
-                          letterSpacing: 1.6,
-                          fontWeight: FontWeight.w700,
+                        'Words to look at',
+                        style: labelStyle.copyWith(
                           color: paperInk(context, slate),
                         ),
                       ),

@@ -61,12 +61,7 @@ class _ScoreCard extends StatelessWidget {
               children: [
                 Text(
                   'Set complete',
-                  style: TextStyle(
-                    fontFamily: 'IBMPlexMono',
-                    fontSize: 11,
-                    letterSpacing: 1.6,
-                    color: paperInk(context, slate),
-                  ),
+                  style: labelStyle.copyWith(color: paperInk(context, slate)),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -130,7 +125,7 @@ class _Stat extends StatelessWidget {
           ),
           Text(
             label,
-            style: TextStyle(fontSize: 12, color: paperInk(context, slate)),
+            style: TextStyle(fontSize: 13, color: paperInk(context, slate)),
           ),
         ],
       ),
@@ -196,7 +191,7 @@ class _MissedRow extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(controlRadius),
           onTap: paged ? () => _showAll(context) : null,
           child: Container(
             width: double.infinity,

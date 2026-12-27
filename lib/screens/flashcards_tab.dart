@@ -14,20 +14,24 @@ import '../widgets/sets/collection_welcome.dart';
 import '../widgets/sets/collection_cover.dart';
 import '../widgets/sets/set_catalog_rows.dart';
 import '../theme/app_theme.dart';
+import '../theme/card_surface.dart';
+import '../theme/compact_theme.dart';
 import '../widgets/catalog_search.dart';
 import '../theme/eink_theme.dart';
+import '../theme/surface_layout.dart';
 import '../utils/day.dart';
 import '../utils/plural.dart';
 import '../widgets/adaptive_paged_body.dart';
 import '../widgets/learning/study_mode_button.dart';
 import '../widgets/learning/study_mode_tile.dart';
+import '../widgets/learning/today_card.dart';
 import '../widgets/learning/waiting_translations.dart';
 import 'library_screen.dart';
 import 'study_launcher.dart';
+import 'today_session.dart';
 import '../app/study_scope.dart';
 import '../services/study.dart';
 import '../widgets/sets/learning_frame.dart';
-import '../theme/paper_surface.dart';
 
 part 'flashcards_tab_view.dart';
 part 'recent_study_sets.dart';
@@ -89,24 +93,16 @@ class FlashcardsTab extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        padding: isCompactEink(context)
+            ? pagePadding(context).copyWith(bottom: 8)
+            : pagePadding(context),
         children: [
-          Text(
-            'Choose an activity',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: bookFont,
-              fontSize: 26,
-              fontWeight: FontWeight.w600,
-              color: paperInk(context, ink),
-            ),
-          ),
-          const SizedBox(height: 14),
+          _TodayWords(load: loadWords ?? study.words.load),
+          Text('Choose an activity', style: headingStyle(context)),
+          SizedBox(height: isEink(context) ? 8 : 12),
           _ModeGrid(tile: tile),
           const WaitingTranslations(),
-          SizedBox(height: isEink(context) ? 8 : 20),
-          const Divider(height: 1),
-          SizedBox(height: isEink(context) ? 8 : 16),
+          SizedBox(height: isEink(context) ? 12 : 24),
           _RecentStudySets(
             load: loadWords ?? study.words.load,
             loadBooks: loadBooks ?? () => LibraryService.load(study.account),
@@ -116,4 +112,46 @@ class FlashcardsTab extends StatelessWidget {
       ),
     );
   }
+}
+
+class _TodayWords extends StatefulWidget {
+  const _TodayWords({required this.load});
+
+  final Future<List<CapturedWord>> Function() load;
+
+  @override
+  State<_TodayWords> createState() => _TodayWordsState();
+}
+
+class _TodayWordsState extends State<_TodayWords> {
+  late final Study _study = StudyScope.of(context);
+  late Future<List<CapturedWord>> _words = widget.load();
+
+  @override
+  void initState() {
+    super.initState();
+    _study.words.revision.addListener(_reload);
+  }
+
+  void _reload() => setState(() {
+    _words = widget.load();
+  });
+
+  @override
+  void dispose() {
+    _study.words.revision.removeListener(_reload);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<CapturedWord>>(
+    future: _words,
+    builder: (context, snapshot) => LayoutBuilder(
+      builder: (context, constraints) => TodaySession(
+        words: snapshot.data ?? const [],
+        stacked: TodayCard.stacksAt(context, constraints.maxWidth),
+        padding: EdgeInsets.only(bottom: isEink(context) ? 12 : 24),
+      ),
+    ),
+  );
 }

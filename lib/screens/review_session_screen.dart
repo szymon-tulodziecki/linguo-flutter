@@ -7,6 +7,7 @@ import '../data/captured_word.dart';
 import '../data/review_mode.dart';
 import '../data/session_summary.dart';
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
 import '../widgets/learning/card_design.dart';
 import '../widgets/learning/flashcard_controls.dart';
 import '../widgets/learning/session_message.dart';
@@ -141,10 +142,25 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   Widget _deck(List<CapturedWord> words) => Column(
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-        child: Text(
-          '${_index + 1} of ${words.length}',
-          style: const TextStyle(color: slate),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+        child: Row(
+          spacing: 14,
+          children: [
+            Expanded(
+              child: LinearProgressIndicator(
+                value: (_index + 1) / words.length,
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+            Text(
+              '${_index + 1} of ${words.length}',
+              style: labelStyle.copyWith(
+                fontSize: 14,
+                color: paperInk(context, slate),
+              ),
+            ),
+          ],
         ),
       ),
       Expanded(
@@ -158,30 +174,24 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
           itemBuilder: (context, index) => _card(words, index),
         ),
       ),
-      const Text(
-        'Tap to flip · swipe to browse',
-        style: TextStyle(color: slate, fontSize: 13),
-      ),
       FlashcardControls(
         last: _index == words.length - 1,
         onFlip: _flip,
         onPrevious: _index == 0 ? null : () => _move(-1),
         onNext: _next,
       ),
-      const SizedBox(height: 16),
     ],
   );
 
   Widget _card(List<CapturedWord> words, int index) => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
     child: Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 380),
+        constraints: const BoxConstraints(maxWidth: 440),
         child: AspectRatio(
           aspectRatio: 2 / 3,
           child: StudyCard(
             word: words[index],
-            number: index + 1,
             flipped: index == _index && _flipped,
             design: _design,
             onFlip: _flip,

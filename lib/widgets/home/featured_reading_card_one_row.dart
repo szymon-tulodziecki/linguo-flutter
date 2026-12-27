@@ -1,13 +1,13 @@
 part of 'featured_reading_card.dart';
 
 extension on FeaturedReadingCard {
-  Widget _oneRowBook(BuildContext context, _Look look, LibraryBook current) =>
+  Widget _oneRowBook(BuildContext context, LibraryBook current) =>
       IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 14,
           children: [
-            SizedBox(width: 44, child: _fillingCover(look, current)),
+            SizedBox(width: 44, child: _fillingCover(current)),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -17,24 +17,19 @@ extension on FeaturedReadingCard {
                     current.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: bookFont,
-                      fontSize: tabletTextSize(context, 19),
-                      height: 1.2,
-                      color: look.primary,
-                    ),
+                    style: headingStyle(context).copyWith(fontSize: 20),
                   ),
-                  const SizedBox(height: 6),
-                  _progress(context, look, current),
+                  const SizedBox(height: 4),
+                  BookProgress(book: current),
                 ],
               ),
             ),
-            Center(child: _button(look)),
+            Center(child: _button()),
           ],
         ),
       );
 
-  Widget _oneRowEmpty(BuildContext context, _Look look) => Row(
+  Widget _oneRowEmpty(BuildContext context) => Row(
     spacing: 14,
     children: [
       Expanded(
@@ -43,34 +38,17 @@ extension on FeaturedReadingCard {
           children: [
             Text(
               FeaturedReadingCard._emptyTitle,
-              style: TextStyle(
-                fontFamily: bookFont,
-                fontSize: tabletTextSize(context, 19),
-                height: 1.2,
-                color: look.primary,
-              ),
+              style: headingStyle(context).copyWith(fontSize: 20),
             ),
-            const SizedBox(height: 4),
-            Text(
+            const SizedBox(height: 2),
+            const Text(
               FeaturedReadingCard._emptyHint,
-              style: TextStyle(
-                color: look.secondary,
-                fontSize: tabletTextSize(context, 13),
-              ),
+              style: TextStyle(fontSize: 14),
             ),
           ],
         ),
       ),
-      _button(look),
+      _button(),
     ],
   );
-}
-
-class _Look {
-  _Look(BuildContext context) : eink = isEink(context);
-
-  final bool eink;
-
-  Color get primary => eink ? Colors.black : cream;
-  Color get secondary => eink ? Colors.black87 : const Color(0xFFCFD9CB);
 }

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/eink_theme.dart';
-import '../theme/paper_surface.dart';
 
 class CatalogSearch extends StatelessWidget {
   const CatalogSearch({
@@ -15,13 +14,15 @@ class CatalogSearch extends StatelessWidget {
     this.label,
     this.resultCount = 0,
   });
+
   final String hint;
   final String? label;
   final int resultCount;
   final ValueChanged<String> onQueryChanged;
   final TextEditingController? controller;
   final Widget? filters, searchAction;
-  Widget _searchField(bool paper) {
+
+  Widget _searchField(BuildContext context) {
     final field = controller;
     final clear = field != null && field.text.isNotEmpty
         ? IconButton(
@@ -38,44 +39,27 @@ class CatalogSearch extends StatelessWidget {
       onChanged: onQueryChanged,
       decoration: InputDecoration(
         hintText: hint,
+        hintStyle: TextStyle(color: paperInk(context, slate)),
         prefixIcon: const Icon(Icons.search),
-        isDense: paper,
+        isDense: true,
         suffixIcon: clear,
       ),
     );
   }
 
   Widget _header(BuildContext context, String label) => Row(
+    spacing: 8,
     children: [
+      Expanded(child: Text(label, style: headingStyle(context))),
       Text(
-        label,
-        style: TextStyle(
-          fontFamily: 'IBMPlexMono',
-          fontSize: 9,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.5,
-          color: paperInk(context, coral),
-        ),
-      ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Text(
-            '$resultCount shown',
-            style: TextStyle(
-              fontFamily: 'IBMPlexMono',
-              fontSize: 10,
-              color: paperInk(context, slate),
-            ),
-          ),
-        ),
+        '$resultCount shown',
+        style: labelStyle.copyWith(color: paperInk(context, slate)),
       ),
     ],
   );
 
-  Widget _controls(bool paper, bool wide) {
-    final search = _searchField(paper);
+  Widget _controls(BuildContext context, {required bool wide}) {
+    final search = _searchField(context);
     final action = searchAction;
     final extra = filters;
     if (action != null) {
@@ -90,52 +74,34 @@ class CatalogSearch extends StatelessWidget {
     if (extra == null) return search;
     if (wide) {
       return Row(
+        spacing: 16,
         children: [
           Expanded(child: search),
-          const SizedBox(width: 16),
           extra,
         ],
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        search,
-        SizedBox(height: paper ? 7 : 10),
-        extra,
-      ],
+      spacing: 8,
+      children: [search, extra],
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    final paper = isEink(context);
-    return PaperMaterial(
-      color: paper ? Colors.white : glassFill,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(paper ? 12 : 18),
-        side: BorderSide(color: paper ? Colors.black : rule),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(paper ? 8 : 14),
-        child: LayoutBuilder(
-          builder: (context, bounds) {
-            final wide =
-                bounds.maxWidth >=
-                MediaQuery.textScalerOf(context).scale(320) + 240;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (label case final label?) ...[
-                  _header(context, label),
-                  SizedBox(height: paper ? 6 : 10),
-                ],
-                _controls(paper, wide),
-              ],
-            );
-          },
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        if (label case final label?) _header(context, label),
+        _controls(
+          context,
+          wide:
+              bounds.maxWidth >=
+              MediaQuery.textScalerOf(context).scale(320) + 240,
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }

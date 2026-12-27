@@ -86,12 +86,12 @@ void main() {
         await tester.tap(find.text('Home').last);
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
-          find.text('Resume'),
+          find.text('Continue reading'),
           200,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        expect(find.text('Resume'), findsOneWidget);
+        expect(find.text('Continue reading'), findsOneWidget);
         expect(
           find.byType(NavigationRail),
           size.width >= 900 ? findsOneWidget : findsNothing,

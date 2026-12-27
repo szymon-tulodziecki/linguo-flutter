@@ -35,22 +35,33 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
 
 ## Responsive and accessible UI
 
-- Adapt layouts to available space. Do not crop or obscure illustrations;
-  preserve their aspect ratio. Put editorial banner text below artwork on
-  phones and beside it on wider screens.
+- Adapt layouts to available space. Never stretch an illustration. The Home and
+  Library pictures may be cropped to fill their part of the card, as long as
+  the chair or the reader stays visible; do not crop others or cover any with
+  text. Put banner text below artwork on phones and beside it on wider screens.
+- Every screen shares one set of colours, corner radii and text styles from
+  [app_theme.dart](../lib/theme/app_theme.dart). Titles use Literata, everything
+  else Nunito, in sentence case. The smallest text is 13 dp, or 14 in e-ink.
+  Each card has at most one filled button.
+- Cards are flat: a plain fill and a thin border, with no texture, gradient or
+  shadow. Only flashcards and menus cast one. Lists of books, sets and learning
+  modes are rows of one card, separated by a line. Sand marks the scheduled
+  session, which e-ink marks with a 2 dp border.
 - E-ink mode uses white surfaces, black controls, explicit borders and reduced
   motion. Use grayscale for artwork without an e-ink variant; preserve colour
   assets and card design when toggling. Wrong answers must not rely on colour
   alone, and the calendar marks reading, practice and planned practice with
   icons of different shapes.
 - The calendar turns its month by a horizontal swipe or its arrow buttons. The
-  month slides, except in e-ink mode and with reduced motion. Outside compact
-  e-ink its days are drawn as separate squares. A day cannot be opened: the
+  month slides, except in e-ink mode and with reduced motion. Only today and
+  days with an activity have a background; e-ink outlines them and shows today
+  white on black. Thin lines separate the weeks. A day cannot be opened: the
   calendar only shows it, and the **Scheduled** card in Sets gives the next
   session's words and starts it.
-- In colour mode cards are paper: a faint grain, a soft light-to-shade fill and
-  a shadow that lifts them off the page. E-ink keeps flat white cards with
-  black borders.
+- Home shows the current book, the scheduled session and the month. Learning
+  opens with the same session, then the modes and recent sets. The session card
+  gives its words and **Practise**, or **Practise early** before its day, and is
+  hidden when nothing is scheduled.
 - Phones and tablets whose shortest side is at least 720 dp zoom the whole
   interface so it lays out as on a 616 dp screen, at most 1.4 times, so text,
   icons and covers stay readable at arm's length. This includes e-ink
@@ -69,9 +80,9 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   can collide with Android's back gesture.
 - In e-ink with compact mode Home fits one screen without scrolling at the
   default text size, even on an Onyx Go 6 running Linguo at 350 dpi (490 × 662
-  dp): a one-row resume card, the month, and a row of quick actions that grow
-  into the space left. The calendar's key carries the month's reading and
-  practice day counts. To fit, calendar days are 28 dp rows that grow with
+  dp): a one-row book card, the scheduled session, the month, which grows into
+  the space left, and a row of quick actions. The calendar's key carries the
+  month's day counts. Learning fits too, with the two most recent sets. To fit, calendar days are 28 dp rows that grow with
   larger text. The first-word card in Learning and Sets takes at most a quarter
   of the screen. Larger text may scroll. Without compact mode, e-ink Home keeps the reading-room card and the practice section and may scroll. Use
   previous/next paging for other long lists where practical, with a scrolling

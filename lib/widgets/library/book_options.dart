@@ -11,7 +11,7 @@ class BookOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppPopupMenu(
     tooltip: 'Options for $title',
-    heading: 'BOOK',
+    heading: 'Book',
     icon: Icons.more_horiz,
     framed: false,
     actions: [

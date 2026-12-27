@@ -10,13 +10,11 @@ class CardFace extends StatelessWidget {
     super.key,
     required this.text,
     required this.language,
-    required this.number,
     required this.design,
     required this.back,
   });
   final String text;
   final String language;
-  final int number;
   final CardDesign design;
   final bool back;
 
@@ -31,7 +29,7 @@ class CardFace extends StatelessWidget {
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(cardRadius),
         border: Border.all(
           color: paper ? Colors.black : rule,
           width: paper ? 1.5 : 1,
@@ -40,7 +38,7 @@ class CardFace extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: _surface(paper),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(cardRadius),
           boxShadow: paper
               ? []
               : [
@@ -52,12 +50,11 @@ class CardFace extends StatelessWidget {
                 ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(cardRadius),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (back) _artwork(context) else _frame(),
-              if (!back || !paper) ..._corners(),
+              if (back) _artwork(context) else if (!paper) _frame(),
               Center(child: _content(paper)),
             ],
           ),
@@ -78,29 +75,16 @@ class CardFace extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: design.color.withValues(alpha: .25)),
+          borderRadius: BorderRadius.circular(controlRadius),
+          border: Border.all(color: sun),
         ),
       ),
     ),
   );
 
-  List<Widget> _corners() {
-    final corner = _Corner(number: number, color: back ? cream : design.color);
-    return [
-      Positioned(top: 24, left: 24, child: corner),
-      Positioned(
-        bottom: 24,
-        right: 24,
-        child: RotatedBox(quarterTurns: 2, child: corner),
-      ),
-    ];
-  }
-
   Widget _content(bool paper) {
-    final accent = paper ? Colors.black : design.color;
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 70),
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
       child: Container(
         width: double.infinity,
         padding: EdgeInsets.symmetric(
@@ -117,18 +101,19 @@ class CardFace extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              language.toUpperCase(),
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, letterSpacing: 2, color: accent),
+            _CardText(
+              text: text,
+              color: paper ? Colors.black : ink,
+              largest: paper ? 40 : 34,
             ),
-            const SizedBox(height: 12),
-            _CardText(text: text, color: paper ? Colors.black : ink),
-            const SizedBox(height: 18),
-            Icon(
-              back ? Icons.auto_awesome_outlined : Icons.spa_outlined,
-              size: 20,
-              color: accent,
+            const SizedBox(height: 10),
+            Text(
+              language,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: paper ? Colors.black : slate,
+              ),
             ),
           ],
         ),
@@ -137,28 +122,16 @@ class CardFace extends StatelessWidget {
   }
 }
 
-class _Corner extends StatelessWidget {
-  const _Corner({required this.number, required this.color});
-  final int number;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Text(
-        number.toString().padLeft(2, '0'),
-        style: TextStyle(fontFamily: bookFont, fontSize: 16, color: color),
-      ),
-      Icon(Icons.spa_outlined, size: 15, color: color),
-    ],
-  );
-}
-
 class _CardText extends StatelessWidget {
-  const _CardText({required this.text, required this.color});
+  const _CardText({
+    required this.text,
+    required this.color,
+    required this.largest,
+  });
   final String text;
   final Color color;
+  final double largest;
 
-  static const _largest = 32.0;
   static const _smallest = 14.0;
   static const _slack = .94;
 
@@ -169,16 +142,13 @@ class _CardText extends StatelessWidget {
         .map((word) => _width(word, scaler))
         .fold(0.0, (widest, next) => next > widest ? next : widest);
     final room = width * _slack;
-    if (widest <= room) return _largest;
-    return (_largest * room / widest).floorToDouble().clamp(
-      _smallest,
-      _largest,
-    );
+    if (widest <= room) return largest;
+    return (largest * room / widest).floorToDouble().clamp(_smallest, largest);
   }
 
   double _width(String word, TextScaler scaler) {
     final painter = TextPainter(
-      text: TextSpan(text: word, style: _style(_largest)),
+      text: TextSpan(text: word, style: _style(largest)),
       textDirection: TextDirection.ltr,
       textScaler: scaler,
     )..layout();

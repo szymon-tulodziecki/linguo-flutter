@@ -131,7 +131,7 @@ class _StudySetPickerState extends State<_StudySetPicker> {
           const SizedBox(height: 12),
         ],
         CatalogSearch(
-          label: offered ? 'ALL SETS' : 'SETS',
+          label: offered ? 'All sets' : 'Sets',
           hint: 'Search books or sets',
           resultCount: matchingSetCount(entries),
           controller: _search,
@@ -142,6 +142,7 @@ class _StudySetPickerState extends State<_StudySetPicker> {
       ],
       pageKey: ValueKey(query),
       itemExtent: setCatalogRowExtent,
+      joined: true,
       items: rows,
     );
   }

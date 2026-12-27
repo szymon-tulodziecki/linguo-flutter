@@ -58,13 +58,10 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
       gridTileWidth: 215,
       gridTileHeight: 334,
       onRefresh: widget.onRefresh,
-      padding: EdgeInsets.fromLTRB(
-        20,
-        widget.embedded ? 0 : 8,
-        20,
-        paper ? 8 : 24,
-      ),
-      itemExtent: paper ? 112 : roomy(context, 144.0, 190.0),
+      padding: pagePadding(context)
+          .copyWith(top: widget.embedded ? 0 : 8, bottom: paper ? 8 : 24),
+      itemExtent: LibraryBookCard.einkExtent,
+      joined: !isTabletSurface(context),
       pageKey: ValueKey('$_query/$_filter'),
       header: _header(context, books, visible.length),
       items: [for (final book in visible) _bookTile(context, book)],
@@ -79,26 +76,24 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
     final paper = isEink(context);
     return [
       EditorialMasthead(
-        title: 'Your reading shelf.',
+        title: 'Your reading shelf',
         subtitle: books.isEmpty
             ? 'Add your first book to start reading.'
-            : '${counted(books.length, 'book')} ready to read.',
-        action: FilledButton.icon(
+            : counted(books.length, 'book'),
+        action: FilledButton(
           onPressed: widget.importing ? null : widget.onImport,
-          icon: const Icon(Icons.add, size: 18),
-          label: Text(widget.importing ? 'Loading…' : 'Add EPUB'),
+          child: Text(widget.importing ? 'Loading…' : 'Add EPUB'),
         ),
       ),
       if (books.isNotEmpty) ...[
         SizedBox(height: paper ? 8 : 16),
         _LibraryControls(
-          resultCount: visibleCount,
           selectedFilter: _filter,
           onQueryChanged: (value) => setState(() => _query = value),
           onFilterChanged: (value) => setState(() => _filter = value),
         ),
       ],
-      SizedBox(height: paper ? 6 : 12),
+      SizedBox(height: paper ? 8 : 16),
       if (books.isNotEmpty && visibleCount == 0)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 16),
@@ -107,58 +102,60 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
     ];
   }
 
-  Widget _bookTile(BuildContext context, LibraryBook book) => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
-    child: isTabletSurface(context)
-        ? ShelfBookCard(
-            book: book,
-            onOpen: () => widget.onOpen(book),
-            onRemove: () => widget.onRemove(book),
-          )
-        : LibraryBookCard(
+  Widget _bookTile(BuildContext context, LibraryBook book) =>
+      isTabletSurface(context)
+      ? Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: ShelfBookCard(
             book: book,
             onOpen: () => widget.onOpen(book),
             onRemove: () => widget.onRemove(book),
           ),
-  );
+        )
+      : LibraryBookCard(
+          book: book,
+          onOpen: () => widget.onOpen(book),
+          onRemove: () => widget.onRemove(book),
+        );
 }
 
 class _LibraryControls extends StatelessWidget {
   const _LibraryControls({
-    required this.resultCount,
     required this.selectedFilter,
     required this.onQueryChanged,
     required this.onFilterChanged,
   });
 
-  final int resultCount;
   final int selectedFilter;
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<int> onFilterChanged;
 
   @override
   Widget build(BuildContext context) {
-    final filters = Wrap(
-      spacing: 7,
-      runSpacing: 7,
-      children: [
-        for (final (index, label) in [
-          'All',
-          'New',
-          'Reading',
-          'Finished',
-        ].indexed)
-          _ShelfFilter(
-            label: label,
-            selected: selectedFilter == index,
-            onTap: () => onFilterChanged(index),
-          ),
-      ],
+    final chips = [
+      for (final (index, label) in [
+        'All',
+        'New',
+        'Reading',
+        'Finished',
+      ].indexed)
+        _ShelfFilter(
+          label: label,
+          selected: selectedFilter == index,
+          onTap: () => onFilterChanged(index),
+        ),
+    ];
+    final filters = LayoutBuilder(
+      builder: (context, constraints) =>
+          isCompactEink(context) && constraints.hasBoundedWidth
+          ? Row(
+              spacing: 8,
+              children: [for (final chip in chips) Expanded(child: chip)],
+            )
+          : Wrap(spacing: 8, runSpacing: 8, children: chips),
     );
     return CatalogSearch(
-      label: 'SHELF',
       hint: 'Find a title or author',
-      resultCount: resultCount,
       onQueryChanged: onQueryChanged,
       filters: filters,
     );
@@ -179,39 +176,26 @@ class _ShelfFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paper = isEink(context);
-    return Material(
-      color: selected
-          ? paper
-                ? Colors.black
-                : const Color(0xFFE7EDE4)
-          : Colors.transparent,
-      shape: StadiumBorder(
+    final fill = paper ? Colors.black : sage;
+    final text = paper ? Colors.white : coral;
+    return OutlinedButton(
+      onPressed: onTap,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        backgroundColor: selected
+            ? fill
+            : paper
+            ? Colors.white
+            : glassFill,
+        foregroundColor: selected ? text : paperInk(context, ink),
         side: BorderSide(
-          color: paper
-              ? Colors.black
-              : selected
-              ? coral
-              : rule,
+          color: selected ? fill : paperInk(context, const Color(0xFFCDD3C8)),
         ),
+        textStyle: labelStyle.copyWith(fontSize: 14),
       ),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: paper ? 10 : 13,
-            vertical: paper ? 6 : 8,
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: paper ? 12 : 13,
-              fontWeight: FontWeight.w700,
-              color: selected && paper ? Colors.white : paperInk(context, ink),
-            ),
-          ),
-        ),
-      ),
+      child: Text(label, semanticsLabel: selected ? '$label, selected' : null),
     );
   }
 }
