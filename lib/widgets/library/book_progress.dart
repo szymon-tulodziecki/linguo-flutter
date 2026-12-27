@@ -3,24 +3,25 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import '../../utils/plural.dart';
 
 class BookProgress extends StatelessWidget {
   const BookProgress({
     super.key,
     required this.book,
-    this.onCoral = false,
+    this.inverted = false,
     this.inline = false,
   });
 
-  static const coralText = Color(0xFFD5E0D8);
-
   final LibraryBook book;
-  final bool onCoral;
+  final bool inverted;
   final bool inline;
 
   String get _place {
     if (book.percentRead >= 100) return 'Finished';
-    if (book.percentRead == 0) return 'Not started';
+    if (book.percentRead == 0) {
+      return 'Not started · ${counted(book.chapterCount, 'chapter')}';
+    }
     return 'Chapter ${book.lastChapter + 1} of ${book.chapterCount}';
   }
 
@@ -30,7 +31,7 @@ class BookProgress extends StatelessWidget {
     final style = TextStyle(
       fontSize: eink ? 14 : 13,
       height: 1.3,
-      color: onCoral ? coralText : paperInk(context, slate),
+      color: inverted ? onCoral : paperInk(context, slate),
     );
     final place = Text(
       _place,
@@ -43,8 +44,8 @@ class BookProgress extends StatelessWidget {
       value: book.percentRead / 100,
       minHeight: eink ? 6 : 4,
       borderRadius: BorderRadius.circular(3),
-      color: onCoral ? sun : null,
-      backgroundColor: onCoral ? Colors.white24 : null,
+      color: inverted ? sun : null,
+      backgroundColor: inverted ? Colors.white24 : null,
     );
     final percent = Text('${book.percentRead}%', style: style);
     if (inline) {

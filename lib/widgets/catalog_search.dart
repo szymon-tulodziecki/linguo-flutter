@@ -53,7 +53,7 @@ class CatalogSearch extends StatelessWidget {
       Expanded(child: Text(label, style: headingStyle(context))),
       Text(
         '$resultCount shown',
-        style: labelStyle.copyWith(color: paperInk(context, slate)),
+        style: labelStyle(context).copyWith(color: paperInk(context, slate)),
       ),
     ],
   );

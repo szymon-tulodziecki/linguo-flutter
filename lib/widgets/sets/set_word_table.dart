@@ -13,7 +13,7 @@ class SetWordTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = labelStyle.copyWith(color: paperInk(context, coral));
+    final label = labelStyle(context).copyWith(color: paperInk(context, coral));
     return Material(
       color: isEink(context) ? Colors.white : glassFill,
       shape: RoundedRectangleBorder(

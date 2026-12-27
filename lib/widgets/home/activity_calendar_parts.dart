@@ -15,7 +15,12 @@ Widget activityIcon(
   width: size,
   height: size,
   colorFilter: inverted
-      ? const ColorFilter.mode(Colors.white, BlendMode.srcIn)
+      ? const ColorFilter.matrix([
+          ...[-1, 0, 0, 0, 255],
+          ...[0, -1, 0, 0, 255],
+          ...[0, 0, -1, 0, 255],
+          ...[0, 0, 0, 1, 0],
+        ])
       : null,
 );
 
@@ -31,7 +36,8 @@ class _WeekdayLabels extends StatelessWidget {
             child: Text(
               weekday,
               textAlign: TextAlign.center,
-              style: labelStyle.copyWith(color: paperInk(context, slate)),
+              style: labelStyle(context)
+                  .copyWith(color: paperInk(context, slate)),
             ),
           ),
       ],
@@ -92,7 +98,7 @@ class _Day extends StatelessWidget {
       );
     }
     return BoxDecoration(
-      color: isToday ? const Color(0xFFEDF2EA) : const Color(0xFFF4EEDF),
+      color: isToday ? todayFill : activeDayFill,
       border: isToday ? Border.all(width: 2, color: coral) : null,
       borderRadius: radius,
     );
@@ -190,8 +196,7 @@ class _ActivityKey extends StatelessWidget {
                 activityIcon(context, icon, 18),
                 Text(
                   '$count $label',
-                  style: labelStyle.copyWith(
-                    fontSize: isEink(context) ? 14 : 13,
+                  style: labelStyle(context).copyWith(
                     fontWeight: FontWeight.w600,
                     color: paperInk(context, slate),
                   ),

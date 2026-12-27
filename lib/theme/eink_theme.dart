@@ -115,7 +115,7 @@ ThemeData buildEinkTheme(ThemeData base) {
       indicatorColor: black,
       iconTheme: const WidgetStatePropertyAll(IconThemeData(color: black)),
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => labelStyle.copyWith(
+        (states) => navLabelStyle.copyWith(
           fontSize: 14,
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w800

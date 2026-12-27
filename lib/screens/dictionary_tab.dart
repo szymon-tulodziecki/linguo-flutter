@@ -244,9 +244,8 @@ class _WordTile extends StatelessWidget {
             Text(
               word.bookTitle == null ? 'In context' : 'From',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: isEink(context) ? 14 : 13,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 0.6,
                 color: scheme.onSurfaceVariant,
               ),
             ),

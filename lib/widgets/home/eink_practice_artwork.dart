@@ -1,46 +1,33 @@
 part of 'home_dashboard.dart';
 
 class _ActionArtwork extends StatelessWidget {
-  const _ActionArtwork({
-    required this.kind,
-    required this.color,
-    required this.large,
-  });
+  const _ActionArtwork({required this.kind, required this.large});
 
   final _PracticeKind kind;
-  final Color color;
   final bool large;
 
   @override
   Widget build(BuildContext context) => switch (kind) {
-    _PracticeKind.typing => _TypingArtwork(color: color, large: large),
-    _PracticeKind.flashcards => _CardsArtwork(color: color),
-    _PracticeKind.collections => _BooksArtwork(color: color),
+    _PracticeKind.typing => _TypingArtwork(large: large),
+    _PracticeKind.flashcards => const _CardsArtwork(),
+    _PracticeKind.collections => const _BooksArtwork(),
   };
 }
 
 class _TypingArtwork extends StatelessWidget {
-  const _TypingArtwork({required this.color, required this.large});
-
-  final Color color;
-
-  Color _stripeColor(bool eink, bool middle) {
-    if (eink) return middle ? Colors.black : Colors.white;
-    return color.withValues(alpha: middle ? .3 : .13);
-  }
+  const _TypingArtwork({required this.large});
 
   final bool large;
 
   @override
   Widget build(BuildContext context) {
-    final eink = isEink(context);
     return Container(
       width: large ? 82 : 58,
       height: large ? 64 : 46,
       padding: EdgeInsets.all(large ? 9 : 6),
       decoration: BoxDecoration(
-        color: eink ? Colors.white : cream,
-        border: Border.all(color: color, width: 2),
+        color: Colors.white,
+        border: Border.all(width: 2),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -50,7 +37,6 @@ class _TypingArtwork extends StatelessWidget {
             'word_',
             style: TextStyle(
               fontFamily: uiFont,
-              color: color,
               fontSize: large ? 12 : 8,
               fontWeight: FontWeight.w700,
             ),
@@ -64,8 +50,8 @@ class _TypingArtwork extends StatelessWidget {
                   height: large ? 7 : 5,
                   margin: const EdgeInsets.symmetric(horizontal: 1),
                   decoration: BoxDecoration(
-                    color: _stripeColor(eink, index == 2),
-                    border: eink ? Border.all(color: Colors.black) : null,
+                    color: index == 2 ? Colors.black : Colors.white,
+                    border: Border.all(),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -79,107 +65,78 @@ class _TypingArtwork extends StatelessWidget {
 }
 
 class _CardsArtwork extends StatelessWidget {
-  const _CardsArtwork({required this.color});
-
-  final Color color;
+  const _CardsArtwork();
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => const SizedBox(
     width: 52,
     height: 48,
     child: Stack(
       children: [
-        Positioned(
-          left: 10,
-          top: 2,
-          child: _LetterCard(
-            letter: 'B',
-            color: isEink(context)
-                ? Colors.black
-                : color.withValues(alpha: .55),
-          ),
-        ),
-        Positioned(
-          left: 2,
-          top: 10,
-          child: _LetterCard(letter: 'A', color: color),
-        ),
+        Positioned(left: 10, top: 2, child: _LetterCard(letter: 'B')),
+        Positioned(left: 2, top: 10, child: _LetterCard(letter: 'A')),
       ],
     ),
   );
 }
 
 class _LetterCard extends StatelessWidget {
-  const _LetterCard({required this.letter, required this.color});
+  const _LetterCard({required this.letter});
 
   final String letter;
-  final Color color;
-
   @override
   Widget build(BuildContext context) => Container(
     width: 38,
     height: 34,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: isEink(context) ? Colors.white : cream,
-      border: Border.all(color: color, width: 2),
+      color: Colors.white,
+      border: Border.all(width: 2),
       borderRadius: BorderRadius.circular(6),
     ),
     child: Text(
       letter,
-      style: TextStyle(
+      style: const TextStyle(
         fontFamily: bookFont,
         fontSize: 17,
         fontWeight: FontWeight.w700,
-        color: color,
       ),
     ),
   );
 }
 
 class _BooksArtwork extends StatelessWidget {
-  const _BooksArtwork({required this.color});
-
-  final Color color;
+  const _BooksArtwork();
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => const SizedBox(
     width: 52,
     height: 46,
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _BookSpine(height: 35, color: color),
-        const SizedBox(width: 3),
-        const _BookSpine(height: 43, color: coral),
-        const SizedBox(width: 3),
-        const _BookSpine(height: 30, color: teal),
+        _BookSpine(height: 35),
+        SizedBox(width: 3),
+        _BookSpine(height: 43),
+        SizedBox(width: 3),
+        _BookSpine(height: 30),
       ],
     ),
   );
 }
 
 class _BookSpine extends StatelessWidget {
-  const _BookSpine({required this.height, required this.color});
+  const _BookSpine({required this.height});
 
   final double height;
-  final Color color;
-
   @override
   Widget build(BuildContext context) => Container(
     width: 11,
     height: height,
     decoration: BoxDecoration(
-      color: isEink(context)
-          ? height == 43
-                ? Colors.black
-                : Colors.white
-          : color.withValues(alpha: .15),
-      border: Border.all(
-        color: isEink(context) ? Colors.black : color,
-        width: 1.5,
-      ),
+      color: height == 43 ? Colors.black : Colors.white,
+      border: Border.all(width: 1.5),
       borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
     ),
   );

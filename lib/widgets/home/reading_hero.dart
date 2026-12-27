@@ -67,7 +67,7 @@ extension on FeaturedReadingCard {
             _heroBook(context, current, progressBelow: spread),
             if (spread) ...[
               const SizedBox(height: 12),
-              BookProgress(book: current, onCoral: true),
+              BookProgress(book: current, inverted: true),
             ],
           ],
           const SizedBox(height: 16),
@@ -95,7 +95,7 @@ extension on FeaturedReadingCard {
       ),
       const Text(
         FeaturedReadingCard._emptyHint,
-        style: TextStyle(fontSize: 14, color: BookProgress.coralText),
+        style: TextStyle(fontSize: 14, color: onCoral),
       ),
     ],
   );
@@ -124,14 +124,11 @@ extension on FeaturedReadingCard {
               current.author,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 14,
-                color: BookProgress.coralText,
-              ),
+              style: const TextStyle(fontSize: 14, color: onCoral),
             ),
             if (!progressBelow) ...[
               const SizedBox(height: 10),
-              BookProgress(book: current, onCoral: true),
+              BookProgress(book: current, inverted: true),
             ],
           ],
         ),

@@ -173,14 +173,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Next page'));
       await tester.pump();
-      expect(find.text('2 of 2'), findsOneWidget);
+      expect(find.textContaining('2 of 2 ·'), findsOneWidget);
       expect(
         tester.widget<PageView>(find.byType(PageView)).controller!.page,
         1,
       );
       await tester.drag(find.byType(PageView), const Offset(700, 0));
       await tester.pumpAndSettle();
-      expect(find.text('1 of 2'), findsOneWidget);
+      expect(find.textContaining('1 of 2 ·'), findsOneWidget);
       await tester.tap(find.byTooltip('Catch words'));
       await tester.pumpAndSettle();
       await tapWord(tester);
@@ -201,7 +201,7 @@ void main() {
       for (final dx in [10.0, rect.width / 2, rect.width - 10]) {
         await tester.tapAt(Offset(rect.left + dx, rect.bottom - 20));
         await tester.pumpAndSettle();
-        expect(find.text('1 of 2'), findsOneWidget);
+        expect(find.textContaining('1 of 2 ·'), findsOneWidget);
         expect(find.byTooltip('Leave full screen'), findsNothing);
       }
       await tester.tap(find.byTooltip('Catch words'));
@@ -229,7 +229,7 @@ void main() {
       expect(find.byTooltip('Catch words'), findsOneWidget);
       await tester.tap(find.byTooltip('Leave full screen'));
       await tester.pumpAndSettle();
-      expect(find.text('1 of 2'), findsOneWidget);
+      expect(find.textContaining('1 of 2 ·'), findsOneWidget);
     },
   );
   testWidgets(
@@ -294,13 +294,13 @@ void main() {
       final saved = <CapturedWord>[];
       await tester.pumpWidget(reader(saved));
       await tester.pumpAndSettle();
-      expect(find.text('Chapter 1 of 2'), findsOneWidget);
+      expect(find.textContaining('Chapter 1 of 2'), findsOneWidget);
       await tester.fling(find.byType(PageView), const Offset(-700, 0), 1200);
       await tester.pumpAndSettle();
-      expect(find.text('Chapter 2 of 2'), findsOneWidget);
+      expect(find.textContaining('Chapter 2 of 2'), findsOneWidget);
       await tester.fling(find.byType(PageView), const Offset(700, 0), 1200);
       await tester.pumpAndSettle();
-      expect(find.text('Chapter 1 of 2'), findsOneWidget);
+      expect(find.textContaining('Chapter 1 of 2'), findsOneWidget);
       expect(saved, isEmpty);
     },
   );
@@ -313,7 +313,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.fling(find.byType(PageView), const Offset(-700, 0), 1200);
     await tester.pumpAndSettle();
-    expect(find.text('2 of 2'), findsOneWidget);
+    expect(find.textContaining('2 of 2 ·'), findsOneWidget);
     expect(saved, isEmpty);
   });
 

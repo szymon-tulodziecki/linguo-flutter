@@ -113,15 +113,19 @@ class AdaptivePagedBody extends StatelessWidget {
               ],
             ),
           )
-        : ListView(
+        : CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: padding,
-            children: [
-              ...header,
-              if (joined && items.isNotEmpty)
-                CardRows(children: items)
-              else
-                ...items,
+            slivers: [
+              SliverPadding(
+                padding: padding.copyWith(bottom: 0),
+                sliver: SliverList.list(children: header),
+              ),
+              SliverPadding(
+                padding: padding.copyWith(top: 0),
+                sliver: joined
+                    ? SliverCardRows(children: items)
+                    : SliverList.list(children: items),
+              ),
             ],
           );
     return onRefresh == null

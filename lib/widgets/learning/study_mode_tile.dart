@@ -19,9 +19,9 @@ class StudyModeTile extends StatelessWidget {
   final bool landscape;
 
   Color get _tint => switch (mode) {
-    StudyMode.typing => const Color(0xFFE3EBDF),
-    StudyMode.flashcards => const Color(0xFFF2E8D5),
-    StudyMode.quiz => const Color(0xFFE3EBEF),
+    StudyMode.typing => typingTint,
+    StudyMode.flashcards => sand,
+    StudyMode.quiz => quizTint,
   };
 
   String get _description => switch (mode) {

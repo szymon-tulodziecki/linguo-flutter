@@ -61,7 +61,8 @@ class _ScoreCard extends StatelessWidget {
               children: [
                 Text(
                   'Set complete',
-                  style: labelStyle.copyWith(color: paperInk(context, slate)),
+                  style: labelStyle(context)
+                      .copyWith(color: paperInk(context, slate)),
                 ),
                 const SizedBox(height: 4),
                 Text(

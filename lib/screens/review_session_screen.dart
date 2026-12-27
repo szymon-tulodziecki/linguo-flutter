@@ -155,10 +155,8 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
             ),
             Text(
               '${_index + 1} of ${words.length}',
-              style: labelStyle.copyWith(
-                fontSize: 14,
-                color: paperInk(context, slate),
-              ),
+              style: labelStyle(context)
+                  .copyWith(fontSize: 14, color: paperInk(context, slate)),
             ),
           ],
         ),

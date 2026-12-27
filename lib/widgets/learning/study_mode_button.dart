@@ -20,17 +20,9 @@ class StudyModeButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   (String, Color, Color) get _look => switch (mode) {
-    StudyMode.typing => ('typing', const Color(0xFFE3EBDF), coral),
-    StudyMode.flashcards => (
-      'flashcards',
-      const Color(0xFFF2E8D5),
-      const Color(0xFF78522E),
-    ),
-    StudyMode.quiz => (
-      'quiz',
-      const Color(0xFFE3EBEF),
-      const Color(0xFF39586E),
-    ),
+    StudyMode.typing => ('typing', typingTint, coral),
+    StudyMode.flashcards => ('flashcards', sand, const Color(0xFF78522E)),
+    StudyMode.quiz => ('quiz', quizTint, const Color(0xFF39586E)),
   };
 
   @override

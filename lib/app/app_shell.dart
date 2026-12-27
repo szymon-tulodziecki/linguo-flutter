@@ -150,7 +150,14 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  TextStyle? _railLabel(BuildContext context, Set<WidgetState> states) =>
+      Theme.of(context).navigationBarTheme.labelTextStyle
+          ?.resolve(states)
+          ?.copyWith(fontSize: 14);
+
   Widget _rail(BuildContext context) => NavigationRail(
+    selectedLabelTextStyle: _railLabel(context, {WidgetState.selected}),
+    unselectedLabelTextStyle: _railLabel(context, {}),
     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     extended: true,
     scrollable: true,

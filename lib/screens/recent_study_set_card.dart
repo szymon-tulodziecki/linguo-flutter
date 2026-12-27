@@ -16,40 +16,40 @@ class _RecentSetRow extends StatelessWidget {
     builder: (context, constraints) {
       final width =
           constraints.maxWidth / MediaQuery.textScalerOf(context).scale(1);
-      final title = Row(
-        spacing: 14,
-        children: [
-          if (width >= 440)
-            CollectionCover(
-              title: set.book,
-              book: sourceBook(set.words.first, books),
-              width: isCompactEink(context) ? 34 : 44,
-              height: isCompactEink(context) ? 51 : 66,
-            ),
-          Expanded(child: _title(context)),
-        ],
-      );
-      return InkWell(
+      final title = InkWell(
         onTap: () => _open(context, StudyMode.flashcards),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: isCompactEink(context) ? 6 : 10,
-          ),
-          child: width < 300
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [title, _actions(context, labelled: false)],
-                )
-              : Row(
-                  spacing: 12,
-                  children: [
-                    Expanded(child: title),
-                    _actions(context, labelled: width >= 680),
-                  ],
-                ),
+        child: Row(
+          spacing: 14,
+          children: [
+            if (width >= 440)
+              CollectionCover(
+                title: set.book,
+                book: sourceBook(set.words.first, books),
+                width: isCompactEink(context) ? 34 : 44,
+                height: isCompactEink(context) ? 51 : 66,
+              ),
+            Expanded(child: _title(context)),
+          ],
         ),
+      );
+      return Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: isCompactEink(context) ? 6 : 10,
+        ),
+        child: width < 300
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [title, _actions(context, labelled: false)],
+              )
+            : Row(
+                spacing: 12,
+                children: [
+                  Expanded(child: title),
+                  _actions(context, labelled: width >= 680),
+                ],
+              ),
       );
     },
   );

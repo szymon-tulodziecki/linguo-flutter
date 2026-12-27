@@ -105,7 +105,7 @@ class _AppPopupMenuState extends State<AppPopupMenu> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Text(
             widget.heading,
-            style: labelStyle.copyWith(color: paperInk(context, teal)),
+            style: labelStyle(context).copyWith(color: paperInk(context, teal)),
           ),
         ),
         for (final action in widget.actions) ...[

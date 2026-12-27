@@ -42,9 +42,8 @@ class _MarkedQuote extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           'Ludwig Wittgenstein',
-          style: labelStyle.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: labelStyle(context)
+              .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -150,7 +149,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     'No sign-up, no password. Free and open source.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: isEink(context) ? 14 : 13,
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
