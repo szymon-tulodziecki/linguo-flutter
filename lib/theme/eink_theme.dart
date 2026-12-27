@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_theme.dart';
+
 class EinkTheme extends ThemeExtension<EinkTheme> {
   const EinkTheme();
 
@@ -60,7 +62,7 @@ ThemeData buildEinkTheme(ThemeData base) {
     shadow: Colors.transparent,
   );
   final border = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(controlRadius),
     borderSide: const BorderSide(color: black),
   );
   return base.copyWith(
@@ -81,7 +83,7 @@ ThemeData buildEinkTheme(ThemeData base) {
     cardTheme: base.cardTheme.copyWith(
       color: white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(cardRadius),
         side: const BorderSide(color: black),
       ),
     ),
@@ -110,10 +112,16 @@ ThemeData buildEinkTheme(ThemeData base) {
     ),
     navigationBarTheme: base.navigationBarTheme.copyWith(
       backgroundColor: white,
-      indicatorColor: grey,
+      indicatorColor: black,
       iconTheme: const WidgetStatePropertyAll(IconThemeData(color: black)),
-      labelTextStyle: const WidgetStatePropertyAll(
-        TextStyle(color: black, fontWeight: FontWeight.w700),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => labelStyle.copyWith(
+          fontSize: 14,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w800
+              : FontWeight.w600,
+          color: black,
+        ),
       ),
     ),
     dividerTheme: const DividerThemeData(color: black, space: 1, thickness: 1),

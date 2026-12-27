@@ -76,65 +76,23 @@ class _RecentStudySetsState extends State<_RecentStudySets> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Recent sets',
-          style: TextStyle(
-            fontFamily: bookFont,
-            fontSize: 22,
-            color: paperInk(context, ink),
-          ),
-        ),
+        Text('Recent sets', style: headingStyle(context)),
         const SizedBox(height: 8),
         FutureBuilder<List<LibraryBook>>(
           future: _books ??= widget.loadBooks(),
-          builder: (context, snapshot) => LayoutBuilder(
-            builder: (context, constraints) => _recentSetLayout(
-              context,
-              constraints.maxWidth,
-              sets,
-              snapshot.data ?? const <LibraryBook>[],
-            ),
+          builder: (context, snapshot) => CardRows(
+            children: [
+              for (final set in sets.take(isCompactEink(context) ? 2 : 3))
+                _RecentSetRow(
+                  set: set,
+                  books: snapshot.data ?? const <LibraryBook>[],
+                ),
+            ],
           ),
         ),
       ],
     );
   }
-}
-
-Widget _recentSetLayout(
-  BuildContext context,
-  double width,
-  List<_RecentSet> sets,
-  List<LibraryBook> books,
-) {
-  final columns = (width / 270).floor().clamp(1, sets.length);
-  final tileWidth = (width - (columns - 1) * 8) / columns;
-  if (width < 480 || sets.length <= columns) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 6,
-      children: [
-        for (final set in sets)
-          SizedBox(
-            width: tileWidth,
-            child: _recentSetButton(context, set, books),
-          ),
-      ],
-    );
-  }
-  return SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      spacing: 8,
-      children: [
-        for (final set in sets)
-          SizedBox(
-            width: tileWidth - 12,
-            child: _recentSetButton(context, set, books),
-          ),
-      ],
-    ),
-  );
 }
 
 typedef _RecentSet = ({

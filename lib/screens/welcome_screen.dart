@@ -41,11 +41,8 @@ class _MarkedQuote extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'LUDWIG WITTGENSTEIN',
-          style: TextStyle(
-            fontFamily: 'IBMPlexMono',
-            fontSize: 11,
-            letterSpacing: 1.6,
+          'Ludwig Wittgenstein',
+          style: labelStyle.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),

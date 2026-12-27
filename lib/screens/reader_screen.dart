@@ -7,6 +7,7 @@ import '../services/book_content.dart';
 import '../services/library_service.dart';
 import '../services/reader_pagination.dart';
 import '../services/word_capture.dart';
+import '../theme/app_theme.dart';
 import '../widgets/reader/reader_controls.dart';
 import '../widgets/language_picker.dart';
 import '../widgets/reader/reader_footer.dart';
@@ -190,7 +191,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 right: 12,
                 child: Material(
                   color: Theme.of(context).scaffoldBackgroundColor,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(cardRadius),
                   child: ReaderControls(
                     capture: _capture,
                     bookId: widget.book.id,

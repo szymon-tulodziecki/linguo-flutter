@@ -60,7 +60,7 @@ class TypingPrompt extends StatelessWidget {
                   ? answerAccent(context, false)
                   : paperInk(context, rule),
             ),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(cardRadius),
           ),
           child: Padding(
             padding: compact

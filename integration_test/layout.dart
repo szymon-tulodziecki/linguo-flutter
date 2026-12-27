@@ -4,8 +4,6 @@ import 'package:integration_test/integration_test.dart';
 import 'package:linguo/app/app_shell.dart';
 import 'package:linguo/data/study_mode.dart';
 import 'package:linguo/screens/typing_review_screen.dart';
-import 'package:linguo/theme/surface_layout.dart';
-import 'package:linguo/widgets/home/dashboard_cards.dart';
 import 'package:linguo/widgets/home/featured_reading_card.dart';
 import 'package:linguo/widgets/language_picker.dart';
 import 'package:linguo/widgets/learning/study_mode_tile.dart';
@@ -47,16 +45,14 @@ void main() {
           const AssetImage('assets/illustrations/home-reading-nook.png'),
         ),
       );
-      final context = tester.element(find.byType(Scaffold).first);
-      if (eink || isTabletSurface(context)) {
+      if (eink) {
         final title = tester.getRect(find.textContaining('A quiet place'));
         expect(artwork.top, lessThan(title.bottom));
-        expectOnScreen(tester, find.byType(FeaturedReadingCard).first);
       } else {
-        final title = tester.getRect(find.textContaining('A little reading'));
-        expect(artwork.top, greaterThanOrEqualTo(title.bottom));
-        expectOnScreen(tester, find.byType(ContinueCard).first);
+        final title = tester.getRect(find.text(sampleBook.title));
+        expect(artwork.top, lessThan(title.bottom));
       }
+      expectOnScreen(tester, find.byType(FeaturedReadingCard).first);
 
       await tester.tap(find.byTooltip('Account'));
       await tester.pumpAndSettle();

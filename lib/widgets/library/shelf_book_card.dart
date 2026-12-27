@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/library_book.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/eink_theme.dart';
+import '../../theme/card_surface.dart';
 import 'book_cover.dart';
 import 'book_options.dart';
-import '../../theme/paper_surface.dart';
+import 'book_progress.dart';
 
 class ShelfBookCard extends StatelessWidget {
   const ShelfBookCard({
@@ -18,13 +18,7 @@ class ShelfBookCard extends StatelessWidget {
   final VoidCallback onOpen, onRemove;
 
   @override
-  Widget build(BuildContext context) => PaperMaterial(
-    color: isEink(context) ? Colors.white : glassFill,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: BorderSide(color: isEink(context) ? Colors.black : rule),
-    ),
-    clipBehavior: Clip.antiAlias,
+  Widget build(BuildContext context) => CardSurface(
     child: InkWell(
       onTap: onOpen,
       onLongPress: onRemove,
@@ -36,9 +30,7 @@ class ShelfBookCard extends StatelessWidget {
               Container(
                 height: 192,
                 alignment: Alignment.center,
-                color: isEink(context)
-                    ? Colors.white
-                    : coverColour(book.title).withValues(alpha: .09),
+                color: coverColour(book.title).withValues(alpha: .09),
                 child: BookCover(book: book, width: 108, height: 156),
               ),
               Positioned(
@@ -60,7 +52,7 @@ class ShelfBookCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: bookFont,
-                      fontSize: 17,
+                      fontSize: 18,
                       height: 1.2,
                     ),
                   ),
@@ -69,22 +61,10 @@ class ShelfBookCard extends StatelessWidget {
                     book.author,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: slate, fontSize: 12),
+                    style: const TextStyle(color: slate, fontSize: 14),
                   ),
                   const Spacer(),
-                  if (book.percentRead > 0) ...[
-                    LinearProgressIndicator(
-                      value: book.percentRead / 100,
-                      minHeight: 2,
-                    ),
-                    const SizedBox(height: 7),
-                  ],
-                  Text(
-                    book.percentRead == 0
-                        ? 'Not started'
-                        : '${book.percentRead}% read',
-                    style: const TextStyle(color: slate, fontSize: 11),
-                  ),
+                  BookProgress(book: book),
                 ],
               ),
             ),

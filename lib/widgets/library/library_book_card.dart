@@ -6,7 +6,7 @@ import '../../theme/compact_theme.dart';
 import '../../theme/eink_theme.dart';
 import 'book_cover.dart';
 import 'book_options.dart';
-import '../../theme/paper_surface.dart';
+import 'book_progress.dart';
 
 class LibraryBookCard extends StatelessWidget {
   const LibraryBookCard({
@@ -16,92 +16,59 @@ class LibraryBookCard extends StatelessWidget {
     required this.onRemove,
   });
 
+  static const einkExtent = 80.0;
+
   final LibraryBook book;
   final VoidCallback onOpen;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final paper = isEink(context);
-
-    return PaperMaterial(
-      color: paper ? Colors.white : glassFill,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: paper ? Colors.black : glassEdge),
-      ),
-      child: InkWell(
-        onTap: onOpen,
-        onLongPress: onRemove,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: EdgeInsets.all(paper ? 10 : roomy(context, 16.0, 22.0)),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              BookCover(
-                book: book,
-                width: paper ? 52 : roomy(context, 68.0, 92.0),
-                height: paper ? 78 : roomy(context, 100.0, 136.0),
+    return InkWell(
+      onTap: onOpen,
+      onLongPress: onRemove,
+      child: Padding(
+        padding: paper
+            ? const EdgeInsets.fromLTRB(10, 6, 2, 6)
+            : const EdgeInsets.fromLTRB(16, 14, 4, 14),
+        child: Row(
+          spacing: paper ? 14 : 16,
+          children: [
+            BookCover(
+              book: book,
+              width: paper ? 44 : roomy(context, 52.0, 72.0),
+              height: paper ? 66 : roomy(context, 78.0, 108.0),
+            ),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    book.title,
+                    maxLines: paper ? 1 : 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: headingStyle(context)
+                        .copyWith(fontSize: roomy(context, 18.0, 22.0)),
+                  ),
+                  Text(
+                    book.author,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.3,
+                      color: paperInk(context, slate),
+                    ),
+                  ),
+                  SizedBox(height: paper ? 1 : 8),
+                  BookProgress(book: book, inline: paper),
+                ],
               ),
-              SizedBox(width: paper ? 12 : roomy(context, 20.0, 26.0)),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            book.title,
-                            maxLines: paper ? 1 : 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: bookFont,
-                              fontSize: paper ? 18 : roomy(context, 18.0, 23.0),
-                              fontWeight: FontWeight.w400,
-                              height: 1.25,
-                            ),
-                          ),
-                        ),
-                        if (!paper)
-                          BookOptions(title: book.title, onRemove: onRemove),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      book.author,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: scheme.onSurfaceVariant),
-                    ),
-                    SizedBox(height: paper ? 4 : 10),
-                    if (book.percentRead > 0)
-                      LinearProgressIndicator(
-                        value: (book.percentRead / 100).clamp(0.0, 1.0),
-                        minHeight: 3,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    SizedBox(height: paper ? 4 : 8),
-                    Text(
-                      book.percentRead == 0
-                          ? 'Not started · ${book.chapterCount} chapters'
-                          : '${book.percentRead}% · chapter '
-                                '${book.lastChapter + 1} of ${book.chapterCount}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+            BookOptions(title: book.title, onRemove: onRemove),
+          ],
         ),
       ),
     );

@@ -69,6 +69,7 @@ class _ReaderPageTextState extends State<ReaderPageText> {
   TextStyle _markedStyle(BuildContext context) => widget.style.copyWith(
     backgroundColor: wordMarkColor(context),
     decoration: isEink(context) ? TextDecoration.underline : null,
+    decorationThickness: isEink(context) ? 2 : null,
   );
 
   @override

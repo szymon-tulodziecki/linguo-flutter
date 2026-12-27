@@ -19,6 +19,7 @@ class StudyCalendar extends StatefulWidget {
     required this.words,
     required this.loadHistory,
     this.clock = DateTime.now,
+    this.fillHeight = false,
   });
 
   static const monthsAhead = 3;
@@ -27,6 +28,7 @@ class StudyCalendar extends StatefulWidget {
   final List<CapturedWord>? words;
   final Future<ActivityHistory> Function(DateTime month) loadHistory;
   final DateTime Function() clock;
+  final bool fillHeight;
 
   @override
   State<StudyCalendar> createState() => _StudyCalendarState();
@@ -164,6 +166,7 @@ class _StudyCalendarState extends State<StudyCalendar> {
     final calendar = ActivityCalendar(
       days: days,
       today: today,
+      fillHeight: widget.fillHeight,
       onPrevious: _month.isAfter(monthOf(since))
           ? () => _show(monthsAfter(_month, -1))
           : null,

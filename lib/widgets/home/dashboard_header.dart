@@ -59,8 +59,9 @@ class _AccountMenuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppPopupMenu(
       tooltip: 'Account',
-      heading: 'ACCOUNT',
+      heading: 'Your account',
       icon: Icons.person_outline_rounded,
+      framed: false,
       actions: [
         AppMenuAction(
           icon: Icons.tune_rounded,

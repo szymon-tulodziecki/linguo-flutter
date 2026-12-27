@@ -19,7 +19,7 @@ class SetsMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppPopupMenu(
     tooltip: 'Sort, words and trash',
-    heading: 'SORT BY',
+    heading: 'Sort by',
     icon: Icons.more_horiz,
     actions: [
       for (final (choice, label) in const [

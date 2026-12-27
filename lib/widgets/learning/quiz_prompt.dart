@@ -28,7 +28,7 @@ class QuizPrompt extends StatelessWidget {
     return Material(
       color: isEink(context) ? Colors.white : glassFill,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(cardRadius),
         side: BorderSide(color: paperInk(context, rule)),
       ),
       child: Padding(

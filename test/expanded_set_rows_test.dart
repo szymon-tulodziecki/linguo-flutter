@@ -19,20 +19,9 @@ final List<CapturedWord> _words = List.generate(
   ),
 );
 
-ShapeBorder? _tileShape(WidgetTester tester) => tester
-    .widget<Material>(
-      find
-          .descendant(
-            of: find.byType(CollectionTile),
-            matching: find.byType(Material),
-          )
-          .first,
-    )
-    .shape;
-
 void main() {
   for (final eink in [false, true]) {
-    testWidgets('an expanded collection stands out and nests its sets '
+    testWidgets('an expanded collection lists its sets in the same card '
         '(e-ink: $eink)', (tester) async {
       tester.view.physicalSize = const Size(412, 900);
       tester.view.devicePixelRatio = 1;
@@ -55,21 +44,17 @@ void main() {
       expect(find.byType(SetTile), findsWidgets);
       await tester.tap(row);
       await tester.pumpAndSettle();
-      final closed = _tileShape(tester)! as RoundedRectangleBorder;
-      expect(closed.side.width, 1);
       expect(find.byType(SetTile), findsNothing);
 
       await tester.tap(row);
       await tester.pumpAndSettle();
-      final open = _tileShape(tester)! as RoundedRectangleBorder;
-      expect(open.side.width, 2);
       final tile = tester.getRect(find.byType(CollectionTile));
       final sets = find.byType(SetTile);
       expect(sets, findsWidgets);
-      final nested = find
-          .descendant(of: sets.first, matching: find.byType(DecoratedBox))
-          .first;
-      expect(tester.getRect(nested).left, greaterThan(tile.left));
+      final first = tester.getRect(sets.first);
+      expect(first.top, closeTo(tile.bottom, 1));
+      expect(first.left, tile.left);
+      expect(first.width, tile.width);
     });
   }
 }

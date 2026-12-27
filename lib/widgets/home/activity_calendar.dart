@@ -5,14 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/study_activity.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/card_surface.dart';
 import '../../theme/compact_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../theme/surface_layout.dart';
 import '../../utils/plural.dart';
 import 'month_swipe.dart';
-import '../../theme/paper_surface.dart';
 
-part 'activity_calendar_paper.dart';
 part 'activity_calendar_parts.dart';
 
 class ActivityCalendar extends StatelessWidget {
@@ -23,6 +22,7 @@ class ActivityCalendar extends StatelessWidget {
     this.onPrevious,
     this.onNext,
     this.notice,
+    this.fillHeight = false,
   });
 
   final List<ActivityDay> days;
@@ -30,16 +30,9 @@ class ActivityCalendar extends StatelessWidget {
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
   final Widget? notice;
+  final bool fillHeight;
 
-  static const _weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-  int get _practiceDays => days.where((day) => day.learned).length;
-
-  int get _readingDays => days.where((day) => day.read).length;
-
-  String get _summary =>
-      '${counted(_practiceDays, 'practice day')} · '
-      '${counted(_readingDays, 'reading day')}';
+  static const _weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
   Widget _heading(BuildContext context) => Row(
     children: [
@@ -50,26 +43,10 @@ class ActivityCalendar extends StatelessWidget {
             Text(
               MaterialLocalizations.of(context)
                   .formatMonthYear(days.first.date),
-              style: TextStyle(
-                fontFamily: bookFont,
-                fontSize: tabletTextSize(
-                  context,
-                  isCompactEink(context) ? 18 : 23,
-                ),
-                fontWeight: FontWeight.w700,
-              ),
+              style: headingStyle(context)
+                  .copyWith(fontSize: isCompactEink(context) ? 18 : null),
             ),
-            const SizedBox(height: 2),
-            if (isCompactEink(context))
-              _ActivityKey(read: _readingDays, practised: _practiceDays)
-            else
-              Text(
-                _summary,
-                style: TextStyle(
-                  color: paperInk(context, slate),
-                  fontSize: tabletTextSize(context, 12),
-                ),
-              ),
+            if (isCompactEink(context)) _ActivityKey(days: days),
           ],
         ),
       ),
@@ -100,43 +77,72 @@ class ActivityCalendar extends StatelessWidget {
     ];
   }
 
+  double _dayHeight(BuildContext context) {
+    final scale = math.max(1, MediaQuery.textScalerOf(context).scale(14) / 14);
+    if (isCompactEink(context)) return 28.0 * scale;
+    return (isTabletSurface(context) ? 54.0 : 44.0) * scale;
+  }
+
+  Widget _month(BuildContext context) {
+    final height = _dayHeight(context);
+    return Column(
+      children: [
+        const _WeekdayLabels(),
+        for (final (index, week) in _weeks.indexed) ...[
+          if (index > 0)
+            Divider(
+              height: isCompactEink(context) ? 3 : 7,
+              thickness: 1,
+              color: paperInk(context, rule),
+            ),
+          _sized(
+            Padding(
+              padding: EdgeInsets.only(top: index > 0 ? 0 : 2),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: height),
+                child: fillHeight
+                    ? _Week(days: week, today: today)
+                    : SizedBox(
+                        height: height,
+                        child: _Week(days: week, today: today),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _sized(Widget child) => fillHeight ? Expanded(child: child) : child;
+
   @override
   Widget build(BuildContext context) {
-    final eink = isEink(context);
     final dense = isCompactEink(context);
-    return PaperMaterial(
-      color: eink ? Colors.white : glassFill,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: eink ? Colors.black : rule),
-      ),
+    return CardSurface(
       child: Padding(
-        padding: EdgeInsets.all(dense ? 8 : 16),
+        padding: dense
+            ? const EdgeInsets.fromLTRB(8, 2, 8, 6)
+            : const EdgeInsets.fromLTRB(16, 10, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _heading(context),
-            SizedBox(height: dense ? 0 : 12),
-            MonthSwipe(
-              month: days.first.date,
-              onPrevious: onPrevious,
-              onNext: onNext,
-              child: Column(
-                children: [
-                  const _WeekdayLabels(),
-                  if (dense)
-                    for (final week in _weeks) ...[
-                      const SizedBox(height: 2),
-                      _WeekTrack(days: week, today: today),
-                    ]
-                  else ...[
-                    const SizedBox(height: 6),
-                    _MonthGrid(weeks: _weeks, today: today),
-                  ],
-                ],
+            Padding(
+              padding: EdgeInsets.only(left: dense ? 6 : 0),
+              child: _heading(context),
+            ),
+            _sized(
+              MonthSwipe(
+                month: days.first.date,
+                onPrevious: onPrevious,
+                onNext: onNext,
+                child: _month(context),
               ),
             ),
-            if (!dense) ...[const SizedBox(height: 12), const _ActivityKey()],
+            if (!dense) ...[
+              const SizedBox(height: 14),
+              _ActivityKey(days: days),
+            ],
             if (notice case final notice?) ...[
               SizedBox(height: dense ? 4 : 12),
               const Divider(height: 1),

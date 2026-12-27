@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/review_mode.dart';
 import 'package:linguo/data/study_mode.dart';
+import 'package:linguo/screens/dashboard_tab.dart';
 import 'package:linguo/screens/flashcards_tab.dart';
 import 'package:linguo/screens/quiz_screen.dart';
 import 'package:linguo/screens/sets_screen.dart';
@@ -11,6 +12,7 @@ import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/study_preferences.dart';
 import 'package:linguo/utils/day.dart';
 import 'package:linguo/widgets/learning/study_mode_button.dart';
+import 'package:linguo/widgets/learning/today_card.dart';
 import 'package:linguo/widgets/sets/scheduled_card.dart';
 import 'package:linguo/widgets/sets/set_catalog_rows.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,15 +97,76 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    expect(inCard('SCHEDULED'), findsOneWidget);
+    expect(inCard('Practise'), findsOneWidget);
     expect(inCard('Moby-Dick'), findsOneWidget);
-    expect(inCard('you know about 0% · 0 of 45 words started'), findsOneWidget);
+    expect(inCard('You know about 0% · 0 of 45 words started'), findsOneWidget);
     expect(inCard('Today: 10 new words'), findsOneWidget);
     expect(inCard('Change book'), findsNothing);
     for (final gone in ['Switch', 'Practising now', 'Mark as learned']) {
       expect(find.text(gone), findsNothing);
     }
   });
+
+  for (final (name, screen) in [
+    ('Home', DashboardTab(loadBooks: () async => [])),
+    ('Learning', FlashcardsTab(loadBooks: () async => [])),
+  ]) {
+    for (final (size, eink, scale) in [
+      (const Size(320, 640), false, 1.3),
+      (const Size(490, 662), true, .85),
+      (const Size(985, 616), false, 1.0),
+    ]) {
+      testWidgets('$name starts the scheduled session at $size', (
+        tester,
+      ) async {
+        await open(
+          tester,
+          screen: screen,
+          size: size,
+          eink: eink,
+          textScale: scale,
+        );
+        expect(find.text('Today, 10 words'), findsOneWidget);
+        expect(find.text('10 new words'), findsOneWidget);
+        await tester.ensureVisible(find.text('Practise'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Practise'));
+        await tester.pumpAndSettle();
+        expect(find.text('Quick quiz · 1 / 10'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('an answer to the session on $name moves the word', (
+      tester,
+    ) async {
+      await open(tester, screen: screen);
+      await tester.tap(find.text('Practise'));
+      await tester.pumpAndSettle();
+      await answerQuiz(tester);
+      expect(study.account.words.where((word) => word.reps > 0), hasLength(1));
+    });
+
+    testWidgets('$name shows no session without words', (tester) async {
+      await open(tester, screen: screen, words: []);
+      expect(find.byType(TodayCard), findsNothing);
+    });
+
+    testWidgets('$name offers the next session early', (tester) async {
+      await open(tester, screen: screen, words: captured(15));
+      for (final word in study.account.words.take(10).toList()) {
+        await study.words.saveReview(
+          ReviewScheduler.grade(word, true),
+          ReviewMode.quiz,
+        );
+      }
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Today, '), findsNothing);
+      await tester.tap(find.text('Practise early'));
+      await tester.pumpAndSettle();
+      expect(find.text('Quick quiz · 1 / 5'), findsOneWidget);
+    });
+  }
 
   testWidgets('a scheduled answer moves the word', (tester) async {
     await open(tester);

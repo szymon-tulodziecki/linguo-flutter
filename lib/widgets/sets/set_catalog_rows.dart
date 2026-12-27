@@ -8,7 +8,7 @@ import '../../theme/eink_theme.dart';
 import 'collection_tile.dart';
 import 'study_set_icon.dart';
 
-const setCatalogRowExtent = 76.0;
+const setCatalogRowExtent = 68.0;
 
 List<Widget> setCatalogRows({
   required List<CatalogEntry> entries,
@@ -20,18 +20,15 @@ List<Widget> setCatalogRows({
   bool showOptions = true,
 }) => [
   for (final entry in entries) ...[
-    Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: CollectionTile(
-        collection: entry.collection,
-        book: sourceBook(entry.collection.words.first, books),
-        count: entry.sets.length,
-        shownCount: entry.matches.length,
-        expanded: isExpanded(entry),
-        note: noteFor?.call(entry),
-        showOptions: showOptions,
-        onTap: () => onToggle(entry.collection.id),
-      ),
+    CollectionTile(
+      collection: entry.collection,
+      book: sourceBook(entry.collection.words.first, books),
+      count: entry.sets.length,
+      shownCount: entry.matches.length,
+      expanded: isExpanded(entry),
+      note: noteFor?.call(entry),
+      showOptions: showOptions,
+      onTap: () => onToggle(entry.collection.id),
     ),
     if (isExpanded(entry))
       for (final set in entry.matches) setRow(entry, set),
@@ -46,6 +43,7 @@ class SetTile extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.action,
+    this.color = const Color(0xFFF9F7F0),
   });
 
   final String title;
@@ -53,38 +51,44 @@ class SetTile extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
   final Widget? action;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final eink = isEink(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 18),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: BorderDirectional(
-            start: BorderSide(
-              color: paperInk(context, coral),
-              width: eink ? 2 : 3,
-            ),
-          ),
-        ),
+    final roomForIcons = MediaQuery.sizeOf(context).width >= 440;
+    return Material(
+      color: eink ? Colors.white : color,
+      child: Align(
         child: ListTile(
           dense: true,
           enabled: onTap != null,
-          contentPadding: const EdgeInsetsDirectional.only(start: 14, end: 12),
-          leading: const StudySetIcon(),
-          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+          leading: roomForIcons ? const StudySetIcon() : null,
+          title: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
           subtitle: Text(
             subtitle,
-            maxLines: 2,
+            maxLines: roomForIcons || !eink ? 2 : 1,
             overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: eink ? 14 : 13,
+              color: paperInk(context, slate),
+            ),
           ),
           trailing: onTap == null
               ? null
               : Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 20,
-                  children: [?action, Icon(icon)],
+                  spacing: 12,
+                  children: [
+                    ?action,
+                    if (roomForIcons || action == null) Icon(icon),
+                  ],
                 ),
           onTap: onTap,
         ),

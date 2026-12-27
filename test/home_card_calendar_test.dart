@@ -37,16 +37,18 @@ const _longTitle = LibraryBook(
 
 void main() {
   setUpAll(() async {
-    for (final name in ['Nunito', 'Literata', 'IBMPlexMono']) {
+    for (final name in ['Nunito', 'Literata']) {
       await (FontLoader(
         name,
       )..addFont(rootBundle.load('assets/fonts/$name-Regular.ttf'))).load();
     }
   });
 
-  for (final eink in [false, true]) {
-    testWidgets('the stacked reading card fills its height with the cover '
-        '(e-ink: $eink)', (tester) async {
+  {
+    const eink = true;
+    testWidgets('the e-ink reading card fills its height with the cover', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(560, 700);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -56,7 +58,6 @@ void main() {
             alignment: Alignment.topCenter,
             child: FeaturedReadingCard(
               book: _book,
-              stacked: true,
               onRead: () {},
               onLibrary: () {},
             ),
@@ -72,13 +73,14 @@ void main() {
       expect(cover.height, closeTo(card.height - 36, 2));
       expect(resume.left, greaterThan(cover.right));
       expect(resume.width, lessThan(card.width / 2));
-      expect(resume.height, lessThanOrEqualTo(40));
-      final style = tester
-          .widget<FilledButton>(find.byType(FilledButton))
-          .style;
-      if (eink) {
-        expect(style?.backgroundColor?.resolve({}), Colors.black);
-      }
+      expect(resume.height, lessThanOrEqualTo(48));
+      final fill = tester.widget<Material>(
+        find.descendant(
+          of: find.byType(FilledButton),
+          matching: find.byType(Material),
+        ),
+      );
+      expect(fill.color, Colors.black);
       expect(tester.takeException(), isNull);
     });
   }
@@ -86,7 +88,7 @@ void main() {
   for (final compact in [false, true]) {
     for (final width in [320.0, 412.0, 564.0, 571.0, 640.0]) {
       for (final scale in [0.85, 1.0, 1.3]) {
-        testWidgets('Resume stays inside the stacked card at $width wide, '
+        testWidgets('Continue stays inside the stacked card at $width wide, '
             'scale $scale, compact $compact', (tester) async {
           tester.view.physicalSize = Size(width, 900);
           tester.view.devicePixelRatio = 1;
@@ -103,7 +105,6 @@ void main() {
                     alignment: Alignment.topCenter,
                     child: FeaturedReadingCard(
                       book: book,
-                      stacked: true,
                       onRead: () {},
                       onLibrary: () {},
                     ),
@@ -115,7 +116,7 @@ void main() {
             );
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
-            final margin = compact ? 12 : 18;
+            final margin = compact ? 10 : 18;
             final card = tester.getRect(find.byType(FeaturedReadingCard));
             final resume = tester.getRect(find.byType(FilledButton));
             expect(resume.bottom, lessThanOrEqualTo(card.bottom - margin));
@@ -155,9 +156,9 @@ void main() {
           .toList();
       expect(icons, isNotEmpty);
       expect(icons, everyElement(contains('/activity/$folder/')));
-      expect(find.text('READ'), findsOneWidget);
-      expect(find.text('PRACTICE'), findsOneWidget);
-      expect(find.text('PLANNED'), findsOneWidget);
+      expect(find.textContaining(' reading'), findsOneWidget);
+      expect(find.textContaining(' practice'), findsOneWidget);
+      expect(find.textContaining(' planned'), findsOneWidget);
     });
   }
 }

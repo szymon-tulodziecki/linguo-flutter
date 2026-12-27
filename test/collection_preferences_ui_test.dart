@@ -54,7 +54,7 @@ void main() {
     );
     await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
-    expect(find.text('ACCOUNT'), findsOneWidget);
+    expect(find.text('Your account'), findsOneWidget);
     expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
     expect(find.byIcon(Icons.logout_rounded), findsOneWidget);
     await tester.tap(find.text('Settings'));

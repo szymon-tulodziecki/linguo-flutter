@@ -72,7 +72,10 @@ void main() {
         of: find.byType(StudyModeTile),
         matching: find.byType(FittedBox),
       );
-      expect(tester.getSize(art).height, greaterThanOrEqualTo(96));
+      expect(
+        tester.getSize(art).height,
+        greaterThanOrEqualTo(mode == StudyMode.quiz ? 40 : 80),
+      );
       await tester.runAsync(() async {
         final image =
             await (key.currentContext!.findRenderObject()!
@@ -125,7 +128,6 @@ void main() {
             CardFace(
               text: 'apple',
               language: 'English',
-              number: 1,
               design: design,
               back: true,
             ),

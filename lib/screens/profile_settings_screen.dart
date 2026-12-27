@@ -35,7 +35,7 @@ class ProfileSettingsScreen extends StatelessWidget {
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
           final reading = _SettingsSection(
-            label: 'READING',
+            label: 'Reading',
             title: 'Display',
             child: Column(
               children: [
@@ -46,7 +46,7 @@ class ProfileSettingsScreen extends StatelessWidget {
             ),
           );
           final practice = _SettingsSection(
-            label: 'PRACTICE',
+            label: 'Practice',
             title: 'Answers',
             child: Column(
               children: [
@@ -72,12 +72,12 @@ class ProfileSettingsScreen extends StatelessWidget {
             ),
           );
           final cards = _SettingsSection(
-            label: 'CARDS',
+            label: 'Cards',
             title: 'Card design',
             child: _CardDesignPicker(preferences: settings),
           );
           final language = _SettingsSection(
-            label: 'LANGUAGE',
+            label: 'Language',
             title: 'Language & licenses',
             child: Column(
               children: [
@@ -153,7 +153,7 @@ class _SettingsCluster extends StatelessWidget {
     key: const Key('settings-cluster'),
     color: isEink(context) ? Colors.white : glassFill,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(cardRadius),
       side: BorderSide(color: isEink(context) ? Colors.black : rule),
     ),
     clipBehavior: Clip.antiAlias,
@@ -194,21 +194,15 @@ class _SettingsMasthead extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
     decoration: BoxDecoration(
       color: isEink(context) ? Colors.white : const Color(0xFFE7EDE4),
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(cardRadius),
       border: Border.all(color: isEink(context) ? Colors.black : rule),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'PERSONAL SPACE',
-          style: TextStyle(
-            fontFamily: 'IBMPlexMono',
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.8,
-            color: paperInk(context, teal),
-          ),
+          'Personal space',
+          style: labelStyle.copyWith(color: paperInk(context, teal)),
         ),
         const SizedBox(height: 10),
         Text(
@@ -247,13 +241,7 @@ class _SettingsSection extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontFamily: 'IBMPlexMono',
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.5,
-              color: paperInk(context, coral),
-            ),
+            style: labelStyle.copyWith(color: paperInk(context, coral)),
           ),
           const SizedBox(height: 5),
           Text(
@@ -323,7 +311,7 @@ class _DesignChoice extends StatelessWidget {
         ? const Color(0xFFE7EDE4)
         : Colors.transparent,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(controlRadius),
       side: BorderSide(
         color: isEink(context)
             ? Colors.black

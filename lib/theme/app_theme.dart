@@ -9,9 +9,11 @@ const teal = Color(0xFF527565);
 const sun = Color(0xFFC6A66A);
 const sky = Color(0xFF657C91);
 const ink = Color(0xFF263C34);
-const slate = Color(0xFF70766F);
+const slate = Color(0xFF5B635C);
 const cream = Color(0xFFF7F5EF);
 const rule = Color(0xFFE2E5DC);
+const sand = Color(0xFFF2E8D5);
+const sage = Color(0xFFDCE6DA);
 
 const Color rubric = coral;
 const Color amber = sun;
@@ -23,6 +25,24 @@ const bookFont = 'Literata';
 
 const glassFill = Color(0xFFFFFEFA);
 const Color glassEdge = rule;
+
+const cardRadius = 20.0;
+const controlRadius = 12.0;
+const cellRadius = 8.0;
+
+const labelStyle = TextStyle(
+  fontFamily: uiFont,
+  fontSize: 13,
+  fontWeight: FontWeight.w700,
+);
+
+TextStyle headingStyle(BuildContext context) => TextStyle(
+  fontFamily: bookFont,
+  fontSize: 22,
+  height: 1.25,
+  fontWeight: isEink(context) ? FontWeight.w600 : FontWeight.w400,
+  color: paperInk(context, ink),
+);
 
 ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
   final scheme =
@@ -63,7 +83,7 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
       elevation: 0,
       color: glassFill,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(cardRadius),
         side: const BorderSide(color: glassEdge),
       ),
       margin: EdgeInsets.zero,
@@ -77,7 +97,9 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
           fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(controlRadius),
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -90,14 +112,16 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
           fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(controlRadius),
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         textStyle: const TextStyle(
           fontFamily: uiFont,
-          fontSize: 15,
+          fontSize: 16,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -108,17 +132,14 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
     dividerTheme: const DividerThemeData(color: rule, space: 1, thickness: 1),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: cream,
-      indicatorColor: coral.withValues(alpha: 0.24),
+      indicatorColor: sage,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       height: 76,
-      labelTextStyle: const WidgetStatePropertyAll(
-        TextStyle(
-          fontFamily: uiFont,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: ink,
-        ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? labelStyle.copyWith(fontWeight: FontWeight.w800, color: coral)
+            : labelStyle.copyWith(fontWeight: FontWeight.w600, color: slate),
       ),
       iconTheme: const WidgetStatePropertyAll(IconThemeData(size: 23)),
     ),
@@ -126,15 +147,15 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
       filled: true,
       fillColor: Colors.white.withValues(alpha: 0.8),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(controlRadius),
         borderSide: const BorderSide(color: rule),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(controlRadius),
         borderSide: const BorderSide(color: rule),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(controlRadius),
         borderSide: const BorderSide(color: coral, width: 1.5),
       ),
     ),
@@ -152,7 +173,9 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
         color: Colors.white,
       ),
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(controlRadius),
+      ),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: teal,
@@ -160,12 +183,14 @@ ThemeData buildAppTheme({bool eink = false, bool compact = false}) {
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: cream,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(cardRadius),
+      ),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: cream,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(cardRadius)),
       ),
     ),
   );
@@ -185,7 +210,7 @@ ThemeData fitThemeToScreen(ThemeData theme, Size screen) {
 }
 
 Color wordMarkColor(BuildContext context) =>
-    isEink(context) ? const Color(0xFFCCCCCC) : sun.withValues(alpha: 0.55);
+    isEink(context) ? const Color(0xFFDDDDDD) : const Color(0xFFEADBB9);
 
 TextStyle bookTextStyle(BuildContext context) => TextStyle(
   inherit: false,

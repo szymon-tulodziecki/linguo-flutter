@@ -36,7 +36,7 @@ Finder day(String label) => find.bySemanticsLabel(RegExp('^$label(,|\$)'));
 List<int> plannedDays(WidgetTester tester) => [
   for (final element in find.byType(Semantics).evaluate())
     if ((element.widget as Semantics).properties.label case final label?
-        when label.contains('planned'))
+        when label.endsWith(' planned'))
       int.parse(label.split(',').first),
 ];
 
@@ -141,8 +141,8 @@ void main() {
       ),
     );
     expect(find.text('December 2026'), findsOneWidget);
-    expect(find.text('PRACTICE 1 DAY'), findsOneWidget);
-    expect(find.text('READ 8 DAYS'), findsOneWidget);
+    expect(find.text('1 practice'), findsOneWidget);
+    expect(find.text('8 reading'), findsOneWidget);
     for (var d = 1; d <= 31; d++) {
       expect(day('$d'), findsOneWidget);
     }
@@ -200,8 +200,8 @@ void main() {
     await tester.tap(find.byTooltip('Previous month'));
     await tester.pumpAndSettle();
     expect(find.text('November 2026'), findsOneWidget);
-    expect(find.text('PRACTICE 0 DAYS'), findsOneWidget);
-    expect(find.text('READ 1 DAY'), findsOneWidget);
+    expect(find.text('0 practice'), findsOneWidget);
+    expect(find.text('1 reading'), findsOneWidget);
     expect(
       tester
           .widget<IconButton>(
@@ -318,8 +318,8 @@ void main() {
     await tester.tap(find.textContaining('Try again'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Could not load past days'), findsNothing);
-    expect(find.text('PRACTICE 1 DAY'), findsOneWidget);
-    expect(find.text('READ 0 DAYS'), findsOneWidget);
+    expect(find.text('1 practice'), findsOneWidget);
+    expect(find.text('0 reading'), findsOneWidget);
   });
 
   testWidgets('the first day of a month has no past days to miss', (
@@ -358,12 +358,12 @@ void main() {
     }
 
     await practise();
-    expect(find.text('PRACTICE 1 DAY'), findsOneWidget);
-    expect(find.text('READ 0 DAYS'), findsOneWidget);
+    expect(find.text('1 practice'), findsOneWidget);
+    expect(find.text('0 reading'), findsOneWidget);
     today = DateTime(2026, 12, 11, 12);
     await practise();
-    expect(find.text('PRACTICE 2 DAYS'), findsOneWidget);
-    expect(find.text('READ 0 DAYS'), findsOneWidget);
+    expect(find.text('2 practice'), findsOneWidget);
+    expect(find.text('0 reading'), findsOneWidget);
     expect(asked, [DateTime(2026, 12, 10, 12), today]);
   });
 

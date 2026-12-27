@@ -11,13 +11,11 @@ class StudyCard extends StatelessWidget {
   const StudyCard({
     super.key,
     required this.word,
-    required this.number,
     required this.flipped,
     required this.design,
     required this.onFlip,
   });
   final CapturedWord word;
-  final int number;
   final bool flipped;
   final CardDesign design;
   final VoidCallback onFlip;
@@ -49,7 +47,6 @@ class StudyCard extends StatelessWidget {
                 language: languageLabel(
                   back ? word.targetLanguage : word.sourceLanguage,
                 ),
-                number: number,
                 design: design,
                 back: back,
               ),

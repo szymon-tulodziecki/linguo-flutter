@@ -8,7 +8,6 @@ import '../../utils/plural.dart';
 import 'collection_cover.dart';
 import '../app_popup_menu.dart';
 import '../../app/study_scope.dart';
-import '../../theme/paper_surface.dart';
 import '../../theme/compact_theme.dart';
 
 class CollectionTile extends StatelessWidget {
@@ -76,16 +75,9 @@ class CollectionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final language = collection.words.first;
-    final eink = isEink(context);
     final large = isRoomy(context);
-    return PaperMaterial(
-      color: eink ? Colors.white : glassFill,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: expanded
-            ? BorderSide(color: paperInk(context, coral), width: 2)
-            : BorderSide(color: paperInk(context, rule)),
-      ),
+    return Material(
+      type: MaterialType.transparency,
       child: ListTile(
         dense: !large,
         visualDensity: large ? const VisualDensity(vertical: 4) : null,
@@ -102,6 +94,7 @@ class CollectionTile extends StatelessWidget {
             collection.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            style: headingStyle(context).copyWith(fontSize: 18),
           ),
         ),
         subtitle: Text(
@@ -113,6 +106,10 @@ class CollectionTile extends StatelessWidget {
           ].join(' · '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: isEink(context) ? 14 : 13,
+            color: paperInk(context, slate),
+          ),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -120,7 +117,7 @@ class CollectionTile extends StatelessWidget {
             if (expanded && showOptions)
               AppPopupMenu(
                 tooltip: 'Collection options',
-                heading: 'COLLECTION',
+                heading: 'Collection',
                 icon: Icons.settings_outlined,
                 actions: [
                   AppMenuAction(

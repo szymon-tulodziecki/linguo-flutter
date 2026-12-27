@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/card_surface.dart';
 import '../theme/eink_theme.dart';
 import '../theme/surface_layout.dart';
 import 'paged_items.dart';
@@ -15,6 +16,7 @@ class AdaptivePagedBody extends StatelessWidget {
     this.onRefresh,
     this.gridTileWidth,
     this.gridTileHeight = 260,
+    this.joined = false,
   });
 
   final List<Widget> header;
@@ -25,6 +27,7 @@ class AdaptivePagedBody extends StatelessWidget {
   final Future<void> Function()? onRefresh;
   final double? gridTileWidth;
   final double gridTileHeight;
+  final bool joined;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +66,7 @@ class AdaptivePagedBody extends StatelessWidget {
                     key: pageKey,
                     items: items,
                     itemExtent: itemExtent,
+                    joined: joined,
                   ),
                 ),
             ],
@@ -112,7 +116,13 @@ class AdaptivePagedBody extends StatelessWidget {
         : ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: padding,
-            children: [...header, ...items],
+            children: [
+              ...header,
+              if (joined && items.isNotEmpty)
+                CardRows(children: items)
+              else
+                ...items,
+            ],
           );
     return onRefresh == null
         ? list

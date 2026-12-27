@@ -28,10 +28,10 @@ class SetPracticeActions extends StatelessWidget {
     final ready = words.where((word) => word.hasTranslation).toList();
     if (ready.isEmpty) return const SizedBox.shrink();
     final scale = MediaQuery.textScalerOf(context).scale(1);
-    if (MediaQuery.sizeOf(context).width < 560 * scale) {
+    if (MediaQuery.sizeOf(context).width < 380 * scale) {
       return AppPopupMenu(
         tooltip: 'Practise this set',
-        heading: 'PRACTISE',
+        heading: 'Practise',
         icon: Icons.play_arrow_outlined,
         actions: [
           for (final mode in StudyMode.values)

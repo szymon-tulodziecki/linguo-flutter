@@ -3,21 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
 import '../services/library_service.dart';
-import '../theme/app_theme.dart';
 import '../theme/compact_theme.dart';
-import '../theme/eink_theme.dart';
-import '../theme/surface_layout.dart';
-import '../widgets/home/tablet_dashboard.dart';
-import '../widgets/home/dashboard_cards.dart';
-import '../widgets/playful.dart';
+import '../widgets/home/home_dashboard.dart';
 import '../widgets/home/study_calendar.dart';
 import 'reader_screen.dart';
+import 'today_session.dart';
 import 'typing_review_screen.dart';
 import '../app/study_scope.dart';
 import '../services/study.dart';
 import '../services/study_account.dart';
-
-part 'dashboard_tab_phone.dart';
 
 class DashboardTab extends StatefulWidget {
   const DashboardTab({
@@ -98,38 +92,33 @@ class _DashboardTabState extends State<DashboardTab> {
       books: _books ?? const [],
       words: _words,
       loadHistory: _study.account.loadActivity,
+      fillHeight: isCompactEink(context),
     );
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
-        child: isEink(context) || isTabletSurface(context)
-            ? TabletDashboard(
-                loading: _books == null,
-                book: recent.isEmpty ? null : recent.first,
-                onRead: () {
-                  if (recent.isNotEmpty) _open(recent.first);
-                },
-                onLibrary: () => widget.onGoToTab?.call(1),
-                onLearn: () => widget.onGoToTab?.call(2),
-                onSets: () => widget.onGoToTab?.call(3),
-                onTyping: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const TypingReviewScreen(),
-                  ),
-                ),
-                onRefresh: _reload,
-                calendar: calendar,
-              )
-            : _PhoneDashboard(
-                books: _books,
-                recent: recent,
-                calendar: calendar,
-                onRefresh: _reload,
-                onGoToTab: widget.onGoToTab,
-                onOpen: _open,
-              ),
+        child: HomeDashboard(
+          loading: _books == null,
+          book: recent.isEmpty ? null : recent.first,
+          onRead: () {
+            if (recent.isNotEmpty) _open(recent.first);
+          },
+          onLibrary: () => widget.onGoToTab?.call(1),
+          onLearn: () => widget.onGoToTab?.call(2),
+          onSets: () => widget.onGoToTab?.call(3),
+          onTyping: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => const TypingReviewScreen()),
+          ),
+          onRefresh: _reload,
+          today: (padding, {required stacked}) => TodaySession(
+            words: _words ?? const [],
+            stacked: stacked,
+            padding: padding,
+          ),
+          calendar: calendar,
+        ),
       ),
     );
   }

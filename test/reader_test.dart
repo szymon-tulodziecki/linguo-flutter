@@ -71,7 +71,7 @@ void main() {
         await tester.tap(trigger);
         await tester.pumpAndSettle();
         expect(
-          tester.getTopLeft(find.text('READER')).dy,
+          tester.getTopLeft(find.text('Reader')).dy,
           greaterThan(triggerBottom),
         );
         final undo = tester.widget<MenuItemButton>(
@@ -80,7 +80,7 @@ void main() {
         expect(undo.onPressed, isNull);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        expect(find.text('READER'), findsNothing);
+        expect(find.text('Reader'), findsNothing);
         await tester.tap(trigger);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Book language'));
@@ -173,14 +173,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Next page'));
       await tester.pump();
-      expect(find.text('2 / 2'), findsOneWidget);
+      expect(find.text('2 of 2'), findsOneWidget);
       expect(
         tester.widget<PageView>(find.byType(PageView)).controller!.page,
         1,
       );
       await tester.drag(find.byType(PageView), const Offset(700, 0));
       await tester.pumpAndSettle();
-      expect(find.text('1 / 2'), findsOneWidget);
+      expect(find.text('1 of 2'), findsOneWidget);
       await tester.tap(find.byTooltip('Catch words'));
       await tester.pumpAndSettle();
       await tapWord(tester);
@@ -188,7 +188,7 @@ void main() {
       expect(saved.single.word, 'skiff');
       final context = tester.element(find.byType(PageView));
       expect(bookTextStyle(context).color, Colors.black);
-      expect(wordMarkColor(context), const Color(0xFFCCCCCC));
+      expect(wordMarkColor(context), const Color(0xFFDDDDDD));
       expect(tester.takeException(), isNull);
     },
   );
@@ -201,7 +201,7 @@ void main() {
       for (final dx in [10.0, rect.width / 2, rect.width - 10]) {
         await tester.tapAt(Offset(rect.left + dx, rect.bottom - 20));
         await tester.pumpAndSettle();
-        expect(find.text('1 / 2'), findsOneWidget);
+        expect(find.text('1 of 2'), findsOneWidget);
         expect(find.byTooltip('Leave full screen'), findsNothing);
       }
       await tester.tap(find.byTooltip('Catch words'));
@@ -229,7 +229,7 @@ void main() {
       expect(find.byTooltip('Catch words'), findsOneWidget);
       await tester.tap(find.byTooltip('Leave full screen'));
       await tester.pumpAndSettle();
-      expect(find.text('1 / 2'), findsOneWidget);
+      expect(find.text('1 of 2'), findsOneWidget);
     },
   );
   testWidgets(
@@ -313,7 +313,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.fling(find.byType(PageView), const Offset(-700, 0), 1200);
     await tester.pumpAndSettle();
-    expect(find.text('2 / 2'), findsOneWidget);
+    expect(find.text('2 of 2'), findsOneWidget);
     expect(saved, isEmpty);
   });
 

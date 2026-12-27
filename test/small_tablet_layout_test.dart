@@ -13,7 +13,7 @@ import 'package:linguo/widgets/sets/set_word_table.dart';
 
 void main() {
   setUpAll(() async {
-    for (final name in ['Nunito', 'Literata', 'IBMPlexMono']) {
+    for (final name in ['Nunito', 'Literata']) {
       await (FontLoader(
         name,
       )..addFont(rootBundle.load('assets/fonts/$name-Regular.ttf'))).load();
@@ -49,7 +49,7 @@ void main() {
             const AssetImage('assets/illustrations/home-reading-nook.png'),
           ),
         );
-        expect(artwork.width, lessThan(300));
+        expect(artwork.height, lessThan(280));
         expect(find.byType(FeaturedReadingCard).hitTestable(), findsOneWidget);
       });
     }
@@ -191,7 +191,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    final header = tester.getRect(find.textContaining('TRANSLATION'));
+    final header = tester.getRect(find.textContaining('Translation'));
     final fields = find.byType(TextField);
     expect(fields, findsNWidgets(2));
     for (final field in fields.evaluate()) {
@@ -199,7 +199,7 @@ void main() {
     }
     expect(
       tester.getRect(find.text('young')).left,
-      tester.getRect(find.textContaining('WORD')).left,
+      tester.getRect(find.textContaining('Word')).left,
     );
   });
 }
