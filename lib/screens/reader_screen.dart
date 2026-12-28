@@ -8,6 +8,7 @@ import '../services/library_service.dart';
 import '../services/reader_pagination.dart';
 import '../services/word_capture.dart';
 import '../theme/app_theme.dart';
+import '../theme/eink_theme.dart';
 import '../widgets/reader/reader_controls.dart';
 import '../widgets/language_picker.dart';
 import '../widgets/reader/reader_footer.dart';
@@ -213,7 +214,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: _fullscreen
+      bottomNavigationBar: _fullscreen && !isEink(context)
           ? null
           : ReaderFooter(
               page: _page,
