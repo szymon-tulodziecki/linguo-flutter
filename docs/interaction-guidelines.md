@@ -17,6 +17,7 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
 
 - Turn pages by horizontal swipe or explicit footer arrows only. A tap selects
   text; it never turns a page or toggles fullscreen.
+  Fullscreen hides the footer, except in e-ink mode, where its arrows stay.
 - Capture a word with three taps on the same occurrence within 450 ms while
   capture mode is on. Single and double taps do nothing; changing the word,
   page or mode resets the sequence. Triple-tap a word captured in this session
