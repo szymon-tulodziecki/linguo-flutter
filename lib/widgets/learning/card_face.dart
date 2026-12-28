@@ -58,6 +58,8 @@ class CardFace extends StatelessWidget {
             children: [
               if (back) _artwork(context) else if (!paper) _frame(),
               Center(child: _content(paper)),
+              if (action case final action?)
+                Positioned(top: 16, right: 16, child: action),
             ],
           ),
         ),
@@ -117,7 +119,6 @@ class CardFace extends StatelessWidget {
                 color: paper ? Colors.black : slate,
               ),
             ),
-            ?action,
           ],
         ),
       ),

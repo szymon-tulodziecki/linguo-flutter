@@ -3,9 +3,12 @@ import 'package:flutter/services.dart';
 
 import '../../data/captured_word.dart';
 import '../../services/language_settings.dart';
+import '../../services/word_speaker.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import '../../utils/word_text.dart';
 import 'answer_verdict.dart';
+import 'listen_button.dart';
 import 'typing_feedback.dart';
 
 class TypingPrompt extends StatelessWidget {
@@ -33,6 +36,11 @@ class TypingPrompt extends StatelessWidget {
   final ValueChanged<String>? onEdit;
   final String lastAttempt;
   final bool copying, correctionError;
+
+  bool get _heard =>
+      (correct ?? false) &&
+      WordSpeaker.supported &&
+      WordText.normalize(lastAttempt) == word.word;
 
   bool get _locked => correct != null && !copying;
 
@@ -66,7 +74,13 @@ class TypingPrompt extends StatelessWidget {
             padding: compact
                 ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8)
                 : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            child: _answerField(context, paper),
+            child: Row(
+              children: [
+                SizedBox(width: _heard ? 48 : 0),
+                Expanded(child: _answerField(context, paper)),
+                if (_heard) ListenButton(word: word),
+              ],
+            ),
           ),
         ),
         if (correct != null) ...[

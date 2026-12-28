@@ -6,6 +6,23 @@ import '../../services/word_speaker.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 
+class ListenBeside extends StatelessWidget {
+  const ListenBeside({super.key, required this.word, required this.child});
+
+  final CapturedWord word;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      if (WordSpeaker.supported) const SizedBox(width: 48),
+      Flexible(child: child),
+      ListenButton(word: word),
+    ],
+  );
+}
+
 class ListenButton extends StatelessWidget {
   const ListenButton({super.key, required this.word});
 

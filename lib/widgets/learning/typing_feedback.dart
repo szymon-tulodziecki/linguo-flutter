@@ -5,6 +5,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../utils/word_text.dart';
 import 'answer_verdict.dart';
+import 'listen_button.dart';
 
 class TypingFeedback extends StatelessWidget {
   const TypingFeedback({
@@ -33,15 +34,18 @@ class TypingFeedback extends StatelessWidget {
       liveRegion: true,
       child: Column(
         children: [
-          AnswerVerdict(correct: correct, label: _verdict, word: word),
+          AnswerVerdict(correct: correct, label: _verdict),
           if (correct &&
               WordText.normalize(attempt) != WordText.normalize(answer))
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                'Saved as “$answer”',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: paperInk(context, slate)),
+              child: ListenBeside(
+                word: word,
+                child: Text(
+                  'Saved as “$answer”',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: paperInk(context, slate)),
+                ),
               ),
             ),
           if (!correct) ..._correction(context, paper, accent),
@@ -62,17 +66,20 @@ class TypingFeedback extends StatelessWidget {
           decorationColor: accent,
         ),
       ),
-    Semantics(
-      label: 'Correct answer: $answer',
-      excludeSemantics: true,
-      child: Text(
-        answer,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontFamily: bookFont,
-          fontSize: paper ? 26 : 30,
-          height: 1.2,
-          color: paperInk(context, ink),
+    ListenBeside(
+      word: word,
+      child: Semantics(
+        label: 'Correct answer: $answer',
+        excludeSemantics: true,
+        child: Text(
+          answer,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: bookFont,
+            fontSize: paper ? 26 : 30,
+            height: 1.2,
+            color: paperInk(context, ink),
+          ),
         ),
       ),
     ),
