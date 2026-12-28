@@ -80,6 +80,28 @@ void main() {
     expect(find.textContaining('cannot be brought back'), findsOneWidget);
   });
 
+  testWidgets('the fields open on the welcome screen and close again', (
+    tester,
+  ) async {
+    await openSignIn(tester);
+    expect(find.text('Linguo'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.text('Start reading'), findsNothing);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Start reading'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('I have an account'));
+    await tester.tap(find.text('I have an account'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Back'));
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start reading'), findsOneWidget);
+  });
+
   testWidgets('a refused sign-in says why and can be tried again', (
     tester,
   ) async {

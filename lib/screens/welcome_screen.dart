@@ -5,7 +5,7 @@ import '../theme/eink_theme.dart';
 import '../services/auth_service.dart';
 import '../widgets/playful.dart';
 import '../widgets/brand_mark.dart';
-import 'sign_in_screen.dart';
+import '../widgets/sign_in_form.dart';
 
 class _MarkedQuote extends StatelessWidget {
   const _MarkedQuote();
@@ -61,14 +61,13 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   bool _busy = false;
+  bool _signingIn = false;
   String? _error;
 
-  void _openSignIn() => Navigator.push(
-    context,
-    MaterialPageRoute<void>(
-      builder: (_) => SignInScreen(auth: widget.auth ?? appAuth),
-    ),
-  );
+  void _showSignIn(bool shown) => setState(() {
+    _signingIn = shown;
+    _error = null;
+  });
 
   Future<void> _start() async {
     setState(() {
@@ -93,77 +92,94 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final scheme = Theme.of(context).colorScheme;
     final eink = isEink(context);
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(28),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Center(child: BrandMark(size: 96)),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Linguo',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: bookFont,
-                      fontSize: 40,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: -1,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Read a little. Discover more.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.2,
-                      color: eink ? Colors.black : coral,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  const _MarkedQuote(),
-                  const SizedBox(height: 36),
-                  if (_error != null) ...[
+    return PopScope(
+      canPop: !_signingIn,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _showSignIn(false);
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(28),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Center(child: BrandMark(size: 96)),
+                    const SizedBox(height: 24),
                     Text(
-                      _error!,
+                      'Linguo',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: scheme.error),
+                      style: TextStyle(
+                        fontFamily: bookFont,
+                        fontSize: 40,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: -1,
+                        color: scheme.onSurface,
+                      ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Read a little. Discover more.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.2,
+                        color: eink ? Colors.black : coral,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    const _MarkedQuote(),
+                    const SizedBox(height: 36),
+                    if (_signingIn)
+                      SignInForm(
+                        auth: widget.auth ?? appAuth,
+                        onCancel: () => _showSignIn(false),
+                      )
+                    else
+                      ..._guestStart(context),
                   ],
-                  ChunkyButton(
-                    label: _busy
-                        ? 'Getting your shelf ready…'
-                        : 'Start reading',
-                    onPressed: _busy ? null : _start,
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'No sign-up, no password. Free and open source.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: isEink(context) ? 14 : 13,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  TextButton(
-                    onPressed: _busy ? null : _openSignIn,
-                    child: const Text('I have an account'),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  List<Widget> _guestStart(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return [
+      if (_error != null) ...[
+        Text(
+          _error!,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: scheme.error),
+        ),
+        const SizedBox(height: 16),
+      ],
+      ChunkyButton(
+        label: _busy ? 'Getting your shelf ready…' : 'Start reading',
+        onPressed: _busy ? null : _start,
+      ),
+      const SizedBox(height: 14),
+      Text(
+        'No sign-up, no password. Free and open source.',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: isEink(context) ? 14 : 13,
+          color: scheme.onSurfaceVariant,
+        ),
+      ),
+      const SizedBox(height: 14),
+      TextButton(
+        onPressed: _busy ? null : () => _showSignIn(true),
+        child: const Text('I have an account'),
+      ),
+    ];
   }
 }
