@@ -16,6 +16,7 @@ class FakeStudyServer {
   var _nextId = 0;
   bool offline = false;
   final refuse = <String>{};
+  final unreachable = <String>{};
   late final HttpServer server;
 
   static String identityOf(Map<String, dynamic> row) => [
@@ -45,6 +46,9 @@ class FakeStudyServer {
           await utf8.decoder.bind(request).join(),
         ) as Map<String, dynamic>;
         final row = params['bookmark'] as Map<String, dynamic>;
+        if (unreachable.contains(row['book_key'])) {
+          return _fail(response, '08006');
+        }
         if (refuse.contains(row['book_key'])) {
           return _fail(response, '23514');
         }

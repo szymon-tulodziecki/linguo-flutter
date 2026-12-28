@@ -247,14 +247,15 @@ Saved entries are then removed from the file; on failure everything stays for
 the next attempt. When the server refuses a word for good, the others are
 saved one by one, the refused word is dropped and Learning says how many were
 left out. A refused reading position is dropped and reported the same way, so it
-does not hold back other books. Undoing a queued word removes it from the file, and from the account
-if a sync had already taken it. An unreadable file is renamed to
-`<user id>.json.unreadable` and not overwritten. Nothing else is stored on the
-device.
+does not hold back other books. Undoing a queued word removes it from the file,
+and from the account if a sync had already taken it. An unreadable file is
+renamed to `<user id>.json.unreadable` and not overwritten. Nothing else is
+stored on the device.
 
 ## Book keys
 
 A book key is `epub:` followed by the EPUB's first `dc:identifier`, or
 `title:` followed by the lowercase `title/author` when it has none. `|` is
-replaced by `/` and the key is cut to 512 characters. Books imported before keys existed had numeric ids; the
-mobile client refiles their words under the key on first load.
+replaced by `/` and the key of a newly imported book is cut to 512 characters.
+Books imported before keys existed had numeric ids; the mobile client refiles
+their words under the key on first load.

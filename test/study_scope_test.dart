@@ -25,7 +25,8 @@ void main() {
       throwsStateError,
     );
     await expectLater(study.account.load(), throwsStateError);
-    expect(await study.account.sync(), (words: 0, positions: 0));
+    await study.account.sync();
+    expect(study.account.takeRefusals(), (words: 0, positions: 0));
   });
 
   testWidgets('pushed routes and dialogs see the session study', (

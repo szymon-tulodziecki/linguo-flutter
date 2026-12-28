@@ -7,7 +7,8 @@ import 'package:epubx/epubx.dart';
 
 import 'cover_reader.dart';
 
-const int maxUnpackedBytes = 32 << 20;
+const int maxTextBytes = 32 << 20;
+const int smallestArchiveBudget = 32 << 20;
 const _usualCompression = 10;
 const int _maxCoverBytes = 16 << 20;
 
@@ -22,15 +23,28 @@ class EpubFile {
   final EpubBookRef _source;
   final Map<String, int> _sizes;
 
-  static Future<EpubFile> open(List<int> bytes) async {
-    final sizes = _unpackedSizes(bytes);
-    final source = await EpubReader.openBook(bytes);
-    final pages = source.Content?.Html ?? {};
-    final length = pages.values.fold(
-      0,
-      (sum, page) => sum + (sizes[page.getContentFileEntry().name] ?? 0),
+  static Future<EpubFile> open(List<int> bytes) async =>
+      _read(await EpubReader.openBook(bytes), const {});
+
+  static Future<EpubFile> openUntrusted(List<int> bytes) async {
+    final files = _filesWithin(
+      max(smallestArchiveBudget, bytes.length * _usualCompression),
+      ZipDirectory.read(InputStream(bytes)),
     );
-    if (length > maxUnpackedBytes) throw const BookTooLarge();
+    final source = await EpubReader.openBook(files.archive ?? bytes);
+    final textBytes = (source.Content?.Html ?? {}).values.fold(
+      0,
+      (sum, page) => sum + (files.sizes[page.getContentFileEntry().name] ?? 0),
+    );
+    if (textBytes > maxTextBytes) throw const BookTooLarge();
+    return _read(source, files.sizes);
+  }
+
+  static Future<EpubFile> _read(
+    EpubBookRef source,
+    Map<String, int> sizes,
+  ) async {
+    final pages = source.Content?.Html ?? {};
     final html = {
       for (final MapEntry(key: name, value: page) in pages.entries)
         name: EpubTextContentFile()
@@ -78,33 +92,48 @@ class EpubFile {
         ..SubChapters = _chapters(chapter.SubChapters ?? [], html),
   ];
 
-  static Map<String, int> _unpackedSizes(List<int> bytes) {
-    var left = max(maxUnpackedBytes, bytes.length * _usualCompression);
+  static ({List<int>? archive, Map<String, int> sizes}) _filesWithin(
+    int budget,
+    ZipDirectory directory,
+  ) {
+    var left = budget;
     final sizes = <String, int>{};
-    for (final header in ZipDirectory.read(InputStream(bytes)).fileHeaders) {
+    final readable = Archive();
+    for (final header in directory.fileHeaders) {
       final file = header.file!;
       final size = _unpackedSize(file, left);
+      if (size == null) continue;
       left -= size;
-      final name = file.filename.replaceAll(r'\', '/');
-      sizes[name] = max(size, sizes[name] ?? 0);
+      final entry =
+          ArchiveFile(file.filename, size, file, file.compressionMethod)
+            ..crc32 = file.crc32
+            ..compress = file.compressionMethod != ZipFile.zipCompressionStore;
+      readable.addFile(entry);
+      sizes[entry.name] = max(size, sizes[entry.name] ?? 0);
     }
-    return sizes;
+    final complete = readable.length == directory.fileHeaders.length;
+    return (
+      archive: complete ? null : ZipEncoder().encode(readable),
+      sizes: sizes,
+    );
   }
 
-  static int _unpackedSize(ZipFile file, int limit) {
+  static int? _unpackedSize(ZipFile file, int limit) {
     final packed = file.rawContent!.toUint8List();
     final counter = _ByteCounter(limit);
-    switch (file.compressionMethod) {
-      case ZipFile.zipCompressionStore:
-        counter.add(packed);
-      case ZipFile.zipCompressionDeflate:
-        io.ZLibDecoder(raw: true).startChunkedConversion(counter)
-          ..add(packed)
-          ..close();
-      default:
-        throw const FormatException('Unsupported compression');
+    if (file.compressionMethod == ZipFile.zipCompressionStore) {
+      counter.add(packed);
+      return counter.count;
     }
-    return counter.count;
+    if (file.compressionMethod != ZipFile.zipCompressionDeflate) return null;
+    try {
+      io.ZLibDecoder(raw: true).startChunkedConversion(counter)
+        ..add(packed)
+        ..close();
+      return counter.count;
+    } on FormatException {
+      return null;
+    }
   }
 }
 
