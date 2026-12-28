@@ -66,7 +66,9 @@ calendar and the two algorithms work together, and why, is in
 
 - **Listen** reads the word in its own language with the Android text-to-speech
   voice: on the word side of a flashcard, and in Typing and Quiz only after the
-  answer, since hearing the word would give it away. It never plays by itself.
+  answer, since hearing the word would give it away. It stands beside the word it
+  reads: in the corner of the card, on the correct option or next to the answer.
+  It never plays by itself.
   When the device has no voice for the language or cannot speak, the app says so.
 
 ## Scheduling

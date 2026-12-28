@@ -7,9 +7,8 @@ import '../data/quiz_question.dart';
 import '../data/review_mode.dart';
 import '../data/session_summary.dart';
 import '../services/review_scheduler.dart';
-import '../theme/app_theme.dart';
-import '../theme/eink_theme.dart';
 import '../widgets/learning/answer_verdict.dart';
+import '../widgets/learning/quiz_option.dart';
 import '../widgets/learning/quiz_prompt.dart';
 import '../widgets/learning/session_summary_view.dart';
 import '../app/study_scope.dart';
@@ -168,7 +167,15 @@ class _QuizScreenState extends State<QuizScreen> {
               'Add another translated word in this language pair to unlock the quiz.',
             )
           else ...[
-            for (final option in _options) _option(context, option),
+            for (final option in _options)
+              QuizOption(
+                option: option,
+                word: word,
+                verdict: _verdictOf(option),
+                onChosen: _answer != null
+                    ? null
+                    : () => setState(() => _answer = option),
+              ),
             if (_answer != null) ..._result(word),
           ],
         ],
@@ -182,37 +189,6 @@ class _QuizScreenState extends State<QuizScreen> {
     return option == _answer ? false : null;
   }
 
-  Widget _option(BuildContext context, String option) {
-    final verdict = _verdictOf(option);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          alignment: AlignmentDirectional.centerStart,
-          disabledForegroundColor: paperInk(context, ink),
-          backgroundColor: isEink(context) ? Colors.white : glassFill,
-          side: verdict == null
-              ? null
-              : BorderSide(color: answerAccent(context, verdict), width: 2),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        onPressed: _answer != null
-            ? null
-            : () => setState(() => _answer = option),
-        icon: verdict == null
-            ? const Icon(Icons.radio_button_unchecked)
-            : AnswerMark(
-                correct: verdict,
-                size: 24,
-                semanticLabel: verdict ? 'Correct answer' : 'Your answer',
-              ),
-        label: Text(option),
-      ),
-    );
-  }
-
   List<Widget> _result(CapturedWord word) => [
     const SizedBox(height: 8),
     Center(
@@ -224,7 +200,6 @@ class _QuizScreenState extends State<QuizScreen> {
             AnswerVerdict(
               correct: _answer == word.word,
               label: _answer == word.word ? 'Correct' : 'Incorrect answer',
-              word: word,
             ),
             if (_answer != word.word)
               Text('Answer: ${word.word}', textAlign: TextAlign.center),
