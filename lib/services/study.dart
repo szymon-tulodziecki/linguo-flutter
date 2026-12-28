@@ -42,10 +42,12 @@ class Study {
   Future<void> syncThenTranslate() async {
     if (!(account.outbox?.isEmpty ?? true)) {
       try {
-        final refused = await account.sync();
-        syncProblem.value = _refusedMessage(refused);
+        await account.sync();
+        syncProblem.value = null;
       } catch (_) {
       } finally {
+        syncProblem.value =
+            _refusedMessage(account.takeRefusals()) ?? syncProblem.value;
         words.revision.value++;
       }
     }

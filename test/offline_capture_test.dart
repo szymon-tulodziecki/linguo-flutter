@@ -249,6 +249,24 @@ void main() {
     expect(study.syncProblem.value, contains('1 reading position'));
   });
 
+  test(
+    'a dropped position is reported even when the sync then fails',
+    () async {
+      fake.offline = true;
+      final offline = StudyAccount(client, 'user', outbox: await restart());
+      await offline.saveProgress(const ReadingProgress(bookKey: 'bad'));
+      await offline.saveProgress(const ReadingProgress(bookKey: 'lost'));
+
+      fake.offline = false;
+      fake.refuse.add('bad');
+      fake.unreachable.add('lost');
+      study = Study(StudyAccount(client, 'user', outbox: await restart()));
+      await study.syncThenTranslate();
+      expect(study.syncProblem.value, contains('1 reading position'));
+      expect((await restart()).progress.single.bookKey, 'lost');
+    },
+  );
+
   test('a reading position the server refuses is not queued', () async {
     fake.refuse.add('bad');
     final account = StudyAccount(client, 'user', outbox: await restart());

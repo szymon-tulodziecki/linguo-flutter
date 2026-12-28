@@ -9,6 +9,7 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 
 import '../data/library_book.dart';
+import '../data/reading_progress.dart';
 import 'book_content.dart';
 import 'cover_palette.dart';
 import 'epub_file.dart';
@@ -76,8 +77,7 @@ class LibraryService {
     return coloured;
   }
 
-  static bool _needsKey(String id) =>
-      RegExp(r'^\d+$').hasMatch(id) || id.runes.length > maxKeyLength;
+  static bool _isLegacyId(String id) => RegExp(r'^\d+$').hasMatch(id);
 
   static String stableKey(EpubBook epub, String title, String author) {
     final identifier = epub.Schema?.Package?.Metadata?.Identifiers
@@ -94,29 +94,34 @@ class LibraryService {
   static Future<List<LibraryBook>> _withStableKeys(
     List<LibraryBook> books,
   ) async {
-    if (!books.any((book) => _needsKey(book.id))) return books;
+    if (!books.any((book) => _isLegacyId(book.id))) return books;
     final used = books.map((book) => book.id).toSet();
     final result = <LibraryBook>[];
+    var changed = false;
     for (final book in books) {
-      if (!_needsKey(book.id)) {
+      final key = _isLegacyId(book.id) ? await _keyInFile(book) : null;
+      if (key == null || !used.add(key)) {
         result.add(book);
         continue;
       }
-      final epub = await EpubFile.open(await File(book.filePath).readAsBytes());
-      final key = stableKey(epub.book, book.title, book.author);
-      if (used.add(key)) {
-        result.add(book.withId(key));
-      } else {
-        result.add(book);
-      }
+      result.add(book.withId(key));
+      changed = true;
     }
-    return result;
+    return changed ? result : books;
+  }
+
+  static Future<String?> _keyInFile(LibraryBook book) async {
+    try {
+      final epub = await EpubFile.open(await File(book.filePath).readAsBytes());
+      return stableKey(epub.book, book.title, book.author);
+    } catch (_) {
+      return null;
+    }
   }
 
   static Future<void> adoptDeviceLibrary(StudyAccount account) async {
     if (!account.isSynced) return;
     final books = await _loadDevice();
-    final refused = <String>{};
     for (final book in books) {
       for (final legacyId in book.legacyIds) {
         if (account.words.any((word) => word.bookId == legacyId)) {
@@ -124,19 +129,24 @@ class LibraryService {
         }
       }
       if (book.hasProgress && account.progressFor(book.id) == null) {
-        try {
-          await account.saveProgress(book.progress);
-        } catch (error) {
-          if (!refusedForGood(error)) rethrow;
-          refused.add(book.id);
-        }
+        await _adoptProgress(account, book.progress);
       }
     }
     if (books.any((book) => book.hasProgress)) {
-      await _save([
-        for (final book in books)
-          refused.contains(book.id) ? book : book.withoutProgress(),
-      ]);
+      await _save([for (final book in books) book.withoutProgress()]);
+    }
+  }
+
+  static Future<void> _adoptProgress(
+    StudyAccount account,
+    ReadingProgress progress,
+  ) async {
+    try {
+      await account.saveProgress(progress);
+    } catch (error) {
+      final outbox = account.outbox;
+      if (outbox == null || !refusedForGood(error)) rethrow;
+      await outbox.putProgress(progress);
     }
   }
 
@@ -180,13 +190,16 @@ class LibraryService {
     );
     final path = picked?.path;
     if (path == null) return const ImportResult(cancelled: true);
+    return importFile(path);
+  }
 
+  static Future<ImportResult> importFile(String path) async {
     final Uint8List bytes;
     final EpubFile file;
     final int chapterCount;
     try {
       bytes = await File(path).readAsBytes();
-      file = await EpubFile.open(bytes);
+      file = await EpubFile.openUntrusted(bytes);
       chapterCount = BookContent.chaptersOf(file.book).length;
     } on BookTooLarge {
       return const ImportResult(error: 'This book is too large to open.');
