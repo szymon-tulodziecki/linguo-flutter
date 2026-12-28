@@ -30,20 +30,32 @@ extension _OutboxSync on StudyAccount {
     return refused;
   }
 
-  Future<void> _syncProgress(StudyOutbox box) async {
+  Future<int> _syncProgress(StudyOutbox box) async {
+    var refused = 0;
     for (final progress in box.progress) {
-      final saved = _progress[progress.bookKey]?.openedAt;
-      final opened = progress.openedAt;
-      if (saved == null || opened == null || !saved.isAfter(opened)) {
-        await _upsertProgress(progress);
-        _progress[progress.bookKey] = progress;
-      } else {
-        await _upsertProgress(
-          _progress[progress.bookKey]!.alsoReadOn(progress.readDays),
-        );
+      try {
+        await _syncBookmark(progress);
+      } catch (error) {
+        if (!refusedForGood(error)) rethrow;
+        refused++;
       }
       await box.removeProgress(progress);
     }
+    return refused;
+  }
+
+  Future<void> _syncBookmark(ReadingProgress progress) async {
+    final account = _progress[progress.bookKey];
+    final saved = account?.openedAt;
+    final opened = progress.openedAt;
+    if (account != null &&
+        saved != null &&
+        opened != null &&
+        saved.isAfter(opened)) {
+      return _upsertProgress(account.alsoReadOn(progress.readDays));
+    }
+    await _upsertProgress(progress);
+    _progress[progress.bookKey] = progress;
   }
 
   Future<void> _removeUndone(List<CapturedWord> words) =>

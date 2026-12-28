@@ -45,6 +45,9 @@ class FakeStudyServer {
           await utf8.decoder.bind(request).join(),
         ) as Map<String, dynamic>;
         final row = params['bookmark'] as Map<String, dynamic>;
+        if (refuse.contains(row['book_key'])) {
+          return _fail(response, '23514');
+        }
         progress
           ..removeWhere((saved) => saved['book_key'] == row['book_key'])
           ..add({...row, 'book_id': 'book-${row['book_key']}'});

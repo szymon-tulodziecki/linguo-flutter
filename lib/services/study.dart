@@ -43,7 +43,7 @@ class Study {
     if (!(account.outbox?.isEmpty ?? true)) {
       try {
         final refused = await account.sync();
-        syncProblem.value = refused == 0 ? null : _refusedMessage(refused);
+        syncProblem.value = _refusedMessage(refused);
       } catch (_) {
       } finally {
         words.revision.value++;
@@ -52,9 +52,14 @@ class Study {
     await translations.flush();
   }
 
-  static String _refusedMessage(int refused) {
-    final verb = refused == 1 ? 'was' : 'were';
-    return '${counted(refused, 'word')} could not be saved to your account '
+  static String? _refusedMessage(SyncRefusals refused) {
+    final left = [
+      if (refused.words > 0) counted(refused.words, 'word'),
+      if (refused.positions > 0) counted(refused.positions, 'reading position'),
+    ];
+    if (left.isEmpty) return null;
+    final verb = refused.words + refused.positions == 1 ? 'was' : 'were';
+    return '${left.join(' and ')} could not be saved to your account '
         'and $verb left out.';
   }
 
