@@ -224,6 +224,7 @@ class _QuizScreenState extends State<QuizScreen> {
             AnswerVerdict(
               correct: _answer == word.word,
               label: _answer == word.word ? 'Correct' : 'Incorrect answer',
+              word: word,
             ),
             if (_answer != word.word)
               Text('Answer: ${word.word}', textAlign: TextAlign.center),

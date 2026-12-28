@@ -64,6 +64,11 @@ calendar and the two algorithms work together, and why, is in
   as practised, but never change FSRS or SM-2 state, the plan or the knowledge
   shown.
 
+- **Listen** reads the word in its own language with the Android text-to-speech
+  voice: on the word side of a flashcard, and in Typing and Quiz only after the
+  answer, since hearing the word would give it away. It never plays by itself.
+  When the device has no voice for the language, the app says so.
+
 ## Scheduling
 
 - Settings choose the algorithm that plans reviews: FSRS (the default) or
@@ -108,9 +113,10 @@ calendar and the two algorithms work together, and why, is in
   strip surrounding punctuation while preserving accents, combining marks,
   apostrophes and compound-word hyphens.
   Same-language pairs cannot be practised.
-- Captured words are translated in their sentence, ten at a time: when ten are
-  waiting, on leaving the reader or the app, on returning to it and on opening
-  a learning mode. When that service fails or its free daily quota is used, the
+- A captured word is translated in its sentence at once. Words captured while a
+  translation is running go together in the next one, at most ten at a time.
+  Waiting words are also translated on leaving the reader or the app, on
+  returning to it and on opening a learning mode. When that service fails or its free daily quota is used, the
   word is translated alone and translated again in context later. **Translate
   automatically** in the word editor falls back the same way. A manual
   translation is never replaced, and a new translation keeps the review history.

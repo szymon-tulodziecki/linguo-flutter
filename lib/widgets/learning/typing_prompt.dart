@@ -73,7 +73,7 @@ class TypingPrompt extends StatelessWidget {
           SizedBox(height: compact ? 12 : 20),
           TypingFeedback(
             correct: correct!,
-            answer: word.word,
+            word: word,
             attempt: lastAttempt,
             copying: copying,
           ),

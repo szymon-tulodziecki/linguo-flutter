@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/captured_word.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
 import '../../utils/word_text.dart';
@@ -9,12 +10,15 @@ class TypingFeedback extends StatelessWidget {
   const TypingFeedback({
     super.key,
     required this.correct,
-    required this.answer,
+    required this.word,
     required this.attempt,
     required this.copying,
   });
   final bool correct, copying;
-  final String answer, attempt;
+  final CapturedWord word;
+  final String attempt;
+
+  String get answer => word.word;
 
   String get _verdict {
     if (correct) return 'Correct';
@@ -29,7 +33,7 @@ class TypingFeedback extends StatelessWidget {
       liveRegion: true,
       child: Column(
         children: [
-          AnswerVerdict(correct: correct, label: _verdict),
+          AnswerVerdict(correct: correct, label: _verdict, word: word),
           if (correct &&
               WordText.normalize(attempt) != WordText.normalize(answer))
             Padding(

@@ -12,11 +12,13 @@ class CardFace extends StatelessWidget {
     required this.language,
     required this.design,
     required this.back,
+    this.action,
   });
   final String text;
   final String language;
   final CardDesign design;
   final bool back;
+  final Widget? action;
 
   Color _surface(bool paper) {
     if (paper) return Colors.white;
@@ -115,6 +117,7 @@ class CardFace extends StatelessWidget {
                 color: paper ? Colors.black : slate,
               ),
             ),
+            ?action,
           ],
         ),
       ),

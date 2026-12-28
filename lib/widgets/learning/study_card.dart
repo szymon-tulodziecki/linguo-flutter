@@ -6,6 +6,7 @@ import '../../data/captured_word.dart';
 import '../../services/language_settings.dart';
 import 'card_design.dart';
 import 'card_face.dart';
+import 'listen_button.dart';
 
 class StudyCard extends StatelessWidget {
   const StudyCard({
@@ -49,6 +50,7 @@ class StudyCard extends StatelessWidget {
                 ),
                 design: design,
                 back: back,
+                action: back ? null : ListenButton(word: word),
               ),
             ),
           );
