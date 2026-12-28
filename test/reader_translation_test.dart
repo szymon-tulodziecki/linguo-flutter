@@ -12,6 +12,7 @@ import 'package:linguo/services/paginator.dart';
 import 'package:linguo/services/study.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/translation_queue.dart';
+import 'package:linguo/services/word_capture.dart';
 import 'package:linguo/theme/app_theme.dart';
 import 'package:linguo/widgets/learning/listen_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -101,6 +102,8 @@ Future<void> openAndCatch(
     await tester.pump(const Duration(milliseconds: 80));
   }
   await tester.pumpAndSettle();
+  await tester.pump(captureGatheringTime);
+  await tester.pumpAndSettle();
 }
 
 Finder page(String text) => find.descendant(
@@ -153,7 +156,7 @@ void main() {
   test('a page with longer words is made to fit', () {
     const style = TextStyle(fontSize: 18, height: 1.7);
     const size = Size(200, 120);
-    final text = 'longer words longer words';
+    const text = 'longer words longer words';
     final fitted = Paginator.fittingStyle(text, style, size);
     expect(fitted.fontSize, lessThan(18));
     final painter = TextPainter(
@@ -185,6 +188,27 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('words captured one after another share one request', (
+    tester,
+  ) async {
+    final batches = <List<String>>[];
+    final study = studyWith((batch) {
+      batches.add([for (final word in batch) word.word]);
+      return inSentence(batch);
+    });
+    final capture = WordCapture(study: study, book: book, onMessage: (_) {});
+    await capture.capture('They', '0:0', 'They went home.');
+    await tester.pump(const Duration(seconds: 1));
+    await capture.capture('went', '0:5', 'They went home.');
+    await tester.pump(const Duration(seconds: 1));
+    expect(batches, isEmpty);
+    await tester.pump(captureGatheringTime);
+    expect(batches, [
+      ['they', 'went'],
+    ]);
+    capture.dispose();
+  });
 
   testWidgets('the word alone is translated when the model fails', (
     tester,

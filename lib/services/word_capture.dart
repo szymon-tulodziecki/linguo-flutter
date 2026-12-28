@@ -10,6 +10,8 @@ import 'study.dart';
 import 'study_outbox.dart';
 import 'reader_highlight.dart';
 
+const captureGatheringTime = Duration(milliseconds: 1500);
+
 class WordCapture extends ChangeNotifier {
   WordCapture({
     required this.study,
@@ -35,6 +37,7 @@ class WordCapture extends ChangeNotifier {
   final _added = <String, CapturedWord>{};
   bool get canUndo => _added.values.any((w) => !_pending.contains(w.identity));
   bool _disposed = false;
+  Timer? _gathering;
 
   String? translationAt(String occurrence) => _translations[occurrence];
 
@@ -93,6 +96,7 @@ class WordCapture extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _gathering?.cancel();
     study.words.revision.removeListener(_refreshTranslations);
     super.dispose();
   }
@@ -174,7 +178,15 @@ class WordCapture extends ChangeNotifier {
 
   void _translateSoon() {
     if (saveWord != null) return;
-    unawaited(study.translations.flush());
+    _gathering?.cancel();
+    if (_disposed) {
+      unawaited(study.translations.flush());
+      return;
+    }
+    _gathering = Timer(
+      captureGatheringTime,
+      () => unawaited(study.translations.flush()),
+    );
   }
 
   Future<void> capture(String token, String occurrence, String sentence) async {

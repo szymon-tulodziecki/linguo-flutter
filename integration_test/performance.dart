@@ -86,6 +86,7 @@ void main() {
           ]) {
             await capture.capture(word, word, 'A $word.');
           }
+          unawaited(study.translations.flush());
           final clock = Stopwatch()..start();
           await capture
               .capture('ten', 'ten', 'A ten.')

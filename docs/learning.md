@@ -113,8 +113,9 @@ calendar and the two algorithms work together, and why, is in
   strip surrounding punctuation while preserving accents, combining marks,
   apostrophes and compound-word hyphens.
   Same-language pairs cannot be practised.
-- A captured word is translated in its sentence at once. Words captured while a
-  translation is running go together in the next one, at most ten at a time.
+- A captured word is translated in its sentence 1.5 seconds after the last
+  capture. Words captured one after another, or while a translation is running,
+  go together in one request, at most ten at a time, to save the daily quota.
   Waiting words are also translated on leaving the reader or the app, on
   returning to it and on opening a learning mode. When that service fails or its free daily quota is used, the
   word is translated alone and translated again in context later. **Translate
