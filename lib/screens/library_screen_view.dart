@@ -35,7 +35,7 @@ class _LibraryBrowserState extends State<_LibraryBrowser> {
 
   bool _shows(LibraryBook book) {
     final text = '${book.title} ${book.author}'.toLowerCase();
-    if (!text.contains(_query.toLowerCase())) return false;
+    if (!text.contains(_query.trim().toLowerCase())) return false;
     return _filter == 0 || _filter == _readingStatus(book);
   }
 
