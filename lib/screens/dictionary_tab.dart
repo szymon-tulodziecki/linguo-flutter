@@ -71,7 +71,7 @@ class _DictionaryTabState extends State<DictionaryTab> {
     final all = _words;
     if (all == null) return const Center(child: CircularProgressIndicator());
     if (all.isEmpty) return const _NoWords();
-    final query = _query.toLowerCase();
+    final query = _query.trim().toLowerCase();
     final words = all.where((word) => _matches(word, query)).toList();
     if (words.isEmpty) return const Center(child: Text('Nothing matches.'));
     if (!isEink(context)) {
