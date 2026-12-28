@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/captured_word.dart';
 import '../data/library_book.dart';
+import '../data/reader_translation.dart';
 import '../utils/word_text.dart';
 import 'study.dart';
 import 'study_outbox.dart';
@@ -17,7 +18,9 @@ class WordCapture extends ChangeNotifier {
     this.saveWord,
     this.removeWord,
     this.loadWords,
-  });
+  }) {
+    study.words.revision.addListener(_refreshTranslations);
+  }
   final Study study;
   final LibraryBook book;
   final ValueChanged<String> onMessage;
@@ -25,11 +28,16 @@ class WordCapture extends ChangeNotifier {
   final Future<void> Function(CapturedWord)? removeWord;
   final Future<List<CapturedWord>> Function()? loadWords;
   final marked = <String>{};
+  final _identities = <String, String>{};
+  Map<String, String> _translations = {};
   final _saved = <String>{};
   final _pending = <String>{};
   final _added = <String, CapturedWord>{};
   bool get canUndo => _added.values.any((w) => !_pending.contains(w.identity));
   bool _disposed = false;
+
+  String? translationAt(String occurrence) => _translations[occurrence];
+
   String? _warnedLanguagePair;
 
   Future<void> load({List<String> chapters = const []}) async {
@@ -42,8 +50,39 @@ class WordCapture extends ChangeNotifier {
     _saved.addAll(words.map((w) => w.identity));
     for (final word in words.where((w) => w.bookId == book.id)) {
       final occurrence = ReaderHighlight.resolve(word, chapters);
-      if (occurrence != null) marked.add(occurrence);
+      if (occurrence != null) _mark(occurrence, word);
     }
+    _translations = _translationsFrom(words);
+    notifyListeners();
+  }
+
+  void _mark(String occurrence, CapturedWord word) {
+    marked.add(occurrence);
+    _identities[occurrence] = word.identity;
+  }
+
+  Map<String, String> _translationsFrom(List<CapturedWord> words) {
+    final byIdentity = {for (final word in words) word.identity: word};
+    return {
+      for (final MapEntry(key: occurrence, value: identity)
+          in _identities.entries)
+        if (byIdentity[identity] case final word?)
+          occurrence: ?readerTranslation(word),
+    };
+  }
+
+  Future<void> _refreshTranslations() async {
+    if (saveWord != null && loadWords == null) return;
+    final List<CapturedWord> words;
+    try {
+      words = await (loadWords ?? study.words.load)();
+    } catch (_) {
+      return;
+    }
+    if (_disposed) return;
+    final translations = _translationsFrom(words);
+    if (mapEquals(translations, _translations)) return;
+    _translations = translations;
     notifyListeners();
   }
 
@@ -54,6 +93,7 @@ class WordCapture extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    study.words.revision.removeListener(_refreshTranslations);
     super.dispose();
   }
 
@@ -87,6 +127,8 @@ class WordCapture extends ChangeNotifier {
       _saved.remove(word.identity);
       _added.remove(occurrence);
       marked.remove(occurrence);
+      _identities.remove(occurrence);
+      _translations = {..._translations}..remove(occurrence);
     } catch (_) {
       _message('Could not undo this word. Try again.');
     } finally {
@@ -101,7 +143,7 @@ class WordCapture extends ChangeNotifier {
       if (outbox == null) throw StateError('No offline queue.');
       await outbox.addWord(captured);
       _saved.add(captured.identity);
-      marked.add(occurrence);
+      _mark(occurrence, captured);
       _added[occurrence] = captured;
     } catch (_) {
       _message('Could not save the word. Triple-tap it to try again.');
@@ -132,11 +174,7 @@ class WordCapture extends ChangeNotifier {
 
   void _translateSoon() {
     if (saveWord != null) return;
-    unawaited(
-      _disposed
-          ? study.translations.flush()
-          : study.translations.flushFullBatches(),
-    );
+    unawaited(study.translations.flush());
   }
 
   Future<void> capture(String token, String occurrence, String sentence) async {
@@ -164,9 +202,10 @@ class WordCapture extends ChangeNotifier {
       final added = await _store(captured);
       _saved.add(identity);
       if (!added) return;
-      marked.add(occurrence);
+      _mark(occurrence, captured);
       _added[occurrence] = captured;
       _translateSoon();
+      unawaited(_refreshTranslations());
     } catch (error) {
       if (refusedForGood(error)) {
         _message('Could not save the word.');

@@ -10,15 +10,17 @@ class ReaderControls extends StatelessWidget {
     required this.capture,
     this.bookLanguage,
     required this.selecting,
+    required this.showOriginals,
     required this.fullscreen,
     required this.onSelection,
+    required this.onOriginals,
     required this.onFullscreen,
   });
   final String bookId;
   final WordCapture capture;
   final String? bookLanguage;
-  final bool selecting, fullscreen;
-  final VoidCallback onSelection, onFullscreen;
+  final bool selecting, showOriginals, fullscreen;
+  final VoidCallback onSelection, onOriginals, onFullscreen;
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
@@ -33,6 +35,12 @@ class ReaderControls extends StatelessWidget {
         tooltip: selecting ? 'Stop catching words' : 'Catch words',
         icon: Icons.text_fields,
         onPressed: onSelection,
+      ),
+      ReaderToggle(
+        active: showOriginals,
+        tooltip: showOriginals ? 'Show translations' : 'Show original words',
+        icon: Icons.visibility_outlined,
+        onPressed: onOriginals,
       ),
       ReaderToggle(
         active: fullscreen,

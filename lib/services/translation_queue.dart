@@ -54,14 +54,6 @@ class TranslationQueue {
     }
   }
 
-  Future<void> flushFullBatches() async {
-    final waiting = account.words.where(
-      (word) =>
-          word.needsTranslation && !_waitingLater.contains(word.captureKey),
-    );
-    if (waiting.length >= contextBatchSize) await flush();
-  }
-
   Future<void> flush() {
     final running = _running;
     if (running != null) {

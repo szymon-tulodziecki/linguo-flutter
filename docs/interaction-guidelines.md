@@ -21,6 +21,12 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   capture mode is on. Single and double taps do nothing; changing the word,
   page or mode resets the sequence. Triple-tap a word captured in this session
   to undo it; Reader options also offers **Undo last saved word**.
+- The translation of a captured word takes its place in the text, highlighted, in
+  the form that fits the sentence when it is known. Until it arrives, the
+  original stays highlighted. Only the captured occurrence is replaced.
+  **Show original words** in the reader controls brings all originals back, and
+  **Show translations** covers them again. Page breaks never move: when longer
+  translations do not fit, the text of that page gets slightly smaller.
 - Capture works offline. A word that cannot be saved is kept on the device,
   highlighted like any capture and saved when the app is back online; reading
   progress is kept the same way. Learning shows how many words wait for a
