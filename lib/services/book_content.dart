@@ -4,6 +4,8 @@ import 'package:epubx/epubx.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 
+import 'epub_file.dart';
+
 class BookChapter {
   const BookChapter({required this.title, required this.paragraphs});
 
@@ -18,7 +20,7 @@ const _blockSelector = 'p, h1, h2, h3, h4, h5, h6, blockquote, li';
 class BookContent {
   static Future<List<BookChapter>> read(String epubPath) async {
     final bytes = await File(epubPath).readAsBytes();
-    return chaptersOf(await EpubReader.readBook(bytes));
+    return chaptersOf((await EpubFile.open(bytes)).book);
   }
 
   static List<BookChapter> chaptersOf(EpubBook epub) {

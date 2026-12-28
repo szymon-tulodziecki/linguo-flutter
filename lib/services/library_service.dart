@@ -11,8 +11,9 @@ import 'package:path_provider/path_provider.dart';
 import '../data/library_book.dart';
 import 'book_content.dart';
 import 'cover_palette.dart';
-import 'cover_reader.dart';
+import 'epub_file.dart';
 import 'study_account.dart';
+import 'study_outbox.dart';
 
 class ImportResult {
   const ImportResult({this.book, this.cancelled = false, this.error});
@@ -31,6 +32,8 @@ class LibraryUnavailable implements Exception {
 }
 
 class LibraryService {
+  static const maxKeyLength = 512;
+
   static final revision = ValueNotifier<int>(0);
 
   static Directory? _root;
@@ -73,7 +76,8 @@ class LibraryService {
     return coloured;
   }
 
-  static bool _isLegacyId(String id) => RegExp(r'^\d+$').hasMatch(id);
+  static bool _needsKey(String id) =>
+      RegExp(r'^\d+$').hasMatch(id) || id.runes.length > maxKeyLength;
 
   static String stableKey(EpubBook epub, String title, String author) {
     final identifier = epub.Schema?.Package?.Metadata?.Identifiers
@@ -82,24 +86,24 @@ class LibraryService {
     final key = identifier != null && identifier.isNotEmpty
         ? 'epub:$identifier'
         : 'title:${title.toLowerCase()}/${author.toLowerCase()}';
-    return key.replaceAll('|', '/');
+    return String.fromCharCodes(
+      key.replaceAll('|', '/').runes.take(maxKeyLength),
+    );
   }
 
   static Future<List<LibraryBook>> _withStableKeys(
     List<LibraryBook> books,
   ) async {
-    if (!books.any((book) => _isLegacyId(book.id))) return books;
+    if (!books.any((book) => _needsKey(book.id))) return books;
     final used = books.map((book) => book.id).toSet();
     final result = <LibraryBook>[];
     for (final book in books) {
-      if (!_isLegacyId(book.id)) {
+      if (!_needsKey(book.id)) {
         result.add(book);
         continue;
       }
-      final epub = await EpubReader.readBook(
-        await File(book.filePath).readAsBytes(),
-      );
-      final key = stableKey(epub, book.title, book.author);
+      final epub = await EpubFile.open(await File(book.filePath).readAsBytes());
+      final key = stableKey(epub.book, book.title, book.author);
       if (used.add(key)) {
         result.add(book.withId(key));
       } else {
@@ -112,6 +116,7 @@ class LibraryService {
   static Future<void> adoptDeviceLibrary(StudyAccount account) async {
     if (!account.isSynced) return;
     final books = await _loadDevice();
+    final refused = <String>{};
     for (final book in books) {
       for (final legacyId in book.legacyIds) {
         if (account.words.any((word) => word.bookId == legacyId)) {
@@ -119,11 +124,19 @@ class LibraryService {
         }
       }
       if (book.hasProgress && account.progressFor(book.id) == null) {
-        await account.saveProgress(book.progress);
+        try {
+          await account.saveProgress(book.progress);
+        } catch (error) {
+          if (!refusedForGood(error)) rethrow;
+          refused.add(book.id);
+        }
       }
     }
     if (books.any((book) => book.hasProgress)) {
-      await _save([for (final book in books) book.withoutProgress()]);
+      await _save([
+        for (final book in books)
+          refused.contains(book.id) ? book : book.withoutProgress(),
+      ]);
     }
   }
 
@@ -168,10 +181,23 @@ class LibraryService {
     final path = picked?.path;
     if (path == null) return const ImportResult(cancelled: true);
 
+    final Uint8List bytes;
+    final EpubFile file;
+    final int chapterCount;
     try {
-      final bytes = await File(path).readAsBytes();
-      final epub = await EpubReader.readBook(bytes);
+      bytes = await File(path).readAsBytes();
+      file = await EpubFile.open(bytes);
+      chapterCount = BookContent.chaptersOf(file.book).length;
+    } on BookTooLarge {
+      return const ImportResult(error: 'This book is too large to open.');
+    } catch (_) {
+      return const ImportResult(
+        error: 'Could not open the file. It is damaged or not an EPUB.',
+      );
+    }
 
+    try {
+      final epub = file.book;
       final dir = await _dir();
       final title = epub.Title?.trim().isNotEmpty == true
           ? epub.Title!.trim()
@@ -191,7 +217,7 @@ class LibraryService {
 
       String? coverName;
       int? coverColor;
-      final cover = CoverReader.find(epub);
+      final cover = await file.cover();
       if (cover != null) {
         coverName = '$token.png';
         await File('${dir.path}/$coverName').writeAsBytes(img.encodePng(cover));
@@ -205,7 +231,7 @@ class LibraryService {
         fileName: fileName,
         coverName: coverName,
         directory: dir.path,
-        chapterCount: BookContent.chaptersOf(epub).length,
+        chapterCount: chapterCount,
         coverColor: coverColor,
         language: epub.Schema?.Package?.Metadata?.Languages?.firstOrNull,
       );
@@ -213,8 +239,10 @@ class LibraryService {
       await _save([...existing, book]);
 
       return ImportResult(book: book);
-    } catch (e) {
-      return ImportResult(error: 'Could not open the file: $e');
+    } catch (_) {
+      return const ImportResult(
+        error: 'Could not add the book to your library. Try again.',
+      );
     }
   }
 
