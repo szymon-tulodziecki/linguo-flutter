@@ -2,69 +2,43 @@ import 'package:epubx/epubx.dart';
 import 'package:image/image.dart' as img;
 
 class CoverReader {
-  static img.Image? find(EpubBook epub) {
-    if (epub.CoverImage != null) return epub.CoverImage;
+  static const maxPixels = 25000000;
 
-    final images = epub.Content?.Images;
-    if (images == null || images.isEmpty) return null;
-
-    final byProperties = _fromManifestProperties(epub, images);
-    if (byProperties != null) return byProperties;
-
-    final byName = _fromFileName(images);
-    if (byName != null) return byName;
-
-    return _decode(images.values.first);
+  static Set<String> candidates(EpubPackage? package, Iterable<String> images) {
+    final items = package?.Manifest?.Items ?? const <EpubManifestItem>[];
+    final coverId = package?.Metadata?.MetaItems
+        ?.where((meta) => meta.Name?.toLowerCase() == 'cover')
+        .firstOrNull
+        ?.Content
+        ?.toLowerCase();
+    final declared = [
+      if (coverId != null)
+        ...items.where((item) => item.Id?.toLowerCase() == coverId),
+      ...items.where(
+        (item) =>
+            item.Properties?.toLowerCase().contains('cover-image') ?? false,
+      ),
+    ];
+    return {
+      for (final item in declared) ?_imageAt(item.Href, images),
+      ...images.where((name) => name.toLowerCase().contains('cover')),
+      ...images.take(1),
+    };
   }
 
-  static img.Image? _fromManifestProperties(
-    EpubBook epub,
-    Map<String, EpubByteContentFile> images,
-  ) {
-    final items = epub.Schema?.Package?.Manifest?.Items;
-    if (items == null) return null;
-
-    for (final item in items) {
-      final properties = item.Properties?.toLowerCase() ?? '';
-      if (!properties.contains('cover-image')) continue;
-
-      final href = item.Href;
-      if (href == null) continue;
-
-      final file = images[href] ?? _byBaseName(images, href);
-      final decoded = _decode(file);
-      if (decoded != null) return decoded;
-    }
-    return null;
+  static String? _imageAt(String? href, Iterable<String> images) {
+    if (href == null) return null;
+    if (images.contains(href)) return href;
+    final base = _baseName(href);
+    return images.where((name) => _baseName(name) == base).firstOrNull;
   }
 
-  static img.Image? _fromFileName(Map<String, EpubByteContentFile> images) {
-    for (final entry in images.entries) {
-      if (!entry.key.toLowerCase().contains('cover')) continue;
-      final decoded = _decode(entry.value);
-      if (decoded != null) return decoded;
-    }
-    return null;
-  }
+  static String _baseName(String path) => path.split('/').last.toLowerCase();
 
-  static EpubByteContentFile? _byBaseName(
-    Map<String, EpubByteContentFile> images,
-    String href,
-  ) {
-    final base = href.split('/').last.toLowerCase();
-    for (final entry in images.entries) {
-      if (entry.key.split('/').last.toLowerCase() == base) return entry.value;
-    }
-    return null;
-  }
-
-  static img.Image? _decode(EpubByteContentFile? file) {
-    final bytes = file?.Content;
-    if (bytes == null || bytes.isEmpty) return null;
-    try {
-      return img.decodeImage(bytes);
-    } catch (_) {
-      return null;
-    }
+  static img.Image? decode(List<int> bytes) {
+    final decoder = img.findDecoderForData(bytes);
+    final info = decoder?.startDecode(bytes);
+    if (info == null || info.width * info.height > maxPixels) return null;
+    return decoder!.decodeImage(bytes);
   }
 }
