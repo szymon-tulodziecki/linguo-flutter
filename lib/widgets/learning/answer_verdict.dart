@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/captured_word.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/eink_theme.dart';
+import 'listen_button.dart';
 
 Color answerAccent(BuildContext context, bool correct) {
   if (isEink(context)) return Colors.black;
@@ -41,10 +43,16 @@ class AnswerMark extends StatelessWidget {
 }
 
 class AnswerVerdict extends StatelessWidget {
-  const AnswerVerdict({super.key, required this.correct, required this.label});
+  const AnswerVerdict({
+    super.key,
+    required this.correct,
+    required this.label,
+    required this.word,
+  });
 
   final bool correct;
   final String label;
+  final CapturedWord word;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -62,6 +70,7 @@ class AnswerVerdict extends StatelessWidget {
           ),
         ),
       ),
+      ListenButton(word: word),
     ],
   );
 }

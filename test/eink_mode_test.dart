@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/app/linguo_app.dart';
+import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/screens/profile_settings_screen.dart';
 import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/study_preferences.dart';
@@ -115,10 +116,15 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(eink: true),
-        home: const Scaffold(
+        home: Scaffold(
           body: TypingFeedback(
             correct: false,
-            answer: 'apple',
+            word: CapturedWord(
+              word: 'apple',
+              sentence: '',
+              addedAt: DateTime(2026),
+              due: DateTime(2026),
+            ),
             attempt: 'pineapple',
             copying: true,
           ),

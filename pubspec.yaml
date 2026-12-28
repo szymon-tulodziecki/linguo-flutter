@@ -38,6 +38,7 @@ dependencies:
   flutter_dotenv: ^6.0.2
   flutter_local_notifications: ^23.2.0
   flutter_svg: ^2.3.0
+  flutter_tts: ^4.2.5
   fsrs: ^2.0.1
   html: ^0.15.7
   image: ^3.3.0
