@@ -187,6 +187,8 @@ class CapturedWord {
   }
 
   CapturedWord copyWith({
+    String? sentence,
+    String? readerOccurrence,
     String? translation,
     TranslationSource? translationSource,
     String? lemma,
@@ -208,7 +210,7 @@ class CapturedWord {
     DateTime? Function()? removedAt,
   }) => CapturedWord(
     word: _spelling,
-    sentence: sentence,
+    sentence: sentence ?? this.sentence,
     translation: translation ?? _translationText,
     translationSource: translationSource ?? this.translationSource,
     lemma: lemma ?? this.lemma,
@@ -219,7 +221,7 @@ class CapturedWord {
     partOfSpeech: partOfSpeech ?? this.partOfSpeech,
     bookId: bookId ?? this.bookId,
     bookTitle: bookTitle,
-    readerOccurrence: readerOccurrence,
+    readerOccurrence: readerOccurrence ?? this.readerOccurrence,
     autoBatch: autoBatch,
     sourceLanguage: sourceLanguage,
     targetLanguage: targetLanguage,

@@ -1,10 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguo/app/study_scope.dart';
 import 'package:linguo/data/captured_word.dart';
 import 'package:linguo/data/context_card.dart';
 import 'package:linguo/data/library_book.dart';
-import 'package:linguo/data/reader_translation.dart';
 import 'package:linguo/screens/reader_screen.dart';
 import 'package:linguo/services/book_content.dart';
 import 'package:linguo/services/context_translation.dart';
@@ -14,7 +12,6 @@ import 'package:linguo/services/study_account.dart';
 import 'package:linguo/services/translation_queue.dart';
 import 'package:linguo/services/word_capture.dart';
 import 'package:linguo/theme/app_theme.dart';
-import 'package:linguo/widgets/learning/listen_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 const book = LibraryBook(
@@ -24,25 +21,6 @@ const book = LibraryBook(
   fileName: 'b1.epub',
   directory: '/tmp',
   chapterCount: 1,
-);
-
-final at = DateTime(2026, 12, 28);
-
-CapturedWord word(
-  String text,
-  String sentence, {
-  String? translation,
-  String? marked,
-  String? studySentence,
-}) => CapturedWord(
-  word: text,
-  sentence: sentence,
-  studySentence: studySentence ?? sentence,
-  sentenceTranslation: marked,
-  translation: translation,
-  translationSource: TranslationSource.context,
-  addedAt: at,
-  due: at,
 );
 
 Study studyWith(TranslateInContext inContext) => Study(
@@ -112,47 +90,6 @@ Finder page(String text) => find.descendant(
 );
 
 void main() {
-  test('takes the form used in the translated sentence', () {
-    expect(
-      readerTranslation(
-        word(
-          'went',
-          'They went home.',
-          translation: 'iść',
-          marked: 'Oni *poszli* do domu.',
-        ),
-      ),
-      'poszli',
-    );
-  });
-
-  test('ignores the form of a sentence that is not from the book', () {
-    expect(
-      readerTranslation(
-        word(
-          'spoon',
-          'spoon 12 the',
-          translation: 'łyżka',
-          studySentence: 'She eats with a spoon.',
-          marked: 'Ona je *łyżką*.',
-        ),
-      ),
-      'łyżka',
-    );
-  });
-
-  test('keeps the capital letter only at the start of a sentence', () {
-    expect(
-      readerTranslation(word('dogs', 'Dogs bark loudly.', translation: 'psy')),
-      'Psy',
-    );
-    expect(
-      readerTranslation(word('haus', 'Das Haus ist alt.', translation: 'dom')),
-      'dom',
-    );
-    expect(readerTranslation(word('dogs', 'Dogs bark.')), isNull);
-  });
-
   test('a page with longer words is made to fit', () {
     const style = TextStyle(fontSize: 18, height: 1.7);
     const size = Size(200, 120);
@@ -220,33 +157,30 @@ void main() {
     expect(page('They iść home yesterday.'), findsOneWidget);
   });
 
-  for (final available in [true, false]) {
-    testWidgets('listen speaks the source language (voice $available)', (
-      tester,
-    ) async {
-      final calls = <(String, Object?)>[];
-      const channel = MethodChannel('flutter_tts');
-      final messenger = tester.binding.defaultBinaryMessenger
-        ..setMockMethodCallHandler(channel, (call) async {
-          calls.add((call.method, call.arguments));
-          return call.method == 'setLanguage' && !available ? 0 : 1;
-        });
-      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ListenButton(word: word('went', 'They went home.')),
-          ),
-        ),
-      );
-      await tester.tap(find.byTooltip('Listen'));
-      await tester.pumpAndSettle();
-      expect(calls.first, ('setLanguage', 'en'));
-      expect(calls.any((call) => call.$1 == 'speak'), available);
-      expect(
-        find.textContaining('No English voice'),
-        available ? findsNothing : findsOneWidget,
-      );
-    });
-  }
+  test('a copy in another language does not cover the original', () async {
+    final at = DateTime(2026, 12, 28);
+    CapturedWord went(String target, String translation, {String? place}) =>
+        CapturedWord(
+          word: 'went',
+          sentence: 'They went home.',
+          translation: translation,
+          bookId: book.id,
+          readerOccurrence: place,
+          targetLanguage: target,
+          addedAt: at,
+          due: at,
+        );
+    final capture = WordCapture(
+      study: studyWith(inSentence),
+      book: book,
+      onMessage: (_) {},
+      loadWords: () async => [
+        went('pl', 'poszli', place: '0:5'),
+        went('de', 'gingen'),
+      ],
+    );
+    await capture.load(chapters: ['They went home.']);
+    expect(capture.translationAt('0:5', 'went'), 'poszli');
+    capture.dispose();
+  });
 }

@@ -13,18 +13,20 @@ class ListenButton extends StatelessWidget {
 
   Future<void> _listen(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final spoken = await WordSpeaker.instance.speak(
+    final result = await WordSpeaker.instance.speak(
       word.word,
       word.sourceLanguage,
     );
-    if (spoken || !messenger.mounted) return;
+    if (result == SpeechResult.spoken || !messenger.mounted) return;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(
-            'No ${languageLabel(word.sourceLanguage)} voice on this device. '
-            'Add one in the Android text-to-speech settings.',
+            result == SpeechResult.noVoice
+                ? 'No ${languageLabel(word.sourceLanguage)} voice on this '
+                      'device. Add one in the Android text-to-speech settings.'
+                : 'Could not read the word aloud. Try again.',
           ),
         ),
       );

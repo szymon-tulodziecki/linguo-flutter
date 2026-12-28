@@ -67,7 +67,7 @@ calendar and the two algorithms work together, and why, is in
 - **Listen** reads the word in its own language with the Android text-to-speech
   voice: on the word side of a flashcard, and in Typing and Quiz only after the
   answer, since hearing the word would give it away. It never plays by itself.
-  When the device has no voice for the language, the app says so.
+  When the device has no voice for the language or cannot speak, the app says so.
 
 ## Scheduling
 
@@ -141,7 +141,8 @@ calendar and the two algorithms work together, and why, is in
   **Sets → ⋯ → Trash**. It waits there for 7 days and is then deleted for good.
 - A word in the trash is gone from its sets, **Words**, **Scheduled** and the
   reader's highlights. **Restore** brings it back to its place in its sets with its
-  history. Saving the same word again while reading restores it too.
+  history. Saving the same word again while reading restores it too, with the new
+  sentence, and it is translated again for it unless the translation was edited.
 - A set in the trash leaves its words in **Words**, but they are not planned
   unless another set holds them. **Restore** puts the set back in its place.
 - No place is kept in **Scheduled**: other words are planned meanwhile.
