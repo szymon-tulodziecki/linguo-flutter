@@ -31,7 +31,7 @@ class WordCapture extends ChangeNotifier {
   final Future<List<CapturedWord>> Function()? loadWords;
   final marked = <String>{};
   final _identities = <String, String>{};
-  Map<String, String> _translations = {};
+  Map<String, CapturedWord> _words = {};
   final _saved = <String>{};
   final _pending = <String>{};
   final _added = <String, CapturedWord>{};
@@ -39,7 +39,10 @@ class WordCapture extends ChangeNotifier {
   bool _disposed = false;
   Timer? _gathering;
 
-  String? translationAt(String occurrence) => _translations[occurrence];
+  String? translationAt(String occurrence, String original) {
+    final word = _words[occurrence];
+    return word == null ? null : readerTranslation(word, original);
+  }
 
   String? _warnedLanguagePair;
 
@@ -51,11 +54,16 @@ class WordCapture extends ChangeNotifier {
     ];
     if (_disposed) return;
     _saved.addAll(words.map((w) => w.identity));
-    for (final word in words.where((w) => w.bookId == book.id)) {
+    final target = study.preferences.targetLanguage;
+    final captured = words.where((w) => w.bookId == book.id);
+    for (final word in [
+      ...captured.where((w) => w.targetLanguage != target),
+      ...captured.where((w) => w.targetLanguage == target),
+    ]) {
       final occurrence = ReaderHighlight.resolve(word, chapters);
       if (occurrence != null) _mark(occurrence, word);
     }
-    _translations = _translationsFrom(words);
+    _words = _wordsShown(words);
     notifyListeners();
   }
 
@@ -64,13 +72,12 @@ class WordCapture extends ChangeNotifier {
     _identities[occurrence] = word.identity;
   }
 
-  Map<String, String> _translationsFrom(List<CapturedWord> words) {
+  Map<String, CapturedWord> _wordsShown(List<CapturedWord> words) {
     final byIdentity = {for (final word in words) word.identity: word};
     return {
       for (final MapEntry(key: occurrence, value: identity)
           in _identities.entries)
-        if (byIdentity[identity] case final word?)
-          occurrence: ?readerTranslation(word),
+        occurrence: ?byIdentity[identity],
     };
   }
 
@@ -83,9 +90,9 @@ class WordCapture extends ChangeNotifier {
       return;
     }
     if (_disposed) return;
-    final translations = _translationsFrom(words);
-    if (mapEquals(translations, _translations)) return;
-    _translations = translations;
+    final shown = _wordsShown(words);
+    if (mapEquals(shown, _words)) return;
+    _words = shown;
     notifyListeners();
   }
 
@@ -132,7 +139,7 @@ class WordCapture extends ChangeNotifier {
       _added.remove(occurrence);
       marked.remove(occurrence);
       _identities.remove(occurrence);
-      _translations = {..._translations}..remove(occurrence);
+      _words = {..._words}..remove(occurrence);
     } catch (_) {
       _message('Could not undo this word. Try again.');
     } finally {

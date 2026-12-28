@@ -79,10 +79,9 @@ class _ReaderPageTextState extends State<ReaderPageText> {
       '${widget.page.chapter}:${widget.page.offset + match.start}';
 
   String _shown(RegExpMatch match) {
-    final translation = widget.showOriginals
-        ? null
-        : widget.capture.translationAt(_idAt(match));
-    return translation ?? match.group(0)!;
+    final original = match.group(0)!;
+    if (widget.showOriginals) return original;
+    return widget.capture.translationAt(_idAt(match), original) ?? original;
   }
 
   TextStyle _fittingStyle(String text, Size size) {

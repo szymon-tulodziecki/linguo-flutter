@@ -23,10 +23,11 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   to undo it; Reader options also offers **Undo last saved word**.
 - The translation of a captured word takes its place in the text, highlighted, in
   the form that fits the sentence when it is known. Until it arrives, the
-  original stays highlighted. Only the captured occurrence is replaced.
+  original stays highlighted. Only the captured occurrence is replaced. A
+  copy of the word in another language never replaces the learner's own.
   **Show original words** in the reader controls brings all originals back, and
   **Show translations** covers them again. Page breaks never move: when longer
-  translations do not fit, the text of that page gets slightly smaller.
+  translations do not fit, the text of that page gets smaller, down to 70%.
 - Capture works offline. A word that cannot be saved is kept on the device,
   highlighted like any capture and saved when the app is back online; reading
   progress is kept the same way. Learning shows how many words wait for a
@@ -36,7 +37,8 @@ ownership are defined in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md).
   visible.
 - A successfully imported book shows up in the library without a snackbar;
   keep import errors, such as a duplicate book, visible.
-- Measure and render book text with the same typography. Preserve source
+- Measure and render book text with the same typography, except on a page made
+  smaller for its translations. Preserve source
   offsets and ensure page content fits above the footer.
 
 ## Responsive and accessible UI

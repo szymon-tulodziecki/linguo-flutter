@@ -1,6 +1,7 @@
 import '../utils/word_text.dart';
 import 'captured_word.dart';
 import 'context_card.dart';
+import 'recaptured_word.dart';
 import 'study_word_row.dart';
 
 class Vocabulary {
@@ -34,10 +35,16 @@ class Vocabulary {
     if (find(word.identity) case final saved?) {
       return saved.removedAt == null
           ? (this, false)
-          : (withRemoval(saved, null), true);
+          : (_withRecaptured(saved, word), true);
     }
     return (Vocabulary([...words, word]), true);
   }
+
+  Vocabulary _withRecaptured(CapturedWord saved, CapturedWord captured) =>
+      Vocabulary([
+        for (final item in words)
+          item.identity == saved.identity ? saved.recapturedAs(captured) : item,
+      ]);
 
   Vocabulary withSetEntry(CapturedWord word, {required bool mustBeNew}) {
     final (added, isNew) = withAdded(word);
