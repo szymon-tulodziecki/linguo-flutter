@@ -25,6 +25,8 @@ typedef StudyEdit<T> = Future<T> Function(
   StudyPreferences preferences,
 );
 
+typedef SyncRefusals = ({int words, int positions});
+
 class StudyAccount {
   StudyAccount.inMemory() : client = null, userId = null, outbox = null;
   StudyAccount(this.client, this.userId, {this.outbox});
@@ -110,8 +112,8 @@ class StudyAccount {
     final box = outbox;
     try {
       await _upsertProgress(progress);
-    } catch (_) {
-      if (box == null) rethrow;
+    } catch (error) {
+      if (box == null || refusedForGood(error)) rethrow;
       await box.putProgress(progress);
     }
     _progress[progress.bookKey] = progress;
@@ -127,9 +129,9 @@ class StudyAccount {
     _bookKeys[book] = progress.bookKey;
   }
 
-  Future<int>? _syncing;
+  Future<SyncRefusals>? _syncing;
 
-  Future<int> sync() =>
+  Future<SyncRefusals> sync() =>
       _syncing ??= _sync().whenComplete(() => _syncing = null);
 
   Future<void> _addAll(List<CapturedWord> words) => edit((store, _) async {
@@ -138,13 +140,13 @@ class StudyAccount {
     }
   });
 
-  Future<int> _sync() async {
+  Future<SyncRefusals> _sync() async {
     final box = outbox;
-    if (_closed || client == null || box == null || box.isEmpty) return 0;
+    if (_closed || client == null || box == null || box.isEmpty) {
+      return (words: 0, positions: 0);
+    }
     if (!_loaded) await load();
-    final refused = await _syncWords(box);
-    await _syncProgress(box);
-    return refused;
+    return (words: await _syncWords(box), positions: await _syncProgress(box));
   }
 
   Future<void> renameBook(String from, String to) async {

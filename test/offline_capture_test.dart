@@ -234,6 +234,31 @@ void main() {
     },
   );
 
+  test('a refused reading position does not hold back other books', () async {
+    fake.offline = true;
+    final offline = StudyAccount(client, 'user', outbox: await restart());
+    await offline.saveProgress(const ReadingProgress(bookKey: 'bad'));
+    await offline.saveProgress(const ReadingProgress(bookKey: 'good'));
+
+    fake.offline = false;
+    fake.refuse.add('bad');
+    study = Study(StudyAccount(client, 'user', outbox: await restart()));
+    await study.syncThenTranslate();
+    expect(fake.progress.map((row) => row['book_key']), ['good']);
+    expect((await restart()).isEmpty, isTrue);
+    expect(study.syncProblem.value, contains('1 reading position'));
+  });
+
+  test('a reading position the server refuses is not queued', () async {
+    fake.refuse.add('bad');
+    final account = StudyAccount(client, 'user', outbox: await restart());
+    await expectLater(
+      account.saveProgress(const ReadingProgress(bookKey: 'bad')),
+      throwsA(anything),
+    );
+    expect(account.outbox!.isEmpty, isTrue);
+  });
+
   test('a capture the server refuses is reported, not queued', () async {
     final account = StudyAccount(client, 'user', outbox: await restart());
     await account.load();
