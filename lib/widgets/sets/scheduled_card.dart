@@ -130,6 +130,9 @@ class ScheduledCard extends StatelessWidget {
     );
   }
 
+  String get _practiseLabel =>
+      session?.date == today ? 'Practise' : 'Practise early';
+
   Widget _actions({required bool filling}) {
     final change = onChangeBook == null
         ? null
@@ -141,10 +144,7 @@ class ScheduledCard extends StatelessWidget {
         ? null
         : FilledButton(
             onPressed: onPractise,
-            child: Text(
-              session?.date == today ? 'Practise' : 'Practise early',
-              textAlign: TextAlign.center,
-            ),
+            child: Text(_practiseLabel, textAlign: TextAlign.center),
           );
     return Row(
       mainAxisSize: filling ? MainAxisSize.max : MainAxisSize.min,
