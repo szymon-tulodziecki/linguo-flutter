@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../services/paginator.dart';
 import '../../services/reader_pagination.dart';
 import '../../services/word_capture.dart';
 import '../../services/word_tap_sequence.dart';
@@ -15,12 +16,13 @@ class ReaderPageText extends StatefulWidget {
     required this.document,
     required this.capture,
     required this.selecting,
+    required this.showOriginals,
     required this.style,
   });
   final ReadingPage page;
   final ReaderPagination document;
   final WordCapture capture;
-  final bool selecting;
+  final bool selecting, showOriginals;
   final TextStyle style;
   @override
   State<ReaderPageText> createState() => _ReaderPageTextState();
@@ -66,41 +68,68 @@ class _ReaderPageTextState extends State<ReaderPageText> {
       };
   }
 
-  TextStyle _markedStyle(BuildContext context) => widget.style.copyWith(
-    backgroundColor: wordMarkColor(context),
-    decoration: isEink(context) ? TextDecoration.underline : null,
-    decorationThickness: isEink(context) ? 2 : null,
-  );
+  TextStyle _markedStyle(BuildContext context, TextStyle style) =>
+      style.copyWith(
+        backgroundColor: wordMarkColor(context),
+        decoration: isEink(context) ? TextDecoration.underline : null,
+        decorationThickness: isEink(context) ? 2 : null,
+      );
 
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: widget.capture,
-    builder: (context, _) {
-      final page = widget.page;
-      final marked = _markedStyle(context);
-      final spans = <InlineSpan>[];
-      var end = 0;
-      final text = page.text.trimRight();
-      for (final match in WordText.tokens.allMatches(text)) {
-        spans.add(TextSpan(text: page.text.substring(end, match.start)));
-        final id = '${page.chapter}:${page.offset + match.start}';
-        spans.add(
+  String _idAt(RegExpMatch match) =>
+      '${widget.page.chapter}:${widget.page.offset + match.start}';
+
+  String _shown(RegExpMatch match) {
+    final translation = widget.showOriginals
+        ? null
+        : widget.capture.translationAt(_idAt(match));
+    return translation ?? match.group(0)!;
+  }
+
+  TextStyle _fittingStyle(String text, Size size) {
+    final shown = text.replaceAllMapped(
+      WordText.tokens,
+      (match) => _shown(match as RegExpMatch),
+    );
+    return shown == text
+        ? widget.style
+        : Paginator.fittingStyle(shown, widget.style, size);
+  }
+
+  List<InlineSpan> _spans(BuildContext context, String text, TextStyle style) {
+    final marked = _markedStyle(context, style);
+    final spans = <InlineSpan>[];
+    var end = 0;
+    for (final match in WordText.tokens.allMatches(text)) {
+      final id = _idAt(match);
+      spans
+        ..add(TextSpan(text: text.substring(end, match.start)))
+        ..add(
           TextSpan(
-            text: match.group(0),
-            recognizer: _recognizer(page, id, match),
-            style: widget.capture.marked.contains(id) ? marked : widget.style,
+            text: _shown(match),
+            recognizer: _recognizer(widget.page, id, match),
+            style: widget.capture.marked.contains(id) ? marked : style,
           ),
         );
-        end = match.end;
-      }
-      spans.add(TextSpan(text: text.substring(end)));
-      return Text.rich(
-        TextSpan(style: widget.style, children: spans),
-        style: widget.style.copyWith(inherit: false),
-        textDirection: TextDirection.ltr,
-        textWidthBasis: TextWidthBasis.parent,
-        textScaler: TextScaler.noScaling,
-      );
-    },
+      end = match.end;
+    }
+    return spans..add(TextSpan(text: text.substring(end)));
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => ListenableBuilder(
+      listenable: widget.capture,
+      builder: (context, _) {
+        final text = widget.page.text.trimRight();
+        final style = _fittingStyle(text, constraints.biggest);
+        return Text.rich(
+          TextSpan(style: style, children: _spans(context, text, style)),
+          style: style.copyWith(inherit: false),
+          textDirection: TextDirection.ltr,
+          textWidthBasis: TextWidthBasis.parent,
+          textScaler: TextScaler.noScaling,
+        );
+      },
+    ),
   );
 }

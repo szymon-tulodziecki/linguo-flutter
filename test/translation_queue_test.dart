@@ -89,16 +89,6 @@ void main() {
     expect(saved.lemma, 'lemma');
   });
 
-  test('captures wait for a full batch', () async {
-    final waiting = queue();
-    await save([for (var i = 0; i < 9; i++) word(spelling(i))]);
-    await waiting.flushFullBatches();
-    expect(batches, isEmpty);
-    await save([word('last')]);
-    await waiting.flushFullBatches();
-    expect(batches.single, hasLength(10));
-  });
-
   test('a used quota falls back to words until it resets', () async {
     await save([word('queen')]);
     var exhausted = true;

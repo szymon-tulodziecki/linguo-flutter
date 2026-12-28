@@ -47,7 +47,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   ReaderPagination? _document;
   String? _error;
   int _page = 0, _pages = 0, _chapter = 0;
-  bool _selecting = false, _fullscreen = false;
+  bool _selecting = false, _showOriginals = false, _fullscreen = false;
   Future<void> _progress = Future.value();
 
   @override
@@ -103,6 +103,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
     setState(() => _selecting = !_selecting);
   }
+
+  void _toggleOriginals() => setState(() => _showOriginals = !_showOriginals);
 
   void _toggleFullscreen() {
     setState(() => _fullscreen = !_fullscreen);
@@ -167,8 +169,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   bookId: widget.book.id,
                   bookLanguage: widget.book.language,
                   selecting: _selecting,
+                  showOriginals: _showOriginals,
                   fullscreen: false,
                   onSelection: _toggleSelection,
+                  onOriginals: _toggleOriginals,
                   onFullscreen: _toggleFullscreen,
                 ),
               ],
@@ -183,6 +187,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               capture: _capture,
               fullscreen: _fullscreen,
               selecting: _selecting,
+              showOriginals: _showOriginals,
               onPosition: _position,
             ),
             if (_fullscreen)
@@ -197,8 +202,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     bookId: widget.book.id,
                     bookLanguage: widget.book.language,
                     selecting: _selecting,
+                    showOriginals: _showOriginals,
                     fullscreen: true,
                     onSelection: _toggleSelection,
+                    onOriginals: _toggleOriginals,
                     onFullscreen: _toggleFullscreen,
                   ),
                 ),

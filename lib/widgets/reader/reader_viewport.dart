@@ -16,12 +16,13 @@ class ReaderViewport extends StatefulWidget {
     required this.capture,
     required this.fullscreen,
     required this.selecting,
+    required this.showOriginals,
     required this.onPosition,
   });
   final LibraryBook book;
   final ReaderPagination document;
   final WordCapture capture;
-  final bool fullscreen, selecting;
+  final bool fullscreen, selecting, showOriginals;
   final void Function(int index, int total, ReadingPage position, bool save)
   onPosition;
   @override
@@ -108,6 +109,7 @@ class ReaderViewportState extends State<ReaderViewport> {
               document: widget.document,
               capture: widget.capture,
               selecting: widget.selecting && index == _page,
+              showOriginals: widget.showOriginals,
               style: style,
             ),
           ),

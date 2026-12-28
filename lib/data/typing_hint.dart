@@ -42,7 +42,7 @@ String? _hiddenIn(CapturedWord word, String sentence) {
               part.length <= stem.length + _longestEnding,
         ),
       );
-  return revealed ? null : _formInSentence(word);
+  return revealed ? null : formInSentence(word);
 }
 
 Set<String> _answersOf(CapturedWord word) => {
@@ -72,7 +72,7 @@ List<(int, int)> _answersIn(CapturedWord word, String sentence) {
   ];
 }
 
-String _formInSentence(CapturedWord word) {
+String formInSentence(CapturedWord word) {
   final translated = word.sentenceTranslation ?? '';
   final marks = _marked.allMatches(translated).toList();
   if (marks.length != 1) return word.translation!.trim();

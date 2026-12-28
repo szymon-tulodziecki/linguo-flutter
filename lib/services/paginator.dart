@@ -1,6 +1,25 @@
 import 'package:flutter/widgets.dart';
 
 class Paginator {
+  static const _smallestShare = .7;
+  static const _step = .02;
+
+  static TextStyle fittingStyle(String text, TextStyle style, Size size) {
+    final painter = TextPainter(textDirection: TextDirection.ltr);
+    try {
+      for (var share = 1.0; share > _smallestShare; share -= _step) {
+        final smaller = style.copyWith(fontSize: style.fontSize! * share);
+        painter
+          ..text = TextSpan(text: text, style: smaller)
+          ..layout(maxWidth: size.width);
+        if (painter.height <= size.height) return smaller;
+      }
+      return style.copyWith(fontSize: style.fontSize! * _smallestShare);
+    } finally {
+      painter.dispose();
+    }
+  }
+
   static List<String> paginate({
     required String text,
     required TextStyle style,
