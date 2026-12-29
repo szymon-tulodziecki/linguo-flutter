@@ -55,12 +55,12 @@ Widget _app(
 );
 
 (int, int) _page(WidgetTester tester) {
-  final label = tester
+  final place = tester
       .widgetList<Text>(find.byType(Text))
-      .map((text) => text.data ?? '')
-      .firstWhere((text) => RegExp(r'^\d+ / \d+$').hasMatch(text));
-  final parts = label.split(' / ').map(int.parse).toList();
-  return (parts[0], parts[1]);
+      .map((text) => RegExp(r'^(\d+) of (\d+)').firstMatch(text.data ?? ''))
+      .nonNulls
+      .first;
+  return (int.parse(place[1]!), int.parse(place[2]!));
 }
 
 Future<void> _catch(WidgetTester tester, String word) async {
